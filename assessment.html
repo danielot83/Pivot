@@ -591,22 +591,9 @@
          pulsar el botón. Escribe en player_tracking_entries (step74), sin SQL nuevo. -->
     <div class="team-bar-card" id="bulk-card" style="margin-top:20px; display:none;">
       <h2 style="margin:0 0 4px;">Fill tracking from a table</h2>
-      <!-- Ayuda (Dani, 2026-12-02): plantilla Excel con los jugadores del equipo, cargar un Excel, y prompt para que una IA prepare la tabla. -->
-      <div class="side-card" id="bulk-help" style="margin:8px 0 14px;">
-        <p style="font-size:13px; margin:0 0 6px;"><strong>Three ways to fill it</strong></p>
-        <ol style="font-size:12.5px; color:var(--muted); margin:0 0 10px; padding-left:20px; line-height:1.5;">
-          <li>Download the Excel template — it already has the players of this team and your usual tests — fill it in and load it here.</li>
-          <li>Let an AI prepare it: copy the prompt, give it to an AI chat together with your data (a photo of the results, your notes, another spreadsheet…) and either paste the table it gives you below or load the Excel it creates. The prompt already includes your players' names, so it matches each result to the right player and asks you about anything unclear.</li>
-          <li>Paste a table straight from Excel or Google Sheets (below).</li>
-        </ol>
-        <div class="toolbar" style="margin:0;">
-          <button class="btn btn-secondary" id="bulk-template-btn" type="button">Download Excel template</button>
-          <button class="btn btn-secondary" id="bulk-load-btn" type="button">Load Excel file</button>
-          <button class="btn btn-secondary" id="bulk-ai-btn" type="button">Copy AI prompt</button>
-          <input type="file" id="bulk-file-input" accept=".xlsx,.xls" style="display:none" />
-        </div>
-        <p class="hint" style="font-size:12px; color:var(--muted); margin:8px 0 0;">If your AI chat can also create files (ChatGPT or Claude, paid plans), attach the Excel template to the chat as well: the AI fills that file in and you load the finished .xlsx here. PlayPivot never sends anything to an AI by itself — you copy and paste, or upload and download, between the two tabs. Nothing is saved until you press the save button after the preview.</p>
-      </div>
+      <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 8px;">
+        Need a model? Use ⬇ Export ▾ → Download Excel template (it already has your players and your usual tests), or ⬆ Import ▾ → Fill in with AI. Both are in the Tracking card.
+      </p>
       <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
         Copy a table from Excel or Google Sheets and paste it here. The first row holds the column names, the first column the player. Put the unit in the column name — "Sprint (s)" or "Free throws /15" — and you can review everything before saving. Empty cells and "—" are skipped; decimal commas are fine.
       </p>
@@ -670,6 +657,33 @@
       <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 14px;">
         Define your own criterion with its unit (e.g. "Sprint 20m" in seconds, "Free throws in a row" in made shots, "Weight" in kg) and add dated measurements to see if it improves or gets worse over time.
       </p>
+      <!-- Igual que Día de partido (Dani, 2026-12-02: "exactamente igual que los partidos"): menú Exportar (plantilla Excel),
+           menú Importar (Excel / pegar tabla / Rellenar con IA) y tarjeta de IA con el prompt visible. Sin importar desde foto (OCR). -->
+      <div class="toolbar" id="tracking-io-bar" style="margin:0 0 10px;">
+        <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
+          <div class="menu-panel">
+            <button class="btn btn-secondary menu-item" id="download-tracking-template-btn" type="button" title="Downloads an .xlsx with the players of this team and your usual tests — fill it in and load it with Import table from Excel.">⬇️ Download Excel template</button>
+          </div></div>
+        <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬆ Import ▾</button>
+          <div class="menu-panel">
+            <button class="btn btn-secondary menu-item" id="import-tracking-btn" type="button">Import table from Excel</button>
+            <button class="btn btn-secondary menu-item" id="paste-tracking-btn" type="button">Paste a table</button>
+            <button class="btn btn-secondary menu-item" id="ai-tracking-toggle-btn" type="button">🤖 Fill in with AI</button>
+          </div></div>
+        <input type="file" id="import-tracking-file-input" accept=".xlsx,.xls" style="display:none" />
+      </div>
+      <div class="side-card" id="ai-tracking-card" style="display:none; margin:0 0 14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <p class="tsc-step-label" style="margin:0;">Fill in with AI</p>
+          <a href="#" id="ai-tracking-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap;">❔ What this does</a>
+        </div>
+        <p class="hint" style="margin:10px 0;">Copy this prompt into any AI chat (ChatGPT, Claude…), give it your data there — a photo or PDF of the results, your notes, another spreadsheet — then paste its reply below. The prompt already contains your players' names and the tests your team uses, so the AI matches each result to the right player and asks you about anything unclear. Tip: if your AI chat can also create/edit files (ChatGPT or Claude, paid plans), also attach the file from "⬇️ Download Excel template" — the prompt asks the AI to fill that file in and hand it back, and you load it with "Import table from Excel" instead of pasting text.</p>
+        <p class="hint" style="margin:0 0 10px;">Privacy: your data usually has players' names (often minors). Only send what you are allowed to send and check the AI's result before importing. PlayPivot never sends anything to an AI itself — you do.</p>
+        <textarea id="ai-tracking-prompt-template" readonly style="width:100%; min-height:220px; resize:vertical; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12px; font-family:inherit; color:var(--muted); margin-bottom:8px;"></textarea>
+        <button class="btn btn-secondary" id="copy-ai-tracking-prompt-btn" type="button" style="margin-bottom:10px;">📋 Copy this prompt</button>
+        <textarea id="ai-tracking-reply-input" placeholder="Paste the AI's reply here…" style="width:100%; min-height:110px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12.5px; font-family:inherit;"></textarea>
+        <button class="btn btn-primary" id="fill-tracking-from-ai-btn" type="button" style="margin-top:8px;">Fill from AI reply</button>
+      </div>
       <div id="tracking-empty" class="empty-state">Pick a player above to see or add their tracking.</div>
       <div id="tracking-groups"></div>
       <button class="btn btn-secondary" id="add-tracking-btn" style="display:none;">+ Add measurement</button>
@@ -718,6 +732,7 @@
 
 <script src="./i18n.js?v=2"></script>
 <script src="./sw-register.js"></script>
+<script src="./menu-dropdown.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -2396,16 +2411,66 @@
     return lines.join("\n");
   }
 
-  document.getElementById("bulk-template-btn").addEventListener("click", bulkDownloadTemplate);
-  document.getElementById("bulk-load-btn").addEventListener("click", () => document.getElementById("bulk-file-input").click());
-  document.getElementById("bulk-file-input").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; bulkLoadFile(f); });
-  document.getElementById("bulk-ai-btn").addEventListener("click", async () => {
-    if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
-    const text = await bulkBuildAiPrompt();
-    try { await navigator.clipboard.writeText(text); showMessage("Prompt copied — paste it into any AI chat.", "success"); }
-    catch (e) { showMessage("Couldn't copy automatically — select and copy the prompt manually.", "error"); }
+  const bulkCardVisible = () => document.getElementById("bulk-card").style.display === "block";
+  document.getElementById("download-tracking-template-btn").addEventListener("click", bulkDownloadTemplate);
+  document.getElementById("import-tracking-btn").addEventListener("click", () => {
+    if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
+    document.getElementById("import-tracking-file-input").click();
   });
+  document.getElementById("import-tracking-file-input").addEventListener("change", (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (!bulkCardVisible()) bulkOpen();
+    if (bulkCardVisible()) bulkLoadFile(f);
+  });
+  document.getElementById("paste-tracking-btn").addEventListener("click", bulkOpen);
 
+  // Tarjeta «Rellenar con IA» (mismo esquema que Día de partido): prompt visible, copiar, pegar la respuesta, rellenar.
+  function openAiTrackingGuideModal() {
+    const overlay = document.createElement("div");
+    overlay.style.cssText = "position:fixed; inset:0; background:rgba(20,20,22,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;";
+    const box = document.createElement("div");
+    box.style.cssText = "background:var(--card); border-radius:12px; max-width:460px; width:100%; padding:24px 26px; max-height:85vh; overflow-y:auto;";
+    const add = (tag, text, style, cls) => { const el = document.createElement(tag); el.textContent = text; if (style) el.style.cssText = style; if (cls) el.className = cls; box.appendChild(el); return el; };
+    add("h3", _t("Fill in with AI — what it actually does"), "margin:0 0 6px; font-size:17px;");
+    add("p", _t("PlayPivot doesn't send your data anywhere and doesn't call any AI itself — no account, no setup, no cost on our side. You do the reading with an AI chat you already have, and PlayPivot only prepares the prompt and reads the table it gives you back."), "margin:0 0 14px;", "hint");
+    add("p", _t("Steps: click \"Copy this prompt\", open any AI chat, paste the prompt, give it your data (a photo or PDF of the results, your notes, another spreadsheet…) and answer its questions — it goes step by step and asks about anything unclear. When it gives you the final table, copy it, paste it here in \"Paste the AI's reply here…\" and click \"Fill from AI reply\". You will see a preview where you can fix anything before saving."), "font-size:14.5px; line-height:1.7; margin:0 0 10px;");
+    add("p", _t("Privacy: the data usually has players' names (often minors). Only send what you are allowed to send and check the AI's result before importing."), "font-size:14.5px; line-height:1.7; margin:0 0 10px;");
+    add("p", _t("Prefer getting a finished Excel file back? If your AI chat can create and edit files (ChatGPT or Claude, on a paid plan), also attach the file from \"Download Excel template\". The prompt asks it to fill that file in, and you load the finished .xlsx with \"Import table from Excel\"."), "font-size:14.5px; line-height:1.7; margin:0 0 10px;");
+    add("p", _t("You can reopen this anytime with \"What this does\", next to \"Fill in with AI\"."), "margin:0 0 16px;", "hint");
+    const ok = add("button", _t("Got it"), "width:100%;", "btn btn-primary"); ok.type = "button";
+    overlay.appendChild(box); document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    ok.addEventListener("click", close);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    try { localStorage.setItem(`pivot_ai_tracking_guide_seen_${currentOrgId || "x"}`, "1"); } catch (e) { /* sin almacenamiento no pasa nada */ }
+  }
+  document.getElementById("ai-tracking-toggle-btn").addEventListener("click", async () => {
+    if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
+    if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
+    const card = document.getElementById("ai-tracking-card");
+    const opening = card.style.display === "none";
+    card.style.display = opening ? "block" : "none";
+    if (!opening) return;
+    document.getElementById("ai-tracking-prompt-template").value = await bulkBuildAiPrompt();
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    try { if (!localStorage.getItem(`pivot_ai_tracking_guide_seen_${currentOrgId || "x"}`)) openAiTrackingGuideModal(); } catch (e) {}
+  });
+  document.getElementById("ai-tracking-guide-link").addEventListener("click", (e) => { e.preventDefault(); openAiTrackingGuideModal(); });
+  document.getElementById("copy-ai-tracking-prompt-btn").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("ai-tracking-prompt-template").value); showMessage("Prompt copied — paste it into any AI chat.", "success"); }
+    catch (e) { showMessage("Couldn't copy automatically — select the text above and copy it by hand.", "error"); }
+  });
+  document.getElementById("fill-tracking-from-ai-btn").addEventListener("click", () => {
+    const text = document.getElementById("ai-tracking-reply-input").value;
+    if (!text.trim()) { showMessage("Paste the AI's reply first.", "error"); return; }
+    if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
+    if (!bulkCardVisible()) bulkOpen();
+    if (!bulkCardVisible()) return;
+    document.getElementById("bulk-paste").value = text;
+    bulkReadTable();
+    if (bulk) document.getElementById("bulk-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   document.getElementById("open-bulk-btn").addEventListener("click", bulkOpen);
   document.getElementById("new-bulk-shortcut-btn").addEventListener("click", bulkOpen);
   document.getElementById("bulk-read-btn").addEventListener("click", bulkReadTable);
