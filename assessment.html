@@ -591,6 +591,22 @@
          pulsar el botón. Escribe en player_tracking_entries (step74), sin SQL nuevo. -->
     <div class="team-bar-card" id="bulk-card" style="margin-top:20px; display:none;">
       <h2 style="margin:0 0 4px;">Fill tracking from a table</h2>
+      <!-- Ayuda (Dani, 2026-12-02): plantilla Excel con los jugadores del equipo, cargar un Excel, y prompt para que una IA prepare la tabla. -->
+      <div class="side-card" id="bulk-help" style="margin:8px 0 14px;">
+        <p style="font-size:13px; margin:0 0 6px;"><strong>Three ways to fill it</strong></p>
+        <ol style="font-size:12.5px; color:var(--muted); margin:0 0 10px; padding-left:20px; line-height:1.5;">
+          <li>Download the Excel template — it already has the players of this team and your usual tests — fill it in and load it here.</li>
+          <li>Let an AI prepare it: copy the prompt, give it to an AI chat together with your data (a photo of the results, your notes, another spreadsheet…) and either paste the table it gives you below or load the Excel it creates. The prompt already includes your players' names, so it matches each result to the right player and asks you about anything unclear.</li>
+          <li>Paste a table straight from Excel or Google Sheets (below).</li>
+        </ol>
+        <div class="toolbar" style="margin:0;">
+          <button class="btn btn-secondary" id="bulk-template-btn" type="button">Download Excel template</button>
+          <button class="btn btn-secondary" id="bulk-load-btn" type="button">Load Excel file</button>
+          <button class="btn btn-secondary" id="bulk-ai-btn" type="button">Copy AI prompt</button>
+          <input type="file" id="bulk-file-input" accept=".xlsx,.xls" style="display:none" />
+        </div>
+        <p class="hint" style="font-size:12px; color:var(--muted); margin:8px 0 0;">If your AI chat can also create files (ChatGPT or Claude, paid plans), attach the Excel template to the chat as well: the AI fills that file in and you load the finished .xlsx here. PlayPivot never sends anything to an AI by itself — you copy and paste, or upload and download, between the two tabs. Nothing is saved until you press the save button after the preview.</p>
+      </div>
       <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
         Copy a table from Excel or Google Sheets and paste it here. The first row holds the column names, the first column the player. Put the unit in the column name — "Sprint (s)" or "Free throws /15" — and you can review everything before saving. Empty cells and "—" are skipped; decimal commas are fine.
       </p>
@@ -1957,6 +1973,7 @@
   let bulkExisting = [];      // medidas ya guardadas en la fecha elegida (para no duplicar)
   let bulkExistingOk = false; // true si la consulta de esas medidas funcionó
   let bulkExistingToken = 0;
+  let bulkCritCache = null;   // criterios que ya usa el equipo (para la plantilla y el prompt de IA)
 
   function bulkNorm(s) { return String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 
@@ -2053,7 +2070,7 @@
   }
 
   function bulkReset() {
-    bulk = null; bulkExisting = []; bulkExistingOk = false; bulkExistingToken++;
+    bulk = null; bulkExisting = []; bulkExistingOk = false; bulkExistingToken++; bulkCritCache = null;
     const pv = document.getElementById("bulk-preview"); if (pv) pv.innerHTML = "";
   }
   function bulkClose() { bulkReset(); const c = document.getElementById("bulk-card"); if (c) c.style.display = "none"; }
@@ -2072,7 +2089,7 @@
 
   function bulkReadTable() {
     clearMessage();
-    const text = document.getElementById("bulk-paste").value.replace(/^﻿/, "");
+    const text = bulkNormalizeText(document.getElementById("bulk-paste").value.replace(/^\uFEFF/, ""));
     if (!text.trim()) { showMessage("Paste the table first.", "error"); return; }
     if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
     const delim = text.includes("\t") ? "\t" : (text.includes(";") ? ";" : null);
@@ -2279,6 +2296,115 @@
       if (bulk) bulkUpdateSummary();
     }
   }
+
+  // ---- Ayuda para rellenar (Dani, 2026-12-02): "que nos ayude la IA ... con el nombre de los jugadores en un modelo de
+  // tabla y que se pueda hacer load excel (igual que en los partidos)". Plantilla .xlsx con los jugadores, cargar un
+  // .xlsx (se convierte en el mismo texto que se pegaría y pasa por el mismo lector) y prompt para una IA.
+  async function bulkTeamCriteria() {
+    if (bulkCritCache) return bulkCritCache;
+    let list = [];
+    try {
+      const { data, error } = await supabaseClient.from("player_tracking_entries").select("criterion, unit").in("player_id", teamPlayers.map((p) => p.id));
+      if (!error && data) {
+        const m = {};
+        data.forEach((e) => { const k = `${bulkNorm(e.criterion)}|${bulkNorm(e.unit)}`; (m[k] = m[k] || { criterion: e.criterion, unit: e.unit || "", n: 0 }).n++; });
+        list = Object.values(m).sort((a, b) => b.n - a.n || a.criterion.localeCompare(b.criterion)).slice(0, 12);
+      }
+    } catch (e) {}
+    bulkCritCache = list;
+    return list;
+  }
+  const bulkHeaderOf = (c) => (!c.unit ? c.criterion : (c.unit.startsWith("/") ? `${c.criterion} ${c.unit}` : `${c.criterion} (${c.unit})`));
+  const bulkPlayerNames = () => teamPlayers.filter((p) => p.active).map((p) => `${p.first_name} ${p.last_name}`.trim());
+
+  async function bulkDownloadTemplate() {
+    if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
+    const crits = await bulkTeamCriteria();
+    const heads = crits.length ? crits.map(bulkHeaderOf) : [_t("Sprint (s)||example column"), _t("Free throws /15||example column"), _t("Lay-up /10||example column")];
+    const rows = [[_t("Player||template column header"), ...heads, _t("Notes")]];
+    bulkPlayerNames().forEach((n) => rows.push([n]));
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws["!cols"] = [{ wch: 28 }, ...heads.map((h) => ({ wch: Math.max(14, h.length + 2) })), { wch: 30 }];
+    const info = [
+      [_t("How to use this template")], [],
+      [_t("One row per player (already filled in). One column per test. Put the unit in the column name: \"Sprint (s)\" for seconds, \"Free throws /15\" for a score out of 15. You can rename, add or delete test columns.")],
+      [_t("Leave a cell empty if that player was not measured. Write only the number (decimal point or comma), without the unit.")],
+      [_t("The \"Notes\" column is optional: its text is saved as the note of that player's measurements.")],
+      [_t("The date (and a note for all measurements) is chosen in PlayPivot, not in this file.")],
+      [_t("Then, in PlayPivot: Evaluation → Fill tracking from a table → Load Excel file. You will see a preview and can fix anything before saving.")],
+    ];
+    const ws2 = XLSX.utils.aoa_to_sheet(info); ws2["!cols"] = [{ wch: 110 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, _t("Tracking||sheet name"));
+    XLSX.utils.book_append_sheet(wb, ws2, _t("Instructions||sheet name"));
+    XLSX.writeFile(wb, `${String(currentTeam).replace(/\s+/g, "_")}_${_t("tracking template||file name word")}.xlsx`);
+  }
+
+  const BULK_INFO_SHEETS = new Set(["instructions", "instrucciones"]);
+  async function bulkLoadFile(file) {
+    clearMessage();
+    if (!file) return;
+    let text = "";
+    try {
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      for (const name of wb.SheetNames) {
+        if (BULK_INFO_SHEETS.has(bulkNorm(name))) continue;
+        const grid = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: "", raw: true }).filter((r) => r.some((c) => String(c).trim() !== ""));
+        if (!grid.some((r) => r.filter((c) => String(c).trim() !== "").length >= 2)) continue;
+        text = grid.map((r) => r.map((c) => (typeof c === "number" ? String(c) : String(c ?? "").replace(/[\t\r\n]+/g, " ").trim())).join("\t")).join("\n");
+        break;
+      }
+    } catch (e) { showMessage("Couldn't read that Excel file.", "error"); return; }
+    if (!text) { showMessage("I couldn't find a table in that Excel file — the first row must have the column names.", "error"); return; }
+    document.getElementById("bulk-paste").value = text;
+    bulkReadTable();
+  }
+
+  async function bulkBuildAiPrompt() {
+    const crits = await bulkTeamCriteria();
+    const L = [
+      "You're helping a basketball coach fill in a TRACKING table: results of tests (physical or technical) for the players of ONE team, which will then be imported into the PlayPivot app. I will give you the raw data in whatever form I have it: a photo or PDF, handwritten notes, another spreadsheet, or just a message.",
+      "",
+      "The players of this team (use EXACTLY these names, spelled like this):",
+      ...bulkPlayerNames().map((n) => `- ${n}`),
+      "",
+    ];
+    if (crits.length) L.push("This team already tracks these tests. If my data is the same test, reuse these exact column names (so results line up with the previous ones):", ...crits.map((c) => `- ${bulkHeaderOf(c)}`), "");
+    L.push(
+      "How to work:",
+      "1. Go step by step. First tell me what you understood: which tests (columns) there are, which unit each one has and which players you found data for. Ask me about anything unclear (an unreadable value, a missing unit, a name that could be two players) and WAIT for my answer or an OK before continuing. When a question is about a player, give me the players as lettered options so I can answer with just a letter (or several in one line, e.g. \"1 A, 2 C\").",
+      "2. Never guess or invent a value. If a player has no value for a test, leave that cell empty. Never hand me an empty table.",
+      "3. If a name in my data is not in the list above, ask me who it is. Do not add new names.",
+      "4. Only after I confirm everything, give me the final table.",
+      "",
+      "Format of the final table:",
+      "- First row = column names. First column \"Player\", then one column per test. Put the unit in the column name: in parentheses for a measured unit, e.g. \"Sprint 20 m (s)\" or \"Vertical jump (cm)\"; a slash and the maximum for a score, e.g. \"Free throws /15\". An optional last column \"Notes\".",
+      "- One row per player that has at least one value, with the name exactly as in the list above.",
+      "- Only numbers in the cells (decimal point or comma), no units inside the cells. Empty cell = not measured. Do not include dates (I choose the date in the app).",
+      "- Reply with ONLY the table, as plain text with the columns separated by TAB characters (as if copied from Excel), inside a single code block, with nothing before or after it. If you can create files (for example ChatGPT or Claude on a paid plan) you may instead reply with the finished .xlsx file with the same layout. If I attach an Excel template, fill that file in.",
+    );
+    return L.join("\n");
+  }
+
+  // Lo que devuelve una IA a veces es una tabla markdown con "|" o va dentro de un bloque ```: se pasa a texto con tabuladores.
+  function bulkNormalizeText(text) {
+    const lines = text.split(/\r?\n/).filter((l) => !/^\s*```/.test(l));
+    if (!lines.some((l) => l.includes("\t")) && lines.filter((l) => l.includes("|")).length >= 2) {
+      return lines.filter((l) => l.includes("|") && !/^\s*\|?[\s:|-]+\|?\s*$/.test(l))
+        .map((l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim()).join("\t")).join("\n");
+    }
+    return lines.join("\n");
+  }
+
+  document.getElementById("bulk-template-btn").addEventListener("click", bulkDownloadTemplate);
+  document.getElementById("bulk-load-btn").addEventListener("click", () => document.getElementById("bulk-file-input").click());
+  document.getElementById("bulk-file-input").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; bulkLoadFile(f); });
+  document.getElementById("bulk-ai-btn").addEventListener("click", async () => {
+    if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
+    const text = await bulkBuildAiPrompt();
+    try { await navigator.clipboard.writeText(text); showMessage("Prompt copied — paste it into any AI chat.", "success"); }
+    catch (e) { showMessage("Couldn't copy automatically — select and copy the prompt manually.", "error"); }
+  });
 
   document.getElementById("open-bulk-btn").addEventListener("click", bulkOpen);
   document.getElementById("new-bulk-shortcut-btn").addEventListener("click", bulkOpen);

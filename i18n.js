@@ -182,7 +182,11 @@
     (function walk(n) {
       if (n.nodeType === 3) { nodes.push(n); return; }
       if (n.nodeType !== 1) { if (n.nodeType === 11 || n.nodeType === 9) { for (var c0 = n.firstChild; c0; c0 = c0.nextSibling) walk(c0); } return; }
-      if (SKIP_TAGS[n.tagName] || n.hasAttribute("data-i18n-skip")) return;
+      if (SKIP_TAGS[n.tagName] || n.hasAttribute("data-i18n-skip")) {
+        // El contenido de un <textarea> es del usuario y no se toca, pero su placeholder sí se traduce.
+        if (n.tagName === "TEXTAREA" && !n.hasAttribute("data-i18n-skip")) for (var ti = 0; ti < ATTRS.length; ti++) translateAttr(n, ATTRS[ti]);
+        return;
+      }
       if (n.hasAttribute("data-i18n-html")) {
         var k = norm(n.innerHTML), v = lookup(k);
         if (v !== k) n.innerHTML = v;

@@ -1,27 +1,24 @@
-# Paquete 97 — Evaluación: comparar entre temporadas
+# Paquete 98 — Seguimiento desde una tabla: plantilla Excel, cargar Excel y ayuda de IA
 
-Sube `assessment.html`, `i18n-fr.js` e `i18n-es.js` a la raíz. **Sin SQL.** Los textos FR/ES incluyen también los de paquetes anteriores (no pasa nada si ya los tenías).
+Sube los 4 archivos a la raíz (`assessment.html`, `i18n.js`, `i18n-fr.js`, `i18n-es.js`). **Sin SQL.**
 
-En «Comparar jugadores» (Evaluación):
+## Qué hay nuevo en «Rellenar el seguimiento desde una tabla»
+La tarjeta ahora explica las **tres formas** de rellenarlo y trae tres botones (igual que en Día de partido):
 
-## Jugadores de otras temporadas/equipos
-- **Medidas del seguimiento**: nuevo selector **«Jugadores de»**: *este equipo, esta temporada* (por defecto), *este equipo, todas las temporadas* (p. ej. la U10 de este año junto a la del año pasado, cada jugador con su temporada en el nombre) y cada otra temporada/equipo del club (con el nº de jugadores).
-- **Radar**: el selector de jugador ahora agrupa por temporada/equipo, así que puedes superponer, por ejemplo, a Ana de hoy y a Ana del año pasado (cada una con la fecha de evaluación que elijas).
+1. **Descargar plantilla de Excel** — un .xlsx con una fila por jugador activo del equipo (nombres ya puestos), una columna por prueba y una columna «Notas». Si el equipo ya tiene medidas, las columnas son **sus pruebas habituales** (las más usadas primero, con su unidad: «Sprint (s)», «Tiros /15»); si no, 3 columnas de ejemplo. Incluye una hoja «Instrucciones».
+2. **Cargar archivo Excel** — lee la primera hoja con datos (salta la de «Instrucciones» y títulos sueltos encima), la convierte en la tabla de texto —que ves en el cuadro y puedes editar— y la lee con el mismo lector de siempre: vista previa, emparejado de nombres, fecha y nota, y solo se guarda al pulsar Guardar. También sirve un Excel que te devuelva la IA.
+3. **Copiar instrucción para la IA** — copia un prompt (en inglés, como los demás) que lleva **los nombres de tus jugadores** y las pruebas que el equipo ya usa; le dice a la IA que vaya paso a paso, pregunte lo que no esté claro (con opciones con letra para elegir jugador), no invente nada y devuelva solo la tabla (tabuladores, unidad en la cabecera) o el .xlsx relleno. Le das tus datos (foto, notas, otra hoja…) y pegas su respuesta, o cargas su Excel.
 
-## Evolución de un jugador (pestaña nueva)
-Eliges un jugador (viene el que tienes seleccionado arriba) y ves:
-- **Radar** con la última evaluación de cada temporada (hasta las 3 más recientes).
-- Tabla con **todas** sus evaluaciones por fecha (media por sector y TOT).
-- Tabla de **medidas por temporada** (la última de cada temporada) con la **Variación** entre las dos últimas temporadas que tienen valor.
+Además, el lector entiende ahora lo que suelen devolver las IA: **tablas con `|` (markdown)** y tablas **dentro de un bloque de código** (```), no solo lo copiado de Excel.
 
-## Cómo se unen las temporadas (importante)
-En la base de datos, cada temporada es **una fila distinta** del jugador (como al «Copiar jugadores de otra temporada», que crea uno nuevo). Para unirlas se usa el **nombre y apellido** (sin mayúsculas ni tildes: «Perez» = «Pérez»). Si a un jugador se le escribió distinto un año (o cambió el nombre), no se enlaza. Solo cuenta el mismo club.
+## Arreglo extra (todas las páginas)
+Los textos de ayuda dentro de las cajas de texto grandes (placeholders de `<textarea>`, p. ej. «Pega aquí la tabla…») **no se traducían nunca** y salían en inglés; `i18n.js` ya los traduce (el contenido que escribe el usuario no se toca). Solo cambian los que tienen traducción en el diccionario.
 
 ## Probado
-`t_assessment_seasons.js` (EN/FR/ES, base simulada): selector de grupos, equipo en todas las temporadas, otro equipo, radar con jugadores de dos temporadas, evolución (última de cada temporada, orden, variación, medida de una sola temporada sin variación inventada, jugador sin datos, jugador de otro club excluido), HTML en apellidos sin ejecutarse, reapertura. Regresión: `t_assessment_edit_compare.js`, `t_assessment.js`, `t_assessment_bulk.js`, `t_assessment_lang.js` (EN/FR/ES) y `check_static.py` sin fallos.
+`t_assessment_bulk_help.js` (EN/FR/ES, base simulada, Excel reales generados con la librería): plantilla (jugadores activos, sin el inactivo; columnas del equipo o de ejemplo; hoja de instrucciones), cargar Excel (hoja de instrucciones primero, título suelto, números y «8,8», «—», notas, «Max DeCaro»), guardar, Excel sin tabla / archivo que no es Excel, tabla markdown y bloque de código, prompt con nombres y pruebas. Regresión: `t_assessment_bulk.js`, `t_assessment.js`, `t_assessment_edit_compare.js`, `t_allpages.js` (todas las páginas, EN/FR/ES) y `check_static.py` sin fallos.
 
-## No hecho
-- No hay forma de enlazar a mano a dos jugadores que se llamen distinto (haría falta un identificador de persona en la base, es decir SQL; si lo quieres, lo propongo aparte).
-- Sin «mejor/peor»: igual que en la tabla de equipo, tú decides (en un sprint baja = mejora).
-- Los datos de otras temporadas se leen con las mismas reglas de acceso que el resto; solo lo he probado con una base simulada, conviene una prueba real con un jugador que tenga datos en dos temporadas.
-- Si el club tuviera más de 5.000 jugadores en total, la lista de temporadas se recortaría (no es el caso normal).
+## No hecho / ojo
+- No he probado con una IA real: el prompt está probado en su contenido, no en cómo responde cada chat; si alguna IA devuelve otro formato, lo normal es pedirle «solo la tabla, con tabuladores».
+- El prompt está en inglés (como los de ejercicios y partidos); la IA conversa en tu idioma.
+- Solo se aceptan .xlsx/.xls (no .csv). Las **notas 1–5 de la evaluación** (radar) siguen sin importación por tabla: esto es solo para el Suivi.
+- Un nombre que no esté en el equipo queda «sin jugador» y hay que elegirlo a mano en la vista previa (como antes).
