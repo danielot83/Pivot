@@ -1391,6 +1391,16 @@
   }
   els.date.addEventListener("change", updateAssessMode);
 
+  // Dani, 2026-12-02: "que la evaluación guarde el idioma" -> el idioma de la evaluación se recuerda (por club):
+  // una evaluación nueva sale con el último idioma elegido o usado al guardar (antes siempre volvía a «en»).
+  const assessLangKey = () => `pivot_assess_last_lang_${currentOrgId || ""}`;
+  function lastAssessLang() {
+    try { const v = localStorage.getItem(assessLangKey()); if (v && Array.from(els.language.options).some((o) => o.value === v)) return v; } catch (e) {}
+    return "en";
+  }
+  function rememberAssessLang() { try { localStorage.setItem(assessLangKey(), els.language.value); } catch (e) {} }
+  els.language.addEventListener("change", rememberAssessLang);
+
   function openNew() {
     if (!els.playerSelect.value) { showMessage("Pick a player first.", "error"); return; }
     editingId = null;
@@ -1398,7 +1408,7 @@
     els.date.value = new Date().toISOString().slice(0, 10);
     els.location.value = "";
     els.visibility.value = "team";
-    els.language.value = "en";
+    els.language.value = lastAssessLang();
     els.heightPlayer.value = ""; els.heightFather.value = ""; els.heightMother.value = "";
     els.positivePoints.value = ""; els.negativePoints.value = ""; els.toImprove.value = "";
     document.getElementById("ai-response-input").value = "";
@@ -1650,6 +1660,7 @@
       negative_points: els.negativePoints.value.trim() || null,
       to_improve: els.toImprove.value.trim() || null,
     };
+    rememberAssessLang();
     // Dani, 2026-12-02: si ya hay una evaluación de este jugador en esa fecha, lo normal es modificarla, no crear otra.
     if (!editingId && historyRows.some((r) => r.date === payload.date)
         && !confirm(_t("This player already has an assessment on {date}. Save this one as an additional assessment anyway? (Cancel = go back; you can open the existing one from Past assessments to edit it.)", { date: payload.date }))) return;
