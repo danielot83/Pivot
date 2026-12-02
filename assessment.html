@@ -263,6 +263,13 @@
   .tracking-table tr:last-child td { border-bottom: none; }
   .tracking-del-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 2px 4px; border-radius: 4px; }
   .tracking-del-btn:hover { background: rgba(0,0,0,0.06); color: #991b1b; }
+  /* Rellenar Suivi desde una tabla pegada (2026-11-30) */
+  .bulk-wrap { overflow-x: auto; margin: 6px 0 12px; }
+  .bulk-table input[type="text"], .bulk-table select { width: 100%; min-width: 90px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px; font-family: inherit; background: #fff; }
+  .bulk-table td.bulk-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bulk-bad { color: #991b1b; font-weight: 700; }
+  .bulk-skip { color: var(--muted); }
+  .bulk-summary { font-size: 13px; margin: 8px 0 12px; line-height: 1.6; }
 </style>
 <!-- Matomo -->
 <script>
@@ -452,6 +459,7 @@
       </div>
       <div class="spacer"></div>
       <button class="btn btn-secondary" id="new-tracking-shortcut-btn">+ New tracking measurement</button>
+      <button class="btn btn-secondary" id="new-bulk-shortcut-btn">Fill tracking from a table</button>
       <button class="btn btn-primary" id="new-btn">+ New assessment</button>
     </div>
   </div>
@@ -554,6 +562,34 @@
        assessment" arriba, en la tarjeta de elegir jugador -- antes esta
        tarjeta era el único punto de entrada y quedaba escondida debajo de
        Past assessments. -->
+    <!-- Rellenar el Tracking de TODO el equipo de una vez pegando una tabla
+         de Excel/Sheets (Dani, 2026-11-30: "que se pueda auto rellenar con una
+         tabla ... al menos cuando se añaden los suivi"). Primera fila = nombres
+         de columna (unidad entre paréntesis o tipo "/15"), primera columna =
+         jugador. Vista previa editable antes de guardar; nada se guarda hasta
+         pulsar el botón. Escribe en player_tracking_entries (step74), sin SQL nuevo. -->
+    <div class="team-bar-card" id="bulk-card" style="margin-top:20px; display:none;">
+      <h2 style="margin:0 0 4px;">Fill tracking from a table</h2>
+      <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
+        Copy a table from Excel or Google Sheets and paste it here. The first row holds the column names, the first column the player. Put the unit in the column name — "Sprint (s)" or "Free throws /15" — and you can review everything before saving. Empty cells and "—" are skipped; decimal commas are fine.
+      </p>
+      <textarea id="bulk-paste" spellcheck="false" placeholder="Paste the table here (Ctrl+V)" style="width:100%; min-height:110px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12.5px; font-family:ui-monospace,Menlo,Consolas,monospace; white-space:pre;"></textarea>
+      <div class="toolbar" style="margin:10px 0 0;">
+        <div class="field">
+          <label for="bulk-date">Date</label>
+          <input id="bulk-date" type="date" />
+        </div>
+        <div class="field" style="flex:1; min-width:200px;">
+          <label for="bulk-note">Note for every measurement (optional)</label>
+          <input id="bulk-note" type="text" maxlength="300" placeholder="e.g. U10 test day" />
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-secondary" id="bulk-read-btn">Read the table</button>
+        <button class="btn btn-secondary" id="bulk-cancel-btn">Close</button>
+      </div>
+      <div id="bulk-preview"></div>
+    </div>
+
     <div class="team-bar-card" id="tracking-card" style="margin-top:20px;">
       <h2 style="margin:0 0 4px;">Tracking</h2>
       <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 14px;">
@@ -562,6 +598,7 @@
       <div id="tracking-empty" class="empty-state">Pick a player above to see or add their tracking.</div>
       <div id="tracking-groups"></div>
       <button class="btn btn-secondary" id="add-tracking-btn" style="display:none;">+ Add measurement</button>
+      <button class="btn btn-secondary" id="open-bulk-btn" style="margin-left:6px;">Fill from a table</button>
 
       <div id="tracking-form" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--line);">
         <div class="toolbar">
@@ -1006,6 +1043,7 @@
 
   async function loadPlayersIntoSelect() {
     els.playerSelect.innerHTML = "";
+    bulkClose();
     if (!currentSeason || !currentTeam) {
       els.playerSelect.innerHTML = '<option value="">Pick a season/team first</option>';
       teamPlayers = [];
@@ -1757,6 +1795,335 @@
   }
 
   // -----------------------------------------------------------------------
+  // Rellenar el Tracking de todo el equipo pegando una tabla (Dani,
+  // 2026-11-30: "que en el módulo de evaluación se pudiera auto rellenar con
+  // una tabla ... al menos cuando se añaden los suivi"). Se pega desde
+  // Excel/Sheets (texto con tabuladores): primera fila = nombres de columna,
+  // primera columna = jugador. De cada cabecera se saca criterio + unidad
+  // ("Sin balón (s)" -> «Sin balón» / «s»; "Tiros /15" -> «Tiros» / «/15»).
+  // Se muestra una vista previa editable (criterio, unidad, jugador asignado)
+  // y SOLO al pulsar Guardar se inserta, todo de una vez, en
+  // player_tracking_entries (la misma tabla del botón "+ Add measurement").
+  // Reglas: celda vacía o "—" = sin medida (no es un 0); texto que no es un
+  // número = se avisa y se salta, nunca se inventa; una medida que ya existe
+  // (mismo jugador + criterio + unidad + fecha) se salta, no se duplica.
+  // -----------------------------------------------------------------------
+  const BULK_MAX_ROWS = 300, BULK_MAX_COLS = 40, BULK_MAX_ENTRIES = 1000;
+  const BULK_NOTE_HEADERS = new Set(["note", "notes", "nota", "notas", "remarque", "remarques", "commentaire", "commentaires", "comentario", "comentarios", "comment", "comments", "observaciones"]);
+  const BULK_PARTICLES = new Set(["de", "da", "di", "du", "del", "van", "von", "le", "la", "el", "dos", "das"]);
+  let bulk = null;            // { cols:[{label,criterion,unit,include}], rows:[{name,playerId,cells:[{value}],note}], emptyRows }
+  let bulkExisting = [];      // medidas ya guardadas en la fecha elegida (para no duplicar)
+  let bulkExistingOk = false; // true si la consulta de esas medidas funcionó
+  let bulkExistingToken = 0;
+
+  function bulkNorm(s) { return String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+
+  // Texto delimitado (tabuladores o ;) con comillas, como lo copian Excel y Sheets.
+  function bulkParseDelimited(text, delim) {
+    const rows = []; let row = [], cell = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQuotes) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inQuotes = false; }
+        else cell += c;
+      } else if (c === '"' && cell === "") inQuotes = true;
+      else if (c === delim) { row.push(cell); cell = ""; }
+      else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (c !== "\r") cell += c;
+    }
+    row.push(cell); rows.push(row);
+    return rows.map((r) => r.map((c) => c.replace(/ /g, " ").trim()));
+  }
+
+  // "Sin balón (s)" / "Sprint [s]" -> unidad entre paréntesis; "Tiros /15" -> unidad «/15».
+  function bulkParseHeader(label) {
+    const l = String(label || "").trim();
+    let m = l.match(/^(.*?)\s*[(\[]\s*([^)\]]{1,20}?)\s*[)\]]\s*$/);
+    let criterion = l, unit = "";
+    if (m && m[1].trim()) { criterion = m[1].trim(); unit = m[2].trim(); }
+    else {
+      m = l.match(/^(.*?)\s*(\/\s*\d+(?:[.,]\d+)?)\s*$/);
+      if (m && m[1].trim()) { criterion = m[1].trim(); unit = m[2].replace(/\s+/g, ""); }
+    }
+    return { criterion: criterion.slice(0, 80), unit: unit.slice(0, 20) };
+  }
+
+  // null = sin dato (vacío, "—", "-", "n/a"); número; o "bad" = hay algo escrito que no es un número.
+  function bulkParseNumber(raw) {
+    const t = String(raw ?? "").replace(/[\s ]/g, "");
+    if (t === "" || /^[-–—−.]+$/.test(t) || /^(n\/?a|nd|n\.d\.)$/i.test(t)) return null;
+    if (/^[-+]?\d+(?:[.,]\d+)?$/.test(t)) {
+      const v = parseFloat(t.replace(",", "."));
+      return Number.isFinite(v) && Math.abs(v) < 1e9 ? v : "bad";
+    }
+    return "bad";
+  }
+
+  // ---- emparejar el nombre de la tabla con un jugador del equipo -------
+  function bulkTokens(n) { return bulkNorm(n).split(" ").filter((t) => t.length >= 2 && !BULK_PARTICLES.has(t)); }
+  function bulkEdit1(a, b) {
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, diff = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+    }
+    return diff + (a.length - i) + (b.length - j) <= 1;
+  }
+  function bulkTokSim(a, b) {
+    if (a === b) return true;
+    if (a.length >= 4 && b.length >= 4 && bulkEdit1(a, b)) return true;
+    const [sh, lg] = a.length <= b.length ? [a, b] : [b, a];
+    return sh.length >= 3 && lg.startsWith(sh);
+  }
+  function bulkScore(name, p) {
+    const f = bulkTokens(name), r = bulkTokens(`${p.first_name} ${p.last_name}`), used = new Set();
+    let score = 0;
+    f.forEach((ft) => { const k = r.findIndex((rt, i) => !used.has(i) && bulkTokSim(ft, rt)); if (k >= 0) { used.add(k); score++; } });
+    return score;
+  }
+  // 1) nombre completo igual (en cualquier orden, sin tildes ni espacios); 2) nombre parecido
+  // solo si hay UN jugador claramente mejor ("Arthur" -> Arthur Amândio) y ninguna otra
+  // fila lo reclama igual de bien. Si hay duda (dos Lucas) NO adivina: se elige a mano.
+  function bulkMatchPlayers(rows) {
+    const compact = (s) => bulkNorm(s).replace(/ /g, "");
+    const taken = new Set();
+    rows.forEach((row) => {
+      const n = compact(row.name);
+      const hit = teamPlayers.filter((p) => !taken.has(p.id) && (compact(`${p.first_name} ${p.last_name}`) === n || compact(`${p.last_name} ${p.first_name}`) === n));
+      if (hit.length === 1) { row.playerId = hit[0].id; taken.add(hit[0].id); }
+    });
+    const pending = rows.filter((r) => !r.playerId);
+    const free = teamPlayers.filter((p) => !taken.has(p.id));
+    const info = pending.map((row) => {
+      const scored = free.map((p) => ({ p, sc: bulkScore(row.name, p) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
+      return { row, top: scored.filter((x) => x.sc === (scored[0] || {}).sc) };
+    });
+    const claims = {};
+    info.forEach((x) => { if (x.top.length === 1) (claims[x.top[0].p.id] = claims[x.top[0].p.id] || []).push(x); });
+    info.forEach((x) => {
+      if (x.top.length !== 1) return;
+      const pid = x.top[0].p.id, best = Math.max(...claims[pid].map((c) => c.top[0].sc));
+      if (x.top[0].sc === best && claims[pid].filter((c) => c.top[0].sc === best).length === 1) x.row.playerId = pid;
+    });
+  }
+
+  function bulkReset() {
+    bulk = null; bulkExisting = []; bulkExistingOk = false; bulkExistingToken++;
+    const pv = document.getElementById("bulk-preview"); if (pv) pv.innerHTML = "";
+  }
+  function bulkClose() { bulkReset(); const c = document.getElementById("bulk-card"); if (c) c.style.display = "none"; }
+  function bulkOpen() {
+    if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
+    if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
+    bulkReset();
+    document.getElementById("bulk-paste").value = "";
+    document.getElementById("bulk-note").value = "";
+    document.getElementById("bulk-date").value = new Date().toISOString().slice(0, 10);
+    const card = document.getElementById("bulk-card");
+    card.style.display = "block";
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("bulk-paste").focus();
+  }
+
+  function bulkReadTable() {
+    clearMessage();
+    const text = document.getElementById("bulk-paste").value.replace(/^﻿/, "");
+    if (!text.trim()) { showMessage("Paste the table first.", "error"); return; }
+    if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
+    const delim = text.includes("\t") ? "\t" : (text.includes(";") ? ";" : null);
+    if (!delim) { showMessage("I couldn't tell the columns apart — copy the table straight from Excel or Google Sheets and paste it here.", "error"); return; }
+    const grid = bulkParseDelimited(text, delim).filter((r) => r.some((c) => c !== ""));
+    // cabecera = primera fila con al menos 2 celdas con texto (salta un título suelto encima)
+    const hi = grid.findIndex((r) => r.filter((c) => c !== "").length >= 2);
+    if (hi < 0) { showMessage("I couldn't find the column names — the first row must have them.", "error"); return; }
+    const head = grid[hi];
+    const cols = []; let noteCol = -1;
+    for (let j = 1; j < head.length; j++) {
+      if (!head[j]) continue;
+      if (BULK_NOTE_HEADERS.has(bulkNorm(head[j]))) { if (noteCol < 0) noteCol = j; continue; }
+      cols.push({ j, label: head[j], ...bulkParseHeader(head[j]), include: true });
+    }
+    if (!cols.length || cols.every((c) => typeof bulkParseNumber(c.label) === "number")) { showMessage("I couldn't find the column names — the first row must have them.", "error"); return; }
+    if (cols.length > BULK_MAX_COLS) { showMessage(_t("Too many columns (max {n}).", { n: BULK_MAX_COLS }), "error"); return; }
+    const data = grid.slice(hi + 1);
+    if (data.length > BULK_MAX_ROWS) { showMessage(_t("Too many rows (max {n}).", { n: BULK_MAX_ROWS }), "error"); return; }
+    const rows = []; let emptyRows = 0;
+    data.forEach((r) => {
+      const name = (r[0] || "").trim();
+      if (!name) return;
+      const cells = cols.map((c) => ({ value: bulkParseNumber(r[c.j]) }));
+      if (cells.every((c) => c.value === null)) { emptyRows++; return; }
+      rows.push({ name: name.slice(0, 120), playerId: "", cells, note: noteCol >= 0 ? String(r[noteCol] || "").slice(0, 300) : "" });
+    });
+    if (!rows.length) { showMessage("There are no values to save in that table.", "error"); return; }
+    bulkMatchPlayers(rows);
+    bulk = { cols, rows, emptyRows };
+    bulkRender();
+    bulkRefreshExisting();
+  }
+
+  function bulkEl(tag, props, ...kids) {
+    const e = document.createElement(tag);
+    Object.entries(props || {}).forEach(([k, v]) => { if (k === "text") e.textContent = v; else if (k === "class") e.className = v; else e.setAttribute(k, v); });
+    kids.forEach((k) => { if (k) e.appendChild(typeof k === "string" ? document.createTextNode(k) : k); });
+    return e;
+  }
+
+  function bulkRender() {
+    const box = document.getElementById("bulk-preview");
+    box.innerHTML = "";
+    if (!bulk) return;
+    // 1) columnas -> criterio + unidad editables
+    box.appendChild(bulkEl("p", { class: "hint", style: "margin:14px 0 4px; font-size:13px;" }, bulkEl("strong", { text: _t("Columns to save") })));
+    const colsTable = bulkEl("table", { class: "tracking-table bulk-table" });
+    colsTable.appendChild(bulkEl("thead", {}, bulkEl("tr", {}, bulkEl("th", { text: "" }), bulkEl("th", { text: _t("Criterion") }), bulkEl("th", { text: _t("Unit") }), bulkEl("th", { text: _t("Values") }))));
+    const cb = bulkEl("tbody");
+    bulk.cols.forEach((col, ci) => {
+      const inc = bulkEl("input", { type: "checkbox", "aria-label": _t("Save this column") }); inc.checked = col.include;
+      inc.addEventListener("change", () => { col.include = inc.checked; bulkUpdateSummary(); });
+      const crit = bulkEl("input", { type: "text", maxlength: "80", "aria-label": _t("Criterion") }); crit.value = col.criterion;
+      crit.addEventListener("input", () => { col.criterion = crit.value; bulkUpdateSummary(); });
+      const unit = bulkEl("input", { type: "text", maxlength: "20", "aria-label": _t("Unit") }); unit.value = col.unit;
+      unit.addEventListener("input", () => { col.unit = unit.value; bulkUpdateSummary(); });
+      const n = bulk.rows.filter((r) => typeof r.cells[ci].value === "number").length;
+      cb.appendChild(bulkEl("tr", {}, bulkEl("td", {}, inc), bulkEl("td", {}, crit), bulkEl("td", { style: "width:120px;" }, unit), bulkEl("td", { class: "bulk-num", text: String(n) })));
+    });
+    colsTable.appendChild(cb);
+    box.appendChild(bulkEl("div", { class: "bulk-wrap" }, colsTable));
+    // 2) jugadores -> a quién corresponde cada fila + sus valores
+    box.appendChild(bulkEl("p", { class: "hint", style: "margin:6px 0 4px; font-size:13px;" }, bulkEl("strong", { text: _t("Players") })));
+    const pt = bulkEl("table", { class: "tracking-table bulk-table" });
+    const hr = bulkEl("tr", {}, bulkEl("th", { text: _t("In your table") }), bulkEl("th", { text: _t("Player") }));
+    bulk.cols.forEach((c) => hr.appendChild(bulkEl("th", { text: c.label })));
+    pt.appendChild(bulkEl("thead", {}, hr));
+    const pb = bulkEl("tbody");
+    const active = teamPlayers.filter((p) => p.active), inactive = teamPlayers.filter((p) => !p.active);
+    bulk.rows.forEach((row) => {
+      const sel = bulkEl("select", { "aria-label": _t("Player") });
+      sel.appendChild(bulkEl("option", { value: "", text: _t("— skip this row —") }));
+      [...active, ...inactive].forEach((p) => sel.appendChild(bulkEl("option", { value: p.id, text: `${p.first_name} ${p.last_name}${p.active ? "" : " " + _t("(inactive)")}` })));
+      sel.value = row.playerId || "";
+      sel.addEventListener("change", () => { row.playerId = sel.value; bulkUpdateSummary(); });
+      const tr = bulkEl("tr", {}, bulkEl("td", { text: row.name }), bulkEl("td", {}, sel));
+      row.cells.forEach((c) => {
+        tr.appendChild(c.value === "bad" ? bulkEl("td", { class: "bulk-num bulk-bad", title: _t("Not a number — skipped"), text: "?" })
+          : c.value === null ? bulkEl("td", { class: "bulk-num bulk-skip", text: "—" })
+          : bulkEl("td", { class: "bulk-num", text: String(c.value) }));
+      });
+      pb.appendChild(tr);
+    });
+    pt.appendChild(pb);
+    box.appendChild(bulkEl("div", { class: "bulk-wrap" }, pt));
+    box.appendChild(bulkEl("div", { id: "bulk-summary", class: "bulk-summary" }));
+    const bar = bulkEl("div", { class: "toolbar", style: "margin-bottom:0;" },
+      bulkEl("button", { class: "btn btn-primary", id: "bulk-save-btn", type: "button", text: _t("Save measurements") }));
+    box.appendChild(bar);
+    document.getElementById("bulk-save-btn").addEventListener("click", bulkSave);
+    bulkUpdateSummary();
+  }
+
+  function bulkPlan() {
+    const date = document.getElementById("bulk-date").value;
+    const commonNote = document.getElementById("bulk-note").value.trim();
+    const entries = [], st = { already: 0, repeated: 0, bad: 0, noPlayer: 0, noName: 0, players: new Set() };
+    const existing = new Set(bulkExisting.map((e) => `${e.player_id}|${bulkNorm(e.criterion)}|${bulkNorm(e.unit)}`));
+    const seen = new Set();
+    bulk.rows.forEach((row) => {
+      if (!row.playerId) { if (row.cells.some((c) => typeof c.value === "number")) st.noPlayer++; return; }
+      bulk.cols.forEach((col, ci) => {
+        if (!col.include) return;
+        const v = row.cells[ci].value;
+        if (v === null) return;
+        if (v === "bad") { st.bad++; return; }
+        const criterion = col.criterion.trim();
+        if (!criterion) { st.noName++; return; }
+        const unit = col.unit.trim();
+        const key = `${row.playerId}|${bulkNorm(criterion)}|${bulkNorm(unit)}`;
+        if (existing.has(key)) { st.already++; return; }
+        if (seen.has(key)) { st.repeated++; return; }
+        seen.add(key);
+        st.players.add(row.playerId);
+        const note = [row.note, commonNote].filter(Boolean).join(" · ").slice(0, 300);
+        entries.push({ organization_id: currentOrgId, player_id: row.playerId, criterion, unit: unit || null, date, result: v, evaluation: note || null });
+      });
+    });
+    return { entries, st, date };
+  }
+
+  function bulkUpdateSummary() {
+    const el = document.getElementById("bulk-summary"), btn = document.getElementById("bulk-save-btn");
+    if (!bulk || !el) return;
+    const { entries, st } = bulkPlan();
+    const parts = [];
+    parts.push(`<strong>${escapeHtml(_t("Measurements to save: {n} · Players: {p}", { n: entries.length, p: st.players.size }))}</strong>`);
+    if (st.already) parts.push(escapeHtml(_t("Already recorded on that date (skipped): {n}", { n: st.already })));
+    if (st.repeated) parts.push(escapeHtml(_t("Repeated in the table (skipped): {n}", { n: st.repeated })));
+    if (st.noPlayer) parts.push(escapeHtml(_t("Rows without a player (skipped): {n} — pick one above.", { n: st.noPlayer })));
+    if (st.bad) parts.push(`<span class="bulk-bad">${escapeHtml(_t("Cells that are not numbers (skipped): {n}", { n: st.bad }))}</span>`);
+    if (bulk.emptyRows) parts.push(escapeHtml(_t("Rows without any value (skipped): {n}", { n: bulk.emptyRows })));
+    if (st.noName) parts.push(`<span class="bulk-bad">${escapeHtml(_t("Every column to save needs a criterion name."))}</span>`);
+    if (!bulkExistingOk) parts.push(escapeHtml(_t("Couldn't check for measurements already recorded on that date.")));
+    el.innerHTML = parts.join("<br>");
+    if (btn) btn.disabled = entries.length === 0 || st.noName > 0 || entries.length > BULK_MAX_ENTRIES;
+  }
+
+  async function bulkRefreshExisting() {
+    if (!bulk) return;
+    const date = document.getElementById("bulk-date").value;
+    const token = ++bulkExistingToken;
+    bulkExisting = []; bulkExistingOk = false;
+    if (date) {
+      try {
+        const { data, error } = await supabaseClient.from("player_tracking_entries")
+          .select("player_id, criterion, unit, date").in("player_id", teamPlayers.map((p) => p.id)).eq("date", date);
+        if (token !== bulkExistingToken) return;
+        if (!error) { bulkExisting = data || []; bulkExistingOk = true; }
+      } catch (e) { /* se avisa en el resumen */ }
+    }
+    if (token === bulkExistingToken) bulkUpdateSummary();
+  }
+
+  async function bulkSave() {
+    if (!bulk) return;
+    const date = document.getElementById("bulk-date").value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) { showMessage("Pick a date.", "error"); return; }
+    const btn = document.getElementById("bulk-save-btn");
+    if (btn) btn.disabled = true;
+    try {
+      await bulkRefreshExisting();   // comprobación fresca justo antes de guardar
+      if (!bulk) return;
+      if (!bulkExistingOk) { showMessage("Couldn't check for measurements already recorded on that date — nothing was saved. Try again.", "error"); return; }
+      const { entries, st } = bulkPlan();
+      if (st.noName) { showMessage("Every column to save needs a criterion name.", "error"); return; }
+      if (!entries.length) { showMessage("Nothing to save.", "error"); return; }
+      if (entries.length > BULK_MAX_ENTRIES) { showMessage(_t("Too many measurements at once (max {n}).", { n: BULK_MAX_ENTRIES }), "error"); return; }
+      const { error } = await supabaseClient.from("player_tracking_entries").insert(entries);
+      if (error) throw error;
+      const skipped = st.already + st.repeated;
+      let msg = _t("Measurements saved: {n} (players: {p}).", { n: entries.length, p: st.players.size });
+      if (skipped) msg += " " + _t("Skipped because they were already recorded: {n}.", { n: skipped });
+      bulkClose();
+      await loadTracking();
+      showMessage(msg, "success");
+    } catch (err) {
+      showMessage(err.message || "Couldn't save those measurements.", "error");
+    } finally {
+      const b = document.getElementById("bulk-save-btn"); if (b) b.disabled = false;
+      if (bulk) bulkUpdateSummary();
+    }
+  }
+
+  document.getElementById("open-bulk-btn").addEventListener("click", bulkOpen);
+  document.getElementById("new-bulk-shortcut-btn").addEventListener("click", bulkOpen);
+  document.getElementById("bulk-read-btn").addEventListener("click", bulkReadTable);
+  document.getElementById("bulk-cancel-btn").addEventListener("click", bulkClose);
+  document.getElementById("bulk-date").addEventListener("change", () => { bulkRefreshExisting(); });
+  document.getElementById("bulk-note").addEventListener("input", () => { bulkUpdateSummary(); });
+
+  // -----------------------------------------------------------------------
   // Aide IA : on ne peut pas appeler une IA directement depuis cette page,
   // donc le principe est copier/coller -- même logique que le bloc IA de
   // suivi.py côté application de bureau (prompt prêt, puis un bloc de
@@ -1864,6 +2231,7 @@
         <li>Sector averages update live as you fill each one in, both on screen and in the exported PDF.</li>
         <li><strong>Past assessments</strong> below are clickable — opens that one back up to review or edit.</li>
         <li><strong>Tracking</strong>, below Past assessments (or jump straight there with <strong>+ New tracking measurement</strong>, next to New assessment above) — a different kind of tracking: define your own criterion with its unit (e.g. "Sprint 20m" in seconds, "Free throws in a row" in made shots, "Weight" in kg) and add dated measurements over time — the result itself is always a number. Each criterion gets its own mini chart and table — this is for things that don't fit the 1-5 scoring above.</li>
+        <li><strong>Fill from a table</strong> — in Tracking, copy a table from Excel or Google Sheets (first row = column names, first column = player, unit in the column name like "Sprint (s)") and paste it: you review the columns and players, then save one dated measurement per player and column in a single go. Already recorded measurements are not duplicated.</li>
         <li><strong>Who can see it</strong> — 🔒 only you, 👥 your whole club, 🤝 your club association (needs approval), or 🌐 every club on PlayPivot (view only for them). An assessment is a real player's evaluation, so think before sharing beyond your club.</li>
         <li>A <strong>player account</strong> never sees "Whole club" assessments in bulk, even from their own club — that would mean seeing every other player's evaluation.</li>
       </ul>`;

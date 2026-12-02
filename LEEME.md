@@ -1,19 +1,29 @@
-# Paquete 93 — Estadísticas: las medias por jugador dividían mal
+# Paquete 92 — Evaluación de jugadores: rellenar el Seguimiento (Suivi) pegando una tabla
 
-Sube los 3 archivos a la raíz. **Sin SQL.** `i18n-fr.js` / `i18n-es.js` incluyen también los textos del paquete 92 (no pasa nada si ya los tenías).
+Sube los 3 archivos a la raíz. **Sin SQL** (usa la tabla `player_tracking_entries` del step74, la misma del botón «+ Añadir medida»).
 
-## Qué pasaba (el caso de Leti)
-La media de puntos/rebotes/faltas/tiros de cada jugador solo contaba los partidos donde su fila tenía **algún dato distinto de 0**. Un partido en el que estuvo **Presente y marcó 0** (fila de ceros, o sin fila) no entraba en el divisor, aunque sí contaba en MJ. Leti: MJ 3, total 2 puntos → salía 2 / 1 = **2,0** en vez de 2 / 3 = **0,7**. Afectaba a todos los jugadores con partidos de «0» (Peter Mattai, Patrick Rossier, Daniel Ortiz, Yann Antonetti… también salían inflados); los que anotaron en todos sus partidos (Fabien, Amadou, Alberto…) salían bien.
+## Cómo se usa
+1. En *Evaluación de jugadores*, botón **«Rellenar el seguimiento desde una tabla»** (arriba, junto a «+ Nueva medida de seguimiento») o **«Rellenar desde una tabla»** dentro de la tarjeta Seguimiento.
+2. Copia la tabla de Excel/Google Sheets y pégala. **Primera fila = nombres de columna; primera columna = jugador.** La unidad va en el nombre de la columna: «Sin balón (s)» → criterio *Sin balón*, unidad *s*; «Tiros /15» → criterio *Tiros*, unidad */15*. Una columna llamada «Notas» (o Note/Remarque…) se guarda como nota de cada medida de esa fila. Un título suelto encima de la tabla se salta.
+3. Elige la **fecha** (hoy por defecto) y, si quieres, una **nota común** para todas las medidas. Pulsa **«Leer la tabla»**.
+4. **Vista previa** antes de guardar: puedes corregir criterio y unidad de cada columna, desmarcar columnas, y cambiar el jugador asignado a cada fila. Un resumen te dice cuántas medidas se guardan y qué se salta.
+5. **«Guardar las medidas»**: una medida fechada por jugador y columna, todas de una vez (todo o nada).
 
-## Cómo queda
-Para cada estadística, el divisor son los partidos que el jugador **jugó** (MJ: stats o Presente/Tarde) **en los que esa estadística se anotó para alguien**. Presente y 0 = 0 real, cuenta. Un partido donde **nadie** anotó esa estadística sigue sin contar (como antes). Minutos y periodos no cambian (sin dato = sin dato). Los **totales** no cambian. Texto de ayuda de la tabla actualizado (EN/FR/ES).
+## Reglas
+- Celda vacía, «—» o «-» = **sin medida** (no se guarda como 0). Un **0 real sí se guarda**.
+- Lo que no es un número (p. ej. «3*») se **salta y se avisa**; nunca se inventa.
+- Comas decimales válidas («8,3», «12,08»).
+- Jugadores: nombre completo igual (sin tildes, en cualquier orden) o nombre parecido si hay **un único** candidato («Ezio» → Ezio Alba). Si hay duda (dos «Lucas») **no adivina**: la fila queda sin jugador y la eliges tú en el desplegable. Filas sin ningún valor (Lucas Riva, Marco Varini en tu tabla) se descartan.
+- **No duplica**: si ya existe esa medida (mismo jugador + criterio + unidad + fecha) se salta y se cuenta en el resumen. Si no puede comprobarlo, no guarda.
+- Límites por pegado: 300 filas, 40 columnas, 1000 medidas.
+- Cambiar de equipo cierra la tarjeta.
 
 ## Probado
-`t_stats_avg_zero.js` (EN/FR/ES): Leti (1 canasta de 2 en un partido, fila de ceros en otro, sin fila en otro, y un 4.º partido sin estadísticas de nadie) → media 0,7, total 2, rebotes/faltas 0; Ana (anota siempre) sin cambios; un jugador solo convocado (ausente) no aparece; presente sin fila = 0. Comprobación estática y recorrido de todas las páginas, limpios. La tabla de `t_stats` en inglés sale idéntica a la anterior.
+Con tu tabla de «Evaluación U10 — Resumen general» (con título, comas, guiones y nombres sueltos): 76 medidas para 16 jugadores, y casos de error (vacío, sin separadores, sin cabecera), dos Lucas, nombre desconocido, celda no numérica, nombre repetido, columna Notas, duplicado ya guardado, unidad editada, columna desmarcada, HTML en nombres/cabeceras (no se ejecuta), fallo de la base de datos. EN/FR/ES sin textos sin traducir. Regresión de Evaluación, comprobación estática y recorrido de todas las páginas, limpios.
 
-## Ojo: un dato raro de Leti (no es de código)
-En tus capturas Leti tiene 2 PTS (canastas de 2) = 1 y 3 PTS = 1, o sea 5 puntos, pero «PTS» total = 2. Es una incoherencia en lo guardado: en algún partido hay un triple apuntado que no está en los puntos (o puntos mal puestos). Revisa sus partidos en Día de partido. (Nico Martin y Daniel Ortiz también tienen 2 y 1 puntos más que su desglose, lo cual es normal si en algún partido no se apuntó el desglose; el de Leti es al revés y no cuadra.)
-
-## No hecho
-- La **ficha del jugador (Plantilla)** y **Comparar** siguen con el criterio antiguo (solo filas con algún dato), así que ahí la media de Leti seguiría inflada. No los toqué porque no usan la asistencia; si quieres los alineo con esta lógica.
-- Las medias pueden bajar respecto a lo que veías: es lo correcto, pero conviene saberlo.
+## No hecho / a tener en cuenta
+- **Tu segunda tabla (notas 1–5: Tiro, Lay-up, PD, At. 1c1…) no se mete aún** en las evaluaciones: elegiste solo Seguimiento. Se puede añadir con el mismo cuadro de pegado.
+- Probado con una base **simulada**, no con tu Supabase real: conviene hacer una primera prueba con 2–3 jugadores.
+- Un mismo jugador en dos filas: la segunda queda sin jugador (la ves en el resumen).
+- Los criterios se agrupan por nombre **y unidad**: «Tiros» con «/15» no se junta con un «Tiros» antiguo con otra unidad.
+- La comprobación de XSS con mi arnés contaminado no he podido repetirla en esta sesión (se perdió el material); sí hay una prueba de HTML en nombres y cabeceras.
