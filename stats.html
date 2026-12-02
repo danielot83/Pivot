@@ -492,7 +492,7 @@
           </div>
         </div>
       </div>
-      <p class="hint" style="margin:0 0 14px;">Click a column header to sort. GP counts matches the player actually played: either they have stats saved for it, or they're marked Present/Late in the attendance for that match (called up alone doesn't count). Averages only use the matches that have stats saved. "Average" shows per-game numbers, "Totals" the season sum.</p>
+      <p class="hint" style="margin:0 0 14px;">Click a column header to sort. GP counts matches the player actually played: either they have stats saved for it, or they're marked Present/Late in the attendance for that match (called up alone doesn't count). Averages divide by the matches the player played in which that stat was recorded for anyone: a match where the player was present and scored 0 counts as 0, a match where nobody recorded that stat doesn't count. "Average" shows per-game numbers, "Totals" the season sum.</p>
       <div class="table-scroll">
         <table id="player-table">
           <thead><tr id="player-table-head"></tr></thead>
@@ -1354,12 +1354,20 @@
     const measured = PPMeasured.measuredByMatch(playerStats);
     const byPlayer = {};
     const newBucket = () => ({ gp: 0, sg: 0, played: new Set(), gs: 0, sums: {}, counts: {}, custom: {}, customCounts: {} });
-    // gp (PJ) = partidos con stats reales O con asistencia Presente/Tarde; sg = solo los que tienen stats
-    // (las medias de puntos/rebotes/... se dividen por sg, para no diluirlas con partidos sin stats).
+    // gp (PJ) = partidos con stats reales O con asistencia Presente/Tarde; sg = solo los que tienen stats.
+    // MEDIAS (Dani, 2026-12-02: «Leti ha jugado 3 partidos y solo ha metido una canasta (2 puntos): debería
+    // salir 2/3, y sale 2,0»): el divisor de cada estadística son los partidos que el jugador JUGÓ (PJ) en
+    // los que esa estadística se midió (algún jugador del partido tiene valor, ver stat-measured.js). Un
+    // partido en que estuvo Presente y marcó 0 (fila de ceros o sin fila) es un 0 REAL y cuenta; antes solo
+    // contaban las filas con algún dato distinto de 0, así que los partidos de «0 puntos» desaparecían de la
+    // media y la inflaban (2/1 en vez de 2/3). Los partidos donde NADIE anotó esa estadística siguen sin
+    // contar. Minutos y periodos no se tocan: sin dato = sin dato.
     (attendedRows || []).forEach((a) => {
       byPlayer[a.player_id] = byPlayer[a.player_id] || newBucket();
       byPlayer[a.player_id].played.add(a.match_id);
     });
+    const rowOf = {};
+    playerStats.forEach((r) => { rowOf[r.match_id + "|" + r.player_id] = r; });
     realRows.forEach((r) => {
       byPlayer[r.player_id] = byPlayer[r.player_id] || newBucket();
       const b = byPlayer[r.player_id];
@@ -1367,12 +1375,26 @@
       b.played.add(r.match_id);
       if (r.started) b.gs++;
       ALWAYS_ZERO_FIELDS.concat(OPTIONAL_FIELDS).forEach((f) => {
+        if (PPMeasured.MATCH_FIELDS.indexOf(f) >= 0) return; // las medidas por partido se suman abajo, sobre todos los partidos jugados
         const v = PPMeasured.value(measured, r, f);
         if (v !== null) { b.sums[f] = (b.sums[f] || 0) + v; b.counts[f] = (b.counts[f] || 0) + 1; }
       });
-      matchFields.forEach((f) => {
-        const v = PPMeasured.value(measured, r, "custom:" + f.key);
-        if (v !== null) { b.custom[f.key] = (b.custom[f.key] || 0) + v; b.customCounts[f.key] = (b.customCounts[f.key] || 0) + 1; }
+    });
+    Object.keys(byPlayer).forEach((playerId) => {
+      const b = byPlayer[playerId];
+      b.played.forEach((mid) => {
+        const r = rowOf[mid + "|" + playerId];
+        const m = measured[mid] || {};
+        ALWAYS_ZERO_FIELDS.concat(OPTIONAL_FIELDS).forEach((f) => {
+          if (PPMeasured.MATCH_FIELDS.indexOf(f) < 0 || !m[f]) return;
+          const v = r ? PPMeasured.value(measured, r, f) : null;
+          b.sums[f] = (b.sums[f] || 0) + (v === null ? 0 : v); b.counts[f] = (b.counts[f] || 0) + 1;
+        });
+        matchFields.forEach((f) => {
+          if (!m["custom:" + f.key]) return;
+          const v = r ? PPMeasured.value(measured, r, "custom:" + f.key) : null;
+          b.custom[f.key] = (b.custom[f.key] || 0) + (v === null ? 0 : v); b.customCounts[f.key] = (b.customCounts[f.key] || 0) + 1;
+        });
       });
     });
 

@@ -1,23 +1,19 @@
-# Paquete 91 — Prompt de partido: las preguntas sobre jugadores vienen con opciones
+# Paquete 93 — Estadísticas: las medias por jugador dividían mal
 
-Sube los 3 archivos a la raíz. **Sin SQL.** Incluye todo lo de los paquetes 83–90 en estos archivos.
+Sube los 3 archivos a la raíz. **Sin SQL.** `i18n-fr.js` / `i18n-es.js` incluyen también los textos del paquete 92 (no pasa nada si ya los tenías).
 
-## Qué cambia
-Cuando la IA dude de **qué jugador** (quién metió una canasta, de quién es una falta, qué dorsal lleva alguien, a qué jugador corresponde un nombre), ya no hace una pregunta abierta. Te da **los jugadores de ese equipo como opciones con letra**:
-- Primero los candidatos entre los que duda, marcados «most likely»; después **todos los demás jugadores del equipo** (los que ya validaste en la etapa 2), y al final «alguien que no está en la lista (dime quién)» y «no lo sé: el acta no lo dice».
-- Contestas con **una sola letra**. Si hay varias dudas en el mismo mensaje, cada una trae sus opciones y puedes responder **todas en una línea** (por ejemplo «Q1 A, Q2 C, Q3 B»).
-- Lo mismo con los dorsales (te ofrece los jugadores que aún no tienen número y los números leídos en el acta) y con los nombres (los de tu plantilla de PlayPivot si adjuntaste la plantilla Excel; si no, los leídos en la etapa 2).
-- Las preguntas que no son de jugadores (prórroga, técnicas, letra ilegible…) también salen como opciones («1 sí / 2 no / 3 no estoy seguro»). Solo te pide texto nuevo si ninguna opción sirve.
-- Una vez que confirmas la lista de jugadores (etapa 2), es la lista de opciones de todas las preguntas siguientes.
-- El texto de ayuda de «Rellenar con IA» (tarjeta y guía), en EN/FR/ES, lo explica.
+## Qué pasaba (el caso de Leti)
+La media de puntos/rebotes/faltas/tiros de cada jugador solo contaba los partidos donde su fila tenía **algún dato distinto de 0**. Un partido en el que estuvo **Presente y marcó 0** (fila de ceros, o sin fila) no entraba en el divisor, aunque sí contaba en MJ. Leti: MJ 3, total 2 puntos → salía 2 / 1 = **2,0** en vez de 2 / 3 = **0,7**. Afectaba a todos los jugadores con partidos de «0» (Peter Mattai, Patrick Rossier, Daniel Ortiz, Yann Antonetti… también salían inflados); los que anotaron en todos sus partidos (Fabien, Amadou, Alberto…) salían bien.
 
-## Corregido de paso
-Las «reglas de oro» del prompt salían con el 7 antes que el 6 (un arreglo anterior se había perdido). Ahora van en orden 1–7, y un test lo comprueba.
+## Cómo queda
+Para cada estadística, el divisor son los partidos que el jugador **jugó** (MJ: stats o Presente/Tarde) **en los que esa estadística se anotó para alguien**. Presente y 0 = 0 real, cuenta. Un partido donde **nadie** anotó esa estadística sigue sin contar (como antes). Minutos y periodos no cambian (sin dato = sin dato). Los **totales** no cambian. Texto de ayuda de la tabla actualizado (EN/FR/ES).
 
 ## Probado
-Prompt generado sin huecos en EN/FR/ES con la sección nueva y sus frases clave; regresión de partido e importación, todas las páginas, comprobación estática y XSS (`XSSHITS=[]`) limpios.
+`t_stats_avg_zero.js` (EN/FR/ES): Leti (1 canasta de 2 en un partido, fila de ceros en otro, sin fila en otro, y un 4.º partido sin estadísticas de nadie) → media 0,7, total 2, rebotes/faltas 0; Ana (anota siempre) sin cambios; un jugador solo convocado (ausente) no aparece; presente sin fila = 0. Comprobación estática y recorrido de todas las páginas, limpios. La tabla de `t_stats` en inglés sale idéntica a la anterior.
 
-## No hecho / a tener en cuenta
-- **No probado con una IA real**: es una instrucción; que la IA la cumpla depende del chat (si alguna vez pregunta en abierto, dime en qué etapa y lo aprieto).
-- La lista de jugadores sale de lo que la IA leyó del acta (y de tu plantilla si la adjuntas). PlayPivot no le envía tu plantilla por sí mismo.
-- Con equipos grandes la lista de opciones es larga; por eso los candidatos probables van arriba.
+## Ojo: un dato raro de Leti (no es de código)
+En tus capturas Leti tiene 2 PTS (canastas de 2) = 1 y 3 PTS = 1, o sea 5 puntos, pero «PTS» total = 2. Es una incoherencia en lo guardado: en algún partido hay un triple apuntado que no está en los puntos (o puntos mal puestos). Revisa sus partidos en Día de partido. (Nico Martin y Daniel Ortiz también tienen 2 y 1 puntos más que su desglose, lo cual es normal si en algún partido no se apuntó el desglose; el de Leti es al revés y no cuadra.)
+
+## No hecho
+- La **ficha del jugador (Plantilla)** y **Comparar** siguen con el criterio antiguo (solo filas con algún dato), así que ahí la media de Leti seguiría inflada. No los toqué porque no usan la asistencia; si quieres los alineo con esta lógica.
+- Las medias pueden bajar respecto a lo que veías: es lo correcto, pero conviene saberlo.
