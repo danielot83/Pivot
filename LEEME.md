@@ -1,19 +1,26 @@
-# Paquete 93 — Estadísticas: las medias por jugador dividían mal
+# Paquete 94 — Evaluación: modificar lo que ya existe y comparar jugadores
 
-Sube los 3 archivos a la raíz. **Sin SQL.** `i18n-fr.js` / `i18n-es.js` incluyen también los textos del paquete 92 (no pasa nada si ya los tenías).
+Sube los 3 archivos a la raíz (`assessment.html`, `i18n-fr.js`, `i18n-es.js`). **Sin SQL.** Los textos en francés/español incluyen también los del paquete 92.
 
-## Qué pasaba (el caso de Leti)
-La media de puntos/rebotes/faltas/tiros de cada jugador solo contaba los partidos donde su fila tenía **algún dato distinto de 0**. Un partido en el que estuvo **Presente y marcó 0** (fila de ceros, o sin fila) no entraba en el divisor, aunque sí contaba en MJ. Leti: MJ 3, total 2 puntos → salía 2 / 1 = **2,0** en vez de 2 / 3 = **0,7**. Afectaba a todos los jugadores con partidos de «0» (Peter Mattai, Patrick Rossier, Daniel Ortiz, Yann Antonetti… también salían inflados); los que anotaron en todos sus partidos (Fabien, Amadou, Alberto…) salían bien.
+## 1. Si ya hay una evaluación, se modifica (no se duplica)
+- Al crear una evaluación nueva en una **fecha en la que ese jugador ya tiene otra**, sale un aviso con el botón **«Abrirla para modificarla»**.
+- Si aun así guardas, te pregunta antes («¿guardar como adicional?»); Cancelar no guarda nada.
+- Arriba del formulario pone si estás en **«Nueva evaluación»** o **«Modificando la evaluación del [fecha]»**, y en la lista de evaluaciones pasadas cada fila muestra **✎ Editar**.
 
-## Cómo queda
-Para cada estadística, el divisor son los partidos que el jugador **jugó** (MJ: stats o Presente/Tarde) **en los que esa estadística se anotó para alguien**. Presente y 0 = 0 real, cuenta. Un partido donde **nadie** anotó esa estadística sigue sin contar (como antes). Minutos y periodos no cambian (sin dato = sin dato). Los **totales** no cambian. Texto de ayuda de la tabla actualizado (EN/FR/ES).
+## 2. Suivi (medidas): modificar
+- Cada medida tiene un botón **✎**: la fila pasa a campos (fecha, resultado, nota) con Guardar / Cancelar. Si mueves la medida a una fecha donde ese criterio ya tiene otra, lo rechaza.
+- Al **pegar una tabla**, las medidas que ya existen ese día (mismo jugador, criterio y unidad) se **actualizan** en vez de saltarse (casilla marcada por defecto; desmarcada = se saltan como antes). Si el valor es el mismo, no se toca. El resumen lo cuenta aparte.
+
+## 3. Comparar jugadores (botón «Comparar jugadores»)
+- **Medidas del seguimiento:** una fila por jugador, una columna por criterio, con la última medida de cada uno (o la de una fecha que elijas). Clic en una cabecera para ordenar (dos clics = al revés); los que no tienen dato quedan siempre al final con «—». Fondo de barra proporcional al máximo de la columna. Botón **Exportar a Excel**.
+- **Evaluaciones (radar):** hasta 3 jugadores superpuestos (cada uno con su fecha, por defecto la última), con la tabla de medias por sector y TOT.
 
 ## Probado
-`t_stats_avg_zero.js` (EN/FR/ES): Leti (1 canasta de 2 en un partido, fila de ceros en otro, sin fila en otro, y un 4.º partido sin estadísticas de nadie) → media 0,7, total 2, rebotes/faltas 0; Ana (anota siempre) sin cambios; un jugador solo convocado (ausente) no aparece; presente sin fila = 0. Comprobación estática y recorrido de todas las páginas, limpios. La tabla de `t_stats` en inglés sale idéntica a la anterior.
+`t_assessment_edit_compare.js` (EN/FR/ES, con Supabase simulado): aviso de fecha repetida, abrir, confirmar/cancelar, ✎ de medidas (guardar, cancelar, choque de fecha, resultado vacío), comparación (columnas, orden, fecha concreta, Excel, HTML en nombres sin ejecutarse), radar 2–3 jugadores, cierre al cambiar de equipo. `t_assessment_bulk.js` actualizado (actualizar / saltar / sin cambios), `t_assessment.js`, `check_static.py` y `t_allpages.js` sin fallos.
 
-## Ojo: un dato raro de Leti (no es de código)
-En tus capturas Leti tiene 2 PTS (canastas de 2) = 1 y 3 PTS = 1, o sea 5 puntos, pero «PTS» total = 2. Es una incoherencia en lo guardado: en algún partido hay un triple apuntado que no está en los puntos (o puntos mal puestos). Revisa sus partidos en Día de partido. (Nico Martin y Daniel Ortiz también tienen 2 y 1 puntos más que su desglose, lo cual es normal si en algún partido no se apuntó el desglose; el de Leti es al revés y no cuadra.)
-
-## No hecho
-- La **ficha del jugador (Plantilla)** y **Comparar** siguen con el criterio antiguo (solo filas con algún dato), así que ahí la media de Leti seguiría inflada. No los toqué porque no usan la asistencia; si quieres los alineo con esta lógica.
-- Las medias pueden bajar respecto a lo que veías: es lo correcto, pero conviene saberlo.
+## No hecho / ojo
+- **Criterio y unidad de una medida no se pueden editar** (agrupan la medida); si te equivocaste, bórrala y créala.
+- La tabla comparativa **no dice qué es «mejor»** (en un sprint gana el número bajo, en tiros el alto): ordenas tú.
+- Solo probado con una base simulada; conviene una prueba real con un par de jugadores (editar una medida y comparar).
+- Importar las notas 1–5 desde tabla/Excel y la plantilla Excel + IA siguen sin hacer (te lo propuse; tú decides).
+- La ficha del jugador (Plantilla) y Comparar equipos siguen con la media antigua (ver paquete 93).

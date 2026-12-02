@@ -106,6 +106,9 @@
   .radar-legend .sw.prev { border-top:2px dashed #3d3a5c; }
   .radar-legend .delta { font-size:12px; color:var(--muted); }
   .history-row .tot { color: var(--accent-deep); font-weight: 600; }
+  .history-row .edit-hint { color: var(--muted); font-weight: 400; font-size: 11.5px; margin-left: 10px; }
+  .assess-mode { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+  .assess-dup { margin: 0 0 12px; padding: 8px 12px; border: 1px solid #f0c78a; background: #fff7ea; border-radius: 8px; font-size: 13px; display: none; align-items: center; gap: 10px; flex-wrap: wrap; }
   .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
 
   .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--ink); margin-bottom: 12px; }
@@ -263,6 +266,9 @@
   .tracking-table tr:last-child td { border-bottom: none; }
   .tracking-del-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 2px 4px; border-radius: 4px; }
   .tracking-del-btn:hover { background: rgba(0,0,0,0.06); color: #991b1b; }
+  .tracking-edit-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 2px 4px; border-radius: 4px; }
+  .tracking-edit-btn:hover { background: rgba(0,0,0,0.06); color: var(--accent-deep); }
+  .tracking-table td input { width: 100%; min-width: 70px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px; font-family: inherit; }
   /* Rellenar Suivi desde una tabla pegada (2026-11-30) */
   .bulk-wrap { overflow-x: auto; margin: 6px 0 12px; }
   .bulk-table input[type="text"], .bulk-table select { width: 100%; min-width: 90px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px; font-family: inherit; background: #fff; }
@@ -460,11 +466,16 @@
       <div class="spacer"></div>
       <button class="btn btn-secondary" id="new-tracking-shortcut-btn">+ New tracking measurement</button>
       <button class="btn btn-secondary" id="new-bulk-shortcut-btn">Fill tracking from a table</button>
+      <button class="btn btn-secondary" id="new-compare-shortcut-btn">Compare players</button>
       <button class="btn btn-primary" id="new-btn">+ New assessment</button>
     </div>
   </div>
 
     <div id="form-area" style="display:none">
+      <!-- Dani, 2026-12-02: "si hay una se pueda simplemente modificar". Aviso del modo (nueva / editando) y, si ya
+           existe una evaluación de este jugador en la fecha elegida, botón para abrirla y modificarla. -->
+      <p id="assess-mode" class="assess-mode"></p>
+      <div id="assess-dup" class="assess-dup"></div>
       <div class="toolbar">
         <div class="field"><label for="date">Date</label><input id="date" type="date" /></div>
         <div class="field"><label for="location">Location</label><input id="location" type="text" placeholder="Optional" /></div>
@@ -587,7 +598,37 @@
         <button class="btn btn-secondary" id="bulk-read-btn">Read the table</button>
         <button class="btn btn-secondary" id="bulk-cancel-btn">Close</button>
       </div>
+      <label style="display:flex; align-items:center; gap:8px; margin:10px 0 0; font-size:13px;">
+        <input type="checkbox" id="bulk-update" checked />
+        <span>Update measurements that already exist on that date (otherwise they are skipped)</span>
+      </label>
       <div id="bulk-preview"></div>
+    </div>
+
+    <!-- Comparar jugadores (Dani, 2026-12-02): medidas del Suivi del equipo en una tabla + radar de 2-3 evaluaciones. -->
+    <div class="team-bar-card" id="compare-card" style="margin-top:20px; display:none;">
+      <h2 style="margin:0 0 4px;">Compare players</h2>
+      <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
+        See the players of this team side by side: their tracking measurements in one table, or their assessments overlaid on one radar.
+      </p>
+      <div class="toolbar" style="margin-bottom:8px;">
+        <button class="btn btn-primary" id="cmp-tab-track" type="button">Tracking measurements</button>
+        <button class="btn btn-secondary" id="cmp-tab-radar" type="button">Assessments (radar)</button>
+        <div class="spacer"></div>
+        <button class="btn btn-secondary" id="cmp-close-btn" type="button">Close</button>
+      </div>
+      <div id="cmp-track">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <div class="field"><label for="cmp-date">Show</label><select id="cmp-date"></select></div>
+          <div class="spacer"></div>
+          <button class="btn btn-secondary" id="cmp-export-btn" type="button">Export to Excel</button>
+        </div>
+        <div id="cmp-track-out"></div>
+      </div>
+      <div id="cmp-radar" style="display:none;">
+        <div class="toolbar" id="cmp-radar-controls" style="margin-bottom:8px; align-items:flex-start;"></div>
+        <div id="cmp-radar-out"></div>
+      </div>
     </div>
 
     <div class="team-bar-card" id="tracking-card" style="margin-top:20px;">
@@ -798,6 +839,7 @@
   let currentRatings = emptyRatings();
   let trackingEntries = [];
   let editingId = null;
+  let historyRows = [];   // evaluaciones ya guardadas del jugador elegido: { id, date }
 
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
   function clearMessage() { els.msg.className = "msg"; els.msg.textContent = ""; }
@@ -1044,6 +1086,7 @@
   async function loadPlayersIntoSelect() {
     els.playerSelect.innerHTML = "";
     bulkClose();
+    cmpClose();
     if (!currentSeason || !currentTeam) {
       els.playerSelect.innerHTML = '<option value="">Pick a season/team first</option>';
       teamPlayers = [];
@@ -1304,11 +1347,13 @@
   async function loadHistory() {
     const playerId = els.playerSelect.value;
     const mySeq = (loadHistory._seq = (loadHistory._seq || 0) + 1);
-    if (!playerId) { els.historyCard.innerHTML = ""; els.historyCard.appendChild(els.historyEmpty); return; }
+    if (!playerId) { historyRows = []; els.historyCard.innerHTML = ""; els.historyCard.appendChild(els.historyEmpty); return; }
     const { data, error } = await supabaseClient
       .from("player_assessments").select("id, date, location, ratings, visibility")
       .eq("player_id", playerId).order("date", { ascending: false });
     if (mySeq !== loadHistory._seq) return; // otra carga más reciente ya está en marcha
+    historyRows = (error || !data) ? [] : data.map((r) => ({ id: r.id, date: r.date }));
+    updateAssessMode();
     els.historyCard.innerHTML = "";
     if (error || !data || data.length === 0) {
       const empty = document.createElement("div");
@@ -1325,11 +1370,26 @@
       const tot = sectorAvgs.length ? sectorAvgs.reduce((a, b) => a + b, 0).toFixed(1) : "—";
       const div = document.createElement("div");
       div.className = "history-row";
-      div.innerHTML = `<span>${VISIBILITY_ICONS[row.visibility || "team"] || ""} ${row.date}${row.location ? " — " + escapeHtml(row.location) : ""}</span><span class="tot">TOT ${tot}</span>`;
+      div.innerHTML = `<span>${VISIBILITY_ICONS[row.visibility || "team"] || ""} ${row.date}${row.location ? " — " + escapeHtml(row.location) : ""}</span><span class="tot">TOT ${tot}<span class="edit-hint">✎ ${escapeHtml(_t("Edit"))}</span></span>`;
       div.addEventListener("click", () => openExisting(row.id));
       els.historyCard.appendChild(div);
     });
   }
+
+  // Aviso de modo + evaluación ya existente en esa fecha (Dani, 2026-12-02).
+  function updateAssessMode() {
+    const mode = document.getElementById("assess-mode"), dup = document.getElementById("assess-dup");
+    if (!mode || !dup) return;
+    mode.textContent = editingId ? _t("Editing the assessment of {date}", { date: els.date.value }) : _t("New assessment");
+    dup.style.display = "none"; dup.innerHTML = "";
+    const hit = !editingId && els.date.value ? historyRows.find((r) => r.date === els.date.value) : null;
+    if (!hit) return;
+    const msg = document.createElement("span"); msg.textContent = _t("This player already has an assessment on this date.");
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-secondary"; btn.id = "assess-open-dup"; btn.textContent = _t("Open it to edit");
+    btn.addEventListener("click", () => openExisting(hit.id));
+    dup.appendChild(msg); dup.appendChild(btn); dup.style.display = "flex";
+  }
+  els.date.addEventListener("change", updateAssessMode);
 
   function openNew() {
     if (!els.playerSelect.value) { showMessage("Pick a player first.", "error"); return; }
@@ -1348,6 +1408,7 @@
     els.formArea.style.display = "block";
     fillFormFromRatings();
     applyAdvancedVisibility();
+    updateAssessMode();
   }
 
   async function openExisting(id) {
@@ -1369,6 +1430,8 @@
     els.formArea.style.display = "block";
     fillFormFromRatings();
     applyAdvancedVisibility();
+    updateAssessMode();
+    els.formArea.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // -----------------------------------------------------------------------
@@ -1587,6 +1650,9 @@
       negative_points: els.negativePoints.value.trim() || null,
       to_improve: els.toImprove.value.trim() || null,
     };
+    // Dani, 2026-12-02: si ya hay una evaluación de este jugador en esa fecha, lo normal es modificarla, no crear otra.
+    if (!editingId && historyRows.some((r) => r.date === payload.date)
+        && !confirm(_t("This player already has an assessment on {date}. Save this one as an additional assessment anyway? (Cancel = go back; you can open the existing one from Past assessments to edit it.)", { date: payload.date }))) return;
     const originalLabel = els.saveBtn.textContent;
     els.saveBtn.disabled = true; els.saveBtn.textContent = "Saving…";
     try {
@@ -1702,7 +1768,7 @@
               <td>${escapeHtml(e.date)}</td>
               <td>${e.result}${g.unit ? " " + escapeHtml(g.unit) : ""}</td>
               <td>${e.evaluation ? escapeHtml(e.evaluation) : ""}</td>
-              <td><button type="button" class="tracking-del-btn" data-id="${e.id}" title="Delete this measurement">✕</button></td>
+              <td style="white-space:nowrap;"><button type="button" class="tracking-edit-btn" data-id="${e.id}" title="Edit this measurement">✎</button><button type="button" class="tracking-del-btn" data-id="${e.id}" title="Delete this measurement">✕</button></td>
             </tr>`).join("");
       card.innerHTML = `
         <div class="tracking-group-head">
@@ -1722,6 +1788,53 @@
     groupsEl.querySelectorAll(".tracking-del-btn").forEach((btn) => {
       btn.addEventListener("click", () => deleteTrackingEntry(btn.dataset.id));
     });
+    groupsEl.querySelectorAll(".tracking-edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => editTrackingEntry(btn.dataset.id));
+    });
+  }
+
+  // Dani, 2026-12-02: "si hay una se pueda simplemente modificar". La fila de una medida se convierte en
+  // campos editables (fecha, resultado, nota); criterio y unidad no cambian (son lo que agrupa la medida).
+  function editTrackingEntry(id) {
+    const e = trackingEntries.find((x) => String(x.id) === String(id));
+    if (!e) return;
+    const btn = Array.from(document.querySelectorAll("#tracking-groups .tracking-edit-btn")).find((b) => b.dataset.id === String(id));
+    const tr = btn && btn.closest("tr");
+    if (!tr) return;
+    const mk = (tag, props) => Object.assign(document.createElement(tag), props || {});
+    const dateIn = mk("input", { type: "date", value: e.date });
+    const resIn = mk("input", { type: "number", value: String(e.result) }); resIn.step = "any";
+    const noteIn = mk("input", { type: "text", value: e.evaluation || "" }); noteIn.maxLength = 300;
+    const save = mk("button", { type: "button", className: "btn btn-primary", textContent: _t("Save") });
+    const cancel = mk("button", { type: "button", className: "btn btn-secondary", textContent: _t("Cancel") });
+    cancel.style.marginLeft = "4px";
+    const td = (child, extra) => { const c = mk("td"); if (extra) c.style.cssText = extra; c.appendChild(child); return c; };
+    tr.innerHTML = "";
+    const unitSpan = mk("span", { textContent: e.unit ? " " + e.unit : "" });
+    const resTd = td(resIn); if (e.unit) resTd.appendChild(unitSpan);
+    const actTd = mk("td"); actTd.style.whiteSpace = "nowrap"; actTd.appendChild(save); actTd.appendChild(cancel);
+    tr.appendChild(td(dateIn)); tr.appendChild(resTd); tr.appendChild(td(noteIn)); tr.appendChild(actTd);
+    cancel.addEventListener("click", () => renderTrackingGroups());
+    save.addEventListener("click", async () => {
+      if (save.disabled) return;
+      const date = dateIn.value;
+      const result = parseFloat(resIn.value);
+      if (!date) { showMessage("Pick a date.", "error"); return; }
+      if (resIn.value === "" || Number.isNaN(result)) { showMessage("Result must be a number.", "error"); return; }
+      const clash = trackingEntries.some((x) => String(x.id) !== String(id) && x.criterion === e.criterion && (x.unit || "") === (e.unit || "") && x.date === date);
+      if (clash) { showMessage("This criterion already has a measurement on that date — edit that one instead.", "error"); return; }
+      save.disabled = true;
+      try {
+        const { error } = await supabaseClient.from("player_tracking_entries").update({ date, result, evaluation: noteIn.value.trim() || null }).eq("id", id);
+        if (error) throw error;
+        await loadTracking();
+        showMessage("Measurement updated.", "success");
+      } catch (err) {
+        showMessage(err.message || "Couldn't update that measurement.", "error");
+        save.disabled = false;
+      }
+    });
+    resIn.focus();
   }
 
   function updateTrackingCriterionList() {
@@ -2028,8 +2141,9 @@
   function bulkPlan() {
     const date = document.getElementById("bulk-date").value;
     const commonNote = document.getElementById("bulk-note").value.trim();
-    const entries = [], st = { already: 0, repeated: 0, bad: 0, noPlayer: 0, noName: 0, players: new Set() };
-    const existing = new Set(bulkExisting.map((e) => `${e.player_id}|${bulkNorm(e.criterion)}|${bulkNorm(e.unit)}`));
+    const entries = [], updates = [], st = { already: 0, same: 0, repeated: 0, bad: 0, noPlayer: 0, noName: 0, players: new Set() };
+    const doUpdate = document.getElementById("bulk-update").checked;
+    const existing = new Map(bulkExisting.map((e) => [`${e.player_id}|${bulkNorm(e.criterion)}|${bulkNorm(e.unit)}`, e]));
     const seen = new Set();
     bulk.rows.forEach((row) => {
       if (!row.playerId) { if (row.cells.some((c) => typeof c.value === "number")) st.noPlayer++; return; }
@@ -2042,23 +2156,32 @@
         if (!criterion) { st.noName++; return; }
         const unit = col.unit.trim();
         const key = `${row.playerId}|${bulkNorm(criterion)}|${bulkNorm(unit)}`;
-        if (existing.has(key)) { st.already++; return; }
         if (seen.has(key)) { st.repeated++; return; }
         seen.add(key);
-        st.players.add(row.playerId);
         const note = [row.note, commonNote].filter(Boolean).join(" · ").slice(0, 300);
+        const old = existing.get(key);
+        if (old) {
+          // Ya hay una medida de ese jugador, criterio y fecha: se MODIFICA (si el valor cambia) o se salta.
+          if (!doUpdate) { st.already++; return; }
+          if (Number(old.result) === v && !note) { st.same++; return; }
+          updates.push({ id: old.id, result: v, evaluation: note || undefined });
+          return;
+        }
+        st.players.add(row.playerId);
         entries.push({ organization_id: currentOrgId, player_id: row.playerId, criterion, unit: unit || null, date, result: v, evaluation: note || null });
       });
     });
-    return { entries, st, date };
+    return { entries, updates, st, date };
   }
 
   function bulkUpdateSummary() {
     const el = document.getElementById("bulk-summary"), btn = document.getElementById("bulk-save-btn");
     if (!bulk || !el) return;
-    const { entries, st } = bulkPlan();
+    const { entries, updates, st } = bulkPlan();
     const parts = [];
     parts.push(`<strong>${escapeHtml(_t("Measurements to save: {n} · Players: {p}", { n: entries.length, p: st.players.size }))}</strong>`);
+    if (updates.length) parts.push(escapeHtml(_t("Existing measurements to update: {n}", { n: updates.length })));
+    if (st.same) parts.push(escapeHtml(_t("Already recorded with the same value (unchanged): {n}", { n: st.same })));
     if (st.already) parts.push(escapeHtml(_t("Already recorded on that date (skipped): {n}", { n: st.already })));
     if (st.repeated) parts.push(escapeHtml(_t("Repeated in the table (skipped): {n}", { n: st.repeated })));
     if (st.noPlayer) parts.push(escapeHtml(_t("Rows without a player (skipped): {n} — pick one above.", { n: st.noPlayer })));
@@ -2067,7 +2190,7 @@
     if (st.noName) parts.push(`<span class="bulk-bad">${escapeHtml(_t("Every column to save needs a criterion name."))}</span>`);
     if (!bulkExistingOk) parts.push(escapeHtml(_t("Couldn't check for measurements already recorded on that date.")));
     el.innerHTML = parts.join("<br>");
-    if (btn) btn.disabled = entries.length === 0 || st.noName > 0 || entries.length > BULK_MAX_ENTRIES;
+    if (btn) btn.disabled = (entries.length === 0 && updates.length === 0) || st.noName > 0 || entries.length > BULK_MAX_ENTRIES;
   }
 
   async function bulkRefreshExisting() {
@@ -2078,7 +2201,7 @@
     if (date) {
       try {
         const { data, error } = await supabaseClient.from("player_tracking_entries")
-          .select("player_id, criterion, unit, date").in("player_id", teamPlayers.map((p) => p.id)).eq("date", date);
+          .select("id, player_id, criterion, unit, date, result").in("player_id", teamPlayers.map((p) => p.id)).eq("date", date);
         if (token !== bulkExistingToken) return;
         if (!error) { bulkExisting = data || []; bulkExistingOk = true; }
       } catch (e) { /* se avisa en el resumen */ }
@@ -2096,15 +2219,27 @@
       await bulkRefreshExisting();   // comprobación fresca justo antes de guardar
       if (!bulk) return;
       if (!bulkExistingOk) { showMessage("Couldn't check for measurements already recorded on that date — nothing was saved. Try again.", "error"); return; }
-      const { entries, st } = bulkPlan();
+      const { entries, updates, st } = bulkPlan();
       if (st.noName) { showMessage("Every column to save needs a criterion name.", "error"); return; }
-      if (!entries.length) { showMessage("Nothing to save.", "error"); return; }
+      if (!entries.length && !updates.length) { showMessage("Nothing to save.", "error"); return; }
       if (entries.length > BULK_MAX_ENTRIES) { showMessage(_t("Too many measurements at once (max {n}).", { n: BULK_MAX_ENTRIES }), "error"); return; }
-      const { error } = await supabaseClient.from("player_tracking_entries").insert(entries);
-      if (error) throw error;
-      const skipped = st.already + st.repeated;
-      let msg = _t("Measurements saved: {n} (players: {p}).", { n: entries.length, p: st.players.size });
-      if (skipped) msg += " " + _t("Skipped because they were already recorded: {n}.", { n: skipped });
+      if (entries.length) {   // las nuevas, todas de una vez (todo o nada)
+        const { error } = await supabaseClient.from("player_tracking_entries").insert(entries);
+        if (error) throw error;
+      }
+      let done = 0;           // las que ya existían se modifican una a una
+      for (const u of updates) {
+        const payload = u.evaluation === undefined ? { result: u.result } : { result: u.result, evaluation: u.evaluation };
+        const { error } = await supabaseClient.from("player_tracking_entries").update(payload).eq("id", u.id);
+        if (error) { await loadTracking(); throw new Error(_t("{n} new measurements were saved and {u} existing ones updated before an error: ", { n: entries.length, u: done }) + (error.message || "")); }
+        done++;
+      }
+      const skipped = st.already + st.repeated + st.same;
+      const msgParts = [];
+      if (entries.length) msgParts.push(_t("Measurements saved: {n} (players: {p}).", { n: entries.length, p: st.players.size }));
+      if (updates.length) msgParts.push(_t("Existing measurements updated: {n}.", { n: updates.length }));
+      if (skipped) msgParts.push(_t("Skipped because they were already recorded: {n}.", { n: skipped }));
+      let msg = msgParts.join(" ");
       bulkClose();
       await loadTracking();
       showMessage(msg, "success");
@@ -2122,6 +2257,274 @@
   document.getElementById("bulk-cancel-btn").addEventListener("click", bulkClose);
   document.getElementById("bulk-date").addEventListener("change", () => { bulkRefreshExisting(); });
   document.getElementById("bulk-note").addEventListener("input", () => { bulkUpdateSummary(); });
+  document.getElementById("bulk-update").addEventListener("change", () => { bulkUpdateSummary(); });
+
+  // -----------------------------------------------------------------------
+  // Comparar jugadores dentro de Evaluación (Dani, 2026-12-02: "que se puedan
+  // comparar entre jugadores" -- las medidas del Suivi y las evaluaciones 1-5).
+  //  - Medidas: tabla del equipo, un jugador por fila y un criterio por columna,
+  //    con la última medida de cada jugador (o la de una fecha elegida). Clic en
+  //    una cabecera para ordenar. No dice qué es "mejor": en un sprint gana el
+  //    número más bajo y en tiros el más alto, el entrenador decide el orden.
+  //  - Radar: superpone la evaluación de 2-3 jugadores (por sector, 1-5).
+  // Solo lee (player_tracking_entries / player_assessments); sin SQL nuevo.
+  // -----------------------------------------------------------------------
+  const CMP_COLORS = ["#ec6718", "#2563eb", "#16a34a"];
+  const CMP_DASH = ["", "6 3", "2 3"];
+  let cmpMode = "track";
+  let cmpTrack = null;           // { entries:[{player_id,criterion,unit,date,result}], crits:[{key,label,unit}] }
+  let cmpSort = { key: "name", dir: 1 };
+  let cmpAssess = {};            // player_id -> [{id,date,ratings}] (más reciente primero)
+  let cmpToken = 0;
+
+  function cmpPlayerName(p) { return `${p.first_name} ${p.last_name}${p.active ? "" : " " + _t("(inactive)")}`; }
+  function cmpOrderedPlayers() { return [...teamPlayers.filter((p) => p.active), ...teamPlayers.filter((p) => !p.active)]; }
+
+  function cmpClose() { cmpToken++; document.getElementById("compare-card").style.display = "none"; cmpTrack = null; cmpAssess = {}; }
+  async function cmpOpen(mode) {
+    if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
+    if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
+    const card = document.getElementById("compare-card");
+    card.style.display = "block";
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    await cmpSetMode(mode || cmpMode);
+  }
+  async function cmpSetMode(mode) {
+    cmpMode = mode === "radar" ? "radar" : "track";
+    document.getElementById("cmp-tab-track").className = "btn " + (cmpMode === "track" ? "btn-primary" : "btn-secondary");
+    document.getElementById("cmp-tab-radar").className = "btn " + (cmpMode === "radar" ? "btn-primary" : "btn-secondary");
+    document.getElementById("cmp-track").style.display = cmpMode === "track" ? "block" : "none";
+    document.getElementById("cmp-radar").style.display = cmpMode === "radar" ? "block" : "none";
+    if (cmpMode === "track") await cmpLoadTrack(); else cmpBuildRadarControls();
+  }
+
+  // ---- medidas del Suivi ------------------------------------------------
+  async function cmpLoadTrack() {
+    const out = document.getElementById("cmp-track-out");
+    const token = ++cmpToken;
+    out.innerHTML = ""; out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("Loading…") }));
+    let data = [];
+    try {
+      const res = await supabaseClient.from("player_tracking_entries").select("player_id, criterion, unit, date, result").in("player_id", teamPlayers.map((p) => p.id));
+      if (res.error) throw res.error;
+      data = res.data || [];
+    } catch (e) {
+      if (token !== cmpToken) return;
+      out.innerHTML = ""; out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("Couldn't load tracking — run database/step74_player_tracking.sql in Supabase first if you haven't yet.") }));
+      return;
+    }
+    if (token !== cmpToken) return;
+    const crits = {};
+    data.forEach((e) => {
+      const key = `${bulkNorm(e.criterion)}|${bulkNorm(e.unit)}`;
+      (crits[key] = crits[key] || { key, label: e.criterion, unit: e.unit || "", n: 0 }).n++;
+    });
+    cmpTrack = { entries: data, crits: Object.values(crits).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label)) };
+    const dates = Array.from(new Set(data.map((e) => e.date))).sort().reverse();
+    const sel = document.getElementById("cmp-date");
+    const keep = sel.value;
+    sel.innerHTML = "";
+    sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: _t("Latest measurement of each player") }));
+    dates.forEach((d) => sel.appendChild(Object.assign(document.createElement("option"), { value: d, textContent: d })));
+    sel.value = dates.includes(keep) ? keep : "";
+    cmpRenderTrack();
+  }
+
+  // Tabla [{player, cells:{critKey:{result,date,prev}}}] según el filtro de fecha.
+  function cmpTrackTable() {
+    const date = document.getElementById("cmp-date").value;
+    const by = {};   // player_id -> critKey -> [entries]
+    cmpTrack.entries.forEach((e) => {
+      const key = `${bulkNorm(e.criterion)}|${bulkNorm(e.unit)}`;
+      ((by[e.player_id] = by[e.player_id] || {})[key] = by[e.player_id][key] || []).push(e);
+    });
+    const rows = [];
+    cmpOrderedPlayers().forEach((p) => {
+      const cells = {};
+      Object.keys(by[p.id] || {}).forEach((key) => {
+        const list = by[p.id][key].slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        if (date) {
+          const hit = list.find((e) => e.date === date);
+          if (hit) cells[key] = { result: Number(hit.result), date: hit.date, prev: null };
+        } else {
+          const last = list[list.length - 1], prev = list.length > 1 ? list[list.length - 2] : null;
+          cells[key] = { result: Number(last.result), date: last.date, prev: prev ? Number(prev.result) : null };
+        }
+      });
+      if (Object.keys(cells).length) rows.push({ player: p, name: cmpPlayerName(p), cells });
+    });
+    return { rows, date };
+  }
+
+  const cmpFmt = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100));
+
+  function cmpRenderTrack() {
+    const out = document.getElementById("cmp-track-out");
+    out.innerHTML = "";
+    if (!cmpTrack || !cmpTrack.entries.length) { out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("No measurements tracked in this team yet.") })); return; }
+    const { rows, date } = cmpTrackTable();
+    const crits = cmpTrack.crits.filter((c) => rows.some((r) => r.cells[c.key]));
+    if (!rows.length) { out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("Nobody has a measurement on that date.") })); return; }
+    // orden
+    const sortKey = cmpSort.key;
+    rows.sort((a, b) => {
+      if (sortKey === "name") return cmpSort.dir * a.name.localeCompare(b.name);
+      const av = a.cells[sortKey] ? a.cells[sortKey].result : null, bv = b.cells[sortKey] ? b.cells[sortKey].result : null;
+      if (av === null && bv === null) return a.name.localeCompare(b.name);
+      if (av === null) return 1; if (bv === null) return -1;     // sin dato siempre al final
+      return cmpSort.dir * (av - bv) || a.name.localeCompare(b.name);
+    });
+    const max = {};
+    crits.forEach((c) => { max[c.key] = Math.max(0, ...rows.map((r) => (r.cells[c.key] ? r.cells[c.key].result : 0))); });
+    const table = document.createElement("table"); table.className = "tracking-table bulk-table cmp-table";
+    const hr = document.createElement("tr");
+    const th = (text, key, extra) => {
+      const h = document.createElement("th"); h.textContent = text; h.style.cursor = "pointer"; h.dataset.sort = key;
+      if (extra) h.title = extra;
+      if (cmpSort.key === key) h.textContent += cmpSort.dir === 1 ? " ▲" : " ▼";
+      h.addEventListener("click", () => { cmpSort = { key, dir: cmpSort.key === key ? -cmpSort.dir : (key === "name" ? 1 : -1) }; cmpRenderTrack(); });
+      return h;
+    };
+    hr.appendChild(th(_t("Player"), "name"));
+    crits.forEach((c) => hr.appendChild(th(c.unit ? `${c.label} (${c.unit})` : c.label, c.key, _t("Click to sort"))));
+    const thead = document.createElement("thead"); thead.appendChild(hr); table.appendChild(thead);
+    const tb = document.createElement("tbody");
+    rows.forEach((r) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(Object.assign(document.createElement("td"), { textContent: r.name }));
+      crits.forEach((c) => {
+        const cell = r.cells[c.key], td = document.createElement("td"); td.className = "bulk-num";
+        if (!cell) { td.className += " bulk-skip"; td.textContent = "—"; }
+        else {
+          td.textContent = cmpFmt(cell.result);
+          const pct = max[c.key] > 0 ? Math.round((cell.result / max[c.key]) * 100) : 0;
+          td.style.background = `linear-gradient(90deg, rgba(236,103,24,0.16) ${pct}%, transparent ${pct}%)`;
+          const tip = [cell.date]; if (cell.prev !== null) { const d = Math.round((cell.result - cell.prev) * 100) / 100; tip.push(_t("{delta} vs previous", { delta: (d > 0 ? "+" : "") + d })); }
+          td.title = tip.join(" · ");
+          if (!date) { const sm = document.createElement("small"); sm.className = "bulk-skip"; sm.textContent = " " + cell.date.slice(5); td.appendChild(sm); }
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    const wrap = document.createElement("div"); wrap.className = "bulk-wrap"; wrap.appendChild(table);
+    out.appendChild(wrap);
+    out.appendChild(Object.assign(document.createElement("p"), { className: "hint", style: "font-size:12px; margin:4px 0 0;", textContent: _t("The bar behind each number is relative to the highest value in that column. The app doesn't judge whether higher or lower is better — click a column to sort either way.") }));
+  }
+
+  function cmpExportExcel() {
+    if (!cmpTrack) return;
+    const { rows } = cmpTrackTable();
+    const crits = cmpTrack.crits.filter((c) => rows.some((r) => r.cells[c.key]));
+    if (!rows.length) { showMessage("Nothing to save.", "error"); return; }
+    const data = rows.map((r) => { const o = { [_t("Player")]: r.name }; crits.forEach((c) => { o[c.unit ? `${c.label} (${c.unit})` : c.label] = r.cells[c.key] ? r.cells[c.key].result : ""; }); return o; });
+    const ws = XLSX.utils.json_to_sheet(data), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, _t("Tracking||sheet name"));
+    XLSX.writeFile(wb, `${String(currentTeam).replace(/\s+/g, "_")}_${_t("tracking||file name word")}.xlsx`);
+  }
+
+  // ---- radar 1-5 de 2-3 jugadores ---------------------------------------
+  function cmpBuildRadarControls() {
+    const box = document.getElementById("cmp-radar-controls");
+    if (box.dataset.built === currentTeam + "|" + currentSeason + "|" + teamPlayers.length) { cmpRenderRadar(); return; }
+    box.innerHTML = ""; box.dataset.built = currentTeam + "|" + currentSeason + "|" + teamPlayers.length;
+    for (let i = 0; i < 3; i++) {
+      const field = document.createElement("div"); field.className = "field";
+      const label = document.createElement("label"); label.textContent = _t("Player {n}", { n: i + 1 });
+      const sel = document.createElement("select"); sel.id = "cmp-p" + i;
+      sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: i < 2 ? _t("— pick a player —") : _t("— none —") }));
+      cmpOrderedPlayers().forEach((p) => sel.appendChild(Object.assign(document.createElement("option"), { value: p.id, textContent: cmpPlayerName(p) })));
+      const dsel = document.createElement("select"); dsel.id = "cmp-d" + i; dsel.style.marginTop = "4px"; dsel.disabled = true;
+      sel.addEventListener("change", async () => { await cmpFillDates(i); cmpRenderRadar(); });
+      dsel.addEventListener("change", cmpRenderRadar);
+      field.appendChild(label); field.appendChild(sel); field.appendChild(dsel);
+      box.appendChild(field);
+    }
+    cmpRenderRadar();
+  }
+  async function cmpFillDates(i) {
+    const pid = document.getElementById("cmp-p" + i).value, dsel = document.getElementById("cmp-d" + i);
+    dsel.innerHTML = ""; dsel.disabled = true;
+    if (!pid) return;
+    if (!cmpAssess[pid]) {
+      try {
+        const { data, error } = await supabaseClient.from("player_assessments").select("id, date, ratings").eq("player_id", pid);
+        if (error) throw error;
+        cmpAssess[pid] = (data || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      } catch (e) { cmpAssess[pid] = []; }
+    }
+    const list = cmpAssess[pid];
+    if (!list.length) { dsel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: _t("No assessments yet") })); return; }
+    list.forEach((r, k) => dsel.appendChild(Object.assign(document.createElement("option"), { value: r.id, textContent: k === 0 ? `${r.date} (${_t("latest")})` : r.date })));
+    dsel.disabled = false;
+  }
+  function cmpRadarItems() {
+    const items = [];
+    for (let i = 0; i < 3; i++) {
+      const pid = document.getElementById("cmp-p" + i).value; if (!pid) continue;
+      const dsel = document.getElementById("cmp-d" + i), row = (cmpAssess[pid] || []).find((r) => String(r.id) === dsel.value);
+      const p = teamPlayers.find((x) => x.id === pid);
+      if (!row || !p) { items.push({ i, name: p ? cmpPlayerName(p) : "", row: null }); continue; }
+      if (items.some((x) => x.row && x.row.id === row.id)) continue;   // el mismo jugador/fecha dos veces
+      items.push({ i, name: cmpPlayerName(p), row });
+    }
+    return items;
+  }
+  function cmpRenderRadar() {
+    const out = document.getElementById("cmp-radar-out");
+    out.innerHTML = "";
+    const items = cmpRadarItems();
+    const withData = items.filter((x) => x.row && SECTOR_ORDER.some((s) => sectorAverage(x.row.ratings || {}, s) !== null));
+    if (!items.length) { out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("Pick at least two players to overlay their latest assessments.") })); return; }
+    const missing = items.filter((x) => !withData.includes(x));
+    if (!withData.length) { out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("None of the chosen players has an assessment with scores yet.") })); return; }
+    const N = SECTOR_ORDER.length, cx = 120, cy = 115, R = 78, MAX = 5;
+    const pt = (k, v) => { const ang = -Math.PI / 2 + (2 * Math.PI * k) / N, r = (Math.max(0, Math.min(MAX, v)) / MAX) * R; return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]; };
+    const poly = (arr) => arr.map((v, k) => pt(k, v || 0).map((n) => n.toFixed(1)).join(",")).join(" ");
+    let svg = `<svg viewBox="-45 0 345 230" style="width:340px" role="img" aria-label="${escapeHtml(_t("Sector averages"))}">`;
+    for (let lvl = 1; lvl <= MAX; lvl++) svg += `<polygon points="${poly(new Array(N).fill(lvl))}" fill="none" stroke="#e5e5e5" stroke-width="1"/>`;
+    for (let k = 0; k < N; k++) { const [x, y] = pt(k, MAX); svg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e5e5e5" stroke-width="1"/>`; }
+    withData.forEach((it) => {
+      const vals = SECTOR_ORDER.map((s) => sectorAverage(it.row.ratings || {}, s)); it.vals = vals;
+      const c = CMP_COLORS[it.i], d = CMP_DASH[it.i];
+      svg += `<polygon points="${poly(vals)}" fill="${c}" fill-opacity="0.12" stroke="${c}" stroke-width="2" ${d ? `stroke-dasharray="${d}"` : ""} stroke-linejoin="round"/>`;
+      vals.forEach((v, k) => { if (v === null) return; const [x, y] = pt(k, v); svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${c}" stroke="#fff" stroke-width="1.2"><title>${escapeHtml(it.name)} — ${escapeHtml(_t(CRITERIA[SECTOR_ORDER[k]].label))}: ${v.toFixed(1)}</title></circle>`; });
+    });
+    SECTOR_ORDER.forEach((s, k) => {
+      const [x, y] = pt(k, MAX + 1.0), anchor = Math.abs(x - cx) < 4 ? "middle" : (x > cx ? "start" : "end"), dy = k === 0 ? -2 : (k === 2 ? 10 : 4);
+      svg += `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" fill="#1a1a1a">${escapeHtml(_t(CRITERIA[s].label))}</text>`;
+    });
+    svg += `</svg>`;
+    let legend = `<div class="radar-legend">`;
+    withData.forEach((it) => { legend += `<div class="lg"><span class="sw" style="border-top:3px ${it.i === 0 ? "solid" : (it.i === 1 ? "dashed" : "dotted")} ${CMP_COLORS[it.i]};"></span><span>${escapeHtml(it.name)} · ${escapeHtml(it.row.date)}</span></div>`; });
+    legend += `</div>`;
+    const wrap = document.createElement("div"); wrap.className = "radar-wrap"; wrap.style.borderBottom = "none"; wrap.innerHTML = svg + legend;
+    out.appendChild(wrap);
+    // tabla de medias por sector
+    const table = document.createElement("table"); table.className = "tracking-table bulk-table";
+    const hr = document.createElement("tr"); hr.appendChild(Object.assign(document.createElement("th"), { textContent: _t("Player") }));
+    SECTOR_ORDER.forEach((s) => hr.appendChild(Object.assign(document.createElement("th"), { textContent: _t(CRITERIA[s].label) })));
+    hr.appendChild(Object.assign(document.createElement("th"), { textContent: "TOT" }));
+    const thead = document.createElement("thead"); thead.appendChild(hr); table.appendChild(thead);
+    const tb = document.createElement("tbody");
+    withData.forEach((it) => {
+      const tr = document.createElement("tr"); tr.appendChild(Object.assign(document.createElement("td"), { textContent: it.name }));
+      it.vals.forEach((v) => tr.appendChild(Object.assign(document.createElement("td"), { className: "bulk-num", textContent: v === null ? "—" : v.toFixed(1) })));
+      const tot = it.vals.filter((v) => v !== null); tr.appendChild(Object.assign(document.createElement("td"), { className: "bulk-num", textContent: tot.length ? tot.reduce((a, b) => a + b, 0).toFixed(1) : "—" }));
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    const tw = document.createElement("div"); tw.className = "bulk-wrap"; tw.appendChild(table); out.appendChild(tw);
+    if (missing.length) out.appendChild(Object.assign(document.createElement("p"), { className: "hint", style: "font-size:12.5px;", textContent: _t("Without scores yet: {names}", { names: missing.map((m) => m.name).join(", ") }) }));
+  }
+
+  document.getElementById("new-compare-shortcut-btn").addEventListener("click", () => cmpOpen());
+  document.getElementById("cmp-close-btn").addEventListener("click", cmpClose);
+  document.getElementById("cmp-tab-track").addEventListener("click", () => cmpSetMode("track"));
+  document.getElementById("cmp-tab-radar").addEventListener("click", () => cmpSetMode("radar"));
+  document.getElementById("cmp-date").addEventListener("change", cmpRenderTrack);
+  document.getElementById("cmp-export-btn").addEventListener("click", cmpExportExcel);
 
   // -----------------------------------------------------------------------
   // Aide IA : on ne peut pas appeler une IA directement depuis cette page,
