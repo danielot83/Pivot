@@ -1,17 +1,16 @@
-# Paquete 95 — Evaluación: recuerda el idioma
+# Paquete 96 — Evaluación: tablas de comparar centradas y barra del jugador en una línea
 
 Sube `assessment.html` a la raíz. **Sin SQL, sin cambios de traducción.**
 
-## Qué pasaba
-Cada evaluación nueva volvía a salir en inglés («Language» = English), aunque la anterior fuera en francés o español.
+## 1. Tablas de «Comparar jugadores» centradas
+Los números (de la tabla de medidas y de la de medias del radar) ahora quedan **centrados bajo su cabecera**; antes iban pegados a la derecha de columnas muy anchas. El nombre del jugador sigue a la izquierda.
 
-## Cómo queda
-- El idioma elegido se **recuerda (por club, en este navegador)**: se guarda al cambiar el selector y también al guardar la evaluación. La siguiente evaluación nueva sale con ese idioma.
-- Una evaluación ya guardada se abre con **su** idioma, como antes. Si no hay nada recordado, sale «English».
+## 2. Barra del jugador en una sola línea
+Selector de jugador + «+ Nueva medición de seguimiento» + «Rellenar el seguimiento desde una tabla» + «Comparar jugadores» + «+ Nueva evaluación» caben ahora en una fila (botones algo más compactos). Si la ventana es estrecha (móvil, tablet, ventana pequeña) pasan a otra línea como antes, para no desbordar.
 
 ## Probado
-`t_assessment_lang.js` (EN/FR/ES, base simulada; va en el zip de material): por defecto en, recuerda fr al elegirlo, recuerda es al guardar, abrir una existente respeta la suya, valor corrupto -> en. `t_assessment.js`, `t_assessment_edit_compare.js` y `check_static.py` sin fallos.
+Medido en español con un nombre largo («Arthur Amândio Lhopitallier»): una línea cuando la tarjeta tiene ≥ 920 px, envuelve por debajo. Captura revisada de las dos tablas. `t_assessment_edit_compare.js` (EN/FR), `t_assessment.js` y `check_static.py` sin fallos.
 
 ## No hecho
-- El recuerdo es **por navegador/dispositivo** (no se guarda en la base de datos): en otro móvil o navegador empieza otra vez en inglés.
-- «Quién puede verla» (visibilidad) sigue volviendo a «equipo» en cada evaluación nueva; si quieres que también se recuerde, es el mismo cambio.
+- Con la barra en una línea, el selector queda más estrecho (~150 px): el nombre largo se ve cortado en el selector cerrado (se lee entero al abrirlo). Si prefieres verlo entero, hay que quitar un botón o acortar sus textos.
+- (3) **Comparar entre temporadas: no hecho todavía**, a la espera de que me digas cómo lo quieres.

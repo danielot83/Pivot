@@ -66,6 +66,16 @@
   .toggle-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--ink); }
   .toggle-row input { width: auto; margin-top: 2px; }
 
+  /* Dani, 2026-12-02: la barra del jugador (selector + 4 botones) en UNA línea cuando cabe; en pantallas estrechas sigue pasando a otra línea. */
+  .toolbar.player-bar { gap: 6px; }
+  .player-card { container-type: inline-size; }
+  @container (min-width: 920px) { .toolbar.player-bar { flex-wrap: nowrap; } .toolbar.player-bar .field { flex: 1 1 140px; max-width: 250px; } }
+  .player-bar .field { flex: 0 1 auto; min-width: 0; }
+  .player-bar .field select { min-width: 140px; max-width: 250px; }
+  .player-bar .btn { white-space: nowrap; padding: 8px 8px; font-size: 13px; }
+  /* tablas de comparar: números centrados bajo su cabecera */
+  .tracking-table.cmp-center th, .tracking-table.cmp-center td, .bulk-table.cmp-center td.bulk-num { text-align: center; }
+  .tracking-table.cmp-center th:first-child, .tracking-table.cmp-center td:first-child { text-align: left; }
   .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 16px; }
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -456,9 +466,9 @@
   <!-- Módulo: elegir jugador -- antes era una barra de herramientas suelta,
        ahora en su propia tarjeta para que la página se vea homogénea con el
        resto (siempre tarjetas .team-bar-card apiladas). -->
-  <div class="team-bar-card">
+  <div class="team-bar-card player-card">
     <h2>Player</h2>
-    <div class="toolbar" style="margin-bottom:0;">
+    <div class="toolbar player-bar" style="margin-bottom:0;">
       <div class="field">
         <label for="player-select">Player</label>
         <select id="player-select"><option value="">Pick a season/team first</option></select>
@@ -2387,7 +2397,7 @@
     });
     const max = {};
     crits.forEach((c) => { max[c.key] = Math.max(0, ...rows.map((r) => (r.cells[c.key] ? r.cells[c.key].result : 0))); });
-    const table = document.createElement("table"); table.className = "tracking-table bulk-table cmp-table";
+    const table = document.createElement("table"); table.className = "tracking-table bulk-table cmp-table cmp-center";
     const hr = document.createElement("tr");
     const th = (text, key, extra) => {
       const h = document.createElement("th"); h.textContent = text; h.style.cursor = "pointer"; h.dataset.sort = key;
@@ -2513,7 +2523,7 @@
     const wrap = document.createElement("div"); wrap.className = "radar-wrap"; wrap.style.borderBottom = "none"; wrap.innerHTML = svg + legend;
     out.appendChild(wrap);
     // tabla de medias por sector
-    const table = document.createElement("table"); table.className = "tracking-table bulk-table";
+    const table = document.createElement("table"); table.className = "tracking-table bulk-table cmp-center";
     const hr = document.createElement("tr"); hr.appendChild(Object.assign(document.createElement("th"), { textContent: _t("Player") }));
     SECTOR_ORDER.forEach((s) => hr.appendChild(Object.assign(document.createElement("th"), { textContent: _t(CRITERIA[s].label) })));
     hr.appendChild(Object.assign(document.createElement("th"), { textContent: "TOT" }));
