@@ -619,21 +619,29 @@
     <div class="team-bar-card" id="compare-card" style="margin-top:20px; display:none;">
       <h2 style="margin:0 0 4px;">Compare players</h2>
       <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
-        See the players of this team side by side: their tracking measurements in one table, or their assessments overlaid on one radar.
+        See players side by side — from this season or from other seasons and teams: their tracking measurements in one table, their assessments overlaid on one radar, or how one player evolves across seasons.
       </p>
       <div class="toolbar" style="margin-bottom:8px;">
         <button class="btn btn-primary" id="cmp-tab-track" type="button">Tracking measurements</button>
         <button class="btn btn-secondary" id="cmp-tab-radar" type="button">Assessments (radar)</button>
+        <button class="btn btn-secondary" id="cmp-tab-evo" type="button">Evolution of a player</button>
         <div class="spacer"></div>
         <button class="btn btn-secondary" id="cmp-close-btn" type="button">Close</button>
       </div>
       <div id="cmp-track">
         <div class="toolbar" style="margin-bottom:8px;">
+          <div class="field"><label for="cmp-scope">Players from</label><select id="cmp-scope"></select></div>
           <div class="field"><label for="cmp-date">Show</label><select id="cmp-date"></select></div>
           <div class="spacer"></div>
           <button class="btn btn-secondary" id="cmp-export-btn" type="button">Export to Excel</button>
         </div>
         <div id="cmp-track-out"></div>
+      </div>
+      <div id="cmp-evo" style="display:none;">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <div class="field"><label for="cmp-evo-player">Player</label><select id="cmp-evo-player"></select></div>
+        </div>
+        <div id="cmp-evo-out"></div>
       </div>
       <div id="cmp-radar" style="display:none;">
         <div class="toolbar" id="cmp-radar-controls" style="margin-bottom:8px; align-items:flex-start;"></div>
@@ -2282,56 +2290,132 @@
 
   // -----------------------------------------------------------------------
   // Comparar jugadores dentro de Evaluación (Dani, 2026-12-02: "que se puedan
-  // comparar entre jugadores" -- las medidas del Suivi y las evaluaciones 1-5).
-  //  - Medidas: tabla del equipo, un jugador por fila y un criterio por columna,
-  //    con la última medida de cada jugador (o la de una fecha elegida). Clic en
-  //    una cabecera para ordenar. No dice qué es "mejor": en un sprint gana el
-  //    número más bajo y en tiros el más alto, el entrenador decide el orden.
-  //  - Radar: superpone la evaluación de 2-3 jugadores (por sector, 1-5).
-  // Solo lee (player_tracking_entries / player_assessments); sin SQL nuevo.
+  // comparar entre jugadores" -- las medidas del Suivi y las evaluaciones 1-5;
+  // y "comparar diferentes temporadas" -> las dos cosas: jugadores de otras
+  // temporadas/equipos y la evolución de un mismo jugador entre temporadas).
+  //  - Medidas: tabla, un jugador por fila y un criterio por columna, con la
+  //    última medida de cada jugador (o la de una fecha). Clic en una cabecera
+  //    para ordenar. No dice qué es "mejor": el entrenador decide el orden.
+  //    «Jugadores de»: este equipo, este equipo en todas las temporadas, u otra
+  //    temporada/equipo.
+  //  - Radar: superpone la evaluación de 2-3 jugadores (cualquier temporada).
+  //  - Evolución: un jugador a lo largo de las temporadas. Cada temporada es una
+  //    fila distinta en `players`; se unen por nombre (como «Copiar jugadores de
+  //    otra temporada» en Plantilla), así que un cambio de nombre rompe el enlace.
+  // Solo lee (players / player_tracking_entries / player_assessments); sin SQL nuevo.
   // -----------------------------------------------------------------------
   const CMP_COLORS = ["#ec6718", "#2563eb", "#16a34a"];
   const CMP_DASH = ["", "6 3", "2 3"];
   let cmpMode = "track";
+  let cmpOrg = null;             // todos los jugadores del club: {id, first_name, last_name, active, season, team, team_category, team_gender}
+  let cmpScope = "this";         // this | team-all | g:<season|team|category|gender>
   let cmpTrack = null;           // { entries:[{player_id,criterion,unit,date,result}], crits:[{key,label,unit}] }
   let cmpSort = { key: "name", dir: 1 };
   let cmpAssess = {};            // player_id -> [{id,date,ratings}] (más reciente primero)
   let cmpToken = 0;
 
-  function cmpPlayerName(p) { return `${p.first_name} ${p.last_name}${p.active ? "" : " " + _t("(inactive)")}`; }
-  function cmpOrderedPlayers() { return [...teamPlayers.filter((p) => p.active), ...teamPlayers.filter((p) => !p.active)]; }
+  const cmpTeamOf = (p) => [p.team, p.team_category, p.team_gender].filter(Boolean).join(" ");
+  const cmpSameTeam = (p) => p.team === currentTeam && (p.team_category || "") === (currentTeamCategory || "") && (p.team_gender || "") === (currentTeamGender || "");
+  const cmpHere = (p) => p.season === currentSeason && cmpSameTeam(p);
+  const cmpGroupKey = (p) => [p.season, p.team, p.team_category || "", p.team_gender || ""].join("|");
+  const cmpPersonKey = (p) => `${bulkNorm(p.first_name)}|${bulkNorm(p.last_name)}`;
+  function cmpPlayerName(p) {
+    const where = cmpHere(p) ? "" : ` · ${p.season}${cmpSameTeam(p) ? "" : " " + cmpTeamOf(p)}`;
+    return `${p.first_name} ${p.last_name}${where}${cmpHere(p) && !p.active ? " " + _t("(inactive)") : ""}`;
+  }
+  const cmpActive = (p) => !cmpHere(p) || p.active;
+  function cmpOrdered(list) {
+    return list.slice().sort((a, b) => (cmpActive(b) ? 1 : 0) - (cmpActive(a) ? 1 : 0) || String(a.last_name).localeCompare(String(b.last_name)) || String(a.first_name).localeCompare(String(b.first_name)) || String(b.season).localeCompare(String(a.season)));
+  }
+  function cmpScopePlayers() {
+    const all = cmpOrg || [];
+    if (cmpScope === "team-all") return cmpOrdered(all.filter(cmpSameTeam));
+    if (cmpScope.startsWith("g:")) return cmpOrdered(all.filter((p) => cmpGroupKey(p) === cmpScope.slice(2)));
+    return cmpOrdered(all.filter(cmpHere));
+  }
+  const cmpHint = (text, style) => Object.assign(document.createElement("p"), { className: "hint", textContent: text, style: style || "" });
 
-  function cmpClose() { cmpToken++; document.getElementById("compare-card").style.display = "none"; cmpTrack = null; cmpAssess = {}; }
+  async function cmpLoadOrg() {
+    if (cmpOrg) return;
+    let rows = null;
+    try {
+      const { data, error } = await supabaseClient.from("players").select("id, first_name, last_name, active, season, team, team_category, team_gender").eq("organization_id", currentOrgId).limit(5000);
+      if (!error && data && data.length) rows = data;
+    } catch (e) {}
+    if (!rows) rows = teamPlayers.map((p) => ({ ...p, season: currentSeason, team: currentTeam, team_category: currentTeamCategory || null, team_gender: currentTeamGender || null }));
+    cmpOrg = rows;
+    cmpBuildScope();
+  }
+  function cmpOtherGroups() {
+    const groups = {};
+    (cmpOrg || []).filter((p) => !cmpHere(p)).forEach((p) => { const k = cmpGroupKey(p); (groups[k] = groups[k] || { k, p, n: 0 }).n++; });
+    return Object.values(groups).sort((a, b) => String(b.p.season).localeCompare(String(a.p.season)) || cmpTeamOf(a.p).localeCompare(cmpTeamOf(b.p)));
+  }
+  function cmpBuildScope() {
+    const sel = document.getElementById("cmp-scope");
+    sel.innerHTML = "";
+    const add = (v, t) => sel.appendChild(Object.assign(document.createElement("option"), { value: v, textContent: t }));
+    add("this", _t("This team, this season"));
+    if ((cmpOrg || []).some((p) => cmpSameTeam(p) && !cmpHere(p))) add("team-all", _t("This team, all seasons"));
+    cmpOtherGroups().forEach((g) => add("g:" + g.k, `${g.p.season} · ${cmpTeamOf(g.p)} (${g.n})`));
+    if (!Array.from(sel.options).some((o) => o.value === cmpScope)) cmpScope = "this";
+    sel.value = cmpScope;
+  }
+
+  function cmpClose() {
+    cmpToken++; document.getElementById("compare-card").style.display = "none";
+    cmpTrack = null; cmpAssess = {}; cmpOrg = null; cmpScope = "this";
+    document.getElementById("cmp-radar-controls").dataset.built = "";
+    document.getElementById("cmp-evo-player").dataset.built = "";
+  }
   async function cmpOpen(mode) {
     if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
     if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
     const card = document.getElementById("compare-card");
     card.style.display = "block";
     card.scrollIntoView({ behavior: "smooth", block: "start" });
+    await cmpLoadOrg();
     await cmpSetMode(mode || cmpMode);
   }
   async function cmpSetMode(mode) {
-    cmpMode = mode === "radar" ? "radar" : "track";
-    document.getElementById("cmp-tab-track").className = "btn " + (cmpMode === "track" ? "btn-primary" : "btn-secondary");
-    document.getElementById("cmp-tab-radar").className = "btn " + (cmpMode === "radar" ? "btn-primary" : "btn-secondary");
-    document.getElementById("cmp-track").style.display = cmpMode === "track" ? "block" : "none";
-    document.getElementById("cmp-radar").style.display = cmpMode === "radar" ? "block" : "none";
-    if (cmpMode === "track") await cmpLoadTrack(); else cmpBuildRadarControls();
+    cmpMode = mode === "radar" || mode === "evo" ? mode : "track";
+    ["track", "radar", "evo"].forEach((m) => {
+      document.getElementById("cmp-tab-" + m).className = "btn " + (cmpMode === m ? "btn-primary" : "btn-secondary");
+      document.getElementById("cmp-" + m).style.display = cmpMode === m ? "block" : "none";
+    });
+    if (cmpMode === "track") await cmpLoadTrack();
+    else if (cmpMode === "radar") cmpBuildRadarControls();
+    else await cmpBuildEvo();
+  }
+
+  // Tabla genérica: primera columna a la izquierda, el resto centrado.
+  function cmpTable(headers, rows) {
+    const table = document.createElement("table"); table.className = "tracking-table bulk-table cmp-center";
+    const thead = document.createElement("thead"), hr = document.createElement("tr");
+    headers.forEach((h) => hr.appendChild(Object.assign(document.createElement("th"), { textContent: h })));
+    thead.appendChild(hr); table.appendChild(thead);
+    const tb = document.createElement("tbody");
+    rows.forEach((r) => { const tr = document.createElement("tr"); r.forEach((v, k) => tr.appendChild(Object.assign(document.createElement("td"), { className: k ? "bulk-num" : "", textContent: v }))); tb.appendChild(tr); });
+    table.appendChild(tb);
+    const w = document.createElement("div"); w.className = "bulk-wrap"; w.appendChild(table);
+    return w;
   }
 
   // ---- medidas del Suivi ------------------------------------------------
   async function cmpLoadTrack() {
     const out = document.getElementById("cmp-track-out");
     const token = ++cmpToken;
-    out.innerHTML = ""; out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("Loading…") }));
+    const ids = cmpScopePlayers().map((p) => p.id);
+    out.innerHTML = ""; out.appendChild(cmpHint(_t("Loading…")));
+    if (!ids.length) { cmpTrack = null; out.innerHTML = ""; out.appendChild(cmpHint(_t("No players here."))); return; }
     let data = [];
     try {
-      const res = await supabaseClient.from("player_tracking_entries").select("player_id, criterion, unit, date, result").in("player_id", teamPlayers.map((p) => p.id));
+      const res = await supabaseClient.from("player_tracking_entries").select("player_id, criterion, unit, date, result").in("player_id", ids);
       if (res.error) throw res.error;
       data = res.data || [];
     } catch (e) {
       if (token !== cmpToken) return;
-      out.innerHTML = ""; out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("Couldn't load tracking — run database/step74_player_tracking.sql in Supabase first if you haven't yet.") }));
+      out.innerHTML = ""; out.appendChild(cmpHint(_t("Couldn't load tracking — run database/step74_player_tracking.sql in Supabase first if you haven't yet.")));
       return;
     }
     if (token !== cmpToken) return;
@@ -2360,7 +2444,7 @@
       ((by[e.player_id] = by[e.player_id] || {})[key] = by[e.player_id][key] || []).push(e);
     });
     const rows = [];
-    cmpOrderedPlayers().forEach((p) => {
+    cmpScopePlayers().forEach((p) => {
       const cells = {};
       Object.keys(by[p.id] || {}).forEach((key) => {
         const list = by[p.id][key].slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -2382,11 +2466,10 @@
   function cmpRenderTrack() {
     const out = document.getElementById("cmp-track-out");
     out.innerHTML = "";
-    if (!cmpTrack || !cmpTrack.entries.length) { out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("No measurements tracked in this team yet.") })); return; }
+    if (!cmpTrack || !cmpTrack.entries.length) { out.appendChild(cmpHint(_t("No measurements tracked in this team yet."))); return; }
     const { rows, date } = cmpTrackTable();
     const crits = cmpTrack.crits.filter((c) => rows.some((r) => r.cells[c.key]));
-    if (!rows.length) { out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("Nobody has a measurement on that date.") })); return; }
-    // orden
+    if (!rows.length) { out.appendChild(cmpHint(_t("Nobody has a measurement on that date."))); return; }
     const sortKey = cmpSort.key;
     rows.sort((a, b) => {
       if (sortKey === "name") return cmpSort.dir * a.name.localeCompare(b.name);
@@ -2431,7 +2514,7 @@
     table.appendChild(tb);
     const wrap = document.createElement("div"); wrap.className = "bulk-wrap"; wrap.appendChild(table);
     out.appendChild(wrap);
-    out.appendChild(Object.assign(document.createElement("p"), { className: "hint", style: "font-size:12px; margin:4px 0 0;", textContent: _t("The bar behind each number is relative to the highest value in that column. The app doesn't judge whether higher or lower is better — click a column to sort either way.") }));
+    out.appendChild(cmpHint(_t("The bar behind each number is relative to the highest value in that column. The app doesn't judge whether higher or lower is better — click a column to sort either way."), "font-size:12px; margin:4px 0 0;"));
   }
 
   function cmpExportExcel() {
@@ -2445,17 +2528,60 @@
     XLSX.writeFile(wb, `${String(currentTeam).replace(/\s+/g, "_")}_${_t("tracking||file name word")}.xlsx`);
   }
 
+  // ---- radar 1-5 (dibujo común a «Radar» y «Evolución») -------------------
+  // entries: [{ i (0..2 = color/trazo), name, legend, vals:[media por sector o null] }]
+  function cmpDrawRadar(out, entries, firstHeader) {
+    const N = SECTOR_ORDER.length, cx = 120, cy = 115, R = 78, MAX = 5;
+    const pt = (k, v) => { const ang = -Math.PI / 2 + (2 * Math.PI * k) / N, r = (Math.max(0, Math.min(MAX, v)) / MAX) * R; return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]; };
+    const poly = (arr) => arr.map((v, k) => pt(k, v || 0).map((n) => n.toFixed(1)).join(",")).join(" ");
+    let svg = `<svg viewBox="-45 0 345 230" style="width:340px" role="img" aria-label="${escapeHtml(_t("Sector averages"))}">`;
+    for (let lvl = 1; lvl <= MAX; lvl++) svg += `<polygon points="${poly(new Array(N).fill(lvl))}" fill="none" stroke="#e5e5e5" stroke-width="1"/>`;
+    for (let k = 0; k < N; k++) { const [x, y] = pt(k, MAX); svg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e5e5e5" stroke-width="1"/>`; }
+    entries.forEach((it) => {
+      const c = CMP_COLORS[it.i], d = CMP_DASH[it.i];
+      svg += `<polygon points="${poly(it.vals)}" fill="${c}" fill-opacity="0.12" stroke="${c}" stroke-width="2" ${d ? `stroke-dasharray="${d}"` : ""} stroke-linejoin="round"/>`;
+      it.vals.forEach((v, k) => { if (v === null) return; const [x, y] = pt(k, v); svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${c}" stroke="#fff" stroke-width="1.2"><title>${escapeHtml(it.name)} — ${escapeHtml(_t(CRITERIA[SECTOR_ORDER[k]].label))}: ${v.toFixed(1)}</title></circle>`; });
+    });
+    SECTOR_ORDER.forEach((s, k) => {
+      const [x, y] = pt(k, MAX + 1.0), anchor = Math.abs(x - cx) < 4 ? "middle" : (x > cx ? "start" : "end"), dy = k === 0 ? -2 : (k === 2 ? 10 : 4);
+      svg += `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" fill="#1a1a1a">${escapeHtml(_t(CRITERIA[s].label))}</text>`;
+    });
+    svg += `</svg>`;
+    let legend = `<div class="radar-legend">`;
+    entries.forEach((it) => { legend += `<div class="lg"><span class="sw" style="border-top:3px ${it.i === 0 ? "solid" : (it.i === 1 ? "dashed" : "dotted")} ${CMP_COLORS[it.i]};"></span><span>${escapeHtml(it.legend)}</span></div>`; });
+    legend += `</div>`;
+    const wrap = document.createElement("div"); wrap.className = "radar-wrap"; wrap.style.borderBottom = "none"; wrap.innerHTML = svg + legend;
+    out.appendChild(wrap);
+    out.appendChild(cmpTable([firstHeader, ...SECTOR_ORDER.map((s) => _t(CRITERIA[s].label)), "TOT"], entries.map((it) => {
+      const tot = it.vals.filter((v) => v !== null);
+      return [it.name, ...it.vals.map((v) => (v === null ? "—" : v.toFixed(1))), tot.length ? tot.reduce((a, b) => a + b, 0).toFixed(1) : "—"];
+    })));
+  }
+  const cmpSectorVals = (ratings) => SECTOR_ORDER.map((s) => sectorAverage(ratings || {}, s));
+  const cmpHasScores = (ratings) => cmpSectorVals(ratings).some((v) => v !== null);
+
   // ---- radar 1-5 de 2-3 jugadores ---------------------------------------
+  function cmpFillPlayerSelect(sel, firstLabel) {
+    sel.innerHTML = "";
+    sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: firstLabel }));
+    const addGroup = (label, list) => {
+      if (!list.length) return;
+      const og = document.createElement("optgroup"); og.label = label;
+      list.forEach((p) => og.appendChild(Object.assign(document.createElement("option"), { value: p.id, textContent: cmpPlayerName(p) })));
+      sel.appendChild(og);
+    };
+    addGroup(_t("This team, this season"), cmpOrdered((cmpOrg || []).filter(cmpHere)));
+    cmpOtherGroups().forEach((g) => addGroup(`${g.p.season} · ${cmpTeamOf(g.p)}`, cmpOrdered((cmpOrg || []).filter((p) => cmpGroupKey(p) === g.k))));
+  }
   function cmpBuildRadarControls() {
     const box = document.getElementById("cmp-radar-controls");
-    if (box.dataset.built === currentTeam + "|" + currentSeason + "|" + teamPlayers.length) { cmpRenderRadar(); return; }
-    box.innerHTML = ""; box.dataset.built = currentTeam + "|" + currentSeason + "|" + teamPlayers.length;
+    if (box.dataset.built === "1") { cmpRenderRadar(); return; }
+    box.innerHTML = ""; box.dataset.built = "1";
     for (let i = 0; i < 3; i++) {
       const field = document.createElement("div"); field.className = "field";
       const label = document.createElement("label"); label.textContent = _t("Player {n}", { n: i + 1 });
       const sel = document.createElement("select"); sel.id = "cmp-p" + i;
-      sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: i < 2 ? _t("— pick a player —") : _t("— none —") }));
-      cmpOrderedPlayers().forEach((p) => sel.appendChild(Object.assign(document.createElement("option"), { value: p.id, textContent: cmpPlayerName(p) })));
+      cmpFillPlayerSelect(sel, i < 2 ? _t("— pick a player —") : _t("— none —"));
       const dsel = document.createElement("select"); dsel.id = "cmp-d" + i; dsel.style.marginTop = "4px"; dsel.disabled = true;
       sel.addEventListener("change", async () => { await cmpFillDates(i); cmpRenderRadar(); });
       dsel.addEventListener("change", cmpRenderRadar);
@@ -2464,10 +2590,7 @@
     }
     cmpRenderRadar();
   }
-  async function cmpFillDates(i) {
-    const pid = document.getElementById("cmp-p" + i).value, dsel = document.getElementById("cmp-d" + i);
-    dsel.innerHTML = ""; dsel.disabled = true;
-    if (!pid) return;
+  async function cmpFetchAssess(pid) {
     if (!cmpAssess[pid]) {
       try {
         const { data, error } = await supabaseClient.from("player_assessments").select("id, date, ratings").eq("player_id", pid);
@@ -2475,7 +2598,13 @@
         cmpAssess[pid] = (data || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
       } catch (e) { cmpAssess[pid] = []; }
     }
-    const list = cmpAssess[pid];
+    return cmpAssess[pid];
+  }
+  async function cmpFillDates(i) {
+    const pid = document.getElementById("cmp-p" + i).value, dsel = document.getElementById("cmp-d" + i);
+    dsel.innerHTML = ""; dsel.disabled = true;
+    if (!pid) return;
+    const list = await cmpFetchAssess(pid);
     if (!list.length) { dsel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: _t("No assessments yet") })); return; }
     list.forEach((r, k) => dsel.appendChild(Object.assign(document.createElement("option"), { value: r.id, textContent: k === 0 ? `${r.date} (${_t("latest")})` : r.date })));
     dsel.disabled = false;
@@ -2485,7 +2614,7 @@
     for (let i = 0; i < 3; i++) {
       const pid = document.getElementById("cmp-p" + i).value; if (!pid) continue;
       const dsel = document.getElementById("cmp-d" + i), row = (cmpAssess[pid] || []).find((r) => String(r.id) === dsel.value);
-      const p = teamPlayers.find((x) => x.id === pid);
+      const p = (cmpOrg || []).find((x) => x.id === pid);
       if (!row || !p) { items.push({ i, name: p ? cmpPlayerName(p) : "", row: null }); continue; }
       if (items.some((x) => x.row && x.row.id === row.id)) continue;   // el mismo jugador/fecha dos veces
       items.push({ i, name: cmpPlayerName(p), row });
@@ -2496,55 +2625,98 @@
     const out = document.getElementById("cmp-radar-out");
     out.innerHTML = "";
     const items = cmpRadarItems();
-    const withData = items.filter((x) => x.row && SECTOR_ORDER.some((s) => sectorAverage(x.row.ratings || {}, s) !== null));
-    if (!items.length) { out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("Pick at least two players to overlay their latest assessments.") })); return; }
+    const withData = items.filter((x) => x.row && cmpHasScores(x.row.ratings));
+    if (!items.length) { out.appendChild(cmpHint(_t("Pick at least two players to overlay their latest assessments."))); return; }
     const missing = items.filter((x) => !withData.includes(x));
-    if (!withData.length) { out.appendChild(Object.assign(document.createElement("p"), { className: "hint", textContent: _t("None of the chosen players has an assessment with scores yet.") })); return; }
-    const N = SECTOR_ORDER.length, cx = 120, cy = 115, R = 78, MAX = 5;
-    const pt = (k, v) => { const ang = -Math.PI / 2 + (2 * Math.PI * k) / N, r = (Math.max(0, Math.min(MAX, v)) / MAX) * R; return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]; };
-    const poly = (arr) => arr.map((v, k) => pt(k, v || 0).map((n) => n.toFixed(1)).join(",")).join(" ");
-    let svg = `<svg viewBox="-45 0 345 230" style="width:340px" role="img" aria-label="${escapeHtml(_t("Sector averages"))}">`;
-    for (let lvl = 1; lvl <= MAX; lvl++) svg += `<polygon points="${poly(new Array(N).fill(lvl))}" fill="none" stroke="#e5e5e5" stroke-width="1"/>`;
-    for (let k = 0; k < N; k++) { const [x, y] = pt(k, MAX); svg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e5e5e5" stroke-width="1"/>`; }
-    withData.forEach((it) => {
-      const vals = SECTOR_ORDER.map((s) => sectorAverage(it.row.ratings || {}, s)); it.vals = vals;
-      const c = CMP_COLORS[it.i], d = CMP_DASH[it.i];
-      svg += `<polygon points="${poly(vals)}" fill="${c}" fill-opacity="0.12" stroke="${c}" stroke-width="2" ${d ? `stroke-dasharray="${d}"` : ""} stroke-linejoin="round"/>`;
-      vals.forEach((v, k) => { if (v === null) return; const [x, y] = pt(k, v); svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${c}" stroke="#fff" stroke-width="1.2"><title>${escapeHtml(it.name)} — ${escapeHtml(_t(CRITERIA[SECTOR_ORDER[k]].label))}: ${v.toFixed(1)}</title></circle>`; });
-    });
-    SECTOR_ORDER.forEach((s, k) => {
-      const [x, y] = pt(k, MAX + 1.0), anchor = Math.abs(x - cx) < 4 ? "middle" : (x > cx ? "start" : "end"), dy = k === 0 ? -2 : (k === 2 ? 10 : 4);
-      svg += `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" fill="#1a1a1a">${escapeHtml(_t(CRITERIA[s].label))}</text>`;
-    });
-    svg += `</svg>`;
-    let legend = `<div class="radar-legend">`;
-    withData.forEach((it) => { legend += `<div class="lg"><span class="sw" style="border-top:3px ${it.i === 0 ? "solid" : (it.i === 1 ? "dashed" : "dotted")} ${CMP_COLORS[it.i]};"></span><span>${escapeHtml(it.name)} · ${escapeHtml(it.row.date)}</span></div>`; });
-    legend += `</div>`;
-    const wrap = document.createElement("div"); wrap.className = "radar-wrap"; wrap.style.borderBottom = "none"; wrap.innerHTML = svg + legend;
-    out.appendChild(wrap);
-    // tabla de medias por sector
-    const table = document.createElement("table"); table.className = "tracking-table bulk-table cmp-center";
-    const hr = document.createElement("tr"); hr.appendChild(Object.assign(document.createElement("th"), { textContent: _t("Player") }));
-    SECTOR_ORDER.forEach((s) => hr.appendChild(Object.assign(document.createElement("th"), { textContent: _t(CRITERIA[s].label) })));
-    hr.appendChild(Object.assign(document.createElement("th"), { textContent: "TOT" }));
-    const thead = document.createElement("thead"); thead.appendChild(hr); table.appendChild(thead);
-    const tb = document.createElement("tbody");
-    withData.forEach((it) => {
-      const tr = document.createElement("tr"); tr.appendChild(Object.assign(document.createElement("td"), { textContent: it.name }));
-      it.vals.forEach((v) => tr.appendChild(Object.assign(document.createElement("td"), { className: "bulk-num", textContent: v === null ? "—" : v.toFixed(1) })));
-      const tot = it.vals.filter((v) => v !== null); tr.appendChild(Object.assign(document.createElement("td"), { className: "bulk-num", textContent: tot.length ? tot.reduce((a, b) => a + b, 0).toFixed(1) : "—" }));
-      tb.appendChild(tr);
-    });
-    table.appendChild(tb);
-    const tw = document.createElement("div"); tw.className = "bulk-wrap"; tw.appendChild(table); out.appendChild(tw);
-    if (missing.length) out.appendChild(Object.assign(document.createElement("p"), { className: "hint", style: "font-size:12.5px;", textContent: _t("Without scores yet: {names}", { names: missing.map((m) => m.name).join(", ") }) }));
+    if (!withData.length) { out.appendChild(cmpHint(_t("None of the chosen players has an assessment with scores yet."))); return; }
+    cmpDrawRadar(out, withData.map((it) => ({ i: it.i, name: it.name, legend: `${it.name} · ${it.row.date}`, vals: cmpSectorVals(it.row.ratings) })), _t("Player"));
+    if (missing.length) out.appendChild(cmpHint(_t("Without scores yet: {names}", { names: missing.map((m) => m.name).join(", ") }), "font-size:12.5px;"));
+  }
+
+  // ---- evolución de un jugador entre temporadas --------------------------
+  async function cmpBuildEvo() {
+    const sel = document.getElementById("cmp-evo-player");
+    if (sel.dataset.built !== "1") {
+      sel.dataset.built = "1"; sel.innerHTML = "";
+      const people = {};
+      (cmpOrg || []).forEach((p) => { (people[cmpPersonKey(p)] = people[cmpPersonKey(p)] || []).push(p); });
+      const list = Object.keys(people).map((key) => {
+        const rows = people[key], best = rows.find(cmpHere) || rows.slice().sort((a, b) => String(b.season).localeCompare(String(a.season)))[0];
+        return { key, name: `${best.first_name} ${best.last_name}`, sort: `${best.last_name} ${best.first_name}`, n: new Set(rows.map((r) => r.season)).size };
+      }).sort((a, b) => a.sort.localeCompare(b.sort));
+      sel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: _t("— pick a player —") }));
+      list.forEach((x) => sel.appendChild(Object.assign(document.createElement("option"), { value: x.key, textContent: x.n > 1 ? `${x.name} · ${_t("{n} seasons", { n: x.n })}` : x.name })));
+      const cur = (cmpOrg || []).find((p) => p.id === els.playerSelect.value);
+      if (cur && list.some((x) => x.key === cmpPersonKey(cur))) sel.value = cmpPersonKey(cur);
+    }
+    await cmpRenderEvo();
+  }
+  async function cmpRenderEvo() {
+    const out = document.getElementById("cmp-evo-out"), key = document.getElementById("cmp-evo-player").value;
+    const token = ++cmpToken;
+    out.innerHTML = "";
+    if (!key) { out.appendChild(cmpHint(_t("Pick a player to see how they evolve across seasons."))); return; }
+    const rows = (cmpOrg || []).filter((p) => cmpPersonKey(p) === key), byId = {};
+    rows.forEach((p) => { byId[p.id] = p; });
+    const perSeason = {}; rows.forEach((p) => { perSeason[p.season] = (perSeason[p.season] || 0) + 1; });
+    const label = (p) => (perSeason[p.season] > 1 ? `${p.season} · ${cmpTeamOf(p)}` : p.season);
+    out.appendChild(cmpHint(_t("Loading…")));
+    const ids = rows.map((p) => p.id);
+    let assess = [], track = [];
+    try {
+      const [a, t] = await Promise.all([
+        supabaseClient.from("player_assessments").select("id, player_id, date, ratings").in("player_id", ids),
+        supabaseClient.from("player_tracking_entries").select("player_id, criterion, unit, date, result").in("player_id", ids),
+      ]);
+      assess = (a && !a.error && a.data) || []; track = (t && !t.error && t.data) || [];
+    } catch (e) {}
+    if (token !== cmpToken) return;
+    out.innerHTML = "";
+    if (!assess.length && !track.length) { out.appendChild(cmpHint(_t("No assessments or measurements for this player yet."))); return; }
+    const heading = (text) => out.appendChild(Object.assign(document.createElement("p"), { textContent: text, style: "font-weight:600; margin:14px 0 4px;" }));
+    // Evaluaciones: radar con la última de cada temporada (hasta 3, las más recientes) + tabla con todas.
+    const withScores = assess.filter((r) => cmpHasScores(r.ratings));
+    if (withScores.length) {
+      const bySeason = {};
+      withScores.forEach((r) => { const l = label(byId[r.player_id]); if (!bySeason[l] || String(r.date) > String(bySeason[l].date)) bySeason[l] = r; });
+      const seasons = Object.keys(bySeason).sort().reverse().slice(0, 3);
+      heading(_t("Assessments: the latest of each season"));
+      cmpDrawRadar(out, seasons.map((l, i) => ({ i, name: l, legend: `${l} · ${bySeason[l].date}`, vals: cmpSectorVals(bySeason[l].ratings) })), _t("Season"));
+      if (Object.keys(bySeason).length > 3) out.appendChild(cmpHint(_t("The radar shows the 3 most recent seasons; the table below has all of them."), "font-size:12.5px;"));
+      heading(_t("All assessments"));
+      out.appendChild(cmpTable([_t("Season"), _t("Date"), ...SECTOR_ORDER.map((s) => _t(CRITERIA[s].label)), "TOT"],
+        withScores.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map((r) => {
+          const v = cmpSectorVals(r.ratings), tot = v.filter((x) => x !== null);
+          return [label(byId[r.player_id]), r.date, ...v.map((x) => (x === null ? "—" : x.toFixed(1))), tot.length ? tot.reduce((a, b) => a + b, 0).toFixed(1) : "—"];
+        })));
+    }
+    // Medidas: criterio × temporada (última medida de cada temporada) + cambio entre las dos últimas.
+    if (track.length) {
+      const seasons = Array.from(new Set(track.map((e) => label(byId[e.player_id])))).sort();
+      const crits = {};
+      track.forEach((e) => {
+        const ck = `${bulkNorm(e.criterion)}|${bulkNorm(e.unit)}`, c = (crits[ck] = crits[ck] || { label: e.criterion, unit: e.unit || "", by: {} }), l = label(byId[e.player_id]);
+        if (!c.by[l] || String(e.date) > String(c.by[l].date)) c.by[l] = e;
+      });
+      heading(_t("Tracking measurements by season (latest of each season)"));
+      out.appendChild(cmpTable([_t("Criterion"), ...seasons, _t("Change")], Object.values(crits).sort((a, b) => Object.keys(b.by).length - Object.keys(a.by).length || a.label.localeCompare(b.label)).map((c) => {
+        const vals = seasons.map((s) => (c.by[s] ? Number(c.by[s].result) : null)), have = vals.filter((v) => v !== null);
+        let change = "—"; if (have.length > 1) { const d = Math.round((have[have.length - 1] - have[have.length - 2]) * 100) / 100; change = (d > 0 ? "+" : "") + d; }
+        return [c.unit ? `${c.label} (${c.unit})` : c.label, ...vals.map((v) => (v === null ? "—" : cmpFmt(v))), change];
+      })));
+      out.appendChild(cmpHint(_t("“Change” compares the last two seasons that have a value. The app doesn't judge whether higher or lower is better."), "font-size:12px; margin:4px 0 0;"));
+    }
+    out.appendChild(cmpHint(_t("Seasons are linked by the player's name (as when copying players from another season); if a name changed, the link is lost."), "font-size:12px; margin:8px 0 0;"));
   }
 
   document.getElementById("new-compare-shortcut-btn").addEventListener("click", () => cmpOpen());
   document.getElementById("cmp-close-btn").addEventListener("click", cmpClose);
   document.getElementById("cmp-tab-track").addEventListener("click", () => cmpSetMode("track"));
   document.getElementById("cmp-tab-radar").addEventListener("click", () => cmpSetMode("radar"));
+  document.getElementById("cmp-tab-evo").addEventListener("click", () => cmpSetMode("evo"));
   document.getElementById("cmp-date").addEventListener("change", cmpRenderTrack);
+  document.getElementById("cmp-scope").addEventListener("change", () => { cmpScope = document.getElementById("cmp-scope").value; cmpLoadTrack(); });
+  document.getElementById("cmp-evo-player").addEventListener("change", cmpRenderEvo);
   document.getElementById("cmp-export-btn").addEventListener("click", cmpExportExcel);
 
   // -----------------------------------------------------------------------
