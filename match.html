@@ -16,12 +16,8 @@
 <script src="./security-guard.js"></script>
 <title>PlayPivot | Basketball Match Day Management</title>
 <meta name="description" content="Prepare your basketball games, manage lineups, track player stats and record match results from one coaching platform." />
+<link rel="stylesheet" href="./pivot.css" />
 <style>
-  :root {
-    --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
-    --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;
-    --navy: #080026; --navy-hover: #191235; --sidebar-w: 244px;
-  }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("./sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -162,7 +158,6 @@
   .tsc-chip span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
   .tsc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   @media (max-width: 700px) { .tsc-cols { grid-template-columns: 1fr; } }
-  .team-bar-card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
   .tree-new, .tree-example { font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px; cursor: pointer; padding: 7px 14px; text-align: left; margin-bottom: 10px; }
 
   /* -------- árbol de carpetas (equipo > categoría > temporada), igual que Roster/Attendance -------- */
@@ -674,20 +669,20 @@
                planes gratuitos o chats sin esa función. -->
           <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
             <div class="menu-panel">
-          <button class="btn btn-secondary menu-item" id="export-pdf-btn">Export to PDF</button>
-          <button class="btn btn-secondary menu-item" id="export-blank-pdf-btn">Print blank sheet</button>
-          <button class="btn btn-secondary menu-item" id="download-template-btn" title="Descarga una plantilla .xlsx ya armada con el roster de este equipo -- rellenala durante el partido y subila con 'Import stats from Excel'. Un jugador que no juegue: dejá su fila en blanco, así no se marca como que jugó.">⬇️ Download Excel template</button>
+          <button class="btn btn-secondary menu-item" id="export-pdf-btn">PDF</button>
+          <button class="btn btn-secondary menu-item" id="export-blank-pdf-btn">Blank sheet (PDF)</button>
+          <button class="btn btn-secondary menu-item" id="download-template-btn" title="Descarga una plantilla .xlsx ya armada con el roster de este equipo -- rellenala durante el partido y subila con 'Import stats from Excel'. Un jugador que no juegue: dejá su fila en blanco, así no se marca como que jugó.">Excel template</button>
             </div></div>
           <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬆ Import ▾</button>
             <div class="menu-panel">
-          <button class="btn btn-secondary menu-item" id="import-stats-btn" title="Reads player stats (yours and the opponent's, if the sheet has both), marks Present for who's in the file and Absent for the rest of the roster, and, if the file has a general-info block (competition, date, location, referee, teams, final score), fills in empty General info fields too -- never overwrites something already filled in, except the date.">Import stats from Excel</button>
-          <button class="btn btn-secondary menu-item" id="import-photo-btn">📷 Import from a photo</button>
+          <button class="btn btn-secondary menu-item" id="import-stats-btn" title="Reads player stats (yours and the opponent's, if the sheet has both), marks Present for who's in the file and Absent for the rest of the roster, and, if the file has a general-info block (competition, date, location, referee, teams, final score), fills in empty General info fields too -- never overwrites something already filled in, except the date.">From Excel</button>
+          <button class="btn btn-secondary menu-item" id="import-photo-btn">From a photo</button>
               <div class="menu-row"><select id="import-photo-lang-select" title="Sheet text is mostly in" style="padding:8px 6px; border:1px solid var(--line); border-radius:6px; font-size:13px;">
             <option value="eng">EN</option>
             <option value="fra">FR</option>
             <option value="spa">ES</option>
           </select> <a href="#" id="photo-import-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; align-self:center;">❔ What this does</a></div>
-          <button type="button" class="btn btn-secondary menu-item" id="ai-match-toggle-btn">🤖 Fill in with AI</button>
+          <button type="button" class="btn btn-secondary menu-item" id="ai-match-toggle-btn">Fill with AI</button>
             </div></div>
           <input type="file" id="import-stats-file-input" accept=".xlsx,.xls" style="display:none" />
           <input type="file" id="import-photo-file-input" accept="image/*" capture="environment" style="display:none" />
@@ -740,6 +735,7 @@
 <script src="./i18n.js?v=2"></script>
 <script src="./data-notice.js"></script>
 <script src="./sw-register.js"></script>
+<script src="./pivot-dialog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -1017,7 +1013,7 @@
   async function deleteTeam(season, team, category) {
     const gender = currentTeamGender;
     const teamLabel = `${team}${category ? " (" + category + ")" : ""}${gender ? " " + _t(gender) : ""}`;
-    if (!confirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: teamLabel, season }))) return;
+    if (!await pivotConfirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: teamLabel, season }))) return;
     const { error } = await filterByGender(filterByCategory(
       supabaseClient.from("players").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
       category
@@ -1247,7 +1243,7 @@
         delBtn.type = "button"; delBtn.textContent = "✕"; delBtn.title = "Remove this stat column for the whole club";
         delBtn.style.cssText = "background:none; border:none; cursor:pointer; color:#991b1b; font-size:13px; padding:2px 4px;";
         delBtn.addEventListener("click", async () => {
-          if (!confirm(`Remove "${col.label}"? Numbers already entered for past matches stay saved, just hidden.`)) return;
+          if (!await pivotConfirm(`Remove "${col.label}"? Numbers already entered for past matches stay saved, just hidden.`)) return;
           const { error } = await supabaseClient.from("match_stat_fields").delete().eq("id", col.fieldId);
           if (error) { showMessage(error.message, "error"); return; }
           visibleCallupColumns = visibleCallupColumns.filter((k) => k !== col.key);
@@ -1354,7 +1350,7 @@
         delBtn.type = "button"; delBtn.textContent = "✕"; delBtn.title = "Remove this stat column for the whole club";
         delBtn.style.cssText = "background:none; border:none; cursor:pointer; color:#991b1b; font-size:13px; padding:2px 4px;";
         delBtn.addEventListener("click", async () => {
-          if (!confirm(`Remove "${col.label}"? Numbers already entered for past matches stay saved, just hidden.`)) return;
+          if (!await pivotConfirm(`Remove "${col.label}"? Numbers already entered for past matches stay saved, just hidden.`)) return;
           const { error } = await supabaseClient.from("match_stat_fields").delete().eq("id", col.fieldId);
           if (error) { showMessage(error.message, "error"); return; }
           visibleCallupColumns = visibleCallupColumns.filter((k) => k !== col.key);
@@ -1508,7 +1504,7 @@
   async function loadExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
-    if (!confirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}) to your club?`)) return;
+    if (!await pivotConfirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}) to your club?`)) return;
     try {
       await supabaseClient.from("players").delete()
         .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
@@ -1525,7 +1521,7 @@
   async function removeExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) return;
-    if (!confirm(`Remove the example data (${ex.team}, ${ex.season})? This can't be undone.`)) return;
+    if (!await pivotConfirm(`Remove the example data (${ex.team}, ${ex.season})? This can't be undone.`)) return;
     const { error } = await supabaseClient.from("players").delete()
       .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
     if (error) { showMessage(error.message, "error"); return; }
@@ -1889,7 +1885,7 @@
   // ofrece recuperarlo. Las estadísticas definitivas se guardan, como siempre,
   // con "Save match details".
   // -----------------------------------------------------------------------
-  function openLiveCounter() {
+  async function openLiveCounter() {
     if (document.getElementById("lv-overlay")) return;
     const rows = teamPlayers.concat(matchGhostPlayers); // todos: al contar, el jugador se marca como convocado solo
     if (!rows.length) { showMessage(_t("There are no players to show yet."), "error"); return; }
@@ -1905,7 +1901,7 @@
         const saved = JSON.parse(raw);
         if (saved && saved.stats && saved.log && saved.log.length) {
           const when = new Date(saved.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          if (confirm(_t("Restore the unfinished live session from {time}?", { time: when }))) {
+          if (await pivotConfirm(_t("Restore the unfinished live session from {time}?", { time: when }))) {
             S = Object.assign({}, st0, saved, { running: false });
             Object.keys(saved.stats).forEach((pid) => { if (statsByPlayer[pid]) FIELDS.forEach((f) => { if (saved.stats[pid][f] !== undefined) statsByPlayer[pid][f] = saved.stats[pid][f]; }); });
           } else localStorage.removeItem(KEY);
@@ -2267,11 +2263,11 @@
     if (currentMatchId && !currentMatchOwned) { showMessage("This match belongs to another club — you can't add players to it.", "error"); return; }
     if (!currentOrgId || !currentSeason || !currentTeam) { showMessage("Pick a season/team above first.", "error"); return; }
     if (!(await pivotEnsureDataNotice(supabaseClient))) return;
-    const first_name = (prompt("First name (for a guest or call-up playing just this match -- won't show up in your normal Roster list):") || "").trim();
+    const first_name = (await pivotPrompt("First name (for a guest or call-up playing just this match -- won't show up in your normal Roster list):") || "").trim();
     if (!first_name) return;
-    const last_name = (prompt(`Last name for ${first_name}:`) || "").trim();
+    const last_name = (await pivotPrompt(`Last name for ${first_name}:`) || "").trim();
     if (!last_name) return;
-    const jersey_number = (prompt(`Jersey number for ${first_name} ${last_name} (optional -- leave blank if unknown):`) || "").trim() || null;
+    const jersey_number = (await pivotPrompt(`Jersey number for ${first_name} ${last_name} (optional -- leave blank if unknown):`) || "").trim() || null;
     const { data, error } = await supabaseClient.from("players").insert({
       organization_id: currentOrgId, season: currentSeason, team: currentTeam,
       team_category: currentTeamCategory || null, team_gender: currentTeamGender || null,
@@ -4056,7 +4052,7 @@
   }
 
   async function deleteMatch() {
-    if (!currentMatchId || !confirm("Delete this match and its stats?")) return;
+    if (!currentMatchId || !await pivotConfirm("Delete this match and its stats?")) return;
     const { error } = await supabaseClient.from("matches").delete().eq("id", currentMatchId);
     if (error) { showMessage(error.message, "error"); return; }
     els.matchArea.classList.remove("open");

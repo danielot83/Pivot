@@ -531,9 +531,9 @@ function promptImportTarget(rows, defaults, itemCount) {
       refreshCategories();
     });
 
-    categorySelect.addEventListener("change", () => {
+    categorySelect.addEventListener("change", async () => {
       if (categorySelect.value !== "__typed__") return;
-      const typed = prompt("Category (e.g. U8) — leave blank for none:", "");
+      const typed = await pivotPrompt("Category (e.g. U8) — leave blank for none:", "");
       const val = (typed || "").trim();
       const opt = document.createElement("option");
       opt.value = val; opt.textContent = val || "No category"; opt.selected = true;

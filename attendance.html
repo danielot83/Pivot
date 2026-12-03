@@ -16,12 +16,8 @@
 <script src="./security-guard.js"></script>
 <title>PlayPivot | Basketball Training Attendance</title>
 <meta name="description" content="Track player attendance, training participation and availability to keep your basketball team organized and prepared." />
+<link rel="stylesheet" href="./pivot.css" />
 <style>
-  :root {
-    --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
-    --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;
-    --navy: #080026; --navy-hover: #191235; --sidebar-w: 244px;
-  }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
   @font-face { font-family: "Sora"; src: url("./sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -159,7 +155,6 @@
   .tsc-chip span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
   .tsc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   @media (max-width: 700px) { .tsc-cols { grid-template-columns: 1fr; } }
-  .team-bar-card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
   .tree-new { font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px; cursor: pointer; padding: 7px 14px; text-align: left; margin-bottom: 10px; }
   details.tree-folder { margin-bottom: 2px; }
   details.tree-folder > summary { cursor: pointer; list-style: none; padding: 8px 10px; border-radius: 8px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
@@ -429,11 +424,14 @@
         <div class="columns-panel" id="columns-panel" style="display:none; position:absolute; top:100%; right:0; margin-top:6px; z-index:5; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px; box-shadow:0 4px 14px rgba(0,0,0,0.08); min-width:180px;"></div>
       </div>
       <div style="flex:1;"></div>
-      <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⇅ Import / Export ▾</button>
+      <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
         <div class="menu-panel">
-      <button class="btn btn-secondary menu-item" id="export-excel-btn">Export to Excel</button>
-      <button class="btn btn-secondary menu-item" id="export-pdf-btn">Export to PDF</button>
-      <button class="btn btn-secondary menu-item" id="import-btn">Import from Excel</button>
+      <button class="btn btn-secondary menu-item" id="export-excel-btn">Excel</button>
+      <button class="btn btn-secondary menu-item" id="export-pdf-btn">PDF</button>
+        </div></div>
+      <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬆ Import ▾</button>
+        <div class="menu-panel">
+      <button class="btn btn-secondary menu-item" id="import-btn">From Excel</button>
         </div></div>
       <input type="file" id="import-file-input" accept=".xlsx,.xls" style="display:none" />
     </div>
@@ -482,6 +480,7 @@
 <script src="./i18n.js?v=2"></script>
 <script src="./data-notice.js"></script>
 <script src="./sw-register.js"></script>
+<script src="./pivot-dialog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -731,7 +730,7 @@
   async function deleteTeam(season, team, category) {
     const gender = filterTeamGender;
     const teamLabel = `${team}${category ? " (" + category + ")" : ""}${gender ? " " + _t(gender) : ""}`;
-    if (!confirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: teamLabel, season }))) return;
+    if (!await pivotConfirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: teamLabel, season }))) return;
     const { error } = await filterByGender(filterByCategory(
       supabaseClient.from("players").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
       category
@@ -759,7 +758,7 @@
   }
 
   async function editTeamCategory(season, team, oldCategory) {
-    const next = prompt(`Team category for "${team}" (e.g. U8) — leave blank to remove it:`, oldCategory || "");
+    const next = await pivotPrompt(`Team category for "${team}" (e.g. U8) — leave blank to remove it:`, oldCategory || "");
     if (next === null) return;
     const gender = filterTeamGender;
     const { error } = await filterByGender(filterByCategory(
@@ -780,7 +779,7 @@
   }
 
   async function renameTeam(team) {
-    const next = prompt(`New name for "${team}" — this renames it everywhere (every season, every category, every gender), since a team keeps the same name across years:`, team);
+    const next = await pivotPrompt(`New name for "${team}" — this renames it everywhere (every season, every category, every gender), since a team keeps the same name across years:`, team);
     if (next === null || !next.trim() || next.trim() === team) return;
     const newName = next.trim();
     const { error } = await supabaseClient.from("players").update({ team: newName })
@@ -1155,8 +1154,8 @@
       <ul style="margin:0; padding-left:18px; line-height:1.7;">
         <li><strong>+ Add player</strong> — just first and last name; they're added to Roster too.</li>
         <li><strong>Columns ▾</strong> — choose which types of dates show up (matches / trainings / events).</li>
-        <li><strong>Export to Excel or PDF</strong> — the grid you're looking at, as a file.</li>
-        <li><strong>Import from Excel</strong> — brings in a list of names for the team you have selected.</li>
+        <li><strong>Export ▾ → Excel or PDF</strong> — the grid you're looking at, as a file.</li>
+        <li><strong>Import ▾ → From Excel</strong> — brings in a list of names for the team you have selected.</li>
       </ul>`;
     box.style.display = "block";
   });

@@ -65,14 +65,19 @@ Pivot/
 ├── training.html               # session builder, attendance
 ├── compare.html                # compare any players/seasons side by side
 │
-├── database/            # SQL migrations, run in Supabase, in order
-│   └── step2 … step15
-└── docs/                 # project plan and notes
+├── pivot.css, pivot-mobile.css, team-bar.css   # shared styles (colours, cards, tabs, dialogs)
+├── pivot-dialog.js, menu-dropdown.js, i18n*.js  # shared behaviour: dialogs, menus, EN/FR/ES
+├── sw.js, sw-register.js, manifest.json         # offline shell / installable app
+│
+├── database/            # SQL migrations, run in Supabase, in order (NOT published)
+├── docs/                 # project plan and notes (NOT published)
+└── tools/                # tests, checks and translation material (NOT published) — see tools/LEEME_tools.md
 ```
 
-Everything above (except `database/` and `docs/`) goes in the
-**repository root** — HTML and JS sit side by side, since pages link to
-each other and to the shared JS files by plain filename.
+The web app itself (HTML, JS, CSS, images) goes in the **repository root** —
+pages link to each other and to the shared files by plain filename.
+`database/`, `docs/`, `tools/` and the `.md` / `.sql` files are development
+material: the deploy workflow does not upload them to the web server.
 
 ## Open questions
 

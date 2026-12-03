@@ -1,0 +1,74 @@
+/* ==========================================================================
+   PlayPivot — pivot.css  (CSS común de la app)
+   --------------------------------------------------------------------------
+   Antes el bloque :root estaba copiado en 18 páginas HTML: cambiar un color
+   obligaba a tocar 18 ficheros. Ahora los colores y medidas viven AQUÍ, una sola
+   vez. Las páginas lo cargan con <link rel="stylesheet" href="./pivot.css">
+   ANTES de su <style> propio, así que cualquier regla local sigue ganando.
+
+   Contenido:
+   1. Variables de diseño (colores, medidas).
+   2. Componentes estándar de la app, con prefijo pv-:
+        .pv-card        tarjeta
+        .pv-card-head   cabecera: título a la izquierda, acciones a la derecha
+        .pv-card-title  título de tarjeta (un solo estilo en toda la app)
+        .pv-card-help   línea de ayuda gris bajo el título
+        .pv-actions     grupo de botones (Exportar ▾ / Importar ▾ / Nuevo …)
+        .pv-section-title  título suelto, fuera de una tarjeta
+   Los componentes son nuevos: no cambian nada de lo que ya se ve hasta que una
+   página los usa (Evaluación primero; el resto, paquete a paquete).
+   ========================================================================== */
+
+:root {
+  --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
+  --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;
+  --navy: #080026; --navy-hover: #191235; --sidebar-w: 244px;
+}
+
+/* --- Tarjeta ------------------------------------------------------------- */
+.pv-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
+@media (max-width: 640px) { .pv-card { padding: 16px; } }
+
+/* --- Cabecera: título + acciones en la misma línea; en móvil las acciones
+       bajan debajo del título (flex-wrap) sin desbordar. ------------------- */
+.pv-card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 12px; }
+.pv-card-title { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
+.pv-card-head > .pv-card-title { margin: 0; }
+.pv-card-help { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
+.pv-card-head + .pv-card-help { margin-top: -4px; }
+.pv-card-title + .pv-card-help { margin-top: -8px; }
+
+/* --- Título de tarjeta único para las tarjetas ya existentes (antes cada página lo repetía: 12 px o 13,5 px). --- */
+.team-bar-card h2, .side-card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
+
+/* --- Barra de acciones: siempre el mismo orden y separación. ------------- */
+.pv-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.pv-actions .spacer { flex: 1 1 auto; }
+
+/* --- Título suelto (sección que no está dentro de una tarjeta). ---------- */
+.pv-section-title { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 24px 0 10px; }
+
+/* --- Pestañas (Ajustes, Estadísticas y Evaluación usan estas mismas clases). -- */
+.stab-bar { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 18px; border-bottom: 1px solid var(--line); }
+.stab { padding: 10px 16px; border: none; background: none; border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 600; font-size: 14.5px; color: var(--muted); cursor: pointer; font-family: inherit; }
+.stab:hover { color: var(--ink); }
+.stab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.stab-off { display: none !important; }
+
+/* --- Diálogos propios (pivot-dialog.js): confirmar / preguntar / avisar. --- */
+.pv-dialog-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(20,20,22,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pv-dialog { background: var(--card); color: var(--ink); border-radius: 12px; width: 100%; max-width: 440px; padding: 22px 24px 18px; box-shadow: 0 18px 48px rgba(0,0,0,0.28); max-height: 90vh; overflow-y: auto; }
+.pv-dialog-msg { font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 16px; }
+.pv-dialog-input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 14.5px; font-family: inherit; margin: 0 0 16px; box-sizing: border-box; }
+.pv-dialog-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pv-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.pv-dialog-btn { padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.pv-dialog-btn:hover { border-color: var(--accent); }
+.pv-dialog-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pv-dialog-ok { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pv-dialog-ok:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.pv-dialog-ok.danger { background: #b42318; border-color: #b42318; }
+.pv-dialog-ok.danger:hover { background: #912018; border-color: #912018; }
+@media (max-width: 480px) { .pv-dialog { padding: 18px 16px 14px; } .pv-dialog-actions { flex-direction: column-reverse; } .pv-dialog-btn { width: 100%; } }

@@ -16,12 +16,8 @@
 <script src="./security-guard.js"></script>
 <title>PlayPivot | Account & Team Settings</title>
 <meta name="description" content="Manage your PlayPivot account, team settings, preferences, permissions and coaching platform configuration." />
+<link rel="stylesheet" href="./pivot.css" />
 <style>
-  :root {
-    --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
-    --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;
-    --navy: #080026; --navy-hover: #191235; --sidebar-w: 244px;
-  }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("./sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -67,7 +63,8 @@
   .sharing-row .apply-bulk-btn { grid-area: btn; }
   @media (max-width: 760px) { .sharing-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "status" "select" "btn"; } .sharing-row .apply-bulk-btn { justify-self: start; } }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 24px; margin-bottom: 20px; }
-  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 4px; }
+  .card h2 .hint { text-transform: none; letter-spacing: 0; }
   .hint { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
 
   .logo-row { display: flex; align-items: center; gap: 20px; }
@@ -466,6 +463,7 @@
 
 <script src="./i18n.js?v=2"></script>
 <script src="./sw-register.js"></script>
+<script src="./pivot-dialog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="org-switcher.js"></script>
 <script src="sidebar-widgets.js"></script>
@@ -726,7 +724,7 @@
       const table = card.dataset.table;
       const value = card.querySelector(".bulk-visibility-select").value;
       const bulk = BULK_MSGS[table];
-      if (!confirm(_t(bulk[0], { vis: _t(VISIBILITY_LABELS[value]) }))) return;
+      if (!await pivotConfirm(_t(bulk[0], { vis: _t(VISIBILITY_LABELS[value]) }))) return;
       const { error } = await supabaseClient.from(table).update({ visibility: value }).eq("organization_id", currentOrgId);
       if (error) { showMessage(error.message, "error"); return; }
       showMessage(_t(bulk[1], { vis: _t(VISIBILITY_LABELS[value]) }), "success");
@@ -1082,7 +1080,7 @@
   }
 
   async function removeMember(membershipId, rowEl) {
-    if (!confirm("Remove this person from the club?")) return;
+    if (!await pivotConfirm("Remove this person from the club?")) return;
     try {
       const { data, error } = await supabaseClient.from("memberships").delete().eq("id", membershipId).select("id");
       if (error) throw error;
@@ -1268,13 +1266,13 @@ els.logoutBtn.addEventListener("click", async () => {
         const isSole = btn.dataset.sole === "true";
         const name = btn.dataset.name;
         if (isSole) {
-          if (!confirm(_t("Delete \"{name}\" ENTIRELY? This removes the club and everything in it — roster, exercises, assessments, matches, everything. This can't be undone.", { name }))) return;
-          if (!confirm(_t("Really sure? Type-to-confirm isn't available here, so this is your last check: delete \"{name}\" for good?", { name }))) return;
+          if (!await pivotConfirm(_t("Delete \"{name}\" ENTIRELY? This removes the club and everything in it — roster, exercises, assessments, matches, everything. This can't be undone.", { name }))) return;
+          if (!await pivotConfirm(_t("Really sure? Type-to-confirm isn't available here, so this is your last check: delete \"{name}\" for good?", { name }))) return;
           const { error } = await supabaseClient.from("organizations").delete().eq("id", btn.dataset.org);
           if (error) { showMessage(error.message, "error"); return; }
           showMessage(_t("\"{name}\" has been deleted.", { name }), "success");
         } else {
-          if (!confirm(_t("Leave \"{name}\"? You'll lose access, but the club's data stays intact for the rest of its members.", { name }))) return;
+          if (!await pivotConfirm(_t("Leave \"{name}\"? You'll lose access, but the club's data stays intact for the rest of its members.", { name }))) return;
           const { error } = await supabaseClient.from("memberships").delete().eq("id", btn.dataset.id);
           if (error) { showMessage(error.message, "error"); return; }
           showMessage(_t("You've left \"{name}\".", { name }), "success");
@@ -1292,7 +1290,7 @@ els.logoutBtn.addEventListener("click", async () => {
   }
 
   document.getElementById("request-login-deletion-btn").addEventListener("click", async () => {
-    if (!confirm("Send a request to delete your PlayPivot login itself (your email/password, not just club memberships)? A person on our side needs to complete this manually.")) return;
+    if (!await pivotConfirm("Send a request to delete your PlayPivot login itself (your email/password, not just club memberships)? A person on our side needs to complete this manually.")) return;
     try {
       const { data: admins, error: adminErr } = await supabaseClient.rpc("get_platform_admin_contact");
       if (adminErr || !admins || admins.length === 0) throw new Error("Couldn't find anyone to send this to right now — try again later.");

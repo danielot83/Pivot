@@ -344,6 +344,11 @@
   };
   window._t = t;
   window._tHtml = tHtml;
+  // Diálogos (paquete E): respaldo con los nativos del navegador por si pivot-dialog.js no se carga.
+  // Si se carga, él los sustituye por los diálogos propios. Misma firma: devuelven promesas.
+  if (!window.pivotConfirm) window.pivotConfirm = function (m) { return Promise.resolve(window.confirm(m)); };
+  if (!window.pivotPrompt) window.pivotPrompt = function (m, d) { return Promise.resolve(window.prompt(m, d == null ? "" : d)); };
+  if (!window.pivotAlert) window.pivotAlert = function (m) { window.alert(m); return Promise.resolve(); };
   // PDFs (jsPDF): envuelve doc.text para que los textos fijos y las plantillas
   // ("Total: 45 min") salgan en el idioma elegido. En inglés no hace nada.
   window._pdf = function (doc) {

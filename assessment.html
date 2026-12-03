@@ -16,12 +16,8 @@
 <script src="./security-guard.js"></script>
 <title>PlayPivot | Basketball Player Assessment</title>
 <meta name="description" content="Evaluate basketball players across technical skills, basketball IQ, personality and attitude to track their development over time." />
+<link rel="stylesheet" href="./pivot.css" />
 <style>
-  :root {
-    --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
-    --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;
-    --navy: #080026; --navy-hover: #191235; --sidebar-w: 244px;
-  }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("./sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -54,7 +50,6 @@
 
   /* -------- barre latérale : arbre + critères -------- */
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-  .side-card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 10px; }
   .tree-season { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
   .tree-season:first-child { margin-top: 0; }
   .tree-team-row { display: flex; align-items: center; }
@@ -66,13 +61,10 @@
   .toggle-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--ink); }
   .toggle-row input { width: auto; margin-top: 2px; }
 
-  /* Dani, 2026-12-02: la barra del jugador (selector + 4 botones) en UNA línea cuando cabe; en pantallas estrechas sigue pasando a otra línea. */
-  .toolbar.player-bar { gap: 6px; }
-  .player-card { container-type: inline-size; }
-  @container (min-width: 920px) { .toolbar.player-bar { flex-wrap: nowrap; } .toolbar.player-bar .field { flex: 1 1 140px; max-width: 250px; } }
-  .player-bar .field { flex: 0 1 auto; min-width: 0; }
-  .player-bar .field select { min-width: 140px; max-width: 250px; }
-  .player-bar .btn { white-space: nowrap; padding: 8px 8px; font-size: 13px; }
+  /* Pestaña Comparar: el aviso vacío solo se ve mientras la tarjeta está oculta. */
+  #compare-card[style*="display: block"] ~ #cmp-empty { display: none; }
+  /* Selector de jugador (la barra de acciones vive ahora en cada pestaña). */
+  .player-bar .field select { min-width: 240px; max-width: 100%; }
   /* tablas de comparar: números centrados bajo su cabecera */
   .tracking-table.cmp-center th, .tracking-table.cmp-center td, .bulk-table.cmp-center td.bulk-num { text-align: center; }
   .tracking-table.cmp-center th:first-child, .tracking-table.cmp-center td:first-child { text-align: left; }
@@ -208,7 +200,6 @@
      interconectado con las otras páginas via localStorage).
      --------------------------------------------------------------------- */
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
-  .team-bar-card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
   .team-bar-card .tree-new {
     font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px;
     cursor: pointer; padding: 7px 14px; text-align: left; width: auto;
@@ -442,7 +433,7 @@
        (de .side-card, pensado para una columna estrecha, a .team-bar-card, igual
        que el resto de tarjetas de la página ahora que todo es una sola columna). -->
   <div class="team-bar-card">
-    <h2>Criteria</h2>
+    <h2 class="pv-card-title">Criteria</h2>
     <label class="toggle-row">
       <input type="checkbox" id="advanced-toggle" />
       <span>Show advanced criteria too (18 more, tactical/IQ-focused)</span>
@@ -467,19 +458,34 @@
        ahora en su propia tarjeta para que la página se vea homogénea con el
        resto (siempre tarjetas .team-bar-card apiladas). -->
   <div class="team-bar-card player-card">
-    <h2>Player</h2>
+    <h2 class="pv-card-title">Player</h2>
     <div class="toolbar player-bar" style="margin-bottom:0;">
       <div class="field">
         <label for="player-select">Player</label>
         <select id="player-select"><option value="">Pick a season/team first</option></select>
       </div>
-      <div class="spacer"></div>
-      <button class="btn btn-secondary" id="new-tracking-shortcut-btn">+ New tracking measurement</button>
-      <button class="btn btn-secondary" id="new-bulk-shortcut-btn">Fill tracking from a table</button>
-      <button class="btn btn-secondary" id="new-compare-shortcut-btn">Compare players</button>
-      <button class="btn btn-primary" id="new-btn">+ New assessment</button>
+    </div>
+    <!-- Dani, 2026-12-02 (informe director tecnico, paquete B): Evaluación en pestañas. Cada pestaña lleva su propia barra de acciones. -->
+    <div class="stab-bar" id="assess-tabs" role="tablist" style="margin:16px 0 0;">
+      <button type="button" class="stab active" id="atab-eval" data-atab="eval" role="tab" aria-selected="true">Assessments</button>
+      <button type="button" class="stab" id="atab-track" data-atab="track" role="tab" aria-selected="false">Tracking</button>
+      <button type="button" class="stab" id="atab-cmp" data-atab="cmp" role="tab" aria-selected="false">Compare</button>
     </div>
   </div>
+
+  <div data-apanel="eval">
+    <div class="team-bar-card" id="eval-card">
+      <div class="pv-card-head">
+        <h2 class="pv-card-title">Assessments</h2>
+        <div class="pv-actions" id="eval-io-bar">
+          <button class="btn btn-primary" id="new-btn">+ New assessment</button>
+          <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
+            <div class="menu-panel">
+              <button class="btn btn-secondary menu-item" id="excel-btn" type="button">Excel (history)</button>
+            </div></div>
+        </div>
+      </div>
+    </div>
 
     <div id="form-area" style="display:none">
       <!-- Dani, 2026-12-02: "si hay una se pueda simplemente modificar". Aviso del modo (nueva / editando) y, si ya
@@ -519,7 +525,7 @@
           <p style="font-size:12.5px; color:var(--muted); margin:0 0 10px;">
             Copy this prompt into any AI chat (describe the player when it asks), then paste its reply below.
           </p>
-          <button class="btn btn-secondary" id="copy-ai-prompt-btn" style="margin-bottom:10px;">Copy prompt</button>
+          <button class="btn btn-secondary" id="copy-ai-prompt-btn" style="margin-bottom:10px;">Copy this prompt</button>
           <textarea id="ai-response-input" placeholder="Paste the AI's reply here…" style="width:100%; min-height:100px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12.5px; font-family:inherit;"></textarea>
           <button class="btn btn-primary" id="fill-from-ai-btn" style="margin-top:8px;">Fill from AI reply</button>
         </div>
@@ -553,18 +559,19 @@
       <div class="toolbar">
         <button class="btn btn-primary" id="save-btn">Save assessment</button>
         <button class="btn btn-secondary" id="pdf-btn">Generate PDF</button>
-        <button class="btn btn-secondary" id="excel-btn">Export history to Excel</button>
         <button class="btn btn-secondary" id="cancel-btn">Cancel</button>
         <div class="spacer"></div>
         <button class="btn btn-secondary" id="delete-btn" style="display:none">Delete</button>
       </div>
     </div>
 
-    <h2 style="font-size:15px; margin: 24px 0 10px;">Past assessments</h2>
+    <h2 class="pv-section-title">Past assessments</h2>
     <div class="history-card" id="history-card">
       <div class="empty-state" id="history-empty">Pick a player above to see their assessment history.</div>
     </div>
+  </div>
 
+  <div data-apanel="track" class="stab-off">
   <!-- Tracking (llamado "Seguimiento" hasta 2026-09-18, traducido a petición
        de Dani para que quede en inglés como el resto de la app) -- a
        petición de Dani -- distinto del sistema de evaluación de
@@ -589,12 +596,12 @@
          de columna (unidad entre paréntesis o tipo "/15"), primera columna =
          jugador. Vista previa editable antes de guardar; nada se guarda hasta
          pulsar el botón. Escribe en player_tracking_entries (step74), sin SQL nuevo. -->
-    <div class="team-bar-card" id="bulk-card" style="margin-top:20px; display:none;">
-      <h2 style="margin:0 0 4px;">Fill tracking from a table</h2>
-      <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 8px;">
-        Need a model? Use ⬇ Export ▾ → Download Excel template (it already has your players and your usual tests), or ⬆ Import ▾ → Fill in with AI. Both are in the Tracking card.
+    <div class="team-bar-card" id="bulk-card" style="margin-top:0; display:none;">
+      <h2 class="pv-card-title">Fill tracking from a table</h2>
+      <p class="pv-card-help">
+        Need a model? Use ⬇ Export ▾ → Excel template (it already has your players and your usual tests), or ⬆ Import ▾ → Fill with AI. Both are in the Tracking card.
       </p>
-      <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
+      <p class="pv-card-help">
         Copy a table from Excel or Google Sheets and paste it here. The first row holds the column names, the first column the player. Put the unit in the column name — "Sprint (s)" or "Free throws /15" — and you can review everything before saving. Empty cells and "—" are skipped; decimal commas are fine.
       </p>
       <textarea id="bulk-paste" spellcheck="false" placeholder="Paste the table here (Ctrl+V)" style="width:100%; min-height:110px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12.5px; font-family:ui-monospace,Menlo,Consolas,monospace; white-space:pre;"></textarea>
@@ -618,78 +625,40 @@
       <div id="bulk-preview"></div>
     </div>
 
-    <!-- Comparar jugadores (Dani, 2026-12-02): medidas del Suivi del equipo en una tabla + radar de 2-3 evaluaciones. -->
-    <div class="team-bar-card" id="compare-card" style="margin-top:20px; display:none;">
-      <h2 style="margin:0 0 4px;">Compare players</h2>
-      <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 12px;">
-        See players side by side — from this season or from other seasons and teams: their tracking measurements in one table, their assessments overlaid on one radar, or how one player evolves across seasons.
-      </p>
-      <div class="toolbar" style="margin-bottom:8px;">
-        <button class="btn btn-primary" id="cmp-tab-track" type="button">Tracking measurements</button>
-        <button class="btn btn-secondary" id="cmp-tab-radar" type="button">Assessments (radar)</button>
-        <button class="btn btn-secondary" id="cmp-tab-evo" type="button">Evolution of a player</button>
-        <div class="spacer"></div>
-        <button class="btn btn-secondary" id="cmp-close-btn" type="button">Close</button>
-      </div>
-      <div id="cmp-track">
-        <div class="toolbar" style="margin-bottom:8px;">
-          <div class="field"><label for="cmp-scope">Players from</label><select id="cmp-scope"></select></div>
-          <div class="field"><label for="cmp-date">Show</label><select id="cmp-date"></select></div>
-          <div class="spacer"></div>
-          <button class="btn btn-secondary" id="cmp-export-btn" type="button">Export to Excel</button>
+    <div class="team-bar-card" id="tracking-card" style="margin-top:0;">
+      <div class="pv-card-head">
+        <h2 class="pv-card-title">Tracking</h2>
+        <div class="pv-actions" id="tracking-io-bar">
+          <button class="btn btn-primary" id="add-tracking-btn" style="display:none;">+ Add measurement</button>
+          <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
+            <div class="menu-panel">
+              <button class="btn btn-secondary menu-item" id="download-tracking-template-btn" type="button" title="Downloads an .xlsx with the players of this team and your usual tests — fill it in and load it with Import ▾ → From Excel.">Excel template</button>
+            </div></div>
+          <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬆ Import ▾</button>
+            <div class="menu-panel">
+              <button class="btn btn-secondary menu-item" id="import-tracking-btn" type="button">From Excel</button>
+              <button class="btn btn-secondary menu-item" id="paste-tracking-btn" type="button">Paste a table</button>
+              <button class="btn btn-secondary menu-item" id="ai-tracking-toggle-btn" type="button">Fill with AI</button>
+            </div></div>
+          <input type="file" id="import-tracking-file-input" accept=".xlsx,.xls" style="display:none" />
         </div>
-        <div id="cmp-track-out"></div>
       </div>
-      <div id="cmp-evo" style="display:none;">
-        <div class="toolbar" style="margin-bottom:8px;">
-          <div class="field"><label for="cmp-evo-player">Player</label><select id="cmp-evo-player"></select></div>
-        </div>
-        <div id="cmp-evo-out"></div>
-      </div>
-      <div id="cmp-radar" style="display:none;">
-        <div class="toolbar" id="cmp-radar-controls" style="margin-bottom:8px; align-items:flex-start;"></div>
-        <div id="cmp-radar-out"></div>
-      </div>
-    </div>
-
-    <div class="team-bar-card" id="tracking-card" style="margin-top:20px;">
-      <h2 style="margin:0 0 4px;">Tracking</h2>
-      <p class="hint" style="font-size:12.5px; color:var(--muted); margin:0 0 14px;">
+      <p class="pv-card-help">
         Define your own criterion with its unit (e.g. "Sprint 20m" in seconds, "Free throws in a row" in made shots, "Weight" in kg) and add dated measurements to see if it improves or gets worse over time.
       </p>
-      <!-- Igual que Día de partido (Dani, 2026-12-02: "exactamente igual que los partidos"): menú Exportar (plantilla Excel),
-           menú Importar (Excel / pegar tabla / Rellenar con IA) y tarjeta de IA con el prompt visible. Sin importar desde foto (OCR). -->
-      <div class="toolbar" id="tracking-io-bar" style="margin:0 0 10px;">
-        <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
-          <div class="menu-panel">
-            <button class="btn btn-secondary menu-item" id="download-tracking-template-btn" type="button" title="Downloads an .xlsx with the players of this team and your usual tests — fill it in and load it with Import table from Excel.">⬇️ Download Excel template</button>
-          </div></div>
-        <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬆ Import ▾</button>
-          <div class="menu-panel">
-            <button class="btn btn-secondary menu-item" id="import-tracking-btn" type="button">Import table from Excel</button>
-            <button class="btn btn-secondary menu-item" id="paste-tracking-btn" type="button">Paste a table</button>
-            <button class="btn btn-secondary menu-item" id="ai-tracking-toggle-btn" type="button">🤖 Fill in with AI</button>
-          </div></div>
-        <input type="file" id="import-tracking-file-input" accept=".xlsx,.xls" style="display:none" />
-      </div>
       <div class="side-card" id="ai-tracking-card" style="display:none; margin:0 0 14px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <p class="tsc-step-label" style="margin:0;">Fill in with AI</p>
           <a href="#" id="ai-tracking-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap;">❔ What this does</a>
         </div>
-        <p class="hint" style="margin:10px 0;">Copy this prompt into any AI chat (ChatGPT, Claude…), give it your data there — a photo or PDF of the results, your notes, another spreadsheet — then paste its reply below. The prompt already contains your players' names and the tests your team uses, so the AI matches each result to the right player and asks you about anything unclear. Tip: if your AI chat can also create/edit files (ChatGPT or Claude, paid plans), also attach the file from "⬇️ Download Excel template" — the prompt asks the AI to fill that file in and hand it back, and you load it with "Import table from Excel" instead of pasting text.</p>
+        <p class="hint" style="margin:10px 0;">Copy this prompt into any AI chat (ChatGPT, Claude…), give it your data there — a photo or PDF of the results, your notes, another spreadsheet — then paste its reply below. The prompt already contains your players' names and the tests your team uses, so the AI matches each result to the right player and asks you about anything unclear. Tip: if your AI chat can also create/edit files (ChatGPT or Claude, paid plans), also attach the file from "⬇ Export ▾ → Excel template" — the prompt asks the AI to fill that file in and hand it back, and you load it with "Import ▾ → From Excel" instead of pasting text.</p>
         <p class="hint" style="margin:0 0 10px;">Privacy: your data usually has players' names (often minors). Only send what you are allowed to send and check the AI's result before importing. PlayPivot never sends anything to an AI itself — you do.</p>
         <textarea id="ai-tracking-prompt-template" readonly style="width:100%; min-height:220px; resize:vertical; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12px; font-family:inherit; color:var(--muted); margin-bottom:8px;"></textarea>
         <button class="btn btn-secondary" id="copy-ai-tracking-prompt-btn" type="button" style="margin-bottom:10px;">📋 Copy this prompt</button>
         <textarea id="ai-tracking-reply-input" placeholder="Paste the AI's reply here…" style="width:100%; min-height:110px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12.5px; font-family:inherit;"></textarea>
         <button class="btn btn-primary" id="fill-tracking-from-ai-btn" type="button" style="margin-top:8px;">Fill from AI reply</button>
       </div>
-      <div id="tracking-empty" class="empty-state">Pick a player above to see or add their tracking.</div>
-      <div id="tracking-groups"></div>
-      <button class="btn btn-secondary" id="add-tracking-btn" style="display:none;">+ Add measurement</button>
-      <button class="btn btn-secondary" id="open-bulk-btn" style="margin-left:6px;">Fill from a table</button>
-
-      <div id="tracking-form" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--line);">
+      <div id="tracking-form" style="display:none; margin:0 0 16px; padding-bottom:16px; border-bottom:1px solid var(--line);">
         <div class="toolbar">
           <div class="field" style="flex:1; min-width:200px;">
             <label for="tracking-criterion">Criterion</label>
@@ -718,7 +687,52 @@
           <button class="btn btn-secondary" id="cancel-tracking-btn">Cancel</button>
         </div>
       </div>
+      <div id="tracking-empty" class="empty-state">Pick a player above to see or add their tracking.</div>
+      <div id="tracking-groups"></div>
+
     </div>
+  </div>
+
+  <div data-apanel="cmp" class="stab-off">
+    <!-- Comparar jugadores (Dani, 2026-12-02): medidas del Suivi del equipo en una tabla + radar de 2-3 evaluaciones. -->
+    <div class="team-bar-card" id="compare-card" style="margin-top:0; display:none;">
+      <div class="pv-card-head">
+        <h2 class="pv-card-title">Compare players</h2>
+        <div class="pv-actions">
+          <div class="menu-wrap" id="cmp-export-menu"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
+            <div class="menu-panel">
+              <button class="btn btn-secondary menu-item" id="cmp-export-btn" type="button">Excel</button>
+            </div></div>
+        </div>
+      </div>
+      <p class="pv-card-help">
+        See players side by side — from this season or from other seasons and teams: their tracking measurements in one table, their assessments overlaid on one radar, or how one player evolves across seasons.
+      </p>
+      <div class="toolbar" style="margin-bottom:8px;">
+        <button class="btn btn-primary" id="cmp-tab-track" type="button">Tracking measurements</button>
+        <button class="btn btn-secondary" id="cmp-tab-radar" type="button">Assessments (radar)</button>
+        <button class="btn btn-secondary" id="cmp-tab-evo" type="button">Evolution of a player</button>
+      </div>
+      <div id="cmp-track">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <div class="field"><label for="cmp-scope">Players from</label><select id="cmp-scope"></select></div>
+          <div class="field"><label for="cmp-date">Show</label><select id="cmp-date"></select></div>
+        </div>
+        <div id="cmp-track-out"></div>
+      </div>
+      <div id="cmp-evo" style="display:none;">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <div class="field"><label for="cmp-evo-player">Player</label><select id="cmp-evo-player"></select></div>
+        </div>
+        <div id="cmp-evo-out"></div>
+      </div>
+      <div id="cmp-radar" style="display:none;">
+        <div class="toolbar" id="cmp-radar-controls" style="margin-bottom:8px; align-items:flex-start;"></div>
+        <div id="cmp-radar-out"></div>
+      </div>
+    </div>
+    <p class="pv-card-help" id="cmp-empty">Pick a season/team with players above to compare them.</p>
+  </div>
 
 </div>
 
@@ -732,6 +746,7 @@
 
 <script src="./i18n.js?v=2"></script>
 <script src="./sw-register.js"></script>
+<script src="./pivot-dialog.js"></script>
 <script src="./menu-dropdown.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1058,7 +1073,7 @@
 
   async function deleteTeamSeason(season, team, category) {
     const gender = currentTeamGender;
-    if (!confirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: `${team}${category ? " (" + category + ")" : ""}${gender ? " " + _t(gender) : ""}`, season }))) return;
+    if (!await pivotConfirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: `${team}${category ? " (" + category + ")" : ""}${gender ? " " + _t(gender) : ""}`, season }))) return;
     const { error } = await filterByGender(filterByCategory(
       supabaseClient.from("players").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
       category
@@ -1133,6 +1148,11 @@
   }
 
   async function loadPlayersIntoSelect() {
+    await loadPlayersIntoSelectCore();
+    // Si se está en la pestaña Comparar, el cambio de equipo la vuelve a cargar con los jugadores nuevos.
+    if (assessTab === "cmp" && currentSeason && currentTeam && teamPlayers.length) await cmpOpen(undefined, true);
+  }
+  async function loadPlayersIntoSelectCore() {
     els.playerSelect.innerHTML = "";
     bulkClose();
     cmpClose();
@@ -1196,7 +1216,7 @@
   async function loadExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
-    if (!confirm(_t("Load {team} ({season}) with a sample assessment for each player?", { team: ex.team, season: ex.season }))) return;
+    if (!await pivotConfirm(_t("Load {team} ({season}) with a sample assessment for each player?", { team: ex.team, season: ex.season }))) return;
     try {
       await supabaseClient.from("players").delete()
         .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
@@ -1226,7 +1246,7 @@
   async function removeExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) return;
-    if (!confirm(_t("Remove {team} ({season}) and all its data? Can't be undone.", { team: ex.team, season: ex.season }))) return;
+    if (!await pivotConfirm(_t("Remove {team} ({season}) and all its data? Can't be undone.", { team: ex.team, season: ex.season }))) return;
     const { error } = await supabaseClient.from("players").delete()
       .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
     if (error) { showMessage(error.message, "error"); return; }
@@ -1447,8 +1467,26 @@
     try { const v = localStorage.getItem(assessLangKey()); if (v && Array.from(els.language.options).some((o) => o.value === v)) return v; } catch (e) {}
     return "en";
   }
+  // Paquete F: «¿Quién lo ve?» se acuerda de lo último que elegiste, como el idioma. Solo se recuerda 🔒 Solo yo o 👥 Todo el club:
+  // una opción más amplia (asociación) nunca se vuelve el valor por defecto sola, porque son datos de menores.
+  const assessVisKey = () => `pivot_assess_last_vis_${currentOrgId || ""}`;
+  function lastAssessVis() { try { const v = localStorage.getItem(assessVisKey()); if (v === "private" || v === "team") return v; } catch (e) {} return "team"; }
+  els.visibility.addEventListener("change", () => { try { if (els.visibility.value === "private" || els.visibility.value === "team") localStorage.setItem(assessVisKey(), els.visibility.value); else localStorage.removeItem(assessVisKey()); } catch (e) {} });
   function rememberAssessLang() { try { localStorage.setItem(assessLangKey(), els.language.value); } catch (e) {} }
   els.language.addEventListener("change", rememberAssessLang);
+
+  // ---- Pestañas de Evaluación (informe director técnico, paquete B): Assessments · Tracking · Compare ----
+  let assessTab = "eval";
+  function setAssessTab(tab) {
+    if (tab !== "track" && tab !== "cmp") tab = "eval";
+    const prev = assessTab; assessTab = tab;
+    document.querySelectorAll("[data-apanel]").forEach((p) => p.classList.toggle("stab-off", p.dataset.apanel !== tab));
+    document.querySelectorAll("#assess-tabs .stab").forEach((b) => { const on = b.dataset.atab === tab; b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    try { sessionStorage.setItem("pivot-assess-tab", tab); } catch (e) { /* sin almacenamiento no pasa nada */ }
+    if (prev === "cmp" && tab !== "cmp") cmpClose();
+    if (tab === "cmp" && prev !== "cmp" && currentSeason && currentTeam && teamPlayers.length) cmpOpen(undefined, true);
+  }
+  document.getElementById("assess-tabs").addEventListener("click", (e) => { const b = e.target.closest(".stab"); if (b) setAssessTab(b.dataset.atab); });
 
   function openNew() {
     if (!els.playerSelect.value) { showMessage("Pick a player first.", "error"); return; }
@@ -1456,7 +1494,7 @@
     currentRatings = emptyRatings();
     els.date.value = new Date().toISOString().slice(0, 10);
     els.location.value = "";
-    els.visibility.value = "team";
+    els.visibility.value = lastAssessVis();
     els.language.value = lastAssessLang();
     els.heightPlayer.value = ""; els.heightFather.value = ""; els.heightMother.value = "";
     els.positivePoints.value = ""; els.negativePoints.value = ""; els.toImprove.value = "";
@@ -1712,7 +1750,7 @@
     rememberAssessLang();
     // Dani, 2026-12-02: si ya hay una evaluación de este jugador en esa fecha, lo normal es modificarla, no crear otra.
     if (!editingId && historyRows.some((r) => r.date === payload.date)
-        && !confirm(_t("This player already has an assessment on {date}. Save this one as an additional assessment anyway? (Cancel = go back; you can open the existing one from Past assessments to edit it.)", { date: payload.date }))) return;
+        && !await pivotConfirm(_t("This player already has an assessment on {date}. Save this one as an additional assessment anyway? (Cancel = go back; you can open the existing one from Past assessments to edit it.)", { date: payload.date }))) return;
     const originalLabel = els.saveBtn.textContent;
     els.saveBtn.disabled = true; els.saveBtn.textContent = "Saving…";
     try {
@@ -1731,7 +1769,7 @@
   }
 
   async function deleteAssessment() {
-    if (!editingId || !confirm("Delete this assessment?")) return;
+    if (!editingId || !await pivotConfirm("Delete this assessment?")) return;
     const { error } = await supabaseClient.from("player_assessments").delete().eq("id", editingId);
     if (error) { showMessage(error.message, "error"); return; }
     els.formArea.style.display = "none";
@@ -1912,17 +1950,10 @@
     document.getElementById("tracking-evaluation").value = "";
     updateTrackingCriterionList();
     document.getElementById("tracking-form").style.display = "block";
+    setAssessTab("track");
+    document.getElementById("tracking-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   document.getElementById("add-tracking-btn").addEventListener("click", openTrackingForm);
-  // Atajo a petición de Dani (2026-09-18): "+ New tracking measurement"
-  // junto a "+ New assessment" arriba, para que Tracking no dependa de
-  // bajar hasta el final de la página para encontrarlo -- hace scroll hasta
-  // la tarjeta y abre el mismo formulario que "+ Add measurement" de abajo.
-  document.getElementById("new-tracking-shortcut-btn").addEventListener("click", () => {
-    if (!els.playerSelect.value) { showMessage("Pick a player first.", "error"); return; }
-    document.getElementById("tracking-card").scrollIntoView({ behavior: "smooth", block: "start" });
-    openTrackingForm();
-  });
   document.getElementById("cancel-tracking-btn").addEventListener("click", () => {
     document.getElementById("tracking-form").style.display = "none";
   });
@@ -1961,7 +1992,7 @@
   });
 
   async function deleteTrackingEntry(id) {
-    if (!confirm("Delete this measurement?")) return;
+    if (!await pivotConfirm("Delete this measurement?")) return;
     const { error } = await supabaseClient.from("player_tracking_entries").delete().eq("id", id);
     if (error) { showMessage(error.message, "error"); return; }
     await loadTracking();
@@ -2092,6 +2123,7 @@
   function bulkOpen() {
     if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
     if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
+    setAssessTab("track");
     bulkReset();
     document.getElementById("bulk-paste").value = "";
     document.getElementById("bulk-note").value = "";
@@ -2436,7 +2468,7 @@
     add("p", _t("PlayPivot doesn't send your data anywhere and doesn't call any AI itself — no account, no setup, no cost on our side. You do the reading with an AI chat you already have, and PlayPivot only prepares the prompt and reads the table it gives you back."), "margin:0 0 14px;", "hint");
     add("p", _t("Steps: click \"Copy this prompt\", open any AI chat, paste the prompt, give it your data (a photo or PDF of the results, your notes, another spreadsheet…) and answer its questions — it goes step by step and asks about anything unclear. When it gives you the final table, copy it, paste it here in \"Paste the AI's reply here…\" and click \"Fill from AI reply\". You will see a preview where you can fix anything before saving."), "font-size:14.5px; line-height:1.7; margin:0 0 10px;");
     add("p", _t("Privacy: the data usually has players' names (often minors). Only send what you are allowed to send and check the AI's result before importing."), "font-size:14.5px; line-height:1.7; margin:0 0 10px;");
-    add("p", _t("Prefer getting a finished Excel file back? If your AI chat can create and edit files (ChatGPT or Claude, on a paid plan), also attach the file from \"Download Excel template\". The prompt asks it to fill that file in, and you load the finished .xlsx with \"Import table from Excel\"."), "font-size:14.5px; line-height:1.7; margin:0 0 10px;");
+    add("p", _t("Prefer getting a finished Excel file back? If your AI chat can create and edit files (ChatGPT or Claude, on a paid plan), also attach the file from \"Export ▾ → Excel template\". The prompt asks it to fill that file in, and you load the finished .xlsx with \"Import ▾ → From Excel\"."), "font-size:14.5px; line-height:1.7; margin:0 0 10px;");
     add("p", _t("You can reopen this anytime with \"What this does\", next to \"Fill in with AI\"."), "margin:0 0 16px;", "hint");
     const ok = add("button", _t("Got it"), "width:100%;", "btn btn-primary"); ok.type = "button";
     overlay.appendChild(box); document.body.appendChild(overlay);
@@ -2471,8 +2503,6 @@
     bulkReadTable();
     if (bulk) document.getElementById("bulk-card").scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  document.getElementById("open-bulk-btn").addEventListener("click", bulkOpen);
-  document.getElementById("new-bulk-shortcut-btn").addEventListener("click", bulkOpen);
   document.getElementById("bulk-read-btn").addEventListener("click", bulkReadTable);
   document.getElementById("bulk-cancel-btn").addEventListener("click", bulkClose);
   document.getElementById("bulk-date").addEventListener("change", () => { bulkRefreshExisting(); });
@@ -2559,17 +2589,18 @@
     document.getElementById("cmp-radar-controls").dataset.built = "";
     document.getElementById("cmp-evo-player").dataset.built = "";
   }
-  async function cmpOpen(mode) {
+  async function cmpOpen(mode, quiet) {
     if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
     if (!teamPlayers.length) { showMessage("No players in this team yet — add some in Roster.", "error"); return; }
     const card = document.getElementById("compare-card");
     card.style.display = "block";
-    card.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!quiet) card.scrollIntoView({ behavior: "smooth", block: "start" });
     await cmpLoadOrg();
     await cmpSetMode(mode || cmpMode);
   }
   async function cmpSetMode(mode) {
     cmpMode = mode === "radar" || mode === "evo" ? mode : "track";
+    const expMenu = document.getElementById("cmp-export-menu"); if (expMenu) expMenu.style.display = cmpMode === "track" ? "" : "none";
     ["track", "radar", "evo"].forEach((m) => {
       document.getElementById("cmp-tab-" + m).className = "btn " + (cmpMode === m ? "btn-primary" : "btn-secondary");
       document.getElementById("cmp-" + m).style.display = cmpMode === m ? "block" : "none";
@@ -2900,8 +2931,6 @@
     out.appendChild(cmpHint(_t("Seasons are linked by the player's name (as when copying players from another season); if a name changed, the link is lost."), "font-size:12px; margin:8px 0 0;"));
   }
 
-  document.getElementById("new-compare-shortcut-btn").addEventListener("click", () => cmpOpen());
-  document.getElementById("cmp-close-btn").addEventListener("click", cmpClose);
   document.getElementById("cmp-tab-track").addEventListener("click", () => cmpSetMode("track"));
   document.getElementById("cmp-tab-radar").addEventListener("click", () => cmpSetMode("radar"));
   document.getElementById("cmp-tab-evo").addEventListener("click", () => cmpSetMode("evo"));
@@ -3017,8 +3046,8 @@
         <li><strong>Click "+ New assessment"</strong>, fill in what you can (blank stays blank, it's not forced to a random score), Save.</li>
         <li>Sector averages update live as you fill each one in, both on screen and in the exported PDF.</li>
         <li><strong>Past assessments</strong> below are clickable — opens that one back up to review or edit.</li>
-        <li><strong>Tracking</strong>, below Past assessments (or jump straight there with <strong>+ New tracking measurement</strong>, next to New assessment above) — a different kind of tracking: define your own criterion with its unit (e.g. "Sprint 20m" in seconds, "Free throws in a row" in made shots, "Weight" in kg) and add dated measurements over time — the result itself is always a number. Each criterion gets its own mini chart and table — this is for things that don't fit the 1-5 scoring above.</li>
-        <li><strong>Fill from a table</strong> — in Tracking, copy a table from Excel or Google Sheets (first row = column names, first column = player, unit in the column name like "Sprint (s)") and paste it: you review the columns and players, then save one dated measurement per player and column in a single go. Already recorded measurements are not duplicated.</li>
+        <li><strong>Tracking</strong> tab — a different kind of tracking: define your own criterion with its unit (e.g. "Sprint 20m" in seconds, "Free throws in a row" in made shots, "Weight" in kg) and add dated measurements over time — the result itself is always a number. Each criterion gets its own mini chart and table — this is for things that don't fit the 1-5 scoring above.</li>
+        <li><strong>Import ▾ → Paste a table</strong> — in the Tracking tab, copy a table from Excel or Google Sheets (first row = column names, first column = player, unit in the column name like "Sprint (s)") and paste it: you review the columns and players, then save one dated measurement per player and column in a single go. Already recorded measurements are not duplicated.</li>
         <li><strong>Who can see it</strong> — 🔒 only you, 👥 your whole club, 🤝 your club association (needs approval), or 🌐 every club on PlayPivot (view only for them). An assessment is a real player's evaluation, so think before sharing beyond your club.</li>
         <li>A <strong>player account</strong> never sees "Whole club" assessments in bulk, even from their own club — that would mean seeing every other player's evaluation.</li>
       </ul>`;
@@ -3036,6 +3065,7 @@ els.logoutBtn.addEventListener("click", async () => {
     pivotInitSidebarChrome();
     buildForm();
     buildChart();
+    try { setAssessTab(sessionStorage.getItem("pivot-assess-tab") || "eval"); } catch (e) { setAssessTab("eval"); }
     const orgId = await loadMyOrganization();
     if (orgId) await loadTree();
   }

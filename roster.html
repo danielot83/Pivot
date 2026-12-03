@@ -16,12 +16,8 @@
 <script src="./security-guard.js"></script>
 <title>PlayPivot | Basketball Team Roster Management</title>
 <meta name="description" content="Manage your basketball team roster, player information, staff and seasons from one simple coaching platform." />
+<link rel="stylesheet" href="./pivot.css" />
 <style>
-  :root {
-    --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
-    --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;
-    --navy: #080026; --navy-hover: #191235; --sidebar-w: 244px;
-  }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("./sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -173,7 +169,6 @@
   .tsc-chip span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
   .tsc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   @media (max-width: 700px) { .tsc-cols { grid-template-columns: 1fr; } }
-  .team-bar-card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
   #tree { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .team-pill {
     display: inline-flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line);
@@ -464,11 +459,14 @@
         <div class="columns-panel" id="columns-panel"></div>
       </div>
       <div class="spacer"></div>
-      <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⇅ Import / Export ▾</button>
+      <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
         <div class="menu-panel">
-      <button class="btn btn-secondary menu-item" id="export-btn">Export to Excel</button>
-      <button class="btn btn-secondary menu-item" id="export-pdf-btn">Export to PDF</button>
-      <button class="btn btn-secondary menu-item" id="import-btn">Import from Excel</button>
+      <button class="btn btn-secondary menu-item" id="export-btn">Excel</button>
+      <button class="btn btn-secondary menu-item" id="export-pdf-btn">PDF</button>
+        </div></div>
+      <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬆ Import ▾</button>
+        <div class="menu-panel">
+      <button class="btn btn-secondary menu-item" id="import-btn">From Excel</button>
         </div></div>
       <input type="file" id="import-file-input" accept=".xlsx,.xls" style="display:none" />
     </div>
@@ -528,6 +526,7 @@
 <script src="./data-notice.js"></script>
 <script src="./stat-measured.js"></script>
 <script src="./sw-register.js"></script>
+<script src="./pivot-dialog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -928,7 +927,7 @@
   async function deleteTeam(season, team, category) {
     const gender = currentTeamGender;
     const teamLabel = `${team}${category ? " (" + category + ")" : ""}${gender ? " " + _t(gender) : ""}`;
-    if (!confirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: teamLabel, season }))) return;
+    if (!await pivotConfirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: teamLabel, season }))) return;
     const { error } = await filterByGender(filterByCategory(
       supabaseClient.from("players").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
       category
@@ -969,7 +968,7 @@
   }
 
   async function editTeamCategory(season, team, oldCategory) {
-    const next = prompt(`Team category for "${team}" (e.g. U8) — leave blank to remove it:`, oldCategory || "");
+    const next = await pivotPrompt(`Team category for "${team}" (e.g. U8) — leave blank to remove it:`, oldCategory || "");
     if (next === null) return;
     const gender = currentTeamGender;
     const { error } = await filterByGender(filterByCategory(
@@ -989,7 +988,7 @@
   }
 
   async function renameTeam(team) {
-    const next = prompt(`New name for "${team}" — this renames it everywhere (every season, every category, every gender), since a team keeps the same name across years:`, team);
+    const next = await pivotPrompt(`New name for "${team}" — this renames it everywhere (every season, every category, every gender), since a team keeps the same name across years:`, team);
     if (next === null || !next.trim() || next.trim() === team) return;
     const newName = next.trim();
     const { error } = await supabaseClient.from("players").update({ team: newName })
@@ -1134,8 +1133,15 @@
       const stats = (st || []);
       let matchesById = {};
       let allRows = [];
-      if (stats.length) {
-        const ids = stats.map((r) => r.match_id);
+      // Paquete F (alinear con Estadísticas): un partido en que el jugador estuvo Presente/Tarde cuenta como jugado
+      // aunque no tenga fila de estadísticas (o la fila sea todo ceros): es un 0 real en las medias.
+      let attIds = [];
+      try {
+        const { data: am } = await supabaseClient.from("attendance").select("match_id, status").eq("player_id", p.id).in("status", ["present", "late"]);
+        attIds = (am || []).map((a) => a.match_id).filter(Boolean);
+      } catch (e) { attIds = []; }
+      if (stats.length || attIds.length) {
+        const ids = [...new Set(stats.map((r) => r.match_id).concat(attIds))];
         const { data: ms } = await supabaseClient.from("matches").select("id, date, opponent").in("id", ids);
         (ms || []).forEach((m) => { matchesById[m.id] = m; });
         // filas de TODOS los jugadores de esos partidos (para saber qué se midió)
@@ -1167,7 +1173,12 @@
         || (r.custom_stats && Object.keys(r.custom_stats).some((k) => Number(r.custom_stats[k] || 0) !== 0));
       const inList = stats.filter((r) => matchesById[r.match_id]);
       const list = inList.filter(played).sort((a, b) => String(matchesById[a.match_id].date).localeCompare(String(matchesById[b.match_id].date)));
-      const calledOnly = inList.length - list.length;
+      const attSet = new Set(attIds.filter((id) => matchesById[id]));
+      const playedIds = new Set(list.map((r) => r.match_id));
+      attSet.forEach((id) => playedIds.add(id));
+      const rowByMatch = {};
+      stats.forEach((r) => { rowByMatch[r.match_id] = r; });
+      const calledOnly = inList.filter((r) => !played(r) && !attSet.has(r.match_id)).length;
       const cols = [
         { f: "minutes", h: _t("MIN||player profile column") }, { f: "points", h: _t("PTS||player profile column") },
         { f: "rebounds", h: _t("REB||player profile column") }, { f: "assists", h: _t("AST||player profile column") },
@@ -1177,7 +1188,18 @@
       const shown = cols.filter((c) => list.some((r) => val(r, c.f) !== null));
       const hasPer = list.some((r) => r.periods_played != null);
       const cell = (v) => (v === null ? "—" : (Number.isInteger(v) ? String(v) : v.toFixed(1)));
-      const avgOf = (f) => { const vs = list.map((r) => val(r, f)).filter((v) => v !== null); return vs.length ? (vs.reduce((a, v) => a + v, 0) / vs.length).toFixed(1) : "—"; };
+      // Media por partido = como en Estadísticas: partidos JUGADOS (con datos o Presente) en los que esa estadística se midió
+      // (algún jugador del partido tiene valor); sin fila o con ceros = 0 real. Minutos y periodos: solo filas con dato.
+      const avgOf = (f) => {
+        if (f === "minutes" || f === "periods_played") { const vs = list.map((r) => val(r, f)).filter((v) => v !== null); return vs.length ? (vs.reduce((a, v) => a + v, 0) / vs.length).toFixed(1) : "—"; }
+        let sum = 0, n = 0;
+        playedIds.forEach((mid) => {
+          if (!(measured[mid] && measured[mid][f])) return;
+          const r = rowByMatch[mid]; const v = r ? PPMeasured.value(measured, r, f) : null;
+          sum += v === null ? 0 : v; n++;
+        });
+        return n ? (sum / n).toFixed(1) : "—";
+      };
       // Tiempo de juego frente al resto del equipo (solo con datos reales)
       const realRow = (r) => r.started || r.minutes != null || r.periods_played != null;
       const avgN = (arr) => (arr.length ? arr.reduce((a, v) => a + v, 0) / arr.length : null);
@@ -1187,7 +1209,7 @@
       const ptile = (n, label) => `<div class="pp-tile"><b>${n}</b><span>${ppEsc(label)}</span></div>`;
       let timeTiles = "";
       if (list.length) {
-        timeTiles += ptile(teamMatchCount ? `${list.length}/${teamMatchCount}` : String(list.length), _t("Matches played"));
+        timeTiles += ptile(teamMatchCount ? `${playedIds.size}/${teamMatchCount}` : String(playedIds.size), _t("Matches played"));
         const myPer = mine("periods_played"), tmPer = team("periods_played"), myMin = mine("minutes"), tmMin = team("minutes");
         if (myPer !== null) timeTiles += ptile(f1(myPer) + (tmPer !== null ? ` / ${f1(tmPer)}` : ""), _t("Periods per match (player / team avg)"));
         if (myMin !== null) timeTiles += ptile(f1(myMin) + (tmMin !== null ? ` / ${f1(tmMin)}` : ""), _t("Minutes per match (player / team avg)"));
@@ -1395,7 +1417,7 @@
   // ese historial desaparezca en silencio.
   // -----------------------------------------------------------------------
   async function deletePlayer(p) {
-    if (!confirm(`Delete ${p.first_name} ${p.last_name}?`)) return;
+    if (!await pivotConfirm(`Delete ${p.first_name} ${p.last_name}?`)) return;
     const { error } = await supabaseClient.from("players").delete().eq("id", p.id);
     if (error) {
       if (error.code === "23503") {
@@ -1769,7 +1791,7 @@
   async function loadExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
-    if (!confirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}) to your club?`)) return;
+    if (!await pivotConfirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}) to your club?`)) return;
     try {
       await supabaseClient.from("players").delete()
         .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
@@ -1787,7 +1809,7 @@
   async function removeExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) return;
-    if (!confirm(`Remove the example data (${ex.team}, ${ex.season})? This can't be undone.`)) return;
+    if (!await pivotConfirm(`Remove the example data (${ex.team}, ${ex.season})? This can't be undone.`)) return;
     const { error } = await supabaseClient.from("players").delete()
       .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
     if (error) { showMessage(error.message, "error"); return; }
@@ -1909,7 +1931,7 @@
       <p style="margin:8px 0 4px; font-weight:600;">2. Add your players</p>
       <ol style="margin:0 0 10px; padding-left:18px; line-height:1.7;">
         <li>With your team selected, click <strong>"+ Add player"</strong> above the table, fill in the panel, Save. Needs at least a first and last name.</li>
-        <li>Or click <strong>Import from Excel</strong> to bring in a whole spreadsheet at once — it recognizes common column names automatically (English, French or Spanish, a combined "Last, First" column, full birth dates instead of just the year...). A first-name-only column also works — the last name is just left blank, editable afterwards in the table.</li>
+        <li>Or click <strong>Import ▾ → From Excel</strong> to bring in a whole spreadsheet at once — it recognizes common column names automatically (English, French or Spanish, a combined "Last, First" column, full birth dates instead of just the year...). A first-name-only column also works — the last name is just left blank, editable afterwards in the table.</li>
       </ol>
       <p style="margin:8px 0 4px; font-weight:600;">3. The rest</p>
       <ul style="margin:0; padding-left:18px; line-height:1.7;">
@@ -1917,7 +1939,7 @@
         <li><strong>Show/hide columns</strong> — click "Columns ▾", tick what you want to see. Remembered next time you open Roster.</li>
         <li><strong>Position</strong> is a dropdown on purpose — PG/SG/SF/PF/C (Base/Escolta/Alero/Ala-Pívot/Pívot) — so it filters and reports cleanly, instead of "PG"/"Base"/"Point Guard" all meaning the same thing but never matching each other.</li>
         <li><strong>Ready</strong> is a simple yes/no — whether this player is cleared to play. PlayPivot doesn't store any license number or scanned document; that stays with whatever official system your federation already uses.</li>
-        <li><strong>Export to Excel or PDF</strong> — a spreadsheet or printable sheet of the currently selected team, ready to send or archive.</li>
+        <li><strong>Export ▾ → Excel or PDF</strong> — a spreadsheet or printable sheet of the currently selected team, ready to send or archive.</li>
         <li><strong>Remove a team</strong> — click the small 🗑 next to it in the tree. This deletes all its players too, so it asks to confirm first.</li>
         <li><strong>Load example data</strong> — near the bottom, fills this in with a real historical roster (Chicago Bulls) so you can try everything above before you have your own data. Safe to click more than once — it replaces itself instead of duplicating.</li>
       </ul>`;

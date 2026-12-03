@@ -16,12 +16,8 @@
 <script src="./security-guard.js"></script>
 <title>PlayPivot | Basketball Coaching Dashboard</title>
 <meta name="description" content="Everything basketball coaches need in one place. Manage rosters, training, plays, matches and player development with PlayPivot." />
+<link rel="stylesheet" href="./pivot.css" />
 <style>
-  :root {
-    --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
-    --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;
-    --navy: #080026; --navy-hover: #191235; --sidebar-w: 244px;
-  }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("./sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -216,7 +212,6 @@
   }
   .stat-icon-circle svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; }
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
-  .side-card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 10px; }
   .tree-new, .tree-example { font-size: 14px; color: var(--accent-deep); background: none; border: none; cursor: pointer; padding: 6px 8px; text-align: left; width: 100%; }
   .stat-card .num { font-size: 21px; font-weight: 700; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.15; }
   .stat-card .label { font-size: 13.5px; color: var(--muted); margin-top: 1px; }
@@ -574,6 +569,7 @@
 
 <script src="./i18n.js?v=2"></script>
 <script src="./sw-register.js"></script>
+<script src="./pivot-dialog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="org-switcher.js"></script>
 <script src="team-tree.js"></script>
@@ -670,7 +666,7 @@
         .eq("user_id", currentUserId)
         .eq("status", "active");
       const alreadyHasSameName = (existingMine || []).some((m) => ((m.organizations && m.organizations.name) || "").trim().toLowerCase() === name.trim().toLowerCase());
-      if (alreadyHasSameName && !confirm(`You're already a member of a club called "${name}" — create ANOTHER separate one with the same name? (If you meant to add a new TEAM inside your existing club instead, cancel and use "+ New season/team" there.)`)) {
+      if (alreadyHasSameName && !await pivotConfirm(`You're already a member of a club called "${name}" — create ANOTHER separate one with the same name? (If you meant to add a new TEAM inside your existing club instead, cancel and use "+ New season/team" there.)`)) {
         return;
       }
       // BUG arreglado (Dani, voz, 2026-10-04: "cuando creas un club nuevo no
@@ -718,12 +714,12 @@
   // funciones de arriba solo existen en este fichero). Esto termina la
   // misma acción nada más cargar el Dashboard -- "join" abre el modal de
   // club+equipo en vez del viejo prompt() de nombre exacto.
-  function checkOpenClubActionParam() {
+  async function checkOpenClubActionParam() {
     const action = new URLSearchParams(window.location.search).get("openClubAction");
     if (!action) return;
     history.replaceState(null, "", window.location.pathname);
     if (action === "create") {
-      const name = prompt("Name of your new club:");
+      const name = await pivotPrompt("Name of your new club:");
       if (name && name.trim()) window.pivotCreateClub_(name.trim());
     } else if (action === "join") {
       openJoinClubModal();
@@ -1022,7 +1018,7 @@
       btn.addEventListener("click", async () => {
         const orgId = btn.dataset.deactivateOrgId;
         const orgName = btn.dataset.orgName;
-        const typed = prompt(`This hides "${orgName}" from the platform (its data stays, nothing is deleted — you can reactivate it later from Supabase directly). Type the club name to confirm:`);
+        const typed = await pivotPrompt(`This hides "${orgName}" from the platform (its data stays, nothing is deleted — you can reactivate it later from Supabase directly). Type the club name to confirm:`);
         if (typed !== orgName) { if (typed !== null) showMessage("Name didn't match — nothing was changed.", "error"); return; }
         try {
           const { error } = await supabaseClient.from("organizations").update({ is_active: false }).eq("id", orgId);
@@ -1128,7 +1124,7 @@
       const chosen = checkboxes().filter((c) => c.checked).map((c) => c.dataset.cat);
       const labels = { players: "Roster/players", matches: "Matches", trainings: "Training sessions", plays: "Plays", registry: "the team entry" };
       const summary = chosen.map((c) => labels[c]).join(", ");
-      const typed = prompt(`This permanently deletes: ${summary}\nfor "${selectedTeam}" (${selectedSeason}) in "${orgName}". This can't be undone.\n\nType the team name ("${selectedTeam}") to confirm:`);
+      const typed = await pivotPrompt(`This permanently deletes: ${summary}\nfor "${selectedTeam}" (${selectedSeason}) in "${orgName}". This can't be undone.\n\nType the team name ("${selectedTeam}") to confirm:`);
       if (typed !== selectedTeam) { if (typed !== null) showMessage("Team name didn't match — nothing was deleted.", "error"); return; }
 
       confirmBtn.disabled = true;
@@ -1241,7 +1237,7 @@
         });
         listEl.querySelectorAll("button[data-remove-membership-id]").forEach((btn) => {
           btn.addEventListener("click", async () => {
-            if (!confirm("Remove this person from the club?")) return;
+            if (!await pivotConfirm("Remove this person from the club?")) return;
             try {
               const { error } = await supabaseClient.from("memberships").delete().eq("id", btn.dataset.removeMembershipId);
               if (error) throw error;
@@ -2158,7 +2154,7 @@
       // junto a la consulta a "memberships" en loadRecentActivity().
       if (newStatus === "active") loadRecentActivity();
     } catch (err) {
-      alert(err.message || "Couldn't update that request.");
+      pivotAlert(err.message || "Couldn't update that request.");
     }
   }
 
@@ -2523,7 +2519,7 @@
       btn.addEventListener("click", async () => {
         const table = btn.dataset.delTable;
         const id = btn.dataset.delId;
-        if (!confirm("Are you sure you want to delete this? It'll also disappear from its module and from Recent activity.")) return;
+        if (!await pivotConfirm("Are you sure you want to delete this? It'll also disappear from its module and from Recent activity.")) return;
         try {
           const { error } = await supabaseClient.from(table).delete().eq("id", id);
           if (error) throw error;
@@ -3071,7 +3067,7 @@
 
     container.querySelectorAll(".activity-del-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (!confirm("Are you sure you want to delete this? It'll also disappear from its module and from the calendar (if it had a date).")) return;
+        if (!await pivotConfirm("Are you sure you want to delete this? It'll also disappear from its module and from the calendar (if it had a date).")) return;
         try {
           const { error } = await supabaseClient.from(btn.dataset.delTable).delete().eq("id", btn.dataset.delId);
           if (error) throw error;
@@ -3168,7 +3164,7 @@
   async function loadExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
-    if (!confirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}), plus a sample assessment for each, to your club?`)) return;
+    if (!await pivotConfirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}), plus a sample assessment for each, to your club?`)) return;
     try {
       // on retire d'abord toute donnée d'exemple déjà là (au cas où on a
       // déjà cliqué avant) -- comme ça, ce bouton ne peut jamais dupliquer
@@ -3204,7 +3200,7 @@
   async function removeExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) return;
-    if (!confirm(`Remove ${ex.team} (${ex.season}) and all its data? Can't be undone.`)) return;
+    if (!await pivotConfirm(`Remove ${ex.team} (${ex.season}) and all its data? Can't be undone.`)) return;
     try {
       const { error } = await supabaseClient
         .from("players").delete()

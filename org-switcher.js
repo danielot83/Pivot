@@ -266,7 +266,7 @@ function pivotRenderOrgSwitcher(containerId, memberships, activeOrgId, options) 
     el.innerHTML = optionsHtml + extras;
   }
 
-  el.onchange = () => {
+  el.onchange = async () => {
     // BUG arreglado (2026-09-15, a raíz de que a Nico -- coach nuevo -- no
     // le funcionaba pedir acceso a un club desde Settings): window.
     // pivotCreateClub_ / window.pivotOpenJoinClubModal_ solo existen dentro
@@ -281,7 +281,7 @@ function pivotRenderOrgSwitcher(containerId, memberships, activeOrgId, options) 
     if (el.value === "__create__") {
       el.value = activeOrgId || "";
       if (window.pivotCreateClub_) {
-        const name = prompt("Name of your new club:");
+        const name = await pivotPrompt("Name of your new club:");
         if (name && name.trim()) window.pivotCreateClub_(name.trim());
       } else {
         window.location.href = "./dashboard.html?openClubAction=create";
