@@ -6,6 +6,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
@@ -583,7 +585,7 @@
 <script src="./pivot-dialog.js"></script>
 <script src="court-diagram.js?v=4"></script>
 <script src="exercise-categories.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="./lazy-libs.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="org-switcher.js"></script>
 <script src="sidebar-widgets.js"></script>
@@ -1510,6 +1512,7 @@
   }
 
   async function exportExercisePdfFromData(e) {
+    if (!(await pivotLoadLib("jspdf"))) return;
     const { jsPDF } = window.jspdf;
     const PAGE_W = 496.8, PAGE_H = 720, MARGIN = 14, BOTTOM = PAGE_H - MARGIN;
     const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
@@ -2010,6 +2013,7 @@
     if (!currentNotebookId) { showMessage("Save the notebook first.", "error"); return; }
     if (notebookContents.length === 0) { showMessage("Nothing in this notebook yet.", "error"); return; }
 
+    if (!(await pivotLoadLib("jspdf"))) return;
     const { jsPDF } = window.jspdf;
     const COVER_W = 595, COVER_H = 842;
     const doc = new jsPDF({ unit: "pt", format: [COVER_W, COVER_H] });

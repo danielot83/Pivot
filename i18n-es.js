@@ -507,6 +507,7 @@ window.PIVOT_I18N_DICT["es"] = {
 "Couldn't load part of the attendance:": "No se pudo cargar una parte de la asistencia:",
 "Couldn't load the clubs table: {error}": "No se pudo cargar la tabla de clubes: {error}",
 "Couldn't load the example data.": "No se pudieron cargar los datos de ejemplo.",
+"Couldn't load the export tool. Check your connection and try again.": "No se pudo cargar la herramienta de exportación. Comprueba tu conexión e inténtalo de nuevo.",
 "Couldn't load the list": "No se pudo cargar la lista",
 "Couldn't load the text-reading library — check your internet connection and try again.": "No se pudo cargar la biblioteca de lectura de texto: revisa tu conexión a internet e inténtalo de nuevo.",
 "Couldn't load this right now.": "No se pudo cargar esto ahora mismo.",

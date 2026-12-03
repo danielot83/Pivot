@@ -6,6 +6,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
@@ -590,8 +592,7 @@
 <script src="./pivot-dialog.js"></script>
 <script src="./menu-dropdown.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="./lazy-libs.js"></script>
 <script src="org-switcher.js"></script>
 <script src="sidebar-widgets.js"></script>
 <script src="team-tree.js"></script>
@@ -675,8 +676,7 @@
   }
 
   async function loadTree() {
-    const { data, error } = await supabaseClient
-      .from("players").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
+    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
     if (error) { showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error"); console.error("loadTree error:", error); return; }
     const { data: teamRows } = await supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
     const rows = mergeTeamRows(data, teamRows);
@@ -1504,8 +1504,9 @@
   const THEME_HEAD = () => [_t("Theme"), _t("% minutes"), _t("Target"), _t("Sessions"), _t("Target sessions")];
   const OBJ_HEAD = () => [_t("Scope"), _t("Objective"), _t("Actual / target"), _t("Status"), _t("Detail")];
 
-  document.getElementById("report-xlsx-btn").addEventListener("click", () => {
+  document.getElementById("report-xlsx-btn").addEventListener("click", async () => {
     if (!metrics) return;
+    if (!(await pivotLoadLib("xlsx"))) return;
     const d = reportData(); const club = els.orgName.textContent || "PlayPivot";
     const top = [[club], [_t("Season report — {team} — {season}", { team: reportTeamLabel(), season: currentSeason + (period ? " · " + monthLabel(period, true) : "") })], [_t("Generated {date}", { date: new Date().toISOString().slice(0, 10) })], [includePlanned ? _t("Includes planned sessions") : _t("Worked so far")], []];
     const wb = XLSX.utils.book_new();
@@ -1536,6 +1537,7 @@
     if (!metrics) return;
     const d = reportData(); const club = els.orgName.textContent || "PlayPivot";
     const logo = await loadLogoDataUrlSimple();
+    if (!(await pivotLoadLib("jspdf"))) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "a4" });
     const accent = [236, 103, 24], navy = [8, 0, 38], ink = [26, 26, 26], muted = [130, 130, 136];

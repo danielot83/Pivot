@@ -6,6 +6,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
@@ -509,8 +511,7 @@
   // columna de equipos a la izquierda, igual que en el resto de módulos.
   // -----------------------------------------------------------------------
   async function loadTree() {
-    const { data, error } = await supabaseClient
-      .from("players").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
+    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
     if (error) { showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error"); console.error("loadTree error:", error); return; }
     const { data: teamRows } = await supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
     const rows = mergeTeamRows(data, teamRows);

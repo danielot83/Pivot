@@ -6,6 +6,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
@@ -527,8 +529,7 @@
 <script src="./stat-measured.js"></script>
 <script src="./sw-register.js"></script>
 <script src="./pivot-dialog.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="./lazy-libs.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="org-switcher.js"></script>
 <script src="sidebar-widgets.js"></script>
@@ -739,8 +740,7 @@
   // Arbre saison / équipe
   // ---------------------------------------------------------------------
   async function loadTree() {
-    const { data, error } = await supabaseClient
-      .from("players").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
+    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
     if (error) { showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error"); console.error("loadTree error:", error); return; }
     const { data: teamRows } = await supabaseClient
       .from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
@@ -1489,6 +1489,7 @@
     const players = data || [];
 
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
+    if (!(await pivotLoadLib("jspdf"))) return;
     const { jsPDF } = window.jspdf;
     // Paysage, toujours une seule page -- la taille des lignes s'adapte au
     // nombre de joueurs plutôt que de passer à une deuxième page.
@@ -1599,6 +1600,7 @@
       return v ?? "";
     }));
 
+    if (!(await pivotLoadLib("xlsx"))) return;
     const ws = XLSX.utils.aoa_to_sheet([...infoRows, headerRow, ...dataRows]);
     ws["!cols"] = cols.map((c) => ({ wch: Math.max(_t(c.label).length + 2, 12) }));
     const wb = XLSX.utils.book_new();
@@ -1684,6 +1686,7 @@
   async function importFromExcel(file) {
     let payloadBase;
     try {
+      if (!(await pivotLoadLib("xlsx"))) return;
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];

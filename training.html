@@ -6,6 +6,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
@@ -937,7 +939,7 @@
 <script src="./i18n.js?v=2"></script>
 <script src="./sw-register.js"></script>
 <script src="./pivot-dialog.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="./lazy-libs.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="org-switcher.js"></script>
 <script src="sidebar-widgets.js"></script>
@@ -1530,7 +1532,7 @@
   }
 
   async function loadTree() {
-    const { data, error } = await supabaseClient.from("players").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
+    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
     if (error) {
       showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error");
       console.error("loadTree error:", error);
@@ -3390,6 +3392,7 @@
   }
 
   async function exportToPdf() {
+    if (!(await pivotLoadLib("jspdf"))) return;
     const { jsPDF } = window.jspdf;
     const doc = _pdf(new jsPDF({ unit: "pt", format: [595, 842] }));
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
@@ -3443,6 +3446,7 @@
     const mine = allTrainingsCache.filter((t) => t.organization_id === currentOrgId && t.season === currentSeason && t.team === currentTeam && (t.team_category || "") === (currentTeamCategory || "") && (t.team_gender || "") === (currentTeamGender || ""));
     if (mine.length === 0) { showMessage("No sessions to export for this team yet.", "error"); return; }
 
+    if (!(await pivotLoadLib("jspdf"))) return;
     const { jsPDF } = window.jspdf;
     const doc = _pdf(new jsPDF({ unit: "pt", format: [595, 842] }));
     const PAGE_W = 595, PAGE_H = 842;

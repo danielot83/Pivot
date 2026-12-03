@@ -6,6 +6,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
@@ -887,8 +889,8 @@
         // vez de una query de count aparte.
         const [{ count: matchCount }, { data: playerRows }, { data: teamRows }, { data: memberRows }] = await Promise.all([
           supabaseClient.from("matches").select("id", { count: "exact", head: true }).eq("organization_id", org.id),
-          supabaseClient.from("players").select("season, team, team_category, team_gender").eq("organization_id", org.id),
-          supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", org.id),
+          pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", org.id)),
+          pivotFetchAll((o) => supabaseClient.from("teams").select("season, team, team_category, team_gender", o).eq("organization_id", org.id)),
           supabaseClient.from("memberships").select("profiles(full_name)").eq("organization_id", org.id).eq("status", "active"),
         ]);
         const realPlayerRows = playerRows ? playerRows.filter((r) => !isExampleTeam(r.season, r.team)) : [];
@@ -1076,7 +1078,7 @@
 
     let selectedSeason = null, selectedTeam = null;
 
-    const { data: playerRows } = await supabaseClient.from("players").select("season, team").eq("organization_id", orgId);
+    const { data: playerRows } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team", o).eq("organization_id", orgId));
     const teamKeys = playerRows ? [...new Set(playerRows.filter((r) => !isExampleTeam(r.season, r.team)).map((r) => `${r.season}|||${r.team}`))] : [];
 
     const pickerEl = overlay.querySelector("#delete-data-team-picker");
@@ -2168,7 +2170,7 @@
   async function loadStats() {
     if (!currentOrgId) return;
     const [{ data: playerRows }, { data: teamRows }] = await Promise.all([
-      supabaseClient.from("players").select("id, team, season, team_category, team_gender").eq("organization_id", currentOrgId),
+      pivotFetchAll((o) => supabaseClient.from("players").select("id, team, season, team_category, team_gender", o).eq("organization_id", currentOrgId)),
       supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId),
     ]);
     const realPlayers = (playerRows || []).filter((p) => !isExampleTeam(p.season, p.team));
@@ -2189,7 +2191,7 @@
     els.statTeams.textContent = new Set(realTeamRows.map((r) => `${r.season}|${teamRosterKey(r.team, r.team_category, r.team_gender)}`)).size;
 
     const realPlayerIds = new Set(realPlayers.map((p) => p.id));
-    const { data: assessmentRows } = await supabaseClient.from("player_assessments").select("id, player_id").eq("organization_id", currentOrgId);
+    const { data: assessmentRows } = await pivotFetchAll((o) => supabaseClient.from("player_assessments").select("id, player_id", o).eq("organization_id", currentOrgId));
     els.statAssessments.textContent = (assessmentRows || []).filter((a) => realPlayerIds.has(a.player_id)).length;
 
     const { count: exerciseCount } = await supabaseClient
@@ -2212,7 +2214,7 @@
       .from("plays").select("id", { count: "exact", head: true }).eq("organization_id", currentOrgId);
     els.statPlays.textContent = playCount ?? 0;
 
-    const { data: matchRows } = await supabaseClient.from("matches").select("team_score, opponent_score").eq("organization_id", currentOrgId);
+    const { data: matchRows } = await pivotFetchAll((o) => supabaseClient.from("matches").select("team_score, opponent_score", o).eq("organization_id", currentOrgId));
     if (matchRows) {
       els.statMatches.textContent = matchRows.length;
       els.statWins.textContent = matchRows.filter((m) => m.team_score !== null && m.opponent_score !== null && m.team_score > m.opponent_score).length;
@@ -2241,7 +2243,7 @@
 
   async function loadOrgTeamRoster() {
     const [{ data: playerRows }, { data: teamRows }] = await Promise.all([
-      supabaseClient.from("players").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId),
+      pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId)),
       supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId),
     ]);
     // Se excluyen los equipos de ejemplo (Bulls/Celtics de la demo) --
@@ -3100,8 +3102,8 @@
     // d'un club -- sinon le total plateforme comptait les exemples de
     // TOUS les clubes qui en ont chargé, pas juste le tien.
     const [{ data: playerRows }, { data: teamRows }] = await Promise.all([
-      supabaseClient.from("players").select("id, team, season, team_category, team_gender"),
-      supabaseClient.from("teams").select("season, team, team_category, team_gender"),
+      pivotFetchAll((o) => supabaseClient.from("players").select("id, team, season, team_category, team_gender", o)),
+      pivotFetchAll((o) => supabaseClient.from("teams").select("season, team, team_category, team_gender", o)),
     ]);
     const realPlayers = (playerRows || []).filter((p) => !isExampleTeam(p.season, p.team));
     document.getElementById("pstat-players").textContent = realPlayers.length;
@@ -3117,7 +3119,7 @@
     document.getElementById("pstat-teams").textContent = new Set(realTeamRows.map((r) => `${r.season}|${teamRosterKey(r.team, r.team_category, r.team_gender)}`)).size;
 
     const realPlayerIds = new Set(realPlayers.map((p) => p.id));
-    const { data: assessmentRows } = await supabaseClient.from("player_assessments").select("id, player_id");
+    const { data: assessmentRows } = await pivotFetchAll((o) => supabaseClient.from("player_assessments").select("id, player_id", o));
     document.getElementById("pstat-assessments").textContent = (assessmentRows || []).filter((a) => realPlayerIds.has(a.player_id)).length;
 
     const { count: exerciseCount } = await supabaseClient.from("exercises").select("id", { count: "exact", head: true });

@@ -6,6 +6,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
@@ -748,8 +750,7 @@
 <script src="./sw-register.js"></script>
 <script src="./pivot-dialog.js"></script>
 <script src="./menu-dropdown.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="./lazy-libs.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="org-switcher.js"></script>
 <script src="sidebar-widgets.js"></script>
@@ -912,7 +913,7 @@
   // Arbre saison / équipe (même logique que roster.html/training.html)
   // ---------------------------------------------------------------------
   async function loadTree() {
-    const { data, error } = await supabaseClient.from("players").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
+    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
     if (error) { showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error"); console.error("loadTree error:", error); return; }
     const { data: teamRows } = await supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
     const rows = mergeTeamRows(data, teamRows);
@@ -1564,6 +1565,7 @@
       return out;
     });
 
+    if (!(await pivotLoadLib("xlsx"))) return;
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, _t("Assessments||sheet name"));
@@ -1611,6 +1613,7 @@
       ? els.playerSelect.options[els.playerSelect.selectedIndex].textContent
       : _t("Player||PDF fallback name");
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
+    if (!(await pivotLoadLib("jspdf"))) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
     const accent = [210, 20, 20];
@@ -2370,6 +2373,7 @@
     const heads = crits.length ? crits.map(bulkHeaderOf) : [_t("Sprint (s)||example column"), _t("Free throws /15||example column"), _t("Lay-up /10||example column")];
     const rows = [[_t("Player||template column header"), ...heads, _t("Notes")]];
     bulkPlayerNames().forEach((n) => rows.push([n]));
+    if (!(await pivotLoadLib("xlsx"))) return;
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws["!cols"] = [{ wch: 28 }, ...heads.map((h) => ({ wch: Math.max(14, h.length + 2) })), { wch: 30 }];
     const info = [
@@ -2393,6 +2397,7 @@
     if (!file) return;
     let text = "";
     try {
+      if (!(await pivotLoadLib("xlsx"))) return;
       const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
       for (const name of wb.SheetNames) {
         if (BULK_INFO_SHEETS.has(bulkNorm(name))) continue;
@@ -2739,12 +2744,13 @@
     out.appendChild(cmpHint(_t("The bar behind each number is relative to the highest value in that column. The app doesn't judge whether higher or lower is better — click a column to sort either way."), "font-size:12px; margin:4px 0 0;"));
   }
 
-  function cmpExportExcel() {
+  async function cmpExportExcel() {
     if (!cmpTrack) return;
     const { rows } = cmpTrackTable();
     const crits = cmpTrack.crits.filter((c) => rows.some((r) => r.cells[c.key]));
     if (!rows.length) { showMessage("Nothing to save.", "error"); return; }
     const data = rows.map((r) => { const o = { [_t("Player")]: r.name }; crits.forEach((c) => { o[c.unit ? `${c.label} (${c.unit})` : c.label] = r.cells[c.key] ? r.cells[c.key].result : ""; }); return o; });
+    if (!(await pivotLoadLib("xlsx"))) return;
     const ws = XLSX.utils.json_to_sheet(data), wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, _t("Tracking||sheet name"));
     XLSX.writeFile(wb, `${String(currentTeam).replace(/\s+/g, "_")}_${_t("tracking||file name word")}.xlsx`);

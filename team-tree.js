@@ -1,6 +1,29 @@
 // i18n: en las páginas que no cargan i18n.js (login, landing...) _t devuelve el texto en inglés tal cual.
 var _t = window._t || function (k, v) { k = String(k); var c = k.indexOf("||"); if (c !== -1) k = k.slice(0, c); return v ? k.replace(/\{(\w+)\}/g, function (m, n) { return v[n] == null ? m : v[n]; }) : k; };
 
+// -----------------------------------------------------------------------------
+// pivotFetchAll -- pide TODAS las filas de una consulta, de 1000 en 1000.
+// Supabase devuelve como máximo 1000 filas por petición (sin avisar), así que
+// una consulta "dame todos los jugadores del club" se quedaba corta en cuanto
+// había más. Uso (devuelve { data, error } como una consulta normal):
+//   const { data, error } = await pivotFetchAll((o) =>
+//     supabaseClient.from("players").select("season, team", o).eq("organization_id", id));
+// `o` es el segundo parámetro de select(): hay que pasarlo tal cual.
+// -----------------------------------------------------------------------------
+window.pivotFetchAll = window.pivotFetchAll || async function (makeQuery, pageSize) {
+  var size = pageSize || 1000, from = 0, all = [], total = null;
+  for (var guard = 0; guard < 500; guard++) {
+    var res = await makeQuery(from === 0 ? { count: "exact" } : undefined).order("id").range(from, from + size - 1);
+    if (res.error) return { data: all.length ? all : null, error: res.error };
+    var rows = res.data || [];
+    if (from === 0 && typeof res.count === "number") total = res.count;
+    all = all.concat(rows); from += rows.length;
+    if (rows.length === 0) break;
+    if (total !== null ? all.length >= total : rows.length < size) break;
+  }
+  return { data: all, error: null };
+};
+
 // =============================================================================
 // El árbol "Seasons & teams" -- Equipo → Categoría (si existe) → Año.
 // Una sola fuente de verdad (como org-switcher.js, example-data.js),

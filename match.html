@@ -6,6 +6,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
@@ -736,8 +738,7 @@
 <script src="./data-notice.js"></script>
 <script src="./sw-register.js"></script>
 <script src="./pivot-dialog.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="./lazy-libs.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="org-switcher.js"></script>
 <script src="sidebar-widgets.js"></script>
@@ -1426,8 +1427,7 @@
   // Arbre saison / équipe (même logique que roster.html / assessment.html)
   // -----------------------------------------------------------------------
   async function loadTree() {
-    const { data, error } = await supabaseClient
-      .from("players").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
+    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
     if (error) { showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error"); console.error("loadTree error:", error); return; }
     const { data: teamRows } = await supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
     const rows = mergeTeamRows(data, teamRows);
@@ -3146,7 +3146,8 @@
     return [...base, ...matchFields.map((f) => ({ header: f.label, field: "custom:" + f.key }))];
   }
 
-  function buildMatchExcelTemplate() {
+  async function buildMatchExcelTemplate() {
+    if (!(await pivotLoadLib("xlsx"))) return;
     const cols = excelTemplateColumns();
     const colIndex = (field) => cols.findIndex((c) => c.field === field);
     const blankDataRow = () => cols.map(() => "");
@@ -3291,6 +3292,7 @@
 
     let parsed;
     try {
+      if (!(await pivotLoadLib("xlsx"))) return;
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];
@@ -4154,6 +4156,7 @@
   // configurées pour ce club, jamais une liste fixe.
   async function buildMatchPdfDoc(blank) {
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
+    if (!(await pivotLoadLib("jspdf"))) return null;
     const { jsPDF } = window.jspdf;
     // Dani (voz, ronda 37): "y quiza en vertical" -- una hoja de partido se
     // suele llevar en una carpeta/portafolios vertical, no horizontal.
@@ -4367,12 +4370,14 @@
   async function exportToPdf() {
     if (!currentMatchId) { showMessage("Save the match first.", "error"); return; }
     const doc = await buildMatchPdfDoc(false);
+    if (!doc) return;
     doc.save(`${teamFileLabel()}_vs_${els.matchOpponent.value || _t("match||file name word")}_${els.matchDate.value}.pdf`);
   }
 
   async function exportBlankPdf() {
     if (!currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
     const doc = await buildMatchPdfDoc(true);
+    if (!doc) return;
     doc.save(`${teamFileLabel()}_${_t("blank_match_sheet||file name word")}.pdf`);
   }
 
