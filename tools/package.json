@@ -1,0 +1,15 @@
+{
+  "name": "playpivot-tools",
+  "private": true,
+  "description": "Herramientas de prueba de PlayPivot (no forman parte de la web publicada).",
+  "scripts": {
+    "check": "python3 check_static.py",
+    "test:all": "node t_allpages.js"
+  },
+  "devDependencies": {
+    "acorn": "*",
+    "jspdf": "2.5.1",
+    "playwright": "1.x",
+    "xlsx": "0.18.5"
+  }
+}
