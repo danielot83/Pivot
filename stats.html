@@ -184,6 +184,28 @@
   .stab:hover { color: var(--ink); }
   .stab.active { color: var(--accent); border-bottom-color: var(--accent); }
   .stab-off { display: none !important; }
+  .an-tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 4px; }
+  .an-tile { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .an-tile-value { font-size: 21px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .an-tile-value.pos { color: #166534; }
+  .an-tile-value.neg { color: #991b1b; }
+  .an-tile-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 3px; }
+  .an-table td, .an-table th { white-space: nowrap; }
+  .an-sub { color: var(--muted); font-size: 12px; }
+  .an-stack { display: flex; gap: 2px; height: 18px; border-radius: 9px; overflow: hidden; margin: 6px 0 10px; background: var(--paper); }
+  .an-stack i { display: block; height: 100%; min-width: 3px; }
+  .an-seg1 { background: var(--accent); opacity: 0.4; }
+  .an-seg2 { background: var(--accent); opacity: 0.7; }
+  .an-seg3 { background: var(--accent-deep); }
+  .an-seg0 { background: var(--line); }
+  .an-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
+  .an-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .an-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .an-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .an-chip { padding: 4px 10px; border-radius: 100px; font-size: 13px; font-weight: 700; border: 1px solid var(--line); background: var(--paper); }
+  .an-chip.w, .an-pos { color: #166534; }
+  .an-chip.l, .an-neg { color: #991b1b; }
+  .an-chip.d { color: #854d0e; }
   .pill-choice-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
   .pill-choice { padding: 6px 12px; border-radius: 100px; border: 1px solid var(--line); background: var(--card); font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
   .pill-choice:hover { border-color: var(--accent); }
@@ -452,6 +474,7 @@
     <div class="stab-bar" id="stab-bar" role="tablist">
       <button type="button" class="stab active" data-tab="summary" role="tab">Summary</button>
       <button type="button" class="stab" data-tab="players" role="tab">Players</button>
+      <button type="button" class="stab" data-tab="analysis" role="tab">Analysis</button>
       <button type="button" class="stab" data-tab="opponents" role="tab">Opponents</button>
     </div>
 
@@ -527,6 +550,31 @@
       <p class="hint" style="margin:0 0 10px;">Same stats shown in "Player averages" above — hide a column there with "Columns ▾" and it drops out of this list too.</p>
       <div class="pill-choice-row" id="leader-stat-picker"></div>
       <div id="player-bar-chart-area"></div>
+    </div>
+
+    <div class="team-bar-card" data-stab="analysis">
+      <h2>Where the points come from</h2>
+      <div id="an-points-area"></div>
+    </div>
+
+    <div class="team-bar-card" data-stab="analysis">
+      <h2>Margins and close games</h2>
+      <div id="an-margin-area"></div>
+    </div>
+
+    <div class="team-bar-card" data-stab="analysis">
+      <div class="card-head-row">
+        <h2>Production per minute</h2>
+        <div class="pill-choice-row" id="an-rate-toggle" style="margin-bottom:0;"></div>
+      </div>
+      <p class="hint" style="margin:0 0 12px;">Points, rebounds, assists and fouls scaled to the same number of minutes, so a player with few minutes can be compared with one who plays a lot. Only matches where the player's minutes were recorded count.</p>
+      <div id="an-rate-area"></div>
+    </div>
+
+    <div class="team-bar-card" data-stab="analysis">
+      <h2>Team with and without each player</h2>
+      <p class="hint" style="margin:0 0 12px;">How the team did in the matches where the player played versus the ones they missed. Only matches with a final score and with attendance or stats recorded are used.</p>
+      <div id="an-with-area"></div>
     </div>
 
     <div class="team-bar-card" data-stab="opponents">
@@ -985,7 +1033,7 @@
   async function loadAndRenderStats() {
     els.msg.className = "msg";
     const { data: matches, error } = await filterByGender(filterByCategory(
-      supabaseClient.from("matches").select("id, date, opponent, location, team_score, opponent_score, visibility")
+      supabaseClient.from("matches").select("id, date, opponent, location, home_away, team_score, opponent_score, visibility")
         .eq("organization_id", currentOrgId).eq("season", currentSeason).eq("team", currentTeam),
       currentTeamCategory
     ), currentTeamGender).order("date", { ascending: true });
@@ -1227,6 +1275,8 @@
 
     lastOpponentRows = computeOpponentBreakdown(visibleMatches);
     renderOpponentTable();
+
+    renderAnalysis(visibleMatches, visiblePlayerStats, allMatchAttendanceCache.filter((a) => visibleIds.has(a.match_id)));
   }
 
   // -----------------------------------------------------------------------
@@ -1881,6 +1931,196 @@
     `).join("");
   }
 
+  // =========================================================================
+  // Pestaña "Analysis" (2026-12-03): de dónde vienen los puntos, producción por
+  // minuto, márgenes / partidos igualados y rendimiento del equipo con y sin
+  // cada jugador. Todo se calcula en el navegador con lo que ya está cargado
+  // (matches + match_player_stats + asistencia); no pide nada nuevo a Supabase.
+  // Mismas reglas que el resto de la página: una estadística solo cuenta en los
+  // partidos donde se midió de verdad (stat-measured.js) y "jugó" = hasRealPlayData
+  // o Presente/Tarde en la asistencia.
+  // =========================================================================
+  const AN_CLOSE_MARGIN = 5;        // partido igualado: diferencia de hasta 5 puntos
+  const AN_BLOWOUT_MARGIN = 15;     // paliza: 15 o más
+  const AN_MIN_RATE_MINUTES = 20;   // minutos mínimos para enseñar la producción por minuto de un jugador
+  const AN_MIN_WITH_WITHOUT = 3;    // partidos mínimos CON y SIN el jugador para compararlos
+  let anRateBase = 10;              // "por 10 min" o "por 40 min"
+  let lastAnalysis = null;
+
+  function anPlayerLabel(playerId) {
+    const p = playersByIdCache[playerId];
+    if (!p) return _t("(player no longer on record)");
+    return (p.jersey_number ? `#${p.jersey_number} ` : "") + `${p.first_name || ""} ${p.last_name || ""}`.trim();
+  }
+  function anSigned(v, decimals) { if (v === null || v === undefined || Number.isNaN(v)) return "—"; return (v > 0 ? "+" : "") + fmtAvg(v, decimals); }
+  function anPct(n, d) { return d > 0 ? Math.round((n / d) * 100) : 0; }
+  function anRecord(w, l, d) { return `${w}${_t("W||win letter (record)")} – ${l}${_t("L||loss letter (record)")}${d ? ` – ${d}${_t("D||draw letter (record)")}` : ""}`; }
+  function anTile(value, label, cls) { return `<div class="an-tile"><div class="an-tile-value ${cls || ""}">${value}</div><div class="an-tile-label">${escapeHtml(label)}</div></div>`; }
+  function anTable(headCells, bodyRows) {
+    return `<div class="table-scroll"><table class="an-table"><thead><tr>${headCells.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${bodyRows.join("")}</tbody></table></div>`;
+  }
+
+  function renderAnalysis(matches, playerStats, attendedRows) {
+    lastAnalysis = { matches, playerStats, attendedRows };
+    renderAnalysisPoints(matches, playerStats);
+    renderAnalysisMargins(matches);
+    renderAnalysisRate();
+    renderAnalysisWithWithout(matches, playerStats, attendedRows);
+  }
+
+  // ---- 1. De dónde vienen los puntos --------------------------------------
+  function renderAnalysisPoints(matches, playerStats) {
+    const area = document.getElementById("an-points-area");
+    if (!area) return;
+    const measured = PPMeasured.measuredByMatch(playerStats);
+    const shotMatches = new Set(matches.filter((m) => { const o = measured[m.id]; return o && (o.made_1 || o.made_2 || o.made_3); }).map((m) => m.id));
+    if (!shotMatches.size) {
+      area.innerHTML = `<p class="hint">${escapeHtml(_t("Shot breakdown will show up here once you record free throws / 2-pointers / 3-pointers made (1PM/2PM/3PM) in Match day."))}</p>`;
+      return;
+    }
+    const tot = { 1: 0, 2: 0, 3: 0 };
+    const per = {};
+    playerStats.forEach((r) => {
+      if (!shotMatches.has(r.match_id)) return;
+      const a = Number(r.made_1) || 0, b = Number(r.made_2) || 0, c = Number(r.made_3) || 0;
+      if (!a && !b && !c) return;
+      tot[1] += a; tot[2] += b * 2; tot[3] += c * 3;
+      const p = per[r.player_id] || (per[r.player_id] = { 1: 0, 2: 0, 3: 0 });
+      p[1] += a; p[2] += b * 2; p[3] += c * 3;
+    });
+    const broken = tot[1] + tot[2] + tot[3];
+    const decided = matches.filter((m) => shotMatches.has(m.id) && m.team_score != null && m.opponent_score != null);
+    const official = decided.reduce((a, m) => a + m.team_score, 0);
+    const brokenInDecided = decided.reduce((a, m) => a + playerStats.filter((r) => r.match_id === m.id).reduce((s, r) => s + (Number(r.made_1) || 0) + 2 * (Number(r.made_2) || 0) + 3 * (Number(r.made_3) || 0), 0), 0);
+    const rest = decided.length ? Math.max(0, official - brokenInDecided) : 0;
+    const base = broken + (decided.length ? rest : 0) || 1;
+    const seg = [
+      { k: 1, label: _t("Free throws (1 pt)"), v: tot[1], cls: "an-seg1" },
+      { k: 2, label: _t("2-pointers"), v: tot[2], cls: "an-seg2" },
+      { k: 3, label: _t("3-pointers"), v: tot[3], cls: "an-seg3" },
+    ];
+    if (rest > 0) seg.push({ k: 0, label: _t("Not broken down"), v: rest, cls: "an-seg0" });
+    const bar = `<div class="an-stack" role="img" aria-label="${escapeHtml(seg.map((s) => `${s.label}: ${anPct(s.v, base)}%`).join(", "))}">${seg.filter((s) => s.v > 0).map((s) => `<i class="${s.cls}" style="flex:${s.v};"></i>`).join("")}</div>`;
+    const legend = `<div class="an-legend">${seg.map((s) => `<span class="an-legend-item"><i class="an-sw ${s.cls}"></i>${escapeHtml(s.label)}: <strong>${s.v}</strong> (${anPct(s.v, base)}%)</span>`).join("")}</div>`;
+    const rows = Object.keys(per).map((pid) => ({ pid, p: per[pid], t: per[pid][1] + per[pid][2] + per[pid][3] })).filter((x) => x.t > 0).sort((a, b) => b.t - a.t);
+    const cell = (x, k) => `${x.p[k]} <span class="an-sub">(${anPct(x.p[k], x.t)}%)</span>`;
+    const table = rows.length ? anTable(
+      [_t("Player"), _t("Points from shots"), _t("Free throws"), _t("2-pointers"), _t("3-pointers")],
+      rows.map((x) => `<tr><td>${escapeHtml(anPlayerLabel(x.pid))}</td><td><strong>${x.t}</strong></td><td>${cell(x, 1)}</td><td>${cell(x, 2)}</td><td>${cell(x, 3)}</td></tr>`)
+    ) : "";
+    area.innerHTML = `
+      <p class="hint" style="margin:0 0 10px;">${escapeHtml(_t("Based on {n} matches where shots made were recorded.", { n: shotMatches.size }))}</p>
+      ${bar}${legend}
+      ${rest > 0 ? `<p class="hint" style="margin:8px 0 0;">${escapeHtml(_t("\"Not broken down\" = points in the official score that nobody's 1PM/2PM/3PM add up to (e.g. shots not logged for every player)."))}</p>` : ""}
+      <p class="section-label">${escapeHtml(_t("Per player"))}</p>
+      ${table}`;
+  }
+
+  // ---- 2. Márgenes y partidos igualados -----------------------------------
+  function renderAnalysisMargins(matches) {
+    const area = document.getElementById("an-margin-area");
+    if (!area) return;
+    const decided = matches.filter((m) => m.team_score != null && m.opponent_score != null);
+    if (!decided.length) { area.innerHTML = `<p class="hint">${escapeHtml(_t("No matches with a final score yet this season."))}</p>`; return; }
+    const diffs = decided.map((m) => m.team_score - m.opponent_score);
+    const winsD = diffs.filter((d) => d > 0), lossD = diffs.filter((d) => d < 0);
+    const close = decided.filter((m) => Math.abs(m.team_score - m.opponent_score) <= AN_CLOSE_MARGIN);
+    const cw = close.filter((m) => m.team_score > m.opponent_score).length, cl = close.filter((m) => m.team_score < m.opponent_score).length, cd = close.length - cw - cl;
+    const bigW = diffs.filter((d) => d >= AN_BLOWOUT_MARGIN).length, bigL = diffs.filter((d) => d <= -AN_BLOWOUT_MARGIN).length;
+    const rec = (list) => { const w = list.filter((m) => m.team_score > m.opponent_score).length, l = list.filter((m) => m.team_score < m.opponent_score).length; return { n: list.length, w, l, d: list.length - w - l }; };
+    const home = rec(decided.filter((m) => m.home_away === "home")), away = rec(decided.filter((m) => m.home_away === "away"));
+    const tiles = [
+      anTile(anSigned(average(winsD), 1), _t("Average margin in wins"), winsD.length ? "pos" : ""),
+      anTile(anSigned(average(lossD), 1), _t("Average margin in losses"), lossD.length ? "neg" : ""),
+      anTile(close.length ? anRecord(cw, cl, cd) : "—", _t("Close games (≤ {n} pts)", { n: AN_CLOSE_MARGIN })),
+      anTile(`${bigW}${_t("W||win letter (record)")} · ${bigL}${_t("L||loss letter (record)")}`, _t("Big margins (≥ {n} pts)", { n: AN_BLOWOUT_MARGIN })),
+    ];
+    if (home.n) tiles.push(anTile(anRecord(home.w, home.l, home.d), _t("At home")));
+    if (away.n) tiles.push(anTile(anRecord(away.w, away.l, away.d), _t("Away")));
+    const last = decided.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-5);
+    const chips = last.map((m) => {
+      const r = matchResult(m), d = m.team_score - m.opponent_score;
+      const cls = r === "W" ? "w" : r === "L" ? "l" : "d";
+      return `<span class="an-chip ${cls}" title="${escapeHtml(`${formatDateDisplay(m.date)} · ${m.opponent || ""} · ${m.team_score}–${m.opponent_score}`)}">${r === "W" ? _t("W||win letter (record)") : r === "L" ? _t("L||loss letter (record)") : _t("D||draw letter (record)")} ${d > 0 ? "+" : ""}${d}</span>`;
+    }).join("");
+    area.innerHTML = `<div class="an-tile-grid">${tiles.join("")}</div>
+      <p class="section-label">${escapeHtml(_t("Last results (oldest → newest)"))}</p>
+      <div class="an-chips">${chips}</div>
+      <p class="hint" style="margin-top:10px;">${escapeHtml(_t("Home / Away follow what is set in each match in Match day."))}</p>`;
+  }
+
+  // ---- 3. Producción por minuto ------------------------------------------
+  function renderAnalysisRate() {
+    const area = document.getElementById("an-rate-area"), toggle = document.getElementById("an-rate-toggle");
+    if (!area || !lastAnalysis) return;
+    if (toggle) {
+      toggle.innerHTML = [10, 40].map((n) => `<button type="button" class="pill-choice${n === anRateBase ? " active" : ""}" data-base="${n}">${escapeHtml(_t("Per {n} min", { n }))}</button>`).join("");
+      toggle.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { anRateBase = Number(b.dataset.base); renderAnalysisRate(); }));
+    }
+    const playerStats = lastAnalysis.playerStats;
+    const measured = PPMeasured.measuredByMatch(playerStats);
+    const FIELDS = ["points", "rebounds", "assists", "fouls"];
+    const by = {};
+    playerStats.forEach((r) => {
+      const min = Number(r.minutes);
+      if (r.minutes === null || r.minutes === undefined || r.minutes === "" || !(min > 0)) return;
+      const b = by[r.player_id] || (by[r.player_id] = { min: 0, per: {} });
+      b.min += min;
+      FIELDS.forEach((f) => {
+        const v = PPMeasured.value(measured, r, f);
+        if (v === null) return;
+        const s = b.per[f] || (b.per[f] = { sum: 0, min: 0 });
+        s.sum += v; s.min += min;
+      });
+    });
+    const all = Object.keys(by);
+    if (!all.length) {
+      area.innerHTML = `<p class="hint">${escapeHtml(_t("Minutes per player will show up here once you record them in Match day."))}</p>`;
+      return;
+    }
+    const shown = all.filter((pid) => by[pid].min >= AN_MIN_RATE_MINUTES);
+    const rate = (b, f) => (b.per[f] && b.per[f].min > 0 ? (b.per[f].sum / b.per[f].min) * anRateBase : null);
+    const rows = shown.map((pid) => ({ pid, b: by[pid] })).sort((x, y) => (rate(y.b, "points") ?? -1) - (rate(x.b, "points") ?? -1));
+    const hidden = all.length - shown.length;
+    const table = rows.length ? anTable(
+      [_t("Player"), _t("Minutes"), _t("PTS"), _t("REB"), _t("AST"), _t("PF")],
+      rows.map((x) => `<tr><td>${escapeHtml(anPlayerLabel(x.pid))}</td><td>${fmtAvg(x.b.min, 0)}</td>${FIELDS.map((f) => `<td>${fmtAvg(rate(x.b, f))}</td>`).join("")}</tr>`)
+    ) : `<p class="hint">${escapeHtml(_t("Nobody has {n} recorded minutes yet.", { n: AN_MIN_RATE_MINUTES }))}</p>`;
+    area.innerHTML = table + (hidden > 0 ? `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("Not shown: {n} with fewer than {min} recorded minutes — too few minutes make the rate swing wildly.", { n: hidden, min: AN_MIN_RATE_MINUTES }))}</p>` : "");
+  }
+
+  // ---- 4. Con y sin cada jugador -----------------------------------------
+  function renderAnalysisWithWithout(matches, playerStats, attendedRows) {
+    const area = document.getElementById("an-with-area");
+    if (!area) return;
+    const decided = matches.filter((m) => m.team_score != null && m.opponent_score != null);
+    const playedBy = {};   // match_id -> Set(player_id)
+    const add = (mid, pid) => { (playedBy[mid] = playedBy[mid] || new Set()).add(pid); };
+    playerStats.filter(hasRealPlayData).forEach((r) => add(r.match_id, r.player_id));
+    (attendedRows || []).forEach((a) => add(a.match_id, a.player_id));
+    // Solo partidos donde se sabe quién jugó (si no, todos saldrían como "sin" todo el mundo).
+    const tracked = decided.filter((m) => playedBy[m.id] && playedBy[m.id].size);
+    const players = new Set(); tracked.forEach((m) => playedBy[m.id].forEach((p) => players.add(p)));
+    const rows = [];
+    players.forEach((pid) => {
+      const w = tracked.filter((m) => playedBy[m.id].has(pid)), o = tracked.filter((m) => !playedBy[m.id].has(pid));
+      if (w.length < AN_MIN_WITH_WITHOUT || o.length < AN_MIN_WITH_WITHOUT) return;
+      const mg = (l) => average(l.map((m) => m.team_score - m.opponent_score));
+      const wr = (l) => anPct(l.filter((m) => m.team_score > m.opponent_score).length, l.length);
+      rows.push({ pid, nw: w.length, no: o.length, mw: mg(w), mo: mg(o), ww: wr(w), wo: wr(o) });
+    });
+    rows.sort((a, b) => (b.mw - b.mo) - (a.mw - a.mo));
+    if (!rows.length) {
+      area.innerHTML = `<p class="hint">${escapeHtml(_t("Not enough data yet: a player needs at least {n} matches played and {n} missed (with a final score) to be compared.", { n: AN_MIN_WITH_WITHOUT }))}</p>`;
+      return;
+    }
+    const sgn = (v) => `<span class="${v > 0 ? "an-pos" : v < 0 ? "an-neg" : ""}">${anSigned(v, 1)}</span>`;
+    area.innerHTML = anTable(
+      [_t("Player"), _t("Matches with / without"), _t("Margin with"), _t("Margin without"), _t("Win % with"), _t("Win % without"), _t("Difference in margin")],
+      rows.map((r) => `<tr><td>${escapeHtml(anPlayerLabel(r.pid))}</td><td>${r.nw} / ${r.no}</td><td>${anSigned(r.mw, 1)}</td><td>${anSigned(r.mo, 1)}</td><td>${r.ww}%</td><td>${r.wo}%</td><td><strong>${sgn(r.mw - r.mo)}</strong></td></tr>`)
+    ) + `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("Margin = average points scored minus points allowed. This is a comparison, not proof of cause: the opponent, who else played and a few matches can explain a lot. Use it as a conversation starter."))}</p>`;
+  }
+
   document.getElementById("help-btn").addEventListener("click", () => {
     const box = document.getElementById("help-box");
     if (box.style.display === "block") { box.style.display = "none"; return; }
@@ -1925,7 +2165,7 @@
 
   // Pestañas de Estadísticas (2026-11-07): Resumen · Jugadores · Rivales.
   (function initStatsTabs() {
-    const TABS = ["summary", "players", "opponents"];
+    const TABS = ["summary", "players", "analysis", "opponents"];
     const bar = document.getElementById("stab-bar");
     if (!bar) return;
     function show(tab) {
