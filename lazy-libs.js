@@ -4,7 +4,7 @@
  * Asistencia, Evaluación o Temporada, aunque solo quisieras mirar datos. Ahora se bajan
  * la primera vez que pulsas Exportar o Importar, y se quedan cargadas hasta cerrar la página.
  *
- * Uso:  await pivotLoadLib("xlsx")   o   await pivotLoadLib("jspdf")
+ * Uso:  await pivotLoadLib("xlsx")   o   await pivotLoadLib("jspdf")   (y "pdfcommon" para las piezas comunes de los PDFs)
  * Devuelve la librería lista (true). Si no hay red y no se puede bajar, avisa con un mensaje
  * y devuelve false: quien llama debe parar sin hacer nada más:
  *     if (!(await pivotLoadLib("xlsx"))) return;
@@ -12,7 +12,10 @@
 (function () {
   var LIBS = {
     xlsx: { url: "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", ready: function () { return !!window.XLSX; } },
-    jspdf: { url: "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", ready: function () { return !!(window.jspdf && window.jspdf.jsPDF); } }
+    jspdf: { url: "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", ready: function () { return !!(window.jspdf && window.jspdf.jsPDF); } },
+    // Piezas propias de los PDFs (mismo origen): cabecera/pie comunes y, solo si hace falta, la fuente con alfabeto completo.
+    pdfcommon: { url: "./pdf-common.js", ready: function () { return !!window.PivotPdf; } },
+    pdffont: { url: "./pdf-font.js", ready: function () { return !!window.PIVOT_PDF_FONT; } }
   };
   var inflight = {};
   // cors = true: con CORS el service worker puede guardar la copia y exportar luego sin conexión.

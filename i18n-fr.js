@@ -1380,6 +1380,7 @@ window.PIVOT_I18N_DICT["fr"] = {
 "PTS": "PTS",
 "PTS||player profile column": "PTS",
 "Pace of play": "Rythme de jeu",
+"Page {n} of {total}": "Page {n} sur {total}",
 "Part A — Terms of Use": "Partie A — Conditions d'utilisation",
 "Part B — Privacy Policy": "Partie B — Politique de confidentialité",
 "Pass (dashed)": "Passe (pointillés)",

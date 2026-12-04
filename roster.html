@@ -1489,78 +1489,67 @@
     const players = data || [];
 
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
-    if (!(await pivotLoadLib("jspdf"))) return;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
     const { jsPDF } = window.jspdf;
     // Paysage, toujours une seule page -- la taille des lignes s'adapte au
     // nombre de joueurs plutôt que de passer à une deuxième page.
+    // Estilo común de los PDFs (pdf-common.js): cabecera de marca, pie con "Página n de N", fuente completa si hace falta.
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
-    const accent = [236, 103, 24]; // même orange que le reste de l'app (--accent)
-    const navy = [8, 0, 38]; // même bleu marine que la sidebar (--navy)
-    const ink = [26, 26, 26];
-    const muted = [130, 130, 136];
+    const { ink, muted, line: lineGray, zebra } = PivotPdf.COLORS;
     const pageW = 842, pageH = 595;
     const marginX = 36;
     const contentW = pageW - marginX * 2;
-    const logoSize = 52;
-    let y = 30;
 
-    if (logoDataUrl) {
-      try { doc.addImage(logoDataUrl, "PNG", pageW - marginX - logoSize, 20, logoSize, logoSize); } catch (e) {}
-    }
+    // Mêmes colonnes, dans le même ordre, que celles cochées dans "Columns ▾" -- comme pour l'Excel.
+    const cols = orderedVisibleColumns();
+    const clubName = els.orgName.textContent || "PlayPivot";
+    const subtitle = _t("Roster — {team} — {season}", { team: currentTeam + (currentTeamCategory ? " (" + currentTeamCategory + ")" : ""), season: currentSeason });
+    const headers = cols.map((c) => _t(c.label).toUpperCase());
+    // Texto de cada celda (la marca ✓ se dibuja aparte, ver más abajo)
+    const cellText = (p, c) => {
+      let v = p[c.key];
+      if (c.type === "checkbox") return v ? "✓" : "—";
+      if (c.type === "select" && v) v = _t(String(v));      // posición, género, visibilidad en el idioma elegido
+      return String(v ?? "");
+    };
+    const rows = players.map((p) => cols.map((c) => cellText(p, c)));
+    await PivotPdf.prepare(doc, [clubName, subtitle, ...headers, ...rows.flat()]);
 
-    // En-tête dans le même esprit que la topbar de l'app : nom du club en
-    // gros et sombre (navy), puis la ligne équipe/saison/catégorie en
-    // orange -- pas juste un texte gris discret comme avant.
-    doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(...navy);
-    doc.text(els.orgName.textContent || "PlayPivot", marginX, y + 8);
-    y += 24;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...accent);
-    doc.text(_t("Roster — {team} — {season}", { team: currentTeam + (currentTeamCategory ? " (" + currentTeamCategory + ")" : ""), season: currentSeason }), marginX, y);
-    y += 10;
-    doc.setDrawColor(...accent); doc.setLineWidth(2);
-    doc.line(marginX, y, pageW - marginX, y);
-    y += 22;
-
+    let y = PivotPdf.header(doc, { club: clubName, subtitle, logo: logoDataUrl, pageW, marginX });
     const headerH = y;
-    const footerH = 24;
+    const footerH = 30;
     const availableH = pageH - headerH - footerH;
     const rowH = Math.max(9, Math.min(20, players.length ? availableH / (players.length + 1) : 20));
     const fontSize = Math.max(6.5, Math.min(9.5, rowH * 0.55));
 
-    // Mêmes colonnes, dans le même ordre, que celles cochées dans
-    // "Columns ▾" -- comme pour l'Excel. Largeur répartie à parts
-    // égales entre les colonnes choisies (simple et prévisible).
-    const cols = orderedVisibleColumns();
-    const colW = cols.length ? contentW / cols.length : contentW;
+    // Ancho de cada columna según su contenido; nada se sale del margen derecho (el texto largo se recorta con "…").
+    doc.setFont("helvetica", "bold"); doc.setFontSize(Math.max(7, fontSize - 0.5));
+    const colW = PivotPdf.columnWidths(doc, headers, rows, contentW, 14);
+    const colX = []; { let acc = marginX; colW.forEach((w) => { colX.push(acc); acc += w; }); }
 
-    doc.setFont("helvetica", "bold"); doc.setFontSize(Math.max(7, fontSize - 0.5)); doc.setTextColor(...muted);
-    let x = marginX;
-    cols.forEach((c) => { doc.text(_t(c.label).toUpperCase(), x, y); x += colW; });
+    doc.setTextColor(...muted);
+    cols.forEach((c, i) => doc.text(PivotPdf.fit(doc, headers[i], colW[i] - 6), colX[i], y));
     y += rowH * 0.5;
-    doc.setDrawColor(225, 225, 225); doc.setLineWidth(0.5);
+    doc.setDrawColor(...lineGray); doc.setLineWidth(0.5);
     doc.line(marginX, y, pageW - marginX, y);
     y += rowH * 0.75;
 
     doc.setFont("helvetica", "normal"); doc.setFontSize(fontSize);
     players.forEach((p, i) => {
       if (i % 2 === 1) {
-        doc.setFillColor(250, 250, 250);
+        doc.setFillColor(...zebra);
         doc.rect(marginX, y - rowH * 0.7, contentW, rowH, "F");
       }
-      doc.setTextColor(...ink);
-      let x2 = marginX;
-      cols.forEach((c) => {
-        let v = p[c.key];
-        if (c.type === "checkbox") v = v ? "✓" : "—";
-        else if (c.type === "select" && v) v = _t(String(v));      // posición, género, visibilidad en el idioma elegido
-        doc.text(String(v ?? ""), x2, y);
-        x2 += colW;
+      doc.setTextColor(...ink); doc.setDrawColor(...ink);
+      cols.forEach((c, j) => {
+        const t = rows[i][j];
+        if (t === "✓") PivotPdf.check(doc, colX[j], y, fontSize);
+        else doc.text(PivotPdf.fit(doc, t, colW[j] - 6), colX[j], y);
       });
       y += rowH;
     });
 
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...muted);
-    doc.text(_t("Generated by PlayPivot on {date} — {n} players", { date: new Date().toISOString().slice(0, 10), n: players.length }), marginX, pageH - 14);
+    PivotPdf.finish(doc, { pageW, pageH, marginX, left: _t("Generated by PlayPivot on {date} — {n} players", { date: new Date().toISOString().slice(0, 10), n: players.length }) });
 
     doc.save(`${teamFileLabel()}_${currentSeason}_${_t("roster||file name word")}.pdf`);
   }
