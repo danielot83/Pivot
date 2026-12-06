@@ -561,7 +561,6 @@
 
 <div class="wrap" style="max-width:1080px; margin:0 auto; padding:0 32px;">
 
-  <a class="back-link" href="./dashboard.html">&larr; Back to dashboard</a>
   <h1>
     Training builder
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
@@ -928,6 +927,13 @@
 
 </div>
 
+<div style="max-width:1080px; margin:0 auto; padding:0 32px;">
+      <div style="margin-top:32px; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <span style="font-size:14px; color:var(--muted);">🐛 Found a bug or something not working right?</span>
+        <button class="nav-btn" id="contact-support-btn" title="Send a message straight to the PlayPivot admin">💬 Contact us</button>
+      </div>
+    </div>
+
 <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="./privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
@@ -970,7 +976,7 @@
     const parts = String(iso).split("-");
     if (parts.length !== 3) return iso;
     const [y, m, d] = parts;
-    return `${d}/${m}/${y}`;
+    return `${d}.${m}.${y}`;
   }
 
   const els = {
@@ -1860,7 +1866,7 @@
     if (!currentTeam) { showMessage("Pick a season/team above first.", "error"); return; }
     currentTrainingId = null;
     currentTrainingOwned = true;
-    els.title.value = ""; els.date.value = new Date().toISOString().slice(0, 10); els.planned.value = "90";
+    els.title.value = ""; els.date.value = pivotToday(); els.planned.value = "90";
     els.number.value = nextSessionNumber();
     els.category.value = ""; els.players.value = "";
     document.querySelectorAll("#tr-main-objective-options input").forEach((cb) => (cb.checked = false));
@@ -2472,7 +2478,7 @@
     currentTranslationGroupId = null;
     const t = els.title.value.trim();
     els.title.value = t ? t + " " + _t("(copy)") : "";
-    els.date.value = new Date().toISOString().slice(0, 10);
+    els.date.value = pivotToday();
     els.number.value = nextSessionNumber();
     sessionRating = 0; renderRatingStars(); els.comments.value = ""; els.nextNotes.value = "";
     sessionAnswers = {}; renderFeedbackQuestions();
@@ -2698,6 +2704,7 @@
       doc.setDrawColor(GREY); doc.setLineWidth(0.8);
       doc.rect(x0, y0, x1 - x0, y1 - y0);
       doc.setFont("helvetica", "bold"); doc.setFontSize(9);
+      title = _t(title); // se mide ya traducido: en ES/FR el título es más largo y se salía de la barra naranja (texto blanco sobre blanco)
       const barW = Math.max(doc.getTextWidth(title) + 14, 80);
       doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]);
       doc.rect(x0 + 4, y0 - 0.1, barW, 15, "F");
@@ -2796,8 +2803,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 8; doc.setFontSize(fs);
         const maxw = leftX1 - (leftX0 + 18) - 4;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, leftX0 + 18, ry + leftRowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), leftX0 + 18, ry + leftRowH / 2 + 2.5);
         ry += leftRowH;
       });
       ly = y1 + GAP;
@@ -2839,8 +2846,11 @@
     doc.setDrawColor(DARK); doc.setLineWidth(0.7);
     doc.setFillColor(240, 240, 240);
     doc.rect(midX0, top, tableRight - midX0, headerH, "FD");
-    [["Time (min)", colX.time], ["N°", colX.num], ["Exercise", colX.name], ["Key points", colX.points], ["Variants", colX.variants]].forEach(([label, x]) => {
-      doc.setFont("helvetica", "bold"); doc.setFontSize(7.8); doc.setTextColor(DARK);
+    [["Time (min)", colX.time, colTime], ["N°", colX.num, colNum], ["Exercise", colX.name, colName], ["Key points", colX.points, colPoints], ["Variants", colX.variants, tableRight - colX.variants]].forEach(([label, x, w]) => {
+      // Se mide ya traducido y se reduce la letra si no cabe en su columna ("Tiempo (min)" pisaba la columna siguiente).
+      doc.setFont("helvetica", "bold"); doc.setTextColor(DARK);
+      let hfs = 7.8; doc.setFontSize(hfs);
+      while (hfs > 5 && doc.getTextWidth(_t(label)) > w - 6) { hfs -= 0.3; doc.setFontSize(hfs); }
       doc.text(label, x + 4, top + 12);
     });
     [colX.num, colX.name, colX.points, colX.variants].forEach((x) => doc.line(x, top, x, top + headerH));
@@ -2891,7 +2901,7 @@
         doc.text(String(se.duration_minutes || ""), colX.time + colTime / 2, midY, { align: "center" });
         doc.text(String(i + 1), colX.num + colNum / 2, midY, { align: "center" });
         doc.setFont("helvetica", "bold");
-        const nameLines = doc.splitTextToSize(se.is_pause ? "⏸ Pause" : se.is_match ? `Match ${se.match_format || "5v5"}` : se.name, colName - 8);
+        const nameLines = doc.splitTextToSize(se.is_pause ? _t("Pause") : se.is_match ? `${_t("Match")} ${se.match_format || "5v5"}` : se.name, colName - 8);
         const nameStartY = ty + rowH / 2 - ((Math.min(nameLines.length, 3) - 1) * 10) / 2 + 3;
         doc.text(nameLines.slice(0, 3), colX.name + 4, nameStartY);
         doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
@@ -2909,10 +2919,11 @@
     const totalLineY = tableBottom + GAP + 11;
     doc.setFont("helvetica", "bold"); doc.setFontSize(9);
     doc.text(`Total: ${totalMinutes} min`, midX0, totalLineY);
+    const totalTextW = doc.getTextWidth(_t(`Total: ${totalMinutes} min`)); // con la letra en negrita de arriba
     if (plannedMinutes > 0) {
       doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
       doc.setTextColor(totalMinutes > plannedMinutes ? ACCENT[0] : GREY, totalMinutes > plannedMinutes ? ACCENT[1] : GREY, totalMinutes > plannedMinutes ? ACCENT[2] : GREY);
-      doc.text(`(planned: ${plannedMinutes} min)`, midX0 + doc.getTextWidth(_t(`Total: ${totalMinutes} min`)) + 8, totalLineY);
+      doc.text(`(planned: ${plannedMinutes} min)`, midX0 + totalTextW + 8, totalLineY);
       doc.setTextColor(DARK);
     }
 
@@ -3047,8 +3058,10 @@
       doc.setDrawColor(DARK); doc.setLineWidth(0.7);
       doc.setFillColor(240, 240, 240);
       doc.rect(leftEdge, top, tableRight - leftEdge, headerH, "FD");
-      [["Time (min)", colX.time], ["N°", colX.num], ["Exercise", colX.name], ["Key points", colX.points], ["Variants", colX.variants]].forEach(([label, x]) => {
-        doc.setFont("helvetica", "bold"); doc.setFontSize(7.8); doc.setTextColor(DARK);
+      [["Time (min)", colX.time, colTime], ["N°", colX.num, colNum], ["Exercise", colX.name, colName], ["Key points", colX.points, colPoints], ["Variants", colX.variants, tableRight - colX.variants]].forEach(([label, x, w]) => {
+        doc.setFont("helvetica", "bold"); doc.setTextColor(DARK);
+        let hfs = 7.8; doc.setFontSize(hfs);
+        while (hfs > 5 && doc.getTextWidth(_t(label)) > w - 6) { hfs -= 0.3; doc.setFontSize(hfs); }
         doc.text(label, x + 4, top + 12);
       });
       [colX.num, colX.name, colX.points, colX.variants].forEach((x) => doc.line(x, top, x, top + headerH));
@@ -3067,7 +3080,7 @@
         doc.text(String(se.duration_minutes || ""), colX.time + colTime / 2, midY, { align: "center" });
         doc.text(String(idx + 1), colX.num + colNum / 2, midY, { align: "center" });
         doc.setFont("helvetica", "bold");
-        const nameLines = doc.splitTextToSize(se.is_pause ? "⏸ Pause" : se.is_match ? `Match ${se.match_format || "5v5"}` : se.name, colName - 8);
+        const nameLines = doc.splitTextToSize(se.is_pause ? _t("Pause") : se.is_match ? `${_t("Match")} ${se.match_format || "5v5"}` : se.name, colName - 8);
         const nameStartY = ty + rowH / 2 - ((Math.min(nameLines.length, 3) - 1) * 10) / 2 + 3;
         doc.text(nameLines.slice(0, 3), colX.name + 4, nameStartY);
         doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
@@ -3157,7 +3170,8 @@
   function drawExercisePageOnNewPage(doc, e, logoDataUrl, clubName, L) {
     const PAGE_W = 496.8, PAGE_H = 720, MARGIN = 14, BOTTOM = PAGE_H - MARGIN;
     const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
-    doc.addPage([PAGE_W, PAGE_H]);
+    doc.addPage("a4");
+    const sheet = PivotPdf.sheetBegin(doc, PAGE_W, PAGE_H); // ficha diseñada en 496,8×720, escalada a la hoja A4
 
     function sectionFrame(x0, y0, x1, y1, title) {
       doc.setDrawColor(GREY); doc.setLineWidth(0.8);
@@ -3235,8 +3249,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 7.2; doc.setFontSize(fs);
         const maxw = leftX1 - (leftX0 + 18) - 4;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, leftX0 + 18, ry + rowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), leftX0 + 18, ry + rowH / 2 + 2.5);
         ry += rowH;
       });
       ly = y1 + GAP;
@@ -3260,8 +3274,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 7.4; doc.setFontSize(fs);
         const maxw = colW - 11;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, cx + 10, ry + rowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), cx + 10, ry + rowH / 2 + 2.5);
       });
       ly = y1 + GAP;
     }
@@ -3389,12 +3403,17 @@
     const w3 = doc.getTextWidth("ot");
     doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text(".", MARGIN + w1 + w2 + w3, BOTTOM + 11);
     doc.setTextColor(DARK);
+    PivotPdf.sheetEnd(doc);
+    return { pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight(), marginX: doc.internal.pageSize.getWidth() - sheet.x(PAGE_W - MARGIN), y: sheet.y(BOTTOM + 11) };
   }
 
+  // Pie "Página n de N" de la ficha de sesión: en la línea de la marca PlayPivot (abajo), margen de 20.
+  const SESSION_FOOTER = { pageW: 595.28, pageH: 841.89, marginX: 20, y: 841.89 - 20 + 13 };
+
   async function exportToPdf() {
-    if (!(await pivotLoadLib("jspdf"))) return;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
     const { jsPDF } = window.jspdf;
-    const doc = _pdf(new jsPDF({ unit: "pt", format: [595, 842] }));
+    const doc = _pdf(new jsPDF({ unit: "pt", format: "a4" }));
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
     const clubName = (els.orgName.textContent || "").trim();
     const sess = {
@@ -3408,19 +3427,27 @@
       rating: sessionRating, comments: els.comments.value, next_training_notes: els.nextNotes.value,
       team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender, season: currentSeason,
     };
-    drawSessionPage(doc, sess, logoDataUrl, clubName);
-
     const includeSheetsCheckbox = document.getElementById("export-pdf-include-sheets");
+    const sheetExercises = [];
     if (includeSheetsCheckbox && includeSheetsCheckbox.checked) {
-      const L = await loadPdfLabels();
-      const realExercises = sessionExercises.filter((se) => !se.is_pause && !se.is_match && !se.is_freetext && se.exercise_id);
-      realExercises.forEach((se) => {
+      sessionExercises.filter((se) => !se.is_pause && !se.is_match && !se.is_freetext && se.exercise_id).forEach((se) => {
         const full = allExercises.find((ex) => ex.id === se.exercise_id);
-        if (full) drawExercisePageOnNewPage(doc, full, logoDataUrl, clubName, L);
         // Ejercicio borrado de la librería desde que se añadió a la sesión:
         // no hay datos que pintar, se omite su ficha sin romper el resto.
+        if (full) sheetExercises.push(full);
       });
     }
+    // Fuente con alfabeto completo SOLO si algún texto (ejercicios, notas, nombres…) lleva letras que Helvetica no tiene.
+    await PivotPdf.prepare(doc, PivotPdf.collectStrings(sess).concat(PivotPdf.collectStrings(sheetExercises), [clubName]));
+    drawSessionPage(doc, sess, logoDataUrl, clubName);
+    let sheetFooter = null, firstSheetPage = Infinity;
+    if (sheetExercises.length) {
+      const L = await loadPdfLabels();
+      firstSheetPage = doc.getNumberOfPages() + 1;
+      sheetExercises.forEach((full) => { sheetFooter = drawExercisePageOnNewPage(doc, full, logoDataUrl, clubName, L); });
+    }
+    // "Página n de N" en todas las páginas (cada tipo de ficha lo pone en su línea de la marca PlayPivot).
+    PivotPdf.finish(doc, { pageW: SESSION_FOOTER.pageW, pageH: SESSION_FOOTER.pageH, marginX: (p) => (p >= firstSheetPage ? sheetFooter.marginX : SESSION_FOOTER.marginX), y: (p) => (p >= firstSheetPage ? sheetFooter.y : SESSION_FOOTER.y) });
 
     // BUG arreglado (Dani, captura: dos PDFs llamados "Week 6_2026-10-05.pdf"
     // -- el navegador le añadió "(1)" al segundo para no pisar el primero):
@@ -3446,13 +3473,46 @@
     const mine = allTrainingsCache.filter((t) => t.organization_id === currentOrgId && t.season === currentSeason && t.team === currentTeam && (t.team_category || "") === (currentTeamCategory || "") && (t.team_gender || "") === (currentTeamGender || ""));
     if (mine.length === 0) { showMessage("No sessions to export for this team yet.", "error"); return; }
 
-    if (!(await pivotLoadLib("jspdf"))) return;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
     const { jsPDF } = window.jspdf;
-    const doc = _pdf(new jsPDF({ unit: "pt", format: [595, 842] }));
+    const doc = _pdf(new jsPDF({ unit: "pt", format: "a4" }));
     const PAGE_W = 595, PAGE_H = 842;
     const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
     const clubName = (els.orgName.textContent || "").trim();
+
+    // ---------- Une page par séance, triée par numéro ----------
+    const sorted = [...mine].sort((a, b) => (a.number || 0) - (b.number || 0) || new Date(a.date) - new Date(b.date));
+    const sessionsData = [];
+    for (const t of sorted) {
+      const { data: training } = await supabaseClient.from("trainings").select("*").eq("id", t.id).single();
+      if (!training) continue;
+      const { data: exRows } = await supabaseClient
+        .from("training_exercises").select("exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name)")
+        .eq("training_id", t.id).order("order_index");
+      const exercises = (exRows || []).map((r) => ({
+        exercise_id: r.exercise_id, is_pause: !!r.is_pause, is_match: !!r.is_match, match_format: r.match_format || "5v5",
+        is_freetext: !!r.is_freetext,
+        name: r.is_pause ? "Pause" : r.is_match ? "Match" : r.is_freetext ? (r.notes || "") : ((r.exercises && r.exercises.name) || "(deleted exercise)"),
+        duration_minutes: r.duration_minutes, key_points: r.key_points || [], session_variants: r.session_variants || "",
+      }));
+      const { data: attRows } = await supabaseClient.from("attendance").select("player_id, status").eq("training_id", t.id);
+      const sessAttendance = {};
+      (attRows || []).forEach((r) => (sessAttendance[r.player_id] = r.status === "present" || r.status === "coach" || r.status === "ot"));
+
+      sessionsData.push({
+        date: training.date, number: training.number, category: training.category,
+        planned_minutes: training.planned_minutes, players_count: training.players_count,
+        coaches: training.coaches || [], categories_summary: training.categories_summary || [],
+        material_summary: training.material_summary || [], objectives_summary: training.objectives_summary || [],
+        exercises, teamPlayersList: teamPlayers, attendance: sessAttendance,
+        rating: training.rating, comments: training.comments, next_training_notes: training.next_training_notes,
+        team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender, season: currentSeason,
+      });
+    }
+
+    // Fuente con alfabeto completo SOLO si algún texto (ejercicios, notas, nombres…) lleva letras que Helvetica no tiene.
+    await PivotPdf.prepare(doc, PivotPdf.collectStrings(sessionsData).concat([clubName, currentTeam, currentSeason]));
 
     // ---------- Portada ----------
     if (logoDataUrl) {
@@ -3481,35 +3541,9 @@
       doc.setTextColor(DARK);
     }
 
-    // ---------- Une page par séance, triée par numéro ----------
-    const sorted = [...mine].sort((a, b) => (a.number || 0) - (b.number || 0) || new Date(a.date) - new Date(b.date));
-    for (const t of sorted) {
-      const { data: training } = await supabaseClient.from("trainings").select("*").eq("id", t.id).single();
-      if (!training) continue;
-      const { data: exRows } = await supabaseClient
-        .from("training_exercises").select("exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name)")
-        .eq("training_id", t.id).order("order_index");
-      const exercises = (exRows || []).map((r) => ({
-        exercise_id: r.exercise_id, is_pause: !!r.is_pause, is_match: !!r.is_match, match_format: r.match_format || "5v5",
-        is_freetext: !!r.is_freetext,
-        name: r.is_pause ? "Pause" : r.is_match ? "Match" : r.is_freetext ? (r.notes || "") : ((r.exercises && r.exercises.name) || "(deleted exercise)"),
-        duration_minutes: r.duration_minutes, key_points: r.key_points || [], session_variants: r.session_variants || "",
-      }));
-      const { data: attRows } = await supabaseClient.from("attendance").select("player_id, status").eq("training_id", t.id);
-      const sessAttendance = {};
-      (attRows || []).forEach((r) => (sessAttendance[r.player_id] = r.status === "present" || r.status === "coach" || r.status === "ot"));
-
-      doc.addPage();
-      drawSessionPage(doc, {
-        date: training.date, number: training.number, category: training.category,
-        planned_minutes: training.planned_minutes, players_count: training.players_count,
-        coaches: training.coaches || [], categories_summary: training.categories_summary || [],
-        material_summary: training.material_summary || [], objectives_summary: training.objectives_summary || [],
-        exercises, teamPlayersList: teamPlayers, attendance: sessAttendance,
-        rating: training.rating, comments: training.comments, next_training_notes: training.next_training_notes,
-        team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender, season: currentSeason,
-      }, logoDataUrl, clubName);
-    }
+    sessionsData.forEach((sessData) => { doc.addPage(); drawSessionPage(doc, sessData, logoDataUrl, clubName); });
+    // "Página n de N" (la portada no lleva número, pero cuenta como página 1).
+    PivotPdf.finish(doc, Object.assign({ from: 2 }, SESSION_FOOTER));
 
     doc.save(`${teamFileLabel()}_${currentSeason}_${_t("notebook||file name word")}.pdf`);
   }

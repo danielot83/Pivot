@@ -3,7 +3,7 @@
    si falla la red, la última copia guardada. Solo se guardan ficheros de la propia
    app y las librerías de cdn.jsdelivr.net. Los datos (Supabase) NUNCA se guardan:
    sin conexión la app abre, pero no carga ni guarda datos hasta volver la red. */
-const CACHE = "playpivot-shell-v8"; // v8: añade pdf-common.js (piezas comunes de los PDFs); v7: lazy-libs.js (Excel/PDF bajo demanda)
+const CACHE = "playpivot-shell-v9"; // v9: fecha de hoy en hora local (security-guard.js) y cabecera/pie homogéneos; v8: añade pdf-common.js (piezas comunes de los PDFs); v7: lazy-libs.js (Excel/PDF bajo demanda)
 const CORE = ["./dashboard.html", "./roster.html", "./attendance.html", "./training.html", "./match.html",
   "./stats.html", "./exercises.html", "./library.html", "./play_design.html", "./play_library.html", "./assessment.html",
   "./settings.html", "./compare.html", "./season.html", "./help.html", "./pivot.css", "./pivot-dialog.js", "./team-bar.css", "./pivot-mobile.css", "./i18n.js", "./i18n-fr.js",

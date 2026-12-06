@@ -379,7 +379,7 @@
 
 <div class="layout" id="library-main">
   <h1>
-    Library
+    Exercise library
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
 
@@ -1512,12 +1512,15 @@
   }
 
   async function exportExercisePdfFromData(e) {
-    if (!(await pivotLoadLib("jspdf"))) return;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
     const { jsPDF } = window.jspdf;
     const PAGE_W = 496.8, PAGE_H = 720, MARGIN = 14, BOTTOM = PAGE_H - MARGIN;
     const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
-    const doc = new jsPDF({ unit: "pt", format: [PAGE_W, PAGE_H] });
+    // La ficha está diseñada en 496,8×720 y se imprime en una hoja A4 (escalada sin deformar, ver PivotPdf.sheetBegin).
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
     const L = await loadPdfLabels();
+    await PivotPdf.prepare(doc, PivotPdf.collectStrings(e).concat([els.orgName.textContent]));
+    const sheet = PivotPdf.sheetBegin(doc, PAGE_W, PAGE_H);
 
     function sectionFrame(x0, y0, x1, y1, title) {
       doc.setDrawColor(GREY); doc.setLineWidth(0.8);
@@ -1600,8 +1603,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 7.2; doc.setFontSize(fs);
         const maxw = leftX1 - (leftX0 + 18) - 4;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, leftX0 + 18, ry + rowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), leftX0 + 18, ry + rowH / 2 + 2.5);
         ry += rowH;
       });
       ly = y1 + GAP;
@@ -1625,8 +1628,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 7.4; doc.setFontSize(fs);
         const maxw = colW - 11;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, cx + 10, ry + rowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), cx + 10, ry + rowH / 2 + 2.5);
       });
       ly = y1 + GAP;
     }
@@ -1755,6 +1758,9 @@
     doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text(".", MARGIN + w1 + w2 + w3, BOTTOM + 11);
     doc.setTextColor(DARK);
 
+    PivotPdf.sheetEnd(doc);
+    // "Página n de N" en la línea de la marca PlayPivot, a la derecha.
+    PivotPdf.finish(doc, { pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight(), marginX: doc.internal.pageSize.getWidth() - sheet.x(PAGE_W - MARGIN), y: sheet.y(BOTTOM + 11) });
     doc.save(`${(e.name || _t("exercise||file name word")).replace(/\s+/g, "_")}.pdf`);
   }
 
@@ -1769,7 +1775,8 @@
   function drawExercisePageOnNewPage(doc, e, logoDataUrl, clubName, L) {
     const PAGE_W = 496.8, PAGE_H = 720, MARGIN = 14, BOTTOM = PAGE_H - MARGIN;
     const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
-    doc.addPage([PAGE_W, PAGE_H]);
+    doc.addPage("a4");
+    const sheet = PivotPdf.sheetBegin(doc, PAGE_W, PAGE_H); // ficha diseñada en 496,8×720, escalada a la hoja A4
 
     function sectionFrame(x0, y0, x1, y1, title) {
       doc.setDrawColor(GREY); doc.setLineWidth(0.8);
@@ -1847,8 +1854,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 7.2; doc.setFontSize(fs);
         const maxw = leftX1 - (leftX0 + 18) - 4;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, leftX0 + 18, ry + rowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), leftX0 + 18, ry + rowH / 2 + 2.5);
         ry += rowH;
       });
       ly = y1 + GAP;
@@ -1872,8 +1879,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 7.4; doc.setFontSize(fs);
         const maxw = colW - 11;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, cx + 10, ry + rowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), cx + 10, ry + rowH / 2 + 2.5);
       });
       ly = y1 + GAP;
     }
@@ -2001,6 +2008,8 @@
     const w3 = doc.getTextWidth("ot");
     doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text(".", MARGIN + w1 + w2 + w3, BOTTOM + 11);
     doc.setTextColor(DARK);
+    PivotPdf.sheetEnd(doc);
+    return { pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight(), marginX: doc.internal.pageSize.getWidth() - sheet.x(PAGE_W - MARGIN), y: sheet.y(BOTTOM + 11) };
   }
 
   // -----------------------------------------------------------------------
@@ -2013,15 +2022,24 @@
     if (!currentNotebookId) { showMessage("Save the notebook first.", "error"); return; }
     if (notebookContents.length === 0) { showMessage("Nothing in this notebook yet.", "error"); return; }
 
-    if (!(await pivotLoadLib("jspdf"))) return;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
     const { jsPDF } = window.jspdf;
     const COVER_W = 595, COVER_H = 842;
-    const doc = new jsPDF({ unit: "pt", format: [COVER_W, COVER_H] });
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
     const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
     const clubName = (els.orgName.textContent || "").trim();
     const notebookName = document.getElementById("notebook-name").value || _t("Notebook");
     const L = await loadPdfLabels();
+
+    // Los ejercicios se leen ANTES de dibujar nada: así se sabe si algún texto necesita la fuente con alfabeto completo.
+    // 2026-09-30: visible_exercises() en vez de la tabla directa, mismo
+    // motivo que loadExercises() más arriba -- por si acaso.
+    const { data: fullExercises } = await supabaseClient
+      .rpc("visible_exercises").select("*").in("id", notebookContents);
+    const byId = {};
+    (fullExercises || []).forEach((ex) => (byId[ex.id] = ex));
+    await PivotPdf.prepare(doc, PivotPdf.collectStrings(fullExercises).concat([clubName, notebookName]));
 
     // ---------- Portada, siempre la primera página ----------
     if (logoDataUrl) {
@@ -2049,18 +2067,14 @@
     }
 
     // ---------- Una ficha completa por ejercicio, diagramas incluidos ----------
-    // 2026-09-30: visible_exercises() en vez de la tabla directa, mismo
-    // motivo que loadExercises() más arriba -- por si acaso.
-    const { data: fullExercises } = await supabaseClient
-      .rpc("visible_exercises").select("*").in("id", notebookContents);
-    const byId = {};
-    (fullExercises || []).forEach((ex) => (byId[ex.id] = ex));
-
+    let footerPos = null;
     for (const exId of notebookContents) {
       const ex = byId[exId];
       if (!ex) continue;
-      drawExercisePageOnNewPage(doc, ex, logoDataUrl, clubName, L);
+      footerPos = drawExercisePageOnNewPage(doc, ex, logoDataUrl, clubName, L);
     }
+    // "Página n de N" en las fichas (la portada no lleva número, pero cuenta como página 1).
+    if (footerPos) PivotPdf.finish(doc, Object.assign({ from: 2 }, footerPos));
 
     doc.save(`${notebookName.replace(/\s+/g, "_")}_${_t("notebook||file name word")}.pdf`);
   }

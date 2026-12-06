@@ -1643,7 +1643,7 @@
     if (!currentTeam) { showMessage("Pick a season/team above first.", "error"); return; }
     currentMatchId = null;
     currentMatchOwned = true;
-    els.matchDate.value = new Date().toISOString().slice(0, 10);
+    els.matchDate.value = pivotToday();
     els.matchOpponent.value = "";
     els.matchLocation.value = "";
     els.matchComments.value = "";
@@ -4156,7 +4156,7 @@
   // configurées pour ce club, jamais une liste fixe.
   async function buildMatchPdfDoc(blank) {
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
-    if (!(await pivotLoadLib("jspdf"))) return null;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return null;
     const { jsPDF } = window.jspdf;
     // Dani (voz, ronda 37): "y quiza en vertical" -- una hoja de partido se
     // suele llevar en una carpeta/portafolios vertical, no horizontal.
@@ -4165,9 +4165,12 @@
     // así que la cabecera y las celdas usan letra más chica (y se recortan
     // con "…" si de verdad no entran) para que no se superpongan.
     const doc = _pdf(new jsPDF({ unit: "pt", format: "a4", orientation: "portrait" }));
-    const accent = [210, 20, 20], ink = [26, 26, 26], muted = [130, 130, 136];
+    const ink = PivotPdf.COLORS.ink, muted = PivotPdf.COLORS.muted;
     const marginX = 36, pageW = 595, pageH = 842;
-    if (logoDataUrl) { try { doc.addImage(logoDataUrl, "PNG", pageW - marginX - 36, 22, 36, 36); } catch (e) {} }
+    // Fuente con alfabeto completo SOLO si algún nombre/texto lleva letras que Helvetica no tiene.
+    await PivotPdf.prepare(doc, [els.orgName.textContent, els.matchOpponent.value, currentTeam, els.matchComments && els.matchComments.value]
+      .concat(teamPlayers.concat(matchGhostPlayers).map((p) => `${p.first_name} ${p.last_name}`), (opponentStats || []).map((r) => r && r.player_name),
+        orderedVisibleCallupColumns().map((c) => _t(String(c.label))), orderedVisibleOpponentColumns().map((c) => _t(String(c.label)))));
 
     // Recorta un texto con "…" si no entra en `maxWidth` con la fuente
     // actual del doc -- evita que una cabecera larga ("Called up") o un
@@ -4182,18 +4185,15 @@
       return t.length < text.length ? t + "…" : text;
     }
 
-    let y = 40;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(...ink);
-    doc.text(els.orgName.textContent || "PlayPivot", marginX, y);
-    y += 16;
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(...muted);
     const opponentLabel = els.matchOpponent.value ? _t("vs {team}", { team: els.matchOpponent.value }) : "vs ?";
     const dateLabel = els.matchDate.value ? formatDateDisplay(els.matchDate.value) : "date TBD";
-    doc.text(`${blank ? _t("Match sheet (blank)") : _t("Match day")} — ${currentTeam} ${opponentLabel} (${dateLabel})`, marginX, y);
-    y += 8;
-    doc.setDrawColor(...accent); doc.setLineWidth(1);
-    doc.line(marginX, y, pageW - marginX, y);
-    y += 20;
+    // Cabecera común (club, subtítulo naranja, raya naranja, logo); se repite en cada página.
+    const headerSubtitle = (() => {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11.5);
+      return PivotPdf.fit(doc, `${blank ? _t("Match sheet (blank)") : _t("Match day")} — ${currentTeam} ${opponentLabel} (${dateLabel})`, pageW - marginX * 2 - 60);
+    })();
+    const pageTop = () => PivotPdf.header(doc, { club: els.orgName.textContent || "PlayPivot", subtitle: headerSubtitle, logo: logoDataUrl, pageW, marginX });
+    let y = pageTop();
 
     // Dani (voz, ronda 36): "El PDF debe de exportar exactamente las
     // columnas" -- antes esta función tenía su propia lista fija de
@@ -4280,24 +4280,42 @@
     // entera en lo que queda de la hoja. Devuelve el `y` siguiente.
     function drawTeamSection(title, cols, recs, needsPageBreak) {
       const headers = cols.map((c) => c.label);
-      const colW = (pageW - marginX * 2) / headers.length;
+      const contentW = pageW - marginX * 2;
       const cellPad = 4;
       const rowHeight = blank ? 22 : 16;
       const neededHeight = 20 /* título */ + 28 /* cabecera */ + (recs.length + 1) * rowHeight + 20;
-      if (needsPageBreak && y + neededHeight > pageH - 40) { doc.addPage(); y = 40; }
+      if (needsPageBreak && y + neededHeight > pageH - 40) { doc.addPage(); y = pageTop(); }
+
+      // Ancho de cada columna según su contenido (los nombres necesitan más que "#" o "Min"),
+      // con un mínimo para la columna del nombre (en la hoja en blanco se escribe a mano ahí).
+      const totals = pdfTotalsRowValues(cols, recs);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+      const headTxt = headers.map((h) => _t(String(h)).toUpperCase());
+      const bodyTxt = recs.map((rec) => cols.map((col) => { const v = pdfCellValue(col, rec); return v === "✓" ? "OK" : String(v); })).concat([totals.map((v) => String(v))]);
+      const widths = PivotPdf.columnWidths(doc, headTxt, bodyTxt, contentW, cellPad * 2);
+      const pi = cols.findIndex((c) => c.key === "player");
+      if (pi >= 0) {
+        const minP = Math.min(blank ? 150 : 100, contentW * 0.4), others = widths.reduce((a, b) => a + b, 0) - widths[pi];
+        if (widths[pi] < minP && others > 0) { const f = (contentW - minP) / others; widths.forEach((w, i) => { widths[i] = i === pi ? minP : w * f; }); }
+      }
+      const xs = []; { let acc = marginX; widths.forEach((w) => { xs.push(acc); acc += w; }); }
 
       doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.setTextColor(...ink);
       doc.text(title, marginX, y);
       y += 16;
       doc.setFont("helvetica", "bold"); doc.setFontSize(7.3); doc.setTextColor(...muted);
-      headers.forEach((h, i) => doc.text(fitText(_t(String(h)).toUpperCase(), colW - cellPad), marginX + i * colW, y));
-      y += 14;
-      doc.setDrawColor(225, 225, 225); doc.line(marginX, y, pageW - marginX, y);
+      headers.forEach((h, i) => doc.text(fitText(_t(String(h)).toUpperCase(), widths[i] - cellPad), xs[i], y));
+      y += 8;
+      doc.setDrawColor(225, 225, 225); doc.setLineWidth(0.5); doc.line(marginX, y, pageW - marginX, y);
       y += 14;
 
       doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...ink);
       recs.forEach((rec) => {
-        cols.forEach((col, i) => doc.text(fitText(pdfCellValue(col, rec), colW - cellPad), marginX + i * colW, y));
+        cols.forEach((col, i) => {
+          const v = pdfCellValue(col, rec);
+          if (v === "✓") { doc.setDrawColor(...ink); PivotPdf.check(doc, xs[i], y, 8); doc.setDrawColor(225, 225, 225); doc.setLineWidth(0.5); }
+          else doc.text(fitText(v, widths[i] - cellPad), xs[i], y);
+        });
         if (blank) { doc.setDrawColor(225, 225, 225); doc.line(marginX, y + 5, pageW - marginX, y + 5); }
         y += rowHeight;
       });
@@ -4307,7 +4325,7 @@
       // suma cada columna por separado (Dani: "cada cosa si son puntos,
       // puntos... cada linea su total").
       doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(...ink);
-      pdfTotalsRowValues(cols, recs).forEach((v, i) => doc.text(fitText(v, colW - cellPad), marginX + i * colW, y));
+      totals.forEach((v, i) => doc.text(fitText(v, widths[i] - cellPad), xs[i], y));
       y += rowHeight + 10;
       return y;
     }
@@ -4348,7 +4366,7 @@
     // Si "Comments" ya tiene algo escrito en General info, se precarga
     // ahí, pero el recuadro deja igual lugar libre para anotar a mano.
     const commentsBoxHeight = 72;
-    if (y + commentsBoxHeight + 24 > pageH - 40) { doc.addPage(); y = 40; }
+    if (y + commentsBoxHeight + 24 > pageH - 40) { doc.addPage(); y = pageTop(); }
     doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...ink);
     doc.text("COMMENTS", marginX, y);
     y += 8;
@@ -4362,8 +4380,7 @@
     }
     y += commentsBoxHeight + 10;
 
-    doc.setFontSize(8); doc.setTextColor(...muted);
-    doc.text(_t("Generated by PlayPivot on {date}", { date: new Date().toISOString().slice(0, 10) }), marginX, pageH - 14);
+    PivotPdf.finish(doc, { pageW, pageH, marginX, left: _t("Generated by PlayPivot on {date}", { date: pivotToday() }) });
     return doc;
   }
 

@@ -25,3 +25,10 @@
     if (b) clearVolatile();
   }, true);
 })();
+
+// Fecha de HOY en hora local, formato AAAA-MM-DD. (new Date().toISOString() da la fecha en UTC:
+// entre las 00:00 y las 02:00 en España saldría el día anterior.)
+window.pivotToday = function () {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};

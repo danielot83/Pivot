@@ -72,3 +72,15 @@
 .pv-dialog-ok.danger { background: #b42318; border-color: #b42318; }
 .pv-dialog-ok.danger:hover { background: #912018; border-color: #912018; }
 @media (max-width: 480px) { .pv-dialog { padding: 18px 16px 14px; } .pv-dialog-actions { flex-direction: column-reverse; } .pv-dialog-btn { width: 100%; } }
+
+/* --- Topbar: sobre de mensajes y campanita (sidebar-widgets.js) y botón "Contact us". --- */
+.topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.icon-btn { width: 58px; height: 58px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); position: relative; }
+.icon-btn:hover { border-color: var(--accent); }
+.icon-btn svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.icon-badge { position: absolute; top: -4px; right: -4px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+  border-radius: 100px; min-width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+.conv-row:hover, .new-msg-person-row:hover { background: var(--paper); }
+.nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
+.nav-btn:hover { border-color: var(--accent); }

@@ -192,6 +192,12 @@
   .an-tile-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 3px; }
   .an-table td, .an-table th { white-space: nowrap; }
   .an-sub { color: var(--muted); font-size: 12px; }
+  .an-low td { color: var(--muted); }
+  .an-compare th, .an-compare td { text-align: center; }
+  .an-compare th:first-child, .an-compare td.an-metric { text-align: left; }
+  .an-compare td.an-metric { font-weight: 600; color: var(--ink); }
+  .an-compare td.an-best { font-weight: 700; color: var(--accent-deep); background: var(--accent-tint); }
+  .an-compare-actions { display: flex; gap: 8px; margin: -4px 0 14px; }
   .an-stack { display: flex; gap: 2px; height: 18px; border-radius: 9px; overflow: hidden; margin: 6px 0 10px; background: var(--paper); }
   .an-stack i { display: block; height: 100%; min-width: 3px; }
   .an-seg1 { background: var(--accent); opacity: 0.4; }
@@ -553,6 +559,12 @@
     </div>
 
     <div class="team-bar-card" data-stab="analysis">
+      <h2>Compare players</h2>
+      <p class="hint" style="margin:0 0 12px;">Pick the players you want to see side by side. It uses the same numbers as the tables below and the Players tab.</p>
+      <div id="an-compare-area"></div>
+    </div>
+
+    <div class="team-bar-card" data-stab="analysis">
       <h2>Where the points come from</h2>
       <div id="an-points-area"></div>
     </div>
@@ -567,7 +579,7 @@
         <h2>Production per minute</h2>
         <div class="pill-choice-row" id="an-rate-toggle" style="margin-bottom:0;"></div>
       </div>
-      <p class="hint" style="margin:0 0 12px;">Points, rebounds, assists and fouls scaled to the same number of minutes, so a player with few minutes can be compared with one who plays a lot. Only matches where the player's minutes were recorded count.</p>
+      <p class="hint" style="margin:0 0 12px;">Points, rebounds, assists and fouls scaled to the same number of minutes, so a player with few minutes can be compared with one who plays a lot. Only matches where the player's minutes were recorded count. Every player who has played appears here.</p>
       <div id="an-rate-area"></div>
     </div>
 
@@ -597,6 +609,18 @@
 
 </div>
 
+<div style="max-width:1080px; margin:0 auto; padding:0 32px;">
+      <div style="margin-top:32px; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <span style="font-size:14px; color:var(--muted);">🐛 Found a bug or something not working right?</span>
+        <button class="nav-btn" id="contact-support-btn" title="Send a message straight to the PlayPivot admin">💬 Contact us</button>
+      </div>
+    </div>
+
+<footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
+  <span>© 2026 PlayPivot. All rights reserved.</span>
+  <a href="./privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
+  <a href="./privacy.html#use" style="color:var(--muted); text-decoration:none;">Terms of Use</a>
+</footer>
   </main>
 </div>
 
@@ -1960,34 +1984,142 @@
     return `<div class="table-scroll"><table class="an-table"><thead><tr>${headCells.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${bodyRows.join("")}</tbody></table></div>`;
   }
 
-  function renderAnalysis(matches, playerStats, attendedRows) {
-    lastAnalysis = { matches, playerStats, attendedRows };
-    renderAnalysisPoints(matches, playerStats);
-    renderAnalysisMargins(matches);
-    renderAnalysisRate();
-    renderAnalysisWithWithout(matches, playerStats, attendedRows);
+  // Datos de análisis por jugador (todos los que jugaron al menos un partido, los mismos que en "Player averages").
+  let anCompareIds = null;   // null = todavía no se ha elegido nada (se proponen los 3 que más anotan)
+
+  function anPlayerRows() {
+    return (lastPlayerRows || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
   }
 
-  // ---- 1. De dónde vienen los puntos --------------------------------------
-  function renderAnalysisPoints(matches, playerStats) {
-    const area = document.getElementById("an-points-area");
-    if (!area) return;
+  function anCompute(matches, playerStats, attendedRows) {
     const measured = PPMeasured.measuredByMatch(playerStats);
+    // 1) tiros: puntos por tipo, solo en partidos donde se apuntaron tiros metidos
     const shotMatches = new Set(matches.filter((m) => { const o = measured[m.id]; return o && (o.made_1 || o.made_2 || o.made_3); }).map((m) => m.id));
-    if (!shotMatches.size) {
-      area.innerHTML = `<p class="hint">${escapeHtml(_t("Shot breakdown will show up here once you record free throws / 2-pointers / 3-pointers made (1PM/2PM/3PM) in Match day."))}</p>`;
-      return;
-    }
-    const tot = { 1: 0, 2: 0, 3: 0 };
-    const per = {};
+    const shot = { matchIds: shotMatches, tot: { 1: 0, 2: 0, 3: 0 }, per: {} };
     playerStats.forEach((r) => {
       if (!shotMatches.has(r.match_id)) return;
       const a = Number(r.made_1) || 0, b = Number(r.made_2) || 0, c = Number(r.made_3) || 0;
       if (!a && !b && !c) return;
-      tot[1] += a; tot[2] += b * 2; tot[3] += c * 3;
-      const p = per[r.player_id] || (per[r.player_id] = { 1: 0, 2: 0, 3: 0 });
+      shot.tot[1] += a; shot.tot[2] += b * 2; shot.tot[3] += c * 3;
+      const p = shot.per[r.player_id] || (shot.per[r.player_id] = { 1: 0, 2: 0, 3: 0 });
       p[1] += a; p[2] += b * 2; p[3] += c * 3;
     });
+    // 2) minutos y estadísticas en los partidos donde se apuntaron los minutos del jugador
+    const FIELDS = ["points", "rebounds", "assists", "fouls"];
+    const rate = {};
+    playerStats.forEach((r) => {
+      const min = Number(r.minutes);
+      if (r.minutes === null || r.minutes === undefined || r.minutes === "" || !(min > 0)) return;
+      const b = rate[r.player_id] || (rate[r.player_id] = { min: 0, per: {} });
+      b.min += min;
+      FIELDS.forEach((f) => {
+        const v = PPMeasured.value(measured, r, f);
+        if (v === null) return;
+        const sp = b.per[f] || (b.per[f] = { sum: 0, min: 0 });
+        sp.sum += v; sp.min += min;
+      });
+    });
+    // 3) equipo con y sin cada jugador (partidos con marcador y donde se sabe quién jugó)
+    const decided = matches.filter((m) => m.team_score != null && m.opponent_score != null);
+    const playedBy = {};
+    const add = (mid, pid) => { (playedBy[mid] = playedBy[mid] || new Set()).add(pid); };
+    playerStats.filter(hasRealPlayData).forEach((r) => add(r.match_id, r.player_id));
+    (attendedRows || []).forEach((a) => add(a.match_id, a.player_id));
+    const tracked = decided.filter((m) => playedBy[m.id] && playedBy[m.id].size);
+    const ww = {};
+    const players = new Set(); tracked.forEach((m) => playedBy[m.id].forEach((p) => players.add(p)));
+    players.forEach((pid) => {
+      const w = tracked.filter((m) => playedBy[m.id].has(pid)), o = tracked.filter((m) => !playedBy[m.id].has(pid));
+      const mg = (l) => (l.length ? average(l.map((m) => m.team_score - m.opponent_score)) : null);
+      const wr = (l) => (l.length ? anPct(l.filter((m) => m.team_score > m.opponent_score).length, l.length) : null);
+      ww[pid] = { nw: w.length, no: o.length, mw: mg(w), mo: mg(o), ww: wr(w), wo: wr(o), ok: w.length >= AN_MIN_WITH_WITHOUT && o.length >= AN_MIN_WITH_WITHOUT };
+    });
+    return { shot, rate, ww, nTracked: tracked.length };
+  }
+  const anRateOf = (b, f) => (b && b.per[f] && b.per[f].min > 0 ? (b.per[f].sum / b.per[f].min) * anRateBase : null);
+
+  function renderAnalysis(matches, playerStats, attendedRows) {
+    lastAnalysis = { matches, playerStats, attendedRows, data: anCompute(matches, playerStats, attendedRows) };
+    renderAnalysisCompare();
+    renderAnalysisPoints(matches);
+    renderAnalysisMargins(matches);
+    renderAnalysisRate();
+    renderAnalysisWithWithout();
+  }
+
+  // ---- 0. Comparar jugadores ---------------------------------------------
+  function renderAnalysisCompare() {
+    const area = document.getElementById("an-compare-area");
+    if (!area || !lastAnalysis) return;
+    const rows = anPlayerRows();
+    if (!rows.length) { area.innerHTML = `<p class="hint">${escapeHtml(_t("No stats recorded for any player yet this season."))}</p>`; return; }
+    const ids = new Set(rows.map((r) => r.player_id));
+    if (anCompareIds === null) anCompareIds = new Set(rows.slice().sort((a, b) => (b.points_avg ?? -1) - (a.points_avg ?? -1)).slice(0, 3).map((r) => r.player_id));
+    anCompareIds = new Set([...anCompareIds].filter((id) => ids.has(id)));
+    const d = lastAnalysis.data;
+    const label = (r) => (r.jersey_number ? `#${r.jersey_number} ` : "") + r.name;
+    const picker = `<div class="pill-choice-row" id="an-compare-picker">${rows.map((r) => `<button type="button" class="pill-choice${anCompareIds.has(r.player_id) ? " active" : ""}" data-pid="${escapeHtml(String(r.player_id))}">${escapeHtml(label(r))}</button>`).join("")}</div>
+      <div class="an-compare-actions"><button type="button" class="btn btn-secondary" id="an-compare-all">${escapeHtml(_t("Select all"))}</button> <button type="button" class="btn btn-secondary" id="an-compare-none">${escapeHtml(_t("Select none"))}</button></div>`;
+    const sel = rows.filter((r) => anCompareIds.has(r.player_id));
+    const rate = (r, f) => { const b = d.rate[r.player_id]; return b && b.min >= AN_MIN_RATE_MINUTES ? anRateOf(b, f) : null; };
+    const shotShare = (r, k) => { const p = d.shot.per[r.player_id]; if (!p) return null; const t = p[1] + p[2] + p[3]; return t > 0 ? Math.round((p[k] / t) * 100) : null; };
+    const wwOk = (r) => { const w = d.ww[r.player_id]; return w && w.ok ? w : null; };
+    // hi: true = más es mejor (se resalta); false = neutro (no se resalta nada)
+    const M = [
+      { l: _t("Matches played"), v: (r) => r.gp, f: (v) => String(v), hi: false },
+      { l: _t("Matches started"), v: (r) => r.gs, f: (v) => String(v), hi: false },
+      { l: _t("Minutes per match"), v: (r) => r.minutes_avg, f: (v) => fmtAvg(v), hi: false },
+      { l: _t("Points per match"), v: (r) => r.points_avg, f: (v) => fmtAvg(v), hi: true },
+      { l: _t("Rebounds per match"), v: (r) => r.rebounds_avg, f: (v) => fmtAvg(v), hi: true },
+      { l: _t("Assists per match"), v: (r) => r.assists_avg, f: (v) => fmtAvg(v), hi: true },
+      { l: _t("Fouls per match"), v: (r) => r.fouls_avg, f: (v) => fmtAvg(v), hi: false },
+      { l: _t("Points per {n} min", { n: anRateBase }), v: (r) => rate(r, "points"), f: (v) => fmtAvg(v), hi: true },
+      { l: _t("Rebounds per {n} min", { n: anRateBase }), v: (r) => rate(r, "rebounds"), f: (v) => fmtAvg(v), hi: true },
+      { l: _t("Assists per {n} min", { n: anRateBase }), v: (r) => rate(r, "assists"), f: (v) => fmtAvg(v), hi: true },
+      { l: _t("Share of shot points from free throws"), v: (r) => shotShare(r, 1), f: (v) => v + "%", hi: false },
+      { l: _t("Share of shot points from 2-pointers"), v: (r) => shotShare(r, 2), f: (v) => v + "%", hi: false },
+      { l: _t("Share of shot points from 3-pointers"), v: (r) => shotShare(r, 3), f: (v) => v + "%", hi: false },
+      { l: _t("Team margin with the player"), v: (r) => (wwOk(r) ? wwOk(r).mw : null), f: (v) => anSigned(v, 1), hi: true },
+      { l: _t("Team margin without the player"), v: (r) => (wwOk(r) ? wwOk(r).mo : null), f: (v) => anSigned(v, 1), hi: false },
+      { l: _t("Win % with the player"), v: (r) => (wwOk(r) ? wwOk(r).ww : null), f: (v) => v + "%", hi: true },
+    ];
+    let table = "";
+    if (sel.length) {
+      const body = M.map((m) => {
+        const vals = sel.map((r) => m.v(r));
+        const nums = vals.filter((v) => v !== null && v !== undefined && !Number.isNaN(v));
+        const best = m.hi && nums.length >= 2 ? Math.max(...nums) : null;
+        if (!nums.length) return "";   // fila sin ningún dato para estos jugadores: se oculta
+        return `<tr><td class="an-metric">${escapeHtml(m.l)}</td>${vals.map((v) => {
+          const has = v !== null && v !== undefined && !Number.isNaN(v);
+          return `<td class="${has && best !== null && v === best ? "an-best" : ""}">${has ? m.f(v) : "—"}</td>`;
+        }).join("")}</tr>`;
+      }).filter(Boolean);
+      table = `<div class="table-scroll"><table class="an-table an-compare"><thead><tr><th></th>${sel.map((r) => `<th>${escapeHtml(label(r))}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>
+        <p class="hint" style="margin-top:10px;">${escapeHtml(_t("The best value of each row is highlighted (only for stats where more is better). A dash means there is not enough data for that player — see the tables below for why."))}</p>`;
+    } else table = `<p class="hint">${escapeHtml(_t("Pick at least one player above."))}</p>`;
+    area.innerHTML = picker + table;
+    area.querySelectorAll("#an-compare-picker .pill-choice").forEach((b) => b.addEventListener("click", () => {
+      const id = b.dataset.pid; const raw = rows.find((r) => String(r.player_id) === id);
+      if (!raw) return;
+      if (anCompareIds.has(raw.player_id)) anCompareIds.delete(raw.player_id); else anCompareIds.add(raw.player_id);
+      renderAnalysisCompare();
+    }));
+    const all = document.getElementById("an-compare-all"), none = document.getElementById("an-compare-none");
+    if (all) all.addEventListener("click", () => { anCompareIds = new Set(rows.map((r) => r.player_id)); renderAnalysisCompare(); });
+    if (none) none.addEventListener("click", () => { anCompareIds = new Set(); renderAnalysisCompare(); });
+  }
+
+  // ---- 1. De dónde vienen los puntos --------------------------------------
+  function renderAnalysisPoints(matches) {
+    const area = document.getElementById("an-points-area");
+    if (!area || !lastAnalysis) return;
+    const shot = lastAnalysis.data.shot, playerStats = lastAnalysis.playerStats;
+    if (!shot.matchIds.size) {
+      area.innerHTML = `<p class="hint">${escapeHtml(_t("Shot breakdown will show up here once you record free throws / 2-pointers / 3-pointers made (1PM/2PM/3PM) in Match day."))}</p>`;
+      return;
+    }
+    const tot = shot.tot, shotMatches = shot.matchIds;
     const broken = tot[1] + tot[2] + tot[3];
     const decided = matches.filter((m) => shotMatches.has(m.id) && m.team_score != null && m.opponent_score != null);
     const official = decided.reduce((a, m) => a + m.team_score, 0);
@@ -2002,18 +2134,22 @@
     if (rest > 0) seg.push({ k: 0, label: _t("Not broken down"), v: rest, cls: "an-seg0" });
     const bar = `<div class="an-stack" role="img" aria-label="${escapeHtml(seg.map((s) => `${s.label}: ${anPct(s.v, base)}%`).join(", "))}">${seg.filter((s) => s.v > 0).map((s) => `<i class="${s.cls}" style="flex:${s.v};"></i>`).join("")}</div>`;
     const legend = `<div class="an-legend">${seg.map((s) => `<span class="an-legend-item"><i class="an-sw ${s.cls}"></i>${escapeHtml(s.label)}: <strong>${s.v}</strong> (${anPct(s.v, base)}%)</span>`).join("")}</div>`;
-    const rows = Object.keys(per).map((pid) => ({ pid, p: per[pid], t: per[pid][1] + per[pid][2] + per[pid][3] })).filter((x) => x.t > 0).sort((a, b) => b.t - a.t);
-    const cell = (x, k) => `${x.p[k]} <span class="an-sub">(${anPct(x.p[k], x.t)}%)</span>`;
+    // Todos los jugadores que han jugado: los que no tienen tiros apuntados salen con "—"
+    const rows = anPlayerRows().map((r) => { const p = shot.per[r.player_id]; return { r, p, t: p ? p[1] + p[2] + p[3] : 0 }; })
+      .sort((a, b) => (b.t - a.t) || String(a.r.name).localeCompare(String(b.r.name)));
+    const lab = (r) => (r.jersey_number ? `#${r.jersey_number} ` : "") + r.name;
+    const cell = (x, k) => (x.t > 0 ? `${x.p[k]} <span class="an-sub">(${anPct(x.p[k], x.t)}%)</span>` : "—");
     const table = rows.length ? anTable(
       [_t("Player"), _t("Points from shots"), _t("Free throws"), _t("2-pointers"), _t("3-pointers")],
-      rows.map((x) => `<tr><td>${escapeHtml(anPlayerLabel(x.pid))}</td><td><strong>${x.t}</strong></td><td>${cell(x, 1)}</td><td>${cell(x, 2)}</td><td>${cell(x, 3)}</td></tr>`)
+      rows.map((x) => `<tr class="${x.t > 0 ? "" : "an-low"}"><td>${escapeHtml(lab(x.r))}</td><td>${x.t > 0 ? `<strong>${x.t}</strong>` : "—"}</td><td>${cell(x, 1)}</td><td>${cell(x, 2)}</td><td>${cell(x, 3)}</td></tr>`)
     ) : "";
     area.innerHTML = `
       <p class="hint" style="margin:0 0 10px;">${escapeHtml(_t("Based on {n} matches where shots made were recorded.", { n: shotMatches.size }))}</p>
       ${bar}${legend}
       ${rest > 0 ? `<p class="hint" style="margin:8px 0 0;">${escapeHtml(_t("\"Not broken down\" = points in the official score that nobody's 1PM/2PM/3PM add up to (e.g. shots not logged for every player)."))}</p>` : ""}
       <p class="section-label">${escapeHtml(_t("Per player"))}</p>
-      ${table}`;
+      ${table}
+      <p class="hint" style="margin-top:10px;">${escapeHtml(_t("A dash means no shots made were recorded for that player in these matches."))}</p>`;
   }
 
   // ---- 2. Márgenes y partidos igualados -----------------------------------
@@ -2055,70 +2191,52 @@
     if (!area || !lastAnalysis) return;
     if (toggle) {
       toggle.innerHTML = [10, 40].map((n) => `<button type="button" class="pill-choice${n === anRateBase ? " active" : ""}" data-base="${n}">${escapeHtml(_t("Per {n} min", { n }))}</button>`).join("");
-      toggle.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { anRateBase = Number(b.dataset.base); renderAnalysisRate(); }));
+      toggle.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { anRateBase = Number(b.dataset.base); renderAnalysisRate(); renderAnalysisCompare(); }));
     }
-    const playerStats = lastAnalysis.playerStats;
-    const measured = PPMeasured.measuredByMatch(playerStats);
+    const rate = lastAnalysis.data.rate;
     const FIELDS = ["points", "rebounds", "assists", "fouls"];
-    const by = {};
-    playerStats.forEach((r) => {
-      const min = Number(r.minutes);
-      if (r.minutes === null || r.minutes === undefined || r.minutes === "" || !(min > 0)) return;
-      const b = by[r.player_id] || (by[r.player_id] = { min: 0, per: {} });
-      b.min += min;
-      FIELDS.forEach((f) => {
-        const v = PPMeasured.value(measured, r, f);
-        if (v === null) return;
-        const s = b.per[f] || (b.per[f] = { sum: 0, min: 0 });
-        s.sum += v; s.min += min;
-      });
-    });
-    const all = Object.keys(by);
-    if (!all.length) {
+    const rows = anPlayerRows().map((r) => ({ r, b: rate[r.player_id] }));
+    if (!rows.some((x) => x.b)) {
       area.innerHTML = `<p class="hint">${escapeHtml(_t("Minutes per player will show up here once you record them in Match day."))}</p>`;
       return;
     }
-    const shown = all.filter((pid) => by[pid].min >= AN_MIN_RATE_MINUTES);
-    const rate = (b, f) => (b.per[f] && b.per[f].min > 0 ? (b.per[f].sum / b.per[f].min) * anRateBase : null);
-    const rows = shown.map((pid) => ({ pid, b: by[pid] })).sort((x, y) => (rate(y.b, "points") ?? -1) - (rate(x.b, "points") ?? -1));
-    const hidden = all.length - shown.length;
-    const table = rows.length ? anTable(
+    const enough = (x) => x.b && x.b.min >= AN_MIN_RATE_MINUTES;
+    rows.sort((x, y) => (enough(y) - enough(x)) || ((anRateOf(y.b, "points") ?? -1) - (anRateOf(x.b, "points") ?? -1)) || String(x.r.name).localeCompare(String(y.r.name)));
+    const lab = (r) => (r.jersey_number ? `#${r.jersey_number} ` : "") + r.name;
+    const table = anTable(
       [_t("Player"), _t("Minutes"), _t("PTS"), _t("REB"), _t("AST"), _t("PF")],
-      rows.map((x) => `<tr><td>${escapeHtml(anPlayerLabel(x.pid))}</td><td>${fmtAvg(x.b.min, 0)}</td>${FIELDS.map((f) => `<td>${fmtAvg(rate(x.b, f))}</td>`).join("")}</tr>`)
-    ) : `<p class="hint">${escapeHtml(_t("Nobody has {n} recorded minutes yet.", { n: AN_MIN_RATE_MINUTES }))}</p>`;
-    area.innerHTML = table + (hidden > 0 ? `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("Not shown: {n} with fewer than {min} recorded minutes — too few minutes make the rate swing wildly.", { n: hidden, min: AN_MIN_RATE_MINUTES }))}</p>` : "");
+      rows.map((x) => `<tr class="${enough(x) ? "" : "an-low"}"><td>${escapeHtml(lab(x.r))}</td><td>${x.b ? fmtAvg(x.b.min, 0) : "—"}</td>${FIELDS.map((f) => `<td>${x.b ? fmtAvg(anRateOf(x.b, f)) : "—"}</td>`).join("")}</tr>`)
+    );
+    const low = rows.filter((x) => x.b && !enough(x)).length, none = rows.filter((x) => !x.b).length;
+    area.innerHTML = table + (low > 0 ? `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("Greyed rows have fewer than {min} recorded minutes: with so few minutes the rate swings wildly, so read it with care.", { min: AN_MIN_RATE_MINUTES }))}</p>` : "")
+      + (none > 0 ? `<p class="hint" style="margin-top:6px;">${escapeHtml(_t("A dash in Minutes means no minutes were recorded for that player."))}</p>` : "");
   }
 
   // ---- 4. Con y sin cada jugador -----------------------------------------
-  function renderAnalysisWithWithout(matches, playerStats, attendedRows) {
+  function renderAnalysisWithWithout() {
     const area = document.getElementById("an-with-area");
-    if (!area) return;
-    const decided = matches.filter((m) => m.team_score != null && m.opponent_score != null);
-    const playedBy = {};   // match_id -> Set(player_id)
-    const add = (mid, pid) => { (playedBy[mid] = playedBy[mid] || new Set()).add(pid); };
-    playerStats.filter(hasRealPlayData).forEach((r) => add(r.match_id, r.player_id));
-    (attendedRows || []).forEach((a) => add(a.match_id, a.player_id));
-    // Solo partidos donde se sabe quién jugó (si no, todos saldrían como "sin" todo el mundo).
-    const tracked = decided.filter((m) => playedBy[m.id] && playedBy[m.id].size);
-    const players = new Set(); tracked.forEach((m) => playedBy[m.id].forEach((p) => players.add(p)));
-    const rows = [];
-    players.forEach((pid) => {
-      const w = tracked.filter((m) => playedBy[m.id].has(pid)), o = tracked.filter((m) => !playedBy[m.id].has(pid));
-      if (w.length < AN_MIN_WITH_WITHOUT || o.length < AN_MIN_WITH_WITHOUT) return;
-      const mg = (l) => average(l.map((m) => m.team_score - m.opponent_score));
-      const wr = (l) => anPct(l.filter((m) => m.team_score > m.opponent_score).length, l.length);
-      rows.push({ pid, nw: w.length, no: o.length, mw: mg(w), mo: mg(o), ww: wr(w), wo: wr(o) });
-    });
-    rows.sort((a, b) => (b.mw - b.mo) - (a.mw - a.mo));
-    if (!rows.length) {
-      area.innerHTML = `<p class="hint">${escapeHtml(_t("Not enough data yet: a player needs at least {n} matches played and {n} missed (with a final score) to be compared.", { n: AN_MIN_WITH_WITHOUT }))}</p>`;
+    if (!area || !lastAnalysis) return;
+    const ww = lastAnalysis.data.ww;
+    const rows = anPlayerRows().map((r) => ({ r, w: ww[r.player_id] }));
+    if (!lastAnalysis.data.nTracked) {
+      area.innerHTML = `<p class="hint">${escapeHtml(_t("No matches with a final score and with attendance or stats recorded yet."))}</p>`;
       return;
     }
+    rows.sort((a, b) => ((b.w && b.w.ok) - (a.w && a.w.ok)) || (((b.w && b.w.ok) ? b.w.mw - b.w.mo : 0) - ((a.w && a.w.ok) ? a.w.mw - a.w.mo : 0)) || String(a.r.name).localeCompare(String(b.r.name)));
     const sgn = (v) => `<span class="${v > 0 ? "an-pos" : v < 0 ? "an-neg" : ""}">${anSigned(v, 1)}</span>`;
+    const lab = (r) => (r.jersey_number ? `#${r.jersey_number} ` : "") + r.name;
+    const why = (w) => {
+      if (!w) return _t("Not in any match with a final score");
+      if (w.no === 0) return _t("Played every match");
+      if (w.nw < AN_MIN_WITH_WITHOUT) return _t("Fewer than {n} matches played", { n: AN_MIN_WITH_WITHOUT });
+      return _t("Fewer than {n} matches missed", { n: AN_MIN_WITH_WITHOUT });
+    };
     area.innerHTML = anTable(
       [_t("Player"), _t("Matches with / without"), _t("Margin with"), _t("Margin without"), _t("Win % with"), _t("Win % without"), _t("Difference in margin")],
-      rows.map((r) => `<tr><td>${escapeHtml(anPlayerLabel(r.pid))}</td><td>${r.nw} / ${r.no}</td><td>${anSigned(r.mw, 1)}</td><td>${anSigned(r.mo, 1)}</td><td>${r.ww}%</td><td>${r.wo}%</td><td><strong>${sgn(r.mw - r.mo)}</strong></td></tr>`)
-    ) + `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("Margin = average points scored minus points allowed. This is a comparison, not proof of cause: the opponent, who else played and a few matches can explain a lot. Use it as a conversation starter."))}</p>`;
+      rows.map((x) => x.w && x.w.ok
+        ? `<tr><td>${escapeHtml(lab(x.r))}</td><td>${x.w.nw} / ${x.w.no}</td><td>${anSigned(x.w.mw, 1)}</td><td>${anSigned(x.w.mo, 1)}</td><td>${x.w.ww}%</td><td>${x.w.wo}%</td><td><strong>${sgn(x.w.mw - x.w.mo)}</strong></td></tr>`
+        : `<tr class="an-low"><td>${escapeHtml(lab(x.r))}</td><td>${x.w ? x.w.nw + " / " + x.w.no : "—"}</td><td colspan="5">${escapeHtml(why(x.w))}</td></tr>`)
+    ) + `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("A player needs at least {n} matches played and {n} missed to be compared. Margin = average points scored minus points allowed. This is a comparison, not proof of cause: the opponent, who else played and a few matches can explain a lot. Use it as a conversation starter.", { n: AN_MIN_WITH_WITHOUT }))}</p>`;
   }
 
   document.getElementById("help-btn").addEventListener("click", () => {

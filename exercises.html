@@ -323,7 +323,7 @@
 
   <div>
     <h1>
-      Create exercise
+      Exercise creator
       <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
     </h1>
     <!-- Nuevo, a petición de Dani: quién creó el ejercicio -- solo se muestra
@@ -1936,12 +1936,15 @@
   }
 
   async function buildExercisePdfDoc() {
-    if (!(await pivotLoadLib("jspdf"))) return null;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return null;
     const { jsPDF } = window.jspdf;
     const PAGE_W = 496.8, PAGE_H = 720, MARGIN = 14, BOTTOM = PAGE_H - MARGIN;
     const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
-    const doc = new jsPDF({ unit: "pt", format: [PAGE_W, PAGE_H] });
+    // La ficha está diseñada en 496,8×720 y se imprime en una hoja A4 (escalada sin deformar, ver PivotPdf.sheetBegin).
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
     const L = await loadPdfLabels();
+    await PivotPdf.prepare(doc, [els.name.value, els.number.value, els.description.value, els.variants.value, els.objectives.value, els.orgName.textContent]);
+    const sheet = PivotPdf.sheetBegin(doc, PAGE_W, PAGE_H);
 
     function sectionFrame(x0, y0, x1, y1, title) {
       doc.setDrawColor(GREY); doc.setLineWidth(0.8);
@@ -2036,8 +2039,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 7.2; doc.setFontSize(fs);
         const maxw = leftX1 - (leftX0 + 18) - 4;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, leftX0 + 18, ry + rowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), leftX0 + 18, ry + rowH / 2 + 2.5);
         ry += rowH;
       });
       ly = y1 + GAP;
@@ -2064,8 +2067,8 @@
         doc.setFont("helvetica", "normal");
         let fs = 7.4; doc.setFontSize(fs);
         const maxw = colW - 11;
-        while (fs > 5.5 && doc.getTextWidth(label) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(label, cx + 10, ry + rowH / 2 + 2.5);
+        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
+        doc.text(_t(label), cx + 10, ry + rowH / 2 + 2.5);
       });
       ly = y1 + GAP;
     }
@@ -2211,6 +2214,9 @@
     doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text(".", MARGIN + w1 + w2 + w3, BOTTOM + 11);
     doc.setTextColor(DARK);
 
+    PivotPdf.sheetEnd(doc);
+    // "Página n de N" en la línea de la marca PlayPivot, a la derecha.
+    PivotPdf.finish(doc, { pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight(), marginX: doc.internal.pageSize.getWidth() - sheet.x(PAGE_W - MARGIN), y: sheet.y(BOTTOM + 11) });
     return doc;
   }
 
@@ -2273,7 +2279,7 @@
     const box = document.getElementById("help-box");
     if (box.style.display === "block") { box.style.display = "none"; return; }
     box.innerHTML = `
-      <strong>How to use Create exercise</strong>
+      <strong>How to use Exercise creator</strong>
       <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
         <li>This page always shows a ready-to-fill exercise — the "Number" field at the top is assigned automatically the moment you land here, and it never changes no matter which of the 3 buttons below you use. No need to click anything first. The small text next to "Number" shows how many exercises your club already has, so the number has some context — it only counts your own club's exercises, not ones shared by other clubs.</li>
         <li><strong>How to use "Fill in with AI", step by step:</strong>

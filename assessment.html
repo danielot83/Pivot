@@ -366,6 +366,20 @@
 <div class="topbar" style="align-items:center;">
   <div></div>
   <div class="topbar-right">
+    <div id="pending-requests-widget" style="position:relative; display:none;">
+      <button id="pending-requests-btn" class="icon-btn" aria-label="Pending requests">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 12 6 8Z"/><path d="M9.5 16a2.5 2.5 0 0 0 5 0"/></svg>
+        <span class="icon-badge" id="pending-requests-count" style="display:none;"></span>
+      </button>
+      <div id="pending-requests-panel" style="display:none; position:absolute; top:44px; right:0; width:320px; max-height:320px; overflow-y:auto; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.12); padding:10px; z-index:50; font-size:14.5px;"></div>
+    </div>
+    <div id="messages-widget" style="position:relative;">
+      <button id="messages-btn" class="icon-btn" aria-label="Messages">
+        <svg viewBox="0 0 24 24" width="26" height="26"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        <span class="icon-badge" id="messages-count" style="display:none;"></span>
+      </button>
+      <div id="messages-panel" style="display:none; position:absolute; top:44px; right:0; width:340px; max-height:420px; overflow-y:auto; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.12); padding:10px; z-index:50; font-size:14.5px;"></div>
+    </div>
     <img id="org-logo-big" style="width:72px; height:72px; border-radius:10px; object-fit:cover; display:none;" />
     <div id="org-name-big" style="display:none;"></div>
   </div>
@@ -373,10 +387,9 @@
 
 <div class="wrap" style="max-width:1080px; margin:0 auto; padding:0 32px;">
 
-  <a class="back-link" href="./dashboard.html">&larr; Back to dashboard</a>
-  <h1 style="display:flex; align-items:center; justify-content:space-between;">
+  <h1 style="display:flex; align-items:center; gap:10px;">
     Player assessment
-    <button id="help-btn" title="What's this module for?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
+    <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <div class="help-box" id="help-box"></div>
   <p class="sub" id="current-selection">Pick a season/team above.</p>
@@ -738,6 +751,13 @@
 
 </div>
 
+<div style="max-width:1080px; margin:0 auto; padding:0 32px;">
+      <div style="margin-top:32px; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <span style="font-size:14px; color:var(--muted);">🐛 Found a bug or something not working right?</span>
+        <button class="nav-btn" id="contact-support-btn" title="Send a message straight to the PlayPivot admin">💬 Contact us</button>
+      </div>
+    </div>
+
 <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="./privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
@@ -892,6 +912,7 @@
   };
 
   let currentOrgId = null;
+  let currentUserId = null;
   let myRole = null;
   let isPlatformController = false;
   const canDelete = () => myRole === "admin" || myRole === "coach";
@@ -1116,6 +1137,7 @@
   // ---------------------------------------------------------------------
   async function loadMyOrganization() {
     const { data: userData } = await supabaseClient.auth.getUser();
+    currentUserId = userData.user.id;
     const { data: profRow } = await supabaseClient.from("profiles").select("full_name, is_platform_controller").eq("id", userData.user.id).maybeSingle();
     isPlatformController = !!(profRow && profRow.is_platform_controller);
     pivotUpdateSidebarUser((profRow && profRow.full_name) || userData.user.email, isPlatformController ? "Platform admin" : null);
@@ -1493,7 +1515,7 @@
     if (!els.playerSelect.value) { showMessage("Pick a player first.", "error"); return; }
     editingId = null;
     currentRatings = emptyRatings();
-    els.date.value = new Date().toISOString().slice(0, 10);
+    els.date.value = pivotToday();
     els.location.value = "";
     els.visibility.value = lastAssessVis();
     els.language.value = lastAssessLang();
@@ -1613,35 +1635,29 @@
       ? els.playerSelect.options[els.playerSelect.selectedIndex].textContent
       : _t("Player||PDF fallback name");
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
-    if (!(await pivotLoadLib("jspdf"))) return;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
-    const accent = [210, 20, 20];
-    const ink = [26, 26, 26];
-    const muted = [130, 130, 136];
+    const accent = PivotPdf.COLORS.accent;
+    const ink = PivotPdf.COLORS.ink;
+    const muted = PivotPdf.COLORS.muted;
     const pageW = 842, pageH = 595;
     const marginX = 36;
 
-    if (logoDataUrl) {
-      try { doc.addImage(logoDataUrl, "PNG", pageW - marginX - 36, 22, 36, 36); } catch (e) {}
-    }
-
-    let y = 38;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(...ink);
-    doc.text(els.orgName.textContent || "PlayPivot", marginX, y);
-    y += 16;
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(...muted);
-    doc.text(`${_t("Player assessment")} — ${playerName}`, marginX, y);
-    y += 13;
-    doc.setFontSize(9);
     let subLine = `${els.date.value || ""}${els.location.value ? " — " + els.location.value : ""}`;
     if (els.heightPlayer.value || els.heightFather.value || els.heightMother.value) {
       subLine += "   ·   " + _t("Height: {player} cm (father {father}, mother {mother})", { player: els.heightPlayer.value || "—", father: els.heightFather.value || "—", mother: els.heightMother.value || "—" });
     }
-    doc.text(subLine, marginX, y);
-    y += 8;
-    doc.setDrawColor(...accent); doc.setLineWidth(1);
-    doc.line(marginX, y, pageW - marginX, y);
+    const clubName = els.orgName.textContent || "PlayPivot";
+    const subtitleText = `${_t("Player assessment")} — ${playerName}`;
+    // Fuente con alfabeto completo SOLO si algún texto (nombre, notas…) lleva letras que Helvetica no tiene.
+    const allTexts = [clubName, subtitleText, subLine, els.positivePoints.value, els.negativePoints.value, els.toImprove.value];
+    Object.keys(CRITERIA).forEach((k) => { allTexts.push(_t(CRITERIA[k].label)); Object.keys(CRITERIA[k].groups).forEach((g) => { allTexts.push(_t(CRITERIA[k].groups[g].label || "")); CRITERIA[k].groups[g].items.forEach((it) => allTexts.push(_t(it.text))); }); });
+    await PivotPdf.prepare(doc, allTexts);
+
+    let y = PivotPdf.header(doc, { club: clubName, subtitle: subtitleText, logo: logoDataUrl, pageW, marginX });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...muted);
+    doc.text(subLine, marginX, y - 6);
     const criteriaTop = y + 14;
 
     // -- critères par secteur/groupe, sur deux colonnes équilibrées --
@@ -1697,7 +1713,7 @@
       const barH = (avg / 5) * chartHeight;
       doc.setFillColor(...accent);
       doc.rect(bx, chartTop + chartHeight - barH, barWidth, barH, "F");
-      doc.setFontSize(7); doc.setTextColor(...ink);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(...ink);
       doc.text(_t(CRITERIA[sectKey].label), bx, chartTop + chartHeight + 11, { maxWidth: barWidth });
       doc.setTextColor(...accent); doc.setFont("helvetica", "bold"); doc.setFontSize(8);
       doc.text(avg ? avg.toFixed(1) : "—", bx, chartTop + chartHeight - barH - 3);
@@ -1719,8 +1735,7 @@
         cy2 += lines.length * 9 + 6;
       });
 
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...muted);
-    doc.text(_t("Generated by PlayPivot on {date}", { date: new Date().toISOString().slice(0, 10) }), marginX, pageH - 14);
+    PivotPdf.finish(doc, { pageW, pageH, marginX, left: _t("Generated by PlayPivot on {date}", { date: pivotToday() }) });
 
     doc.save(`${playerName.replace(/\s+/g, "_")}_${els.date.value || _t("assessment||file name word")}.pdf`);
   }
@@ -1948,7 +1963,7 @@
     if (!els.playerSelect.value) { showMessage("Pick a player first.", "error"); return; }
     document.getElementById("tracking-criterion").value = "";
     document.getElementById("tracking-unit").value = "";
-    document.getElementById("tracking-date").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("tracking-date").value = pivotToday();
     document.getElementById("tracking-result").value = "";
     document.getElementById("tracking-evaluation").value = "";
     updateTrackingCriterionList();
@@ -2130,7 +2145,7 @@
     bulkReset();
     document.getElementById("bulk-paste").value = "";
     document.getElementById("bulk-note").value = "";
-    document.getElementById("bulk-date").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("bulk-date").value = pivotToday();
     const card = document.getElementById("bulk-card");
     card.style.display = "block";
     card.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3073,6 +3088,7 @@ els.logoutBtn.addEventListener("click", async () => {
     buildChart();
     try { setAssessTab(sessionStorage.getItem("pivot-assess-tab") || "eval"); } catch (e) { setAssessTab("eval"); }
     const orgId = await loadMyOrganization();
+    pivotInitTopbarWidgets();
     if (orgId) await loadTree();
   }
   init();

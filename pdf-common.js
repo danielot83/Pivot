@@ -68,15 +68,41 @@
   }
 
   // Pie en todas las páginas: texto a la izquierda (o.left) y "Página n de N" a la derecha.
+  // Opciones para fichas con diseño propio: o.y / o.marginX pueden ser un número o una función (nº de página) -> número;
+  // o.from = primera página que lleva número (por ejemplo 2 para saltarse una portada; el total sigue contando todas).
   function finish(doc, o) {
     var n = doc.getNumberOfPages(), t = window._t || function (s) { return s; };
-    for (var p = 1; p <= n; p++) {
+    var val = function (v, p, d) { return typeof v === "function" ? v(p) : (v === undefined ? d : v); };
+    for (var p = o.from || 1; p <= n; p++) {
       doc.setPage(p);
+      var by = val(o.y, p, o.pageH - 14), mx = val(o.marginX, p, 36);
       doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor.apply(doc, COLORS.muted);
       var lines = Array.isArray(o.left) ? o.left : (o.left ? [o.left] : []);
-      lines.forEach(function (s, i) { doc.text(s, o.marginX, o.pageH - 14 - (lines.length - 1 - i) * 10); });
-      doc.text(t("Page {n} of {total}", { n: p, total: n }), o.pageW - o.marginX, o.pageH - 14, { align: "right" });
+      lines.forEach(function (s, i) { doc.text(s, mx, by - (lines.length - 1 - i) * 10); });
+      doc.text(t("Page {n} of {total}", { n: p, total: n }), o.pageW - mx, by, { align: "right" });
     }
+  }
+
+  // Fichas con diseño propio (ejercicio 496,8×720, etc.): dibuja la ficha tal cual en una hoja A4, escalada sin deformar
+  // y centrada, con un pequeño margen de seguridad para imprimir. Hay que llamar a sheetEnd(doc) al terminar la ficha.
+  // Devuelve { s, x(v), y(v) } para pasar coordenadas de la ficha a coordenadas de la hoja (por ejemplo, para el pie).
+  function sheetBegin(doc, W, H) {
+    var pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+    var s = Math.min(pw / W, ph / H) * 0.97, ox = (pw - W * s) / 2, oy = (ph - H * s) / 2;
+    doc.saveGraphicsState();
+    doc.setCurrentTransformationMatrix(new doc.Matrix(s, 0, 0, s, ox, ph * (1 - s) - oy));
+    return { s: s, ox: ox, oy: oy, x: function (v) { return ox + v * s; }, y: function (v) { return oy + v * s; } };
+  }
+  function sheetEnd(doc) { doc.restoreGraphicsState(); }
+
+  // Todos los textos (cadenas) que hay dentro de un objeto/lista, para decidir si hace falta la fuente completa.
+  function collectStrings(x, out, depth) {
+    out = out || []; depth = depth || 0;
+    if (x === null || x === undefined || depth > 6) return out;
+    if (typeof x === "string") { out.push(x); return out; }
+    if (Array.isArray(x)) { for (var i = 0; i < x.length && i < 5000; i++) collectStrings(x[i], out, depth + 1); return out; }
+    if (typeof x === "object") { Object.keys(x).forEach(function (k) { if (k !== "diagram") collectStrings(x[k], out, depth + 1); }); }
+    return out;
   }
 
   // Marca ✓ dibujada con dos líneas (sale igual en cualquier fuente). (x, y) = inicio y línea base del texto, size = cuerpo del texto.
@@ -109,5 +135,5 @@
     return w.map(function (x) { return x * contentW / sum; });
   }
 
-  window.PivotPdf = { COLORS: COLORS, needsUnicode: needsUnicode, prepare: prepare, header: header, finish: finish, check: check, fit: fit, columnWidths: columnWidths };
+  window.PivotPdf = { COLORS: COLORS, needsUnicode: needsUnicode, prepare: prepare, header: header, finish: finish, check: check, fit: fit, columnWidths: columnWidths, sheetBegin: sheetBegin, sheetEnd: sheetEnd, collectStrings: collectStrings };
 })();
