@@ -1,0 +1,123 @@
+/* PlayPivot — estilos de la ayuda (panel lateral, Centro de ayuda, «Llévame ahí», ⓘ).
+   Todo con prefijo pvh- para no chocar con nada. Usa los colores de pivot.css. */
+
+/* ---- piezas comunes ---- */
+.pvh-h1 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 26px; margin: 0 0 4px; }
+.pvh-h2 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; margin: 18px 0 6px; line-height: 1.25; color: var(--ink, #1a1a1a); }
+.pvh-h { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #6b6b70); margin: 20px 0 8px; font-weight: 700; }
+.pvh-lead { color: var(--muted, #6b6b70); font-size: 14.5px; line-height: 1.5; margin: 0 0 12px; }
+.pvh-hint { color: var(--muted, #6b6b70); font-size: 12.5px; }
+.pvh-tag { display: inline-block; background: var(--accent-tint, #fdefe7); color: var(--accent-deep, #b85012); border-radius: 5px; padding: 0 6px; font-size: 11.5px; font-weight: 600; margin-right: 4px; }
+.pvh-search { width: 100%; box-sizing: border-box; padding: 11px 38px 11px 14px; border: 1px solid var(--line, #e5e5e5); border-radius: 10px; font-size: 15px; font-family: inherit; background: var(--card, #fff); color: var(--ink, #1a1a1a); }
+.pvh-search:focus { outline: 2px solid var(--accent, #ec6718); outline-offset: 1px; border-color: transparent; }
+.pvh-searchwrap { position: relative; }
+.pvh-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: none; color: var(--muted, #6b6b70); font-size: 14px; cursor: pointer; padding: 8px; border-radius: 6px; }
+.pvh-clear:hover { background: var(--accent-tint, #fdefe7); }
+.pvh-list { display: flex; flex-direction: column; gap: 6px; }
+.pvh-list-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.pvh-row { position: relative; display: block; width: 100%; text-align: left; border: 1px solid var(--line, #e5e5e5); background: var(--card, #fff); border-radius: 10px; padding: 10px 30px 10px 14px; cursor: pointer; font-family: inherit; color: var(--ink, #1a1a1a); }
+.pvh-row:hover, .pvh-row:focus-visible { border-color: var(--accent, #ec6718); background: var(--accent-tint, #fdefe7); outline: none; }
+.pvh-row-t { display: block; font-weight: 650; font-size: 14.5px; line-height: 1.3; }
+.pvh-row-s { display: block; color: var(--muted, #6b6b70); font-size: 13px; line-height: 1.4; margin-top: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pvh-chev { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted, #6b6b70); font-size: 20px; }
+.pvh-more { background: none; border: none; color: var(--accent-deep, #b85012); font-weight: 600; font-size: 13.5px; cursor: pointer; padding: 8px 2px; font-family: inherit; }
+.pvh-more:hover, .pvh-link:hover { text-decoration: underline; }
+.pvh-link { color: var(--accent-deep, #b85012); font-weight: 600; font-size: 13.5px; cursor: pointer; background: none; border: none; padding: 0; font-family: inherit; text-decoration: none; }
+.pvh-foot { margin: 22px 0 6px; font-size: 13px; line-height: 1.7; }
+.pvh-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.pvh-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; border: 1px solid var(--line, #e5e5e5); background: var(--card, #fff); border-radius: 12px; padding: 14px; cursor: pointer; font-family: inherit; color: var(--ink, #1a1a1a); min-height: 108px; }
+.pvh-tile:hover, .pvh-tile:focus-visible { border-color: var(--accent, #ec6718); box-shadow: 0 2px 10px rgba(236, 103, 24, .12); outline: none; }
+.pvh-tile-ic { font-size: 22px; line-height: 1; }
+.pvh-tile-t { font-weight: 700; font-size: 15px; margin-top: 4px; }
+.pvh-tile-s { color: var(--muted, #6b6b70); font-size: 12.5px; line-height: 1.4; }
+.pvh-tile-n { margin-top: auto; padding-top: 6px; color: var(--accent-deep, #b85012); font-size: 12px; font-weight: 700; }
+.pvh-tile-wide { width: 100%; min-height: 0; flex-direction: column; margin-top: 10px; }
+.pvh-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-size: 12.5px; margin: 2px 0 6px; }
+.pvh-crumb { background: none; border: none; padding: 2px 4px; color: var(--accent-deep, #b85012); cursor: pointer; font-family: inherit; font-size: 12.5px; border-radius: 4px; }
+.pvh-crumb:hover { background: var(--accent-tint, #fdefe7); }
+.pvh-crumb-cur { color: var(--muted, #6b6b70); padding: 2px 4px; }
+.pvh-sep { color: var(--muted, #6b6b70); }
+.pvh-card { background: var(--card, #fff); border: 1px solid var(--line, #e5e5e5); border-radius: 12px; padding: 4px 18px 16px; }
+.pvh-card .pvh-h2 { margin-top: 14px; }
+.pvh-actions { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; flex-wrap: wrap; }
+.pvh-steps { margin: 10px 0 0; padding-left: 0; list-style: none; counter-reset: pvhs; }
+.pvh-steps li { counter-increment: pvhs; position: relative; padding: 8px 0 8px 36px; border-top: 1px solid var(--line, #e5e5e5); font-size: 14.5px; line-height: 1.55; }
+.pvh-steps li:first-child { border-top: none; }
+.pvh-steps li::before { content: counter(pvhs); position: absolute; left: 0; top: 9px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-tint, #fdefe7); color: var(--accent-deep, #b85012); font-weight: 700; font-size: 12.5px; display: flex; align-items: center; justify-content: center; }
+.pvh-step-go { border: none; background: none; cursor: pointer; font-size: 13px; padding: 0 4px; border-radius: 6px; vertical-align: baseline; opacity: .75; }
+.pvh-step-go:hover { opacity: 1; background: var(--accent-tint, #fdefe7); }
+.pvh-btn { border: 1px solid var(--line, #e5e5e5); background: var(--card, #fff); color: var(--ink, #1a1a1a); border-radius: 8px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.pvh-btn:hover:not(:disabled) { border-color: var(--accent, #ec6718); }
+.pvh-btn:disabled { opacity: .4; cursor: default; }
+.pvh-btn-main { background: var(--accent, #ec6718); border-color: var(--accent, #ec6718); color: #fff; }
+.pvh-btn-main:hover:not(:disabled) { background: var(--accent-deep, #b85012); border-color: var(--accent-deep, #b85012); }
+.pvh-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pvh-chip { display: inline-block; border: 1px solid var(--line, #e5e5e5); background: var(--card, #fff); color: var(--ink, #1a1a1a); border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; font-family: inherit; text-decoration: none; }
+.pvh-chip:hover { border-color: var(--accent, #ec6718); background: var(--accent-tint, #fdefe7); }
+.pvh-iconbtn { border: none; background: none; color: var(--muted, #6b6b70); font-size: 20px; line-height: 1; cursor: pointer; padding: 6px 9px; border-radius: 8px; text-decoration: none; font-family: inherit; }
+.pvh-iconbtn:hover { background: var(--accent-tint, #fdefe7); color: var(--ink, #1a1a1a); }
+
+/* ---- panel lateral ---- */
+.pvh-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(430px, 100vw); background: var(--paper, #fafafa); color: var(--ink, #1a1a1a); z-index: 9000; box-shadow: -12px 0 40px rgba(0, 0, 0, .18); display: flex; flex-direction: column; transform: translateX(100%); transition: transform .18s ease; font-size: 14px; line-height: 1.45; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.pvh-drawer[hidden] { display: none; }
+.pvh-drawer.pvh-in { transform: none; }
+.pvh-drawer .pvh-head { display: flex; align-items: center; gap: 4px; padding: 10px 10px 6px 8px; background: var(--card, #fff); border-bottom: 1px solid var(--line, #e5e5e5); }
+.pvh-drawer .pvh-title { flex: 1; font-weight: 700; font-size: 16px; font-family: "Sora", inherit; padding-left: 4px; }
+.pvh-drawer .pvh-searchwrap { padding: 10px 14px 4px; background: var(--card, #fff); border-bottom: 1px solid var(--line, #e5e5e5); padding-bottom: 12px; }
+.pvh-drawer .pvh-clear { right: 20px; top: 45%; }
+.pvh-drawer .pvh-body { flex: 1; overflow-y: auto; padding: 4px 14px 24px; overscroll-behavior: contain; }
+.pvh-drawer .pvh-tiles { grid-template-columns: repeat(2, 1fr); }
+.pvh-drawer .pvh-tile { min-height: 96px; padding: 12px; }
+.pvh-drawer .pvh-tile-s { display: none; }
+.pvh-drawer .pvh-tiles-mod .pvh-tile-s { display: block; }
+.pvh-drawer .pvh-h2 { font-size: 17px; }
+@media (max-width: 480px) { .pvh-drawer { width: 100vw; } }
+@media (prefers-reduced-motion: reduce) { .pvh-drawer { transition: none; } }
+
+/* ---- Centro de ayuda (help.html) ---- */
+.hc-wrap { max-width: 1080px; margin: 0 auto; padding: 8px 32px 24px; }
+@media (max-width: 640px) { .hc-wrap { padding: 8px 16px 24px; } }
+#hc-root .pvh-hero { margin: 4px 0 14px; }
+#hc-root .pvh-search { font-size: 16px; padding: 14px 42px 14px 16px; border-radius: 12px; }
+#hc-root .pvh-clear { right: 10px; }
+#hc-root .pvh-body { margin-top: 14px; }
+#hc-root .pvh-card { max-width: 760px; }
+#hc-root .pvh-steps li { font-size: 15px; }
+#hc-root .pvh-tiles-mod { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.pvh-checklist { background: var(--card, #fff); border: 1px solid var(--line, #e5e5e5); border-radius: 12px; padding: 14px 18px 8px; margin-bottom: 8px; }
+.pvh-cl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pvh-cl-head .pvh-h2 { margin: 0 0 6px; }
+.pvh-cl-n { color: var(--muted, #6b6b70); font-size: 13px; font-weight: 600; }
+.pvh-cl-bar { height: 6px; border-radius: 999px; background: var(--line, #e5e5e5); overflow: hidden; margin: 2px 0 8px; }
+.pvh-cl-bar span { display: block; height: 100%; background: #16a34a; border-radius: 999px; }
+.pvh-cl { list-style: none; margin: 0; padding: 0; }
+.pvh-cl li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line, #e5e5e5); flex-wrap: wrap; }
+.pvh-cl li:first-child { border-top: none; }
+.pvh-tick { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line, #d4d4d4); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; flex-shrink: 0; }
+.pvh-cl li.done .pvh-tick { background: #16a34a; border-color: #16a34a; }
+.pvh-cl li.done .pvh-cl-t { color: var(--muted, #6b6b70); text-decoration: line-through; }
+.pvh-cl-t { flex: 1; min-width: 180px; font-size: 14.5px; }
+.pvh-cl-act { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---- «Llévame ahí» ---- */
+.pvh-ring { position: fixed; z-index: 9500; pointer-events: none; border-radius: 10px; box-shadow: 0 0 0 3px var(--accent, #ec6718), 0 0 0 9999px rgba(8, 0, 38, .38); transition: left .12s, top .12s, width .12s, height .12s; }
+.pvh-ring[hidden] { display: none; }
+.pvh-pop { position: fixed; z-index: 9600; width: min(340px, calc(100vw - 16px)); background: var(--card, #fff); color: var(--ink, #1a1a1a); border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); padding: 12px 14px 12px; font-size: 14px; line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; border: 1px solid var(--line, #e5e5e5); }
+.pvh-pop-dock { left: 50%; bottom: 16px; transform: translateX(-50%); }
+.pvh-pop-top { display: flex; align-items: center; justify-content: space-between; }
+.pvh-pop-n { font-size: 12px; font-weight: 700; color: var(--accent-deep, #b85012); text-transform: uppercase; letter-spacing: .04em; }
+.pvh-pop-t { margin: 4px 0 10px; font-size: 14.5px; }
+.pvh-pop-warn { margin: -4px 0 10px; font-size: 12.5px; color: var(--muted, #6b6b70); background: var(--accent-tint, #fdefe7); border-radius: 8px; padding: 6px 9px; }
+.pvh-pop-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pvh-pop-sp { flex: 1; }
+.pvh-pop .pvh-btn { padding: 6px 10px; font-size: 13px; }
+
+/* ---- ⓘ del glosario ---- */
+.pvh-tip { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line, #d4d4d4); background: var(--card, #fff); color: var(--muted, #6b6b70); font-size: 13px; line-height: 1; cursor: pointer; padding: 0; vertical-align: middle; font-family: inherit; }
+.pvh-tip:hover, .pvh-tip:focus-visible { border-color: var(--accent, #ec6718); color: var(--accent-deep, #b85012); outline: none; }
+.pvh-tippop { position: fixed; z-index: 9700; width: min(320px, calc(100vw - 16px)); background: var(--card, #fff); color: var(--ink, #1a1a1a); border: 1px solid var(--line, #e5e5e5); border-radius: 12px; box-shadow: 0 12px 36px rgba(0, 0, 0, .25); padding: 12px 14px; font-size: 13.5px; line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.pvh-tippop p { margin: 4px 0 8px; }
+.pvh-tippop .pvh-link { font-size: 13px; }
+
+/* El botón "?" de cada pantalla */
+#help-btn[aria-expanded="true"] { border-color: var(--accent, #ec6718) !important; color: var(--accent-deep, #b85012) !important; background: var(--accent-tint, #fdefe7) !important; }

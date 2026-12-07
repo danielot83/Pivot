@@ -312,6 +312,7 @@
 </script>
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -399,7 +400,6 @@
         <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
       </h1>
       <p class="sub" id="club-status-text"></p>
-      <div class="help-box" id="help-box" style="display:none; background:var(--accent-tint); border-radius:8px; padding:12px 16px; font-size:14.5px; color:var(--ink); margin-bottom:12px; max-width:520px;"></div>
     </div>
     <div class="topbar-right">
       <div id="pending-requests-widget" style="position:relative; display:none;">
@@ -3219,23 +3219,6 @@
   // por ahora, a petición de Dani -- sigue disponible en Roster/Assessment/
   // Training si alguien la necesita para probar la plataforma.
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use the Dashboard</strong>
-      <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
-        <li>This is your home screen — your club, your role, and quick stats about what's in PlayPivot so far. If you're not in any club yet, you can request to join one or create your own club from the club selector in the sidebar.</li>
-        <li><strong>Sidebar (left)</strong> — every module, always one click away. Below "Dashboard" is your club selector: switch between clubs you belong to, create a new one, or ask to join another. Settings, Help, and Privacy live at the bottom, along with your name and role.</li>
-        <li><strong>Your stats at a glance</strong> — Teams, Players, Assessments, Exercises, Notebooks (from Training builder), Play designs, Matches, Wins, Losses. All counted from your own club only. Example data (any Bulls season, the Celtics) is never counted here, even if it's still loaded on Roster/Assessment/Training.</li>
-        <li><strong>Calendar</strong> — matches (orange), trainings (navy), and events (green) for your club. Click any day to see what's on it, or to add a match, training, or event right there — it'll show up in its own module automatically.</li>
-        <li><strong>Recent activity</strong> — the last few things added to your club: exercises, plays, matches, trainings, events, assessments.</li>
-        <li>✉️ (top right) is your <strong>messages</strong> inbox — direct messages between you and a teammate, or you and a PlayPivot admin/validator. A number badge means unread messages.</li>
-        <li>🔔 (only shows up when there's something) is for <strong>club association requests</strong> — if you're a platform admin or validator, you'll see every pending request here with Approve/Reject; otherwise you'll see the status of your own club's requests. Pending requests to join your own club show up further down the page too.</li>
-        <li>If you're a PlayPivot platform admin, choosing <strong>"⚡ Admin (all clubs)"</strong> from the club selector takes you to a platform-wide view: totals across every club, a searchable clubs table, and the ability to message a club's admin, manage roles, or deactivate a club.</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
   document.getElementById("onboard-close-btn").addEventListener("click", async () => {
     document.getElementById("onboard-overlay").style.display = "none";
@@ -3290,5 +3273,6 @@
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

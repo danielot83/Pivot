@@ -48,7 +48,6 @@
      showMessage() ya no necesita (ni hace) scrollIntoView. */
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--ink); margin-bottom: 12px; }
 
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-bottom: 16px; }
   .card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 4px; }
@@ -201,6 +200,7 @@
 </script>
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -303,7 +303,6 @@
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <p class="sub" id="current-selection">Pick a season/team on the left.</p>
-  <div class="help-box" id="help-box"></div>
   <div class="msg" id="msg"></div>
 
   <div class="tab-bar" id="stats-tab-bar">
@@ -1062,24 +1061,6 @@
     });
   });
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use Statistics</strong>
-      <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
-        <li><strong>Pick a season/team on the left first</strong> — comparing players only makes sense within a team, so everything here is scoped to whichever one you pick, same as Roster or Training builder. No team yet? Click "+ New season/team" to create one.</li>
-        <li>Then pick which of the three — <strong>1. Training, 2. Matches, 3. Assessment</strong> — you want to look at. Only one shows at a time, on purpose, so numbers from different worlds don't get mixed together.</li>
-        <li><strong>Team overview</strong> is calculated live from Training builder — sessions logged, total minutes trained, average attendance, sessions per month, and which categories get worked on the most, for this team this season.</li>
-        <li>Click any player chip to add them to the comparison — from this team's roster, that season.</li>
-        <li>The sector chart shows each selected player's <em>most recent</em> assessment, one bar color per player.</li>
-        <li><strong>Development over time</strong> plots every assessment a selected player has ever had (not just the latest), reduced to one overall score per date — a real trend line, not a single snapshot. Needs at least 2 assessments to draw.</li>
-        <li>The table below lets you pick one exact criterion (out of all 36) and see each player's score for just that, side by side.</li>
-        <li><strong>Match stats</strong> and <strong>Training attendance</strong> — averages across this team's matches/sessions this season, for each selected player.</li>
-        <li>Everything updates live as you add or remove players — no need to click a "compare" button.</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -1101,5 +1082,6 @@ els.logoutBtn.addEventListener("click", async () => {
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

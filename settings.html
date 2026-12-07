@@ -202,6 +202,7 @@
 </script>
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -295,7 +296,6 @@
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <p class="sub">Only admins of a club can change these.</p>
-  <div class="help-box" id="help-box" style="display:none; background:var(--accent-tint); border-radius:8px; padding:12px 16px; font-size:13px; color:var(--ink); margin-bottom:12px;"></div>
 
   <div class="msg" id="msg"></div>
 
@@ -1227,25 +1227,6 @@
     }
   });
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use Settings</strong>
-      <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
-        <li>Everyone can see this page, whatever their role — but only your club's <strong>admin</strong> (or a PlayPivot platform admin) can actually change anything here. If you're a coach, everything below is visible but locked, with a note explaining why.</li>
-        <li><strong>Club logo</strong> — pick an image, it's automatically resized and converted; instructions for the best result are right below the upload button.</li>
-        <li><strong>Members</strong> — change anyone's role with the dropdown, <strong>${_t("block||help sentence verb")}</strong> someone to cut their access without deleting their history (they can be reactivated any time), or <strong>${_t("remove||help sentence verb")}</strong> them for good. You can never demote, block, or remove the club's last admin — the app blocks it on purpose. Someone requesting to join for the first time shows up on your dashboard, not here.</li>
-        <li><strong>Exercise sharing</strong> — the two buttons here set ALL your exercises to either "PlayPivot Community" (everyone) or "Whole club" at once. To choose more precisely, set the sharing circle exercise by exercise in the Exercise creator: <strong>Only me</strong> (private, even from your own teammates), <strong>Whole club</strong> (everyone active in your club), <strong>My club association</strong> (a small group of clubes who agreed to share, needs the platform controller's approval), or <strong>PlayPivot Community</strong> (every club on PlayPivot, view only for them). The same 4 choices exist in Plays, Match day, Training builder, and Player assessment — see the sections below to set them in bulk, or per item inside each module.</li>
-        <li><strong>Plays / Matches / Trainings / Assessments sharing</strong> — same 4 circles, same idea: set them all at once here, or pick one item at a time inside each module.</li>
-        <li><strong>Club association</strong> — propose a new group of clubes, or join an existing one by typing its exact name. Nothing is shared until the platform controller approves it — you'll see the request's status here, and a 🔔 on your dashboard shows you (or the controller) what's pending.</li>
-        <li><strong>Default exercise language</strong> — which exercise language the lists show first. PDFs and Excel files follow the screen language (EN / FR / ES) chosen at the top right.</li>
-        <li><strong>Exercise PDF — what to include</strong> — turn off any section (age, categories, material, objectives, difficulty) you don't want printed on an exercise sheet.</li>
-        <!-- Dani 2026-09-17 (limpieza rol player/assistant/viewer, retirado de la base de datos desde step55): solo quedan 2 roles reales + el flag aparte de platform admin; se borran las descripciones de Assistant/Player/Viewer y el párrafo de "linked player account", esa feature ya no existe. -->
-        <li><strong>The roles</strong>: Platform admin (Daniel, or anyone he adds) — can do anything, in any club. Club admin — full control, but only inside their own club, including this Settings page. Coach — creates and edits content within their own club/team.</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -1360,5 +1341,6 @@ els.logoutBtn.addEventListener("click", async () => {
   })();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

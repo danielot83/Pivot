@@ -308,6 +308,7 @@
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./team-bar.css" />
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -402,7 +403,6 @@
       Roster
       <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
     </h1>
-    <div id="help-box" style="display:none; background:var(--accent-tint); border-radius:8px; padding:12px 16px; font-size:14.5px; color:var(--ink); margin-bottom:12px;"></div>
 
     <div class="team-bar-card">
       <div class="tsc-header">
@@ -1907,36 +1907,6 @@
   els.addBtn.addEventListener("click", openAdd);
   els.cancelBtn.addEventListener("click", closePanel);
   els.saveBtn.addEventListener("click", savePlayer);
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use Roster — step by step</strong>
-      <p style="margin:8px 0 4px; font-weight:600;">1. Create your first team</p>
-      <ol style="margin:0 0 10px; padding-left:18px; line-height:1.7;">
-        <li>Click <strong>"+ New season/team"</strong> above the tree (it's the dashed button).</li>
-        <li>Pick the <strong>season</strong> first (this year is pre-selected).</li>
-        <li>Type the <strong>team name</strong> — pre-filled with your club's name, but change it to whatever you actually call this team.</li>
-        <li>Add a <strong>category</strong> if this team has one (U8, U10...) — optional. Two teams with the same name but a different category (e.g. "DEL" U8 and "DEL" U10) are kept fully separate everywhere, with their own players.</li>
-        <li>Click <strong>Create</strong> — it shows up in the tree right away, even before it has any players.</li>
-      </ol>
-      <p style="margin:8px 0 4px; font-weight:600;">2. Add your players</p>
-      <ol style="margin:0 0 10px; padding-left:18px; line-height:1.7;">
-        <li>With your team selected, click <strong>"+ Add player"</strong> above the table, fill in the panel, Save. Needs at least a first and last name.</li>
-        <li>Or click <strong>Import ▾ → From Excel</strong> to bring in a whole spreadsheet at once — it recognizes common column names automatically (English, French or Spanish, a combined "Last, First" column, full birth dates instead of just the year...). A first-name-only column also works — the last name is just left blank, editable afterwards in the table.</li>
-      </ol>
-      <p style="margin:8px 0 4px; font-weight:600;">3. The rest</p>
-      <ul style="margin:0; padding-left:18px; line-height:1.7;">
-        <li><strong>Edit a player</strong> — no separate edit screen: click any cell in the table (name, category, checkboxes...), type the new value, click away or press Enter. Saves right away.</li>
-        <li><strong>Show/hide columns</strong> — click "Columns ▾", tick what you want to see. Remembered next time you open Roster.</li>
-        <li><strong>Position</strong> is a dropdown on purpose — PG/SG/SF/PF/C (Base/Escolta/Alero/Ala-Pívot/Pívot) — so it filters and reports cleanly, instead of "PG"/"Base"/"Point Guard" all meaning the same thing but never matching each other.</li>
-        <li><strong>Ready</strong> is a simple yes/no — whether this player is cleared to play. PlayPivot doesn't store any license number or scanned document; that stays with whatever official system your federation already uses.</li>
-        <li><strong>Export ▾ → Excel or PDF</strong> — a spreadsheet or printable sheet of the currently selected team, ready to send or archive.</li>
-        <li><strong>Remove a team</strong> — click the small 🗑 next to it in the tree. This deletes all its players too, so it asks to confirm first.</li>
-        <li><strong>Load example data</strong> — near the bottom, fills this in with a real historical roster (Chicago Bulls) so you can try everything above before you have your own data. Safe to click more than once — it replaces itself instead of duplicating.</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -1960,5 +1930,6 @@ els.logoutBtn.addEventListener("click", async () => {
 </script>
 
 <script src="./menu-dropdown.js"></script>
+<script src="./help.js"></script>
 </body>
 </html>

@@ -1,0 +1,190 @@
+@ start-overview | start | page=dashboard.html | rel=start-first-steps,start-sidebar
+[en]
+What PlayPivot is and how it is organised
+One place for the whole season of a team: players, attendance, matches, training, plays and evaluations.
+- [#sidebar] The **sidebar** on the left lists every module. Dashboard is your home screen.
+- [#org-switcher] Next to it, the **club selector** switches between the clubs you belong to.
+- The usual flow is: create a team (**Roster**), plan trainings (**Training builder**), take **Attendance**, record the **Match day**, then read **Match stats** and the **Season plan**.
+- Exercises and plays you create go to your **Library** and **Playbook**, ready to reuse in any session.
+- Everything you create is private to you until you choose who can see it (see "Who can see what").
+? introduction, overview, modules, menu, what is this, map, sections
+[fr]
+Ce qu'est PlayPivot et comment c'est organisé
+Un seul endroit pour toute la saison d'une équipe : joueurs, présences, matchs, entraînements, systèmes et évaluations.
+- [#sidebar] La **barre latérale** à gauche liste tous les modules. Le Tableau de bord est votre page d'accueil.
+- [#org-switcher] À côté, le **sélecteur de club** permet de passer d'un club à l'autre.
+- Le fil habituel : créer une équipe (**Effectif**), préparer les séances (**Préparation des séances**), faire les **Présences**, saisir le **Jour de match**, puis lire les **Statistiques de match** et le **Plan de saison**.
+- Les exercices et systèmes que vous créez vont dans la **Bibliothèque** et le **Playbook**, prêts à être réutilisés.
+- Tout ce que vous créez reste privé tant que vous ne choisissez pas qui peut le voir (voir « Qui peut voir quoi »).
+? introduction, présentation, modules, menu, plan, sections, c'est quoi
+[es]
+Qué es PlayPivot y cómo está organizado
+Un solo sitio para toda la temporada de un equipo: jugadores, asistencia, partidos, entrenamientos, jugadas y evaluaciones.
+- [#sidebar] La **barra lateral** de la izquierda lista todos los módulos. El Panel es tu pantalla de inicio.
+- [#org-switcher] Junto a ella, el **selector de club** cambia entre los clubes a los que perteneces.
+- El flujo habitual: crear un equipo (**Plantilla**), preparar entrenamientos (**Constructor de entrenamientos**), pasar **Asistencia**, registrar el **Día de partido** y después leer las **Estadísticas de partido** y el **Plan de temporada**.
+- Los ejercicios y jugadas que creas van a tu **Biblioteca** y a tu **Playbook**, listos para reutilizar.
+- Todo lo que creas es privado hasta que eliges quién puede verlo (mira «Quién puede ver qué»).
+? introducción, resumen, módulos, menú, qué es, mapa, secciones
+
+@ start-first-steps | start | page=dashboard.html | rel=roster-create-team,roster-add-player,ex-create,tr-plan,att-take,match-create
+[en]
+Your first 15 minutes (recommended order)
+Five steps that give you a working team. The Dashboard ticks them off by itself.
+- [#gs-card] **Create your team** in Roster ("+ New season/team"). It does not need players yet.
+- **Add your players**, one by one or from an Excel file.
+- **Create your first exercises** in the Exercise creator, or look in the Library.
+- **Plan a training session** and add those exercises.
+- **Take attendance** at the next training, and **add a match** when you have one.
+? start, begin, new club, first time, onboarding, checklist, getting started, tutorial
+[fr]
+Vos 15 premières minutes (ordre conseillé)
+Cinq étapes pour avoir une équipe qui fonctionne. Le Tableau de bord les coche tout seul.
+- [#gs-card] **Créez votre équipe** dans Effectif (« + Nouvelle saison / équipe »). Pas besoin de joueurs au départ.
+- **Ajoutez vos joueurs**, un par un ou depuis un fichier Excel.
+- **Créez vos premiers exercices** dans la Création d'exercices, ou cherchez dans la Bibliothèque.
+- **Préparez une séance** et ajoutez ces exercices.
+- **Prenez les présences** au prochain entraînement, et **ajoutez un match** dès qu'il y en a un.
+? démarrer, commencer, nouveau club, première fois, checklist, pour démarrer, tutoriel
+[es]
+Tus primeros 15 minutos (orden recomendado)
+Cinco pasos para tener un equipo funcionando. El Panel los va marcando solo.
+- [#gs-card] **Crea tu equipo** en Plantilla («+ Nueva temporada/equipo»). No hace falta tener jugadores todavía.
+- **Añade a tus jugadores**, uno a uno o desde un Excel.
+- **Crea tus primeros ejercicios** en el Creador de ejercicios, o mira en la Biblioteca.
+- **Planifica un entrenamiento** y añade esos ejercicios.
+- **Pasa lista** en el próximo entreno y **añade un partido** cuando lo haya.
+? empezar, comenzar, club nuevo, primera vez, lista, primeros pasos, tutorial
+
+@ start-sidebar | start | page=dashboard.html | rel=club-join,club-messages
+[en]
+Move around: sidebar, club selector, messages and alerts
+Everything you need is a click away from any screen.
+- [#sidebar] The **sidebar** has every module. On a phone it opens with the ☰ button.
+- [#org-switcher] The **club selector** switches club, creates a new one or asks to join another.
+- [#messages-btn] The **✉ envelope** is your inbox (direct messages). A number means unread.
+- [#pending-requests-btn] The **🔔 bell** only appears when there is something pending: requests to join your club or club-association requests.
+- [#sidebar-help-link] **Help** is at the bottom of the sidebar, and the **?** button on each screen opens help for that screen.
+? navigation, menu, sidebar, hamburger, notifications, bell, inbox, switch club
+[fr]
+Se déplacer : barre latérale, sélecteur de club, messages et alertes
+Tout est à un clic, depuis n'importe quel écran.
+- [#sidebar] La **barre latérale** contient tous les modules. Sur téléphone, elle s'ouvre avec le bouton ☰.
+- [#org-switcher] Le **sélecteur de club** change de club, en crée un nouveau ou demande à en rejoindre un autre.
+- [#messages-btn] L'**enveloppe ✉** est votre messagerie (messages directs). Un chiffre indique les messages non lus.
+- [#pending-requests-btn] La **cloche 🔔** n'apparaît que s'il y a quelque chose en attente : demandes pour rejoindre votre club ou demandes d'association de clubs.
+- [#sidebar-help-link] **Aide** est en bas de la barre latérale, et le bouton **?** de chaque écran ouvre l'aide de cet écran.
+? navigation, menu, barre latérale, hamburger, notifications, cloche, boîte de réception, changer de club
+[es]
+Moverse: barra lateral, selector de club, mensajes y avisos
+Todo está a un clic desde cualquier pantalla.
+- [#sidebar] La **barra lateral** tiene todos los módulos. En el móvil se abre con el botón ☰.
+- [#org-switcher] El **selector de club** cambia de club, crea uno nuevo o pide unirte a otro.
+- [#messages-btn] El **sobre ✉** es tu bandeja de mensajes directos. Un número indica mensajes sin leer.
+- [#pending-requests-btn] La **campana 🔔** solo aparece cuando hay algo pendiente: solicitudes para unirse a tu club o de asociación de clubes.
+- [#sidebar-help-link] **Ayuda** está al final de la barra lateral, y el botón **?** de cada pantalla abre la ayuda de esa pantalla.
+? navegación, menú, barra lateral, hamburguesa, notificaciones, campana, bandeja, cambiar de club
+
+@ start-language | start | page=dashboard.html | rel=trouble-language
+[en]
+Change the language (EN / FR / ES)
+The whole app, PDFs and Excel files follow the language you choose.
+- [#pivot-lang-switch] Use the **EN / FR / ES** buttons at the top right (on a phone they are in the top bar).
+- The page reloads in the new language and the choice is remembered on this device.
+- What people typed (names, exercise descriptions, notes) is never translated: it stays as written.
+- Exercises and plays also have their own language field, so you can filter the Library by it.
+? language, idioma, langue, english, french, spanish, translate, traducir, traduire
+[fr]
+Changer de langue (EN / FR / ES)
+Toute l'application, les PDF et les fichiers Excel suivent la langue choisie.
+- [#pivot-lang-switch] Utilisez les boutons **EN / FR / ES** en haut à droite (sur téléphone, dans la barre du haut).
+- La page se recharge dans la nouvelle langue et le choix est mémorisé sur cet appareil.
+- Ce que les gens ont écrit (noms, descriptions d'exercices, notes) n'est jamais traduit : il reste tel quel.
+- Les exercices et les systèmes ont aussi leur propre champ de langue, ce qui permet de filtrer la Bibliothèque.
+? langue, idioma, language, anglais, français, espagnol, traduire
+[es]
+Cambiar el idioma (EN / FR / ES)
+Toda la app, los PDF y los Excel siguen el idioma que elijas.
+- [#pivot-lang-switch] Usa los botones **EN / FR / ES** de arriba a la derecha (en el móvil están en la barra superior).
+- La página se recarga en el nuevo idioma y la elección se recuerda en este dispositivo.
+- Lo que escribe la gente (nombres, descripciones de ejercicios, notas) nunca se traduce: queda tal cual.
+- Los ejercicios y jugadas tienen además su propio campo de idioma, para poder filtrar la Biblioteca.
+? idioma, language, langue, inglés, francés, español, traducir
+
+@ start-mobile | start | page=dashboard.html | rel=start-offline
+[en]
+Use PlayPivot on your phone or tablet
+It works in the browser, with nothing to install, and you can add it to your home screen.
+- Open the same address in your phone browser and sign in. Screens adapt to the width.
+- [#hamburger-btn] The sidebar hides behind the **☰** button at the top left.
+- To get an icon like an app: in your browser menu choose **Add to Home Screen** (or **Install app**).
+- For use on the court, try **Court mode** in Training builder and the **Live counter** in Match day: both are made for a phone held in one hand.
+? mobile, móvil, téléphone, tablet, install, instalar, installer, app, home screen, pwa, icon
+[fr]
+Utiliser PlayPivot sur téléphone ou tablette
+Ça marche dans le navigateur, sans rien installer, et on peut l'ajouter à l'écran d'accueil.
+- Ouvrez la même adresse dans le navigateur du téléphone et connectez-vous. Les écrans s'adaptent à la largeur.
+- [#hamburger-btn] La barre latérale se cache derrière le bouton **☰** en haut à gauche.
+- Pour avoir une icône comme une appli : dans le menu du navigateur, choisissez **Ajouter à l'écran d'accueil** (ou **Installer l'application**).
+- Pour le terrain, essayez le **Mode terrain** dans la préparation des séances et le **Compteur en direct** au jour de match : ils sont pensés pour un téléphone tenu d'une main.
+? mobile, móvil, téléphone, tablette, installer, instalar, appli, écran d'accueil, pwa, icône
+[es]
+Usar PlayPivot en el móvil o la tableta
+Funciona en el navegador, sin instalar nada, y puedes añadirlo a la pantalla de inicio.
+- Abre la misma dirección en el navegador del móvil e inicia sesión. Las pantallas se adaptan al ancho.
+- [#hamburger-btn] La barra lateral se esconde tras el botón **☰** de arriba a la izquierda.
+- Para tener un icono como de app: en el menú del navegador elige **Añadir a la pantalla de inicio** (o **Instalar aplicación**).
+- Para la pista, prueba el **Modo pista** del Constructor de entrenamientos y el **Contador en directo** del Día de partido: están pensados para un móvil en una mano.
+? móvil, mobile, téléphone, tableta, instalar, app, pantalla de inicio, pwa, icono
+
+@ start-offline | start | page=dashboard.html | rel=trouble-offline
+[en]
+No signal in the gym? (offline)
+Screens you have already opened still open without a connection, but data cannot load or save.
+- A bar at the top warns you that you are offline when the connection drops.
+- Screens you visited before open from the device. Nothing new is read from or written to the server.
+- Come back online before pressing Save. If you were in the middle of a form, keep the tab open.
+- The **Live counter** keeps a local draft, so you will not lose the stats you counted if the page reloads.
+? offline, no internet, no signal, sin conexión, sin red, hors ligne, wifi, gym, pabellón
+[fr]
+Pas de réseau dans la salle ? (hors ligne)
+Les écrans déjà ouverts restent accessibles sans connexion, mais les données ne se chargent ni ne s'enregistrent.
+- Une barre en haut vous prévient que vous êtes hors ligne quand la connexion tombe.
+- Les écrans déjà visités s'ouvrent depuis l'appareil. Rien de nouveau n'est lu ni écrit sur le serveur.
+- Revenez en ligne avant d'appuyer sur Enregistrer. Si vous étiez dans un formulaire, gardez l'onglet ouvert.
+- Le **Compteur en direct** garde un brouillon local : vous ne perdez pas les stats comptées si la page se recharge.
+? hors ligne, pas de réseau, sin conexión, salle, wifi, connexion
+[es]
+¿Sin cobertura en el pabellón? (sin conexión)
+Las pantallas que ya has abierto se abren sin conexión, pero los datos no se pueden cargar ni guardar.
+- Una barra arriba te avisa de que estás sin conexión cuando se cae la red.
+- Las pantallas que ya visitaste se abren desde el dispositivo. No se lee ni se escribe nada nuevo en el servidor.
+- Vuelve a tener conexión antes de pulsar Guardar. Si estabas en un formulario, deja la pestaña abierta.
+- El **Contador en directo** guarda un borrador en el dispositivo: no pierdes lo contado si la página se recarga.
+? sin conexión, offline, sin red, sin internet, hors ligne, wifi, pabellón, cobertura
+
+@ start-help | start | page=help.html | rel=start-overview
+[en]
+Find help fast: search, the ? button and "Show me"
+Three ways to get answers without reading everything.
+- [#hc-search] Type in the **search box** of the Help centre: it understands typos and accents, and works in your language.
+- On any screen the **?** button opens a side panel with the help for that screen and its search.
+- Press **?** on your keyboard (outside a text field) to open it; **Esc** closes it.
+- On a guide, **Show me** takes you to the right screen and highlights the button, step by step.
+? help, ayuda, aide, search, buscar, chercher, tour, guide, show me, ?
+[fr]
+Trouver de l'aide vite : recherche, bouton ? et « Montre-moi »
+Trois façons d'obtenir une réponse sans tout lire.
+- [#hc-search] Tapez dans la **recherche** du Centre d'aide : elle tolère les fautes et les accents, dans votre langue.
+- Sur chaque écran, le bouton **?** ouvre un panneau latéral avec l'aide de cet écran et sa recherche.
+- Appuyez sur **?** au clavier (hors d'un champ de texte) pour l'ouvrir ; **Échap** le ferme.
+- Dans un guide, **Montre-moi** vous emmène à l'écran voulu et surligne le bouton, étape par étape.
+? aide, help, ayuda, recherche, chercher, guide, montre-moi, visite
+[es]
+Encontrar ayuda rápido: buscador, botón ? y «Llévame ahí»
+Tres formas de obtener respuestas sin leerlo todo.
+- [#hc-search] Escribe en el **buscador** del Centro de ayuda: entiende erratas y tildes, y busca en tu idioma.
+- En cada pantalla, el botón **?** abre un panel lateral con la ayuda de esa pantalla y su buscador.
+- Pulsa **?** en el teclado (fuera de un campo de texto) para abrirlo; **Esc** lo cierra.
+- En una guía, **Llévame ahí** te lleva a la pantalla correcta y resalta el botón, paso a paso.
+? ayuda, help, aide, buscar, buscador, guía, llévame ahí, tour

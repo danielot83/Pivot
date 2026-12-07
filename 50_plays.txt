@@ -1,0 +1,164 @@
+@ play-create | play_design | rel=play-draw,play-steps,play-browse
+[en]
+Create and save a play
+Plays are filed under the team you pick at the top.
+- Pick the season and team (same tree as Roster).
+- [#new-play-btn] Click **+ New play** for a blank one, or **↻ Duplicate a saved play** to start from an existing play of this team (the original stays untouched).
+- Give it a name and a **Category** (the "subfolder": free text such as "Out of bounds" or "Press break"). Typing a new name creates the folder; keep the spelling consistent.
+- [#save-play-btn] Draw the play (see next guides) and click **Save play**.
+- Saved plays of the team are grouped by category and shown across all its seasons.
+? new play, nueva jugada, nouveau système, play, jugada, système, category, categoría, folder, carpeta, duplicate
+[fr]
+Créer et enregistrer un système
+Les systèmes sont classés sous l'équipe choisie en haut.
+- Choisissez saison et équipe (même arbre que l'Effectif).
+- [#new-play-btn] Cliquez sur **+ Nouveau système** pour un vierge, ou **↻ Dupliquer un système enregistré** pour partir d'un système existant de l'équipe (l'original n'est pas touché).
+- Donnez-lui un nom et une **Catégorie** (le « sous-dossier » : texte libre comme « Remise en jeu » ou « Contre-pressing »). Taper un nouveau nom crée le dossier ; gardez une orthographe cohérente.
+- [#save-play-btn] Dessinez le système (voir guides suivants) et cliquez sur **Enregistrer le système**.
+- Les systèmes enregistrés de l'équipe sont groupés par catégorie, sur toutes ses saisons.
+? nouveau système, système, play, jugada, catégorie, dossier, dupliquer
+[es]
+Crear y guardar una jugada
+Las jugadas se archivan bajo el equipo que elijas arriba.
+- Elige temporada y equipo (el mismo árbol que Plantilla).
+- [#new-play-btn] Pulsa **+ Nueva jugada** para una en blanco, o **↻ Duplicar una jugada guardada** para partir de una existente del equipo (la original no se toca).
+- Ponle un nombre y una **Categoría** (la «subcarpeta»: texto libre como «Saque de banda» o «Rotura de presión»). Escribir un nombre nuevo crea la carpeta; mantén la ortografía igual.
+- [#save-play-btn] Dibuja la jugada (mira las guías siguientes) y pulsa **Guardar jugada**.
+- Las jugadas guardadas del equipo se agrupan por categoría y se ven en todas sus temporadas.
+? nueva jugada, jugada, play, système, categoría, carpeta, duplicar
+
+@ play-draw | play_design | rel=play-steps,ex-diagram
+[en]
+Draw on the court: players, lines, screens, zones
+A new play starts empty; pick a tool and click the court.
+- [#tools-card] Choose **Attacker**, **Defender**, **Ball**, **Cone**, **Coach**, **Post** or **Handoff** and click the court. Attackers and defenders ask for a number or label.
+- For lines (cut, dribble, pass, shot), screens and zones, click-drag on the court. The drawing tool stays active so you can draw several in a row.
+- **Move/Select** drags any point. Double-click a player to rename it, or any other point to remove it.
+- [#delete-element-btn] Click a line, screen, zone or point to select it, then **🗑 Delete element** (or Del) removes just that one. Switch to Move/Select first to click something you just drew.
+- [#undo-btn] **Undo last** removes the last action. **Clear this step** wipes the current step only.
+? draw, dibujar, dessiner, tools, herramientas, outils, attacker, defender, screen, bloqueo, écran, zone, pass, cut, dribble, delete, undo
+[fr]
+Dessiner sur le terrain : joueurs, tracés, écrans, zones
+Un nouveau système démarre vide ; choisissez un outil et cliquez sur le terrain.
+- [#tools-card] Choisissez **Attaquant**, **Défenseur**, **Ballon**, **Plot**, **Entraîneur**, **Poste** ou **Passe main à main** et cliquez sur le terrain. Attaquants et défenseurs demandent un numéro ou une étiquette.
+- Pour les tracés (coupe, dribble, passe, tir), écrans et zones, glissez sur le terrain. L'outil de dessin reste actif pour en tracer plusieurs d'affilée.
+- **Déplacer/Sélectionner** déplace n'importe quel point. Double-cliquez sur un joueur pour le renommer, ou sur un autre point pour le retirer.
+- [#delete-element-btn] Cliquez sur un tracé, écran, zone ou point pour le sélectionner, puis **🗑 Supprimer l'élément** (ou Suppr) retire seulement celui-là. Repassez d'abord en Déplacer/Sélectionner pour cliquer sur ce que vous venez de tracer.
+- [#undo-btn] **Annuler** retire la dernière action. **Effacer cette étape** vide uniquement l'étape en cours.
+? dessiner, outils, attaquant, défenseur, écran, zone, passe, coupe, dribble, supprimer, annuler
+[es]
+Dibujar en la pista: jugadores, líneas, bloqueos, zonas
+Una jugada nueva empieza vacía; elige una herramienta y haz clic en la pista.
+- [#tools-card] Elige **Atacante**, **Defensor**, **Balón**, **Cono**, **Entrenador**, **Poste** o **Mano a mano** y haz clic en la pista. Atacantes y defensores piden un número o etiqueta.
+- Para líneas (corte, bote, pase, tiro), bloqueos y zonas, arrastra sobre la pista. La herramienta sigue activa para dibujar varias seguidas.
+- **Mover/Seleccionar** arrastra cualquier punto. Doble clic en un jugador para renombrarlo, o en otro punto para quitarlo.
+- [#delete-element-btn] Haz clic en una línea, bloqueo, zona o punto para seleccionarlo y **🗑 Eliminar elemento** (o Supr) quita solo ese. Cambia antes a Mover/Seleccionar para hacer clic en lo que acabas de dibujar.
+- [#undo-btn] **Deshacer último** quita la última acción. **Borrar este paso** vacía solo el paso actual.
+? dibujar, herramientas, atacante, defensor, bloqueo, zona, pase, corte, bote, borrar, deshacer
+
+@ play-steps | play_design | rel=play-draw,play-options
+[en]
+Add steps and animate the play
+Each step continues from where the previous one ended.
+- Click **+ Add step** as many times as the play needs. A new step starts with the points where the last step's cuts, dribbles and screens ended.
+- [#step-note] Write a short **Note for this step** (e.g. "1 passes to 2 and cuts backdoor"). It shows while animating and under the diagram in the PDF.
+- [#step-court-type] Choose **This step's court** (half or full) for each step.
+- [#animate-btn] **▶ Animate whole sequence** plays it; **Speed** slows down or speeds up (the same speed goes into the GIF).
+? steps, pasos, étapes, animate, animar, animer, note, speed, velocidad, vitesse, sequence
+[fr]
+Ajouter des étapes et animer le système
+Chaque étape continue là où la précédente s'est arrêtée.
+- Cliquez sur **+ Ajouter une étape** autant de fois que nécessaire. Une nouvelle étape démarre avec les points là où les coupes, dribbles et écrans de la dernière étape se sont terminés.
+- [#step-note] Écrivez une courte **Note pour cette étape** (ex. « 1 passe à 2 et coupe dans le dos »). Elle s'affiche pendant l'animation et sous le schéma dans le PDF.
+- [#step-court-type] Choisissez le **terrain de cette étape** (demi ou entier) pour chacune.
+- [#animate-btn] **▶ Animer toute la séquence** la lit ; **Vitesse** ralentit ou accélère (la même vitesse va dans le GIF).
+? étapes, pasos, animer, note, vitesse, séquence
+[es]
+Añadir pasos y animar la jugada
+Cada paso continúa donde terminó el anterior.
+- Pulsa **+ Añadir paso** tantas veces como necesite la jugada. Un paso nuevo empieza con los puntos donde acabaron los cortes, botes y bloqueos del último.
+- [#step-note] Escribe una **Nota para este paso** corta (p. ej. «1 pasa a 2 y corta por la espalda»). Sale al animar y bajo el diagrama en el PDF.
+- [#step-court-type] Elige la **pista de este paso** (media o entera) en cada uno.
+- [#animate-btn] **▶ Animar toda la secuencia** la reproduce; **Velocidad** la ralentiza o acelera (la misma velocidad va al GIF).
+? pasos, étapes, animar, nota, velocidad, secuencia
+
+@ play-options | play_design | rel=play-steps,play-export
+[en]
+Split a play into options (branches)
+For plays that go one way or another depending on the defence.
+- On the play's last step click **🔀 Split into options here**.
+- Option V1 keeps the usual black; each next option (V2…) gets its own colour. Use the tabs that appear to switch between them.
+- Each option has its own mini-sequence of steps. An option can branch again into sub-options, in shades of its parent's colour.
+- Once a play has options, the GIF button turns into one GIF per option, or a combined GIF with every option played one after another.
+- **Export PDF (all steps)** prints every step of every option on its own page.
+? options, opciones, branches, ramas, variantes, split, dividir, scinder, v1, v2
+[fr]
+Scinder un système en options (branches)
+Pour les systèmes qui partent d'un côté ou de l'autre selon la défense.
+- À la dernière étape du système, cliquez sur **🔀 Scinder en options ici**.
+- L'option V1 garde le noir habituel ; chaque option suivante (V2…) a sa couleur. Utilisez les onglets qui apparaissent pour passer de l'une à l'autre.
+- Chaque option a sa mini-séquence d'étapes. Une option peut se scinder à nouveau en sous-options, dans des nuances de la couleur du parent.
+- Quand un système a des options, le bouton GIF devient un GIF par option, ou un GIF combiné avec toutes les options à la suite.
+- **Exporter en PDF (toutes les étapes)** imprime chaque étape de chaque option sur sa page.
+? options, branches, variantes, scinder, v1, v2
+[es]
+Dividir una jugada en opciones (ramas)
+Para jugadas que van por un lado u otro según la defensa.
+- En el último paso de la jugada pulsa **🔀 Dividir en opciones aquí**.
+- La opción V1 mantiene el negro habitual; cada opción siguiente (V2…) tiene su propio color. Usa las pestañas que aparecen para cambiar entre ellas.
+- Cada opción tiene su mini-secuencia de pasos. Una opción puede volver a ramificarse en subopciones, en tonos del color de su padre.
+- Cuando una jugada tiene opciones, el botón de GIF pasa a ser un GIF por opción, o un GIF combinado con todas las opciones una tras otra.
+- **Exportar a PDF (todos los pasos)** imprime cada paso de cada opción en su página.
+? opciones, ramas, variantes, dividir, scinder, v1, v2
+
+@ play-export | play_design | rel=play-options
+[en]
+Download the play as a GIF or PDF
+Share the play with players or staff outside the app.
+- [#download-gif-btn] Click **⬇ Download animation (GIF)** to get the whole sequence as a GIF you can send or embed anywhere.
+- [#export-pdf-btn] Click **Export PDF (all steps)** for a printable sheet with every step.
+- Speed and step notes are included.
+? gif, pdf, download, descargar, télécharger, share, compartir, whatsapp, send
+[fr]
+Télécharger le système en GIF ou PDF
+Partagez le système avec joueurs ou staff hors de l'appli.
+- [#download-gif-btn] Cliquez sur **⬇ Télécharger l'animation (GIF)** pour obtenir toute la séquence en GIF, à envoyer ou intégrer n'importe où.
+- [#export-pdf-btn] Cliquez sur **Exporter en PDF (toutes les étapes)** pour une feuille imprimable avec chaque étape.
+- Vitesse et notes d'étape sont incluses.
+? gif, pdf, télécharger, partager, envoyer
+[es]
+Descargar la jugada como GIF o PDF
+Comparte la jugada con jugadores o cuerpo técnico fuera de la app.
+- [#download-gif-btn] Pulsa **⬇ Descargar animación (GIF)** para obtener toda la secuencia como un GIF que puedes enviar o incrustar donde quieras.
+- [#export-pdf-btn] Pulsa **Exportar a PDF (todos los pasos)** para una hoja imprimible con cada paso.
+- Se incluyen la velocidad y las notas de paso.
+? gif, pdf, descargar, compartir, enviar, whatsapp
+
+@ play-browse | play_library | rel=play-create
+[en]
+Browse the Playbook (every play you can see)
+Your club's plays across all teams, plus those shared by other clubs.
+- [#team-filter] Use the filters in one row: **Team**, **Category**, language and **Source** (👤 yours, 👥 others in your club, 🌐 other clubs).
+- Search by name; team and category lists only show what exists right now.
+- [#random-btn] **🎲 Pick at random** chooses one among the current results.
+- Click a play to see its details in a popup, then **Open in Play design →** to look at it, animate it or (if it is yours) edit it.
+- Plays from other clubs (🌐) can be opened but never edited or deleted.
+? playbook, libro de jugadas, browse, explorar, parcourir, other clubs, source, random, open
+[fr]
+Parcourir le Playbook (tous les systèmes visibles)
+Les systèmes de votre club, toutes équipes confondues, plus ceux partagés par d'autres clubs.
+- [#team-filter] Utilisez les filtres sur une ligne : **Équipe**, **Catégorie**, langue et **Source** (👤 les vôtres, 👥 d'autres dans votre club, 🌐 d'autres clubs).
+- Recherchez par nom ; les listes d'équipes et de catégories n'affichent que ce qui existe.
+- [#random-btn] **🎲 Au hasard** en choisit un parmi les résultats.
+- Cliquez sur un système pour ses détails, puis **Ouvrir dans Création de systèmes →** pour le consulter, l'animer ou (s'il est à vous) le modifier.
+- Les systèmes d'autres clubs (🌐) s'ouvrent mais ne se modifient ni ne se suppriment.
+? playbook, parcourir, autres clubs, source, au hasard, ouvrir
+[es]
+Explorar el Playbook (todas las jugadas que puedes ver)
+Las jugadas de tu club de todos los equipos, más las compartidas por otros clubes.
+- [#team-filter] Usa los filtros en una fila: **Equipo**, **Categoría**, idioma y **Origen** (👤 tuyas, 👥 de otros de tu club, 🌐 de otros clubes).
+- Busca por nombre; las listas de equipos y categorías solo muestran lo que existe ahora.
+- [#random-btn] **🎲 Elegir al azar** elige una entre los resultados.
+- Haz clic en una jugada para ver sus detalles y luego **Abrir en Diseño de jugadas →** para verla, animarla o (si es tuya) editarla.
+- Las jugadas de otros clubes (🌐) se pueden abrir pero nunca editar ni borrar.
+? playbook, explorar, otros clubes, origen, al azar, abrir

@@ -102,7 +102,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 14.5px; color: var(--ink); margin-bottom: 12px; }
 
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
   .card-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -371,6 +370,7 @@
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./team-bar.css" />
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -465,7 +465,6 @@
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <p class="sub" id="current-selection">Pick a team and season below.</p>
-  <div class="help-box" id="help-box"></div>
   <div class="msg" id="msg"></div>
 
   <div class="team-bar-card">
@@ -1469,21 +1468,6 @@
   }
   let loadToken = 0;
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>${escapeHtml(_t("How the Season plan works"))}</strong>
-      <p style="margin:10px 0 4px; font-weight:600;">${escapeHtml(_t("Objectives"))}</p>
-      <p style="margin:0 0 10px;">${escapeHtml(_t("Global objectives come from PlayPivot and apply to every team. The team's admin adds the team's own. Progress is calculated automatically from your trainings, attendance, assessments and matches; “free” objectives you tick yourself."))}</p>
-      <p style="margin:0 0 4px; font-weight:600;">${escapeHtml(_t("Training themes"))}</p>
-      <p style="margin:0 0 10px;">${escapeHtml(_t("The themes of each exercise (set in the Exercise creator) tell what you worked. Time is split equally if an exercise has several themes. Free-text and match blocks have no theme."))}</p>
-      <p style="margin:0 0 4px; font-weight:600;">${escapeHtml(_t("Months"))}</p>
-      <p style="margin:0 0 10px;">${escapeHtml(_t("The buttons above the figures switch between the whole season and one month: every card then shows only that month. A season objective applies to every month unless you set a value of its own for that month (“Set for this month”); you can also add objectives that exist only in one month. The “Monthly plan” table shows all the months at once and lets you fill them in."))}</p>
-      <p style="margin:0 0 10px;">${escapeHtml(_t("The main theme of each session is the one you pick as “Main objective” in Training builder. “Undefined” means nothing was picked."))}</p>
-      <p style="margin:0;">${escapeHtml(_t("Only your own team's data is used, and only what you actually recorded: nothing is guessed."))}</p>`;
-    box.style.display = "block";
-  });
   els.logoutBtn.addEventListener("click", async () => { await supabaseClient.auth.signOut(); window.location.href = "./login.html"; });
 
   // =========================================================================
@@ -1604,5 +1588,6 @@
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

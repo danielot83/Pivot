@@ -1,0 +1,508 @@
+@ match-create | match | rel=match-info,match-callup
+[en]
+Create a match
+Pick the team, then add the match; its details open right below.
+- Pick the season and team in the tree at the top.
+- [#new-match-btn] Click **+ New match**, or click an existing row in the list to open it.
+- Fill in the general info (see "Fill in the general info").
+- [#save-match-btn] Click **Save match details** at the very bottom to save everything in one go.
+- In the list, a small badge shows W / L / D once there is a score (green win, red loss, yellow draw).
+? new match, nuevo partido, nouveau match, create match, add match, fixture
+[fr]
+Créer un match
+Choisissez l'équipe, puis ajoutez le match ; ses détails s'ouvrent juste en dessous.
+- Choisissez la saison et l'équipe dans l'arbre en haut.
+- [#new-match-btn] Cliquez sur **+ Nouveau match**, ou sur une ligne existante de la liste pour l'ouvrir.
+- Remplissez les infos générales (voir « Remplir les infos générales »).
+- [#save-match-btn] Cliquez sur **Enregistrer les détails du match** tout en bas pour tout enregistrer d'un coup.
+- Dans la liste, un petit badge V / D / N apparaît dès qu'il y a un score (vert victoire, rouge défaite, jaune nul).
+? nouveau match, new match, crear partido, ajouter match, rencontre
+[es]
+Crear un partido
+Elige el equipo y añade el partido; sus detalles se abren justo debajo.
+- Elige temporada y equipo en el árbol de arriba.
+- [#new-match-btn] Pulsa **+ Nuevo partido**, o haz clic en una fila existente de la lista para abrirla.
+- Rellena la información general (mira «Rellenar la información general»).
+- [#save-match-btn] Pulsa **Guardar detalles del partido** al final del todo para guardar todo de una vez.
+- En la lista, una insignia G / P / E aparece cuando hay marcador (verde victoria, roja derrota, amarilla empate).
+? nuevo partido, new match, nouveau match, crear partido, añadir partido
+
+@ match-info | match | rel=match-create,match-callup
+[en]
+Fill in the general info
+Date, opponent, place, score and notes for the match.
+- Fill in date, opponent, location, home/away, match number, referee, up to 3 coaches and the score.
+- Use **Comments** for a short note such as "Final", "Semifinal" or "Friendly". It also shows next to the match in the list.
+- [#match-visibility] Choose who can see the match (**Only me**, **Whole club**…): see "Who can see what".
+- [#save-match-btn] Nothing is saved until you click **Save match details**.
+? general info, información general, infos générales, date, rival, opponent, score, marcador, comments, referee, árbitro
+[fr]
+Remplir les infos générales
+Date, adversaire, lieu, score et notes du match.
+- Renseignez la date, l'adversaire, le lieu, domicile/extérieur, le numéro du match, l'arbitre, jusqu'à 3 entraîneurs et le score.
+- Utilisez **Commentaires** pour une courte note comme « Finale », « Demi-finale » ou « Amical ». Elle s'affiche aussi à côté du match dans la liste.
+- [#match-visibility] Choisissez qui peut voir le match (**Moi seul**, **Tout le club**…) : voir « Qui peut voir quoi ».
+- [#save-match-btn] Rien n'est enregistré avant de cliquer sur **Enregistrer les détails du match**.
+? infos générales, date, adversaire, score, commentaires, arbitre, lieu
+[es]
+Rellenar la información general
+Fecha, rival, lugar, marcador y notas del partido.
+- Rellena fecha, rival, lugar, local/visitante, número de partido, árbitro, hasta 3 entrenadores y el marcador.
+- Usa **Comentarios** para una nota corta como «Final», «Semifinal» o «Amistoso». También sale junto al partido en la lista.
+- [#match-visibility] Elige quién puede ver el partido (**Solo yo**, **Todo el club**…): mira «Quién puede ver qué».
+- [#save-match-btn] No se guarda nada hasta pulsar **Guardar detalles del partido**.
+? información general, fecha, rival, marcador, comentarios, árbitro, lugar
+
+@ match-callup | match | rel=att-states,match-stats-enter
+[en]
+Call up players, starters and attendance
+Who is on the roster for this match, who starts, who was there.
+- [#callup-select-all-btn] In **Call-up & stats**, tick **Called up** for those on the match roster. The **all** button next to the heading selects or clears everyone.
+- Tick **Starter** for the five who start.
+- Click **Present** to cycle through the same states as Attendance (Present, Absent, Excused, Late, Coach, Table official).
+- It is the same record as in Attendance: mark it in either place and both update.
+- **Present** is only clickable once the match has been saved at least once.
+? call up, convocatoria, convocation, starter, titular, present, lineup, roster for match
+[fr]
+Convoquer, titulaires et présences
+Qui est sur la feuille de match, qui commence, qui était là.
+- [#callup-select-all-btn] Dans **Convocation et stats**, cochez **Convoqué** pour ceux de la feuille de match. Le bouton **tous** à côté du titre sélectionne ou vide tout le monde.
+- Cochez **Titulaire** pour les cinq qui commencent.
+- Cliquez sur **Présent** pour passer par les mêmes états que les Présences (Présent, Absent, Excusé, En retard, Entraîneur, Officiel de table).
+- C'est le même enregistrement que dans Présences : marquez-le à un endroit, les deux se mettent à jour.
+- **Présent** n'est cliquable qu'après un premier enregistrement du match.
+? convoquer, convocation, titulaire, présent, composition, feuille de match
+[es]
+Convocar, titulares y asistencia
+Quién está en la lista del partido, quién sale de titular, quién estuvo.
+- [#callup-select-all-btn] En **Convocatoria y estadísticas**, marca **Convocado** para los de la lista del partido. El botón **todos** junto al título selecciona o vacía a todo el mundo.
+- Marca **Titular** para los cinco que empiezan.
+- Pulsa **Presente** para pasar por los mismos estados que Asistencia (Presente, Ausente, Justificado, Tarde, Entrenador, Oficial de mesa).
+- Es el mismo registro que en Asistencia: márcalo en un sitio y se actualizan los dos.
+- **Presente** solo se puede pulsar cuando el partido se ha guardado al menos una vez.
+? convocatoria, convocar, titular, presente, quinteto, lista del partido
+
+@ match-stats-enter | match | rel=match-callup,match-live
+[en]
+Enter the player stats by hand
+Click a cell and type: minutes, points, rebounds, assists, fouls and your own columns.
+- In **Call-up & stats**, click any stat cell and type the value.
+- [#callup-columns-btn] **Columns ▾** shows, hides and reorders the columns (just for you, remembered).
+- [#callup-add-field-btn] To add your club's own stat (steals, turnovers, +/-…) use the **+ Add** field next to Columns. It is shared with the whole club.
+- The **TOTAL** row adds up each visible numeric column for the team.
+- [#save-match-btn] Finish with **Save match details**.
+? stats, estadísticas, statistiques, points, rebounds, rebotes, rebonds, assists, fouls, faltas, columns, custom stats
+[fr]
+Saisir les stats des joueurs à la main
+Cliquez dans une cellule et tapez : minutes, points, rebonds, passes, fautes et vos propres colonnes.
+- Dans **Convocation et stats**, cliquez sur une cellule de stat et saisissez la valeur.
+- [#callup-columns-btn] **Colonnes ▾** affiche, masque et réordonne les colonnes (juste pour vous, mémorisé).
+- [#callup-add-field-btn] Pour ajouter une stat propre à votre club (interceptions, pertes de balle, +/-…) utilisez le champ **+ Ajouter** à côté de Colonnes. Elle est partagée avec tout le club.
+- La ligne **TOTAL** additionne chaque colonne numérique visible pour l'équipe.
+- [#save-match-btn] Terminez avec **Enregistrer les détails du match**.
+? stats, statistiques, points, rebonds, passes, fautes, colonnes, stats personnalisées
+[es]
+Introducir las estadísticas de los jugadores a mano
+Haz clic en una celda y escribe: minutos, puntos, rebotes, asistencias, faltas y tus propias columnas.
+- En **Convocatoria y estadísticas**, haz clic en cualquier celda de estadística y escribe el valor.
+- [#callup-columns-btn] **Columnas ▾** muestra, oculta y reordena las columnas (solo para ti, se recuerda).
+- [#callup-add-field-btn] Para añadir una estadística propia del club (robos, pérdidas, +/-…) usa el campo **+ Añadir** junto a Columnas. Se comparte con todo el club.
+- La fila **TOTAL** suma cada columna numérica visible del equipo.
+- [#save-match-btn] Termina con **Guardar detalles del partido**.
+? estadísticas, stats, statistiques, puntos, rebotes, asistencias, faltas, columnas, personalizadas
+
+@ match-opponent | match | rel=match-stats-enter
+[en]
+Record the opponent's stats (optional)
+There is no roster for the rival, so you type their names and numbers.
+- Scroll to **Opponent stats**.
+- [#add-opponent-row-btn] Click **+ Add opponent player** and type name and jersey number (optional).
+- [#opponent-columns-btn] It has the same columns as your team, its own **Columns ▾** and its own TOTAL row.
+- If you import a file with both teams, the rows that match nobody on your roster are saved here automatically.
+? opponent, rival, adversaire, opponent stats, estadísticas rival
+[fr]
+Saisir les stats de l'adversaire (facultatif)
+Il n'y a pas d'effectif pour l'adversaire : vous tapez leurs noms et numéros.
+- Descendez à **Stats de l'adversaire**.
+- [#add-opponent-row-btn] Cliquez sur **+ Ajouter un joueur adverse** et saisissez nom et numéro de maillot (facultatif).
+- [#opponent-columns-btn] Mêmes colonnes que votre équipe, avec ses propres **Colonnes ▾** et sa propre ligne TOTAL.
+- Si vous importez un fichier avec les deux équipes, les lignes qui ne correspondent à personne dans votre effectif sont enregistrées ici automatiquement.
+? adversaire, rival, opponent, stats adversaire
+[es]
+Registrar las estadísticas del rival (opcional)
+No hay plantilla del rival, así que escribes sus nombres y dorsales.
+- Baja hasta **Estadísticas del rival**.
+- [#add-opponent-row-btn] Pulsa **+ Añadir jugador rival** y escribe nombre y dorsal (opcional).
+- [#opponent-columns-btn] Tiene las mismas columnas que tu equipo, sus propias **Columnas ▾** y su propia fila TOTAL.
+- Si importas un archivo con los dos equipos, las filas que no coinciden con nadie de tu plantilla se guardan aquí solas.
+? rival, opponent, adversaire, estadísticas del rival
+
+@ match-live | match | rel=match-stats-enter,match-periods
+[en]
+Count the match live (Live counter)
+Tap on your phone during the game; stats are written to the match when you finish.
+- [#live-btn] Open the match and click **⏱ Live counter**.
+- Tap a player, then **+1 / +2 / +3**, rebound, assist or foul. **Undo last** fixes a slip.
+- Use ◀ ▶ to change period. **Start clock** runs the match clock; players on court (⇄) accumulate minutes.
+- When finished click **Done**: points, rebounds, assists, fouls and minutes are added to the table and players are marked as called up.
+- A draft is kept on the device while you count, so a reload does not lose it. It only counts your own team.
+? live counter, contador, compteur, directo, en direct, count, clock, reloj, tap, durante el partido
+[fr]
+Compter le match en direct (Compteur en direct)
+Touchez sur votre téléphone pendant le match ; les stats sont écrites dans le match à la fin.
+- [#live-btn] Ouvrez le match et cliquez sur **⏱ Compteur en direct**.
+- Touchez un joueur, puis **+1 / +2 / +3**, rebond, passe ou faute. **Annuler le dernier** corrige une erreur.
+- Utilisez ◀ ▶ pour changer de période. **Lancer le chrono** démarre l'horloge ; les joueurs sur le terrain (⇄) cumulent des minutes.
+- À la fin, cliquez sur **Terminé** : points, rebonds, passes, fautes et minutes sont ajoutés au tableau et les joueurs sont marqués comme convoqués.
+- Un brouillon est gardé sur l'appareil pendant le comptage, un rechargement ne le perd pas. Seule votre équipe est comptée.
+? compteur, direct, live, chrono, compter, pendant le match
+[es]
+Contar el partido en directo (Contador en directo)
+Toca en el móvil durante el juego; las estadísticas se escriben en el partido al terminar.
+- [#live-btn] Abre el partido y pulsa **⏱ Contador en directo**.
+- Toca a un jugador y luego **+1 / +2 / +3**, rebote, asistencia o falta. **Deshacer último** corrige un fallo.
+- Usa ◀ ▶ para cambiar de periodo. **Iniciar reloj** arranca el reloj del partido; los jugadores en pista (⇄) acumulan minutos.
+- Al terminar pulsa **Listo**: puntos, rebotes, asistencias, faltas y minutos se suman a la tabla y los jugadores quedan como convocados.
+- Mientras cuentas se guarda un borrador en el dispositivo, así que recargar no lo pierde. Solo cuenta a tu equipo.
+? contador, directo, live, reloj, contar, durante el partido, móvil
+
+@ match-periods | match | rel=match-live,glossary-periods
+[en]
+Mark periods played with the grid
+For minibasket and sheets where each player has a mark per period.
+- [#periods-grid-btn] Click **▦ Periods grid**.
+- Mark with **X** the periods a player plays from the start, and with a **dot** the periods they enter as a substitute.
+- A warning shows if a period does not have the expected number of players on court.
+- [#pg-apply] Click **Apply to the table**. The totals go to "Periods played" and "Sub periods".
+? periods, periodos, périodes, minibasket, x, substitute, cambio, grid, cuadrícula
+[fr]
+Marquer les périodes jouées avec la grille
+Pour le mini-basket et les feuilles où chaque joueur a une marque par période.
+- [#periods-grid-btn] Cliquez sur **▦ Grille des périodes**.
+- Marquez d'un **X** les périodes jouées dès le début et d'un **point** celles où le joueur entre comme remplaçant.
+- Un avertissement apparaît si une période n'a pas le nombre attendu de joueurs sur le terrain.
+- [#pg-apply] Cliquez sur **Appliquer au tableau**. Les totaux vont dans « Périodes jouées » et « Périodes en remplacement ».
+? périodes, periodos, minibasket, x, remplaçant, grille
+[es]
+Marcar los periodos jugados con la cuadrícula
+Para minibasket y hojas donde cada jugador tiene una marca por periodo.
+- [#periods-grid-btn] Pulsa **▦ Cuadrícula de periodos**.
+- Marca con una **X** los periodos que juega desde el inicio y con un **punto** los que entra como cambio.
+- Aparece un aviso si un periodo no tiene el número esperado de jugadores en pista.
+- [#pg-apply] Pulsa **Aplicar a la tabla**. Los totales van a «Periodos jugados» y «Periodos como cambio».
+? periodos, périodes, minibasket, x, cambio, cuadrícula
+
+@ match-import-excel | match | rel=match-import-photo,match-ai,trouble-import
+[en]
+Import stats from Excel (and the template)
+Fill the stats in a spreadsheet, then load them in one go.
+- [#download-template-btn] Click **⬇ Export ▾** → **Excel template** for a file with your roster already in place (names, numbers, same columns as the app and a TOTAL row).
+- Fill it during or after the game.
+- [#import-stats-btn] Click **⬆ Import ▾** → **From Excel** and pick the file. Columns are recognised by name in several languages; a title above the table is fine.
+- Choose which match to save into and confirm.
+- A row with only the name and nothing else is read as "did not play". For a real zero, type a 0 in Periods played.
+? import, importar, importer, excel, template, plantilla, modèle, estadísticas, tabla
+[fr]
+Importer les stats depuis Excel (et le modèle)
+Remplissez les stats dans un tableur, puis chargez-les d'un coup.
+- [#download-template-btn] Cliquez sur **⬇ Exporter ▾** → **Modèle Excel** pour un fichier avec votre effectif déjà en place (noms, numéros, mêmes colonnes que l'appli et une ligne TOTAL).
+- Remplissez-le pendant ou après le match.
+- [#import-stats-btn] Cliquez sur **⬆ Importer ▾** → **Depuis Excel** et choisissez le fichier. Les colonnes sont reconnues par leur nom en plusieurs langues ; un titre au-dessus du tableau ne gêne pas.
+- Choisissez dans quel match enregistrer et confirmez.
+- Une ligne avec juste le nom est lue comme « n'a pas joué ». Pour un vrai zéro, saisissez 0 dans Périodes jouées.
+? importer, import, excel, modèle, template, stats, tableau
+[es]
+Importar estadísticas desde Excel (y la plantilla)
+Rellena las estadísticas en una hoja de cálculo y cárgalas de golpe.
+- [#download-template-btn] Pulsa **⬇ Exportar ▾** → **Plantilla Excel** para un archivo con tu plantilla ya puesta (nombres, dorsales, las mismas columnas de la app y una fila TOTAL).
+- Rellénala durante o después del partido.
+- [#import-stats-btn] Pulsa **⬆ Importar ▾** → **Desde Excel** y elige el archivo. Las columnas se reconocen por nombre en varios idiomas; un título sobre la tabla no molesta.
+- Elige en qué partido guardar y confirma.
+- Una fila con solo el nombre se lee como «no jugó». Para un cero real, escribe 0 en Periodos jugados.
+? importar, import, importer, excel, plantilla, template, modèle, estadísticas
+
+@ match-import-photo | match | rel=match-ai,match-import-excel
+[en]
+Import stats from a photo of the sheet
+Read a paper scoresheet on your own device; nothing is sent anywhere.
+- [#import-photo-btn] Click **⬆ Import ▾** → **From a photo**.
+- Take or choose a photo of the sheet and pick its language.
+- Click **Read this photo** and review the table PlayPivot builds: add or remove rows and columns if needed.
+- Click **Import these rows**. For a hard photo (handwriting, a federation sheet) try "Fill with AI" instead.
+? photo, foto, ocr, paper, papel, scoresheet, acta, imagen, camera, cámara
+[fr]
+Importer les stats depuis une photo de la feuille
+Lisez une feuille de marque papier sur votre appareil ; rien n'est envoyé ailleurs.
+- [#import-photo-btn] Cliquez sur **⬆ Importer ▾** → **Depuis une photo**.
+- Prenez ou choisissez une photo de la feuille et indiquez sa langue.
+- Cliquez sur **Lire cette photo** et vérifiez le tableau construit : ajoutez ou supprimez des lignes et colonnes si besoin.
+- Cliquez sur **Importer ces lignes**. Pour une photo difficile (écriture à la main, feuille de fédération), essayez plutôt « Remplir avec l'IA ».
+? photo, ocr, papier, feuille de marque, image, caméra
+[es]
+Importar estadísticas desde una foto del acta
+Lee un acta en papel en tu propio dispositivo; no se envía nada a ningún sitio.
+- [#import-photo-btn] Pulsa **⬆ Importar ▾** → **Desde una foto**.
+- Haz o elige una foto del acta e indica su idioma.
+- Pulsa **Leer esta foto** y revisa la tabla que construye: añade o quita filas y columnas si hace falta.
+- Pulsa **Importar estas filas**. Si la foto es difícil (letra a mano, acta federativa) prueba mejor «Rellenar con IA».
+? foto, acta, ocr, papel, imagen, cámara, hoja
+
+@ match-ai | match | rel=match-import-photo,glossary-ai-prompt
+[en]
+Fill a match with an AI chat (photo or PDF)
+For hard sheets: handwriting, busy tables or a federation "running score" grid.
+- [#ai-match-toggle-btn] Click **⬆ Import ▾** → **Fill with AI**, then **Copy this prompt**.
+- Paste it in any AI chat that reads images and PDFs and attach your photo or PDF.
+- [#fill-match-from-ai-btn] Copy the reply, paste it back and click **Fill from AI reply**.
+- It goes through the same engine as an Excel file. If your AI can edit files, you can also give it the Excel template and re-upload the filled file.
+- PlayPivot never calls an AI itself; you copy and paste between two tabs.
+? ai, ia, chatgpt, claude, prompt, pdf, federation, acta, running score
+[fr]
+Remplir un match avec un chat IA (photo ou PDF)
+Pour les feuilles difficiles : écriture à la main, tableaux chargés ou grille « running score » de fédération.
+- [#ai-match-toggle-btn] Cliquez sur **⬆ Importer ▾** → **Remplir avec l'IA**, puis **Copier ce prompt**.
+- Collez-le dans un chat IA qui lit images et PDF et joignez votre photo ou PDF.
+- [#fill-match-from-ai-btn] Copiez la réponse, collez-la ici et cliquez sur **Remplir depuis la réponse de l'IA**.
+- Elle passe par le même moteur qu'un fichier Excel. Si votre IA peut modifier des fichiers, donnez-lui le modèle Excel et rechargez le fichier rempli.
+- PlayPivot n'appelle jamais d'IA lui-même ; vous copiez-collez entre deux onglets.
+? ia, ai, chatgpt, claude, prompt, pdf, fédération, feuille de marque
+[es]
+Rellenar un partido con un chat de IA (foto o PDF)
+Para actas difíciles: letra a mano, tablas cargadas o la cuadrícula de «puntuación corrida» de una federación.
+- [#ai-match-toggle-btn] Pulsa **⬆ Importar ▾** → **Rellenar con IA** y luego **Copiar este prompt**.
+- Pégalo en un chat de IA que lea imágenes y PDF y adjunta tu foto o PDF.
+- [#fill-match-from-ai-btn] Copia la respuesta, pégala aquí y pulsa **Rellenar desde la respuesta de la IA**.
+- Pasa por el mismo motor que un Excel. Si tu IA puede editar archivos, dale la plantilla Excel y vuelve a subir el archivo relleno.
+- PlayPivot nunca llama a una IA por su cuenta; copias y pegas entre dos pestañas.
+? ia, ai, chatgpt, claude, prompt, pdf, federación, acta, puntuación corrida
+
+@ match-pdf | match | rel=match-import-excel
+[en]
+Print the match sheet (PDF) or a blank one
+Print exactly the columns you have on screen, on portrait A4.
+- Open **⬇ Export ▾**.
+- [#export-pdf-btn] **PDF** prints the filled sheet; **Blank sheet (PDF)** prints an empty one to fill by hand on the bench.
+- [#callup-columns-btn] Both print the columns ticked in **Columns ▾** for your team and the rival, with both TOTAL rows.
+- If it is too packed, hide a column first. A **Comments** box at the end is pre-filled with the match comment.
+? pdf, print, imprimir, imprimer, blank sheet, hoja en blanco, feuille vierge, acta
+[fr]
+Imprimer la feuille de match (PDF) ou une feuille vierge
+Imprimez exactement les colonnes affichées, en A4 portrait.
+- Ouvrez **⬇ Exporter ▾**.
+- [#export-pdf-btn] **PDF** imprime la feuille remplie ; **Feuille vierge (PDF)** en imprime une vide à remplir à la main sur le banc.
+- [#callup-columns-btn] Les deux impriment les colonnes cochées dans **Colonnes ▾** pour votre équipe et l'adversaire, avec les deux lignes TOTAL.
+- Si c'est trop chargé, masquez d'abord une colonne. Une case **Commentaires** à la fin reprend le commentaire du match.
+? pdf, imprimer, feuille vierge, print, imprimir
+[es]
+Imprimir el acta del partido (PDF) o una en blanco
+Imprime exactamente las columnas que ves, en A4 vertical.
+- Abre **⬇ Exportar ▾**.
+- [#export-pdf-btn] **PDF** imprime la hoja rellena; **Hoja en blanco (PDF)** imprime una vacía para rellenar a mano en el banquillo.
+- [#callup-columns-btn] Ambas imprimen las columnas marcadas en **Columnas ▾** de tu equipo y del rival, con las dos filas TOTAL.
+- Si queda demasiado apretado, oculta primero una columna. Un cuadro de **Comentarios** al final trae el comentario del partido.
+? pdf, imprimir, imprimer, hoja en blanco, feuille vierge, acta
+
+@ match-delete | match | rel=match-create
+[en]
+Delete a match
+Removes the match with its stats and opponent stats.
+- Open the match from the list.
+- [#delete-match-btn] Click **Delete this match** at the bottom.
+- Confirm. It cannot be undone, and the stats of that match disappear from Match stats.
+? delete match, borrar partido, supprimer match, remove
+[fr]
+Supprimer un match
+Supprime le match avec ses stats et celles de l'adversaire.
+- Ouvrez le match depuis la liste.
+- [#delete-match-btn] Cliquez sur **Supprimer ce match** en bas.
+- Confirmez. C'est irréversible, et les stats de ce match disparaissent des Statistiques de match.
+? supprimer match, delete match, borrar partido
+[es]
+Eliminar un partido
+Quita el partido con sus estadísticas y las del rival.
+- Abre el partido desde la lista.
+- [#delete-match-btn] Pulsa **Eliminar este partido** al final.
+- Confirma. No se puede deshacer, y las estadísticas de ese partido desaparecen de Estadísticas de partido.
+? eliminar partido, borrar partido, delete match, supprimer match
+
+@ stats-start | stats | rel=stats-tabs,stats-numbers-differ
+[en]
+Choose the team and the matches that count
+Everything on this page is read-only and comes from Match day.
+- Pick the season and team in the tree.
+- [#match-picker-summary] By default every match counts. Open **Matches included** to untick the ones you want left out (e.g. a friendly) from every number and chart.
+- Only matches you are allowed to see count: a match a teammate marked "Only me" is not included.
+? matches included, partidos incluidos, matchs inclus, friendly, amistoso, filter, leave out
+[fr]
+Choisir l'équipe et les matchs qui comptent
+Tout sur cette page est en lecture seule et vient du Jour de match.
+- Choisissez la saison et l'équipe dans l'arbre.
+- [#match-picker-summary] Par défaut tous les matchs comptent. Ouvrez **Matchs inclus** pour décocher ceux à exclure (ex. un amical) de tous les chiffres et graphiques.
+- Seuls les matchs que vous pouvez voir comptent : un match qu'un collègue a mis en « Moi seul » n'est pas inclus.
+? matchs inclus, partidos incluidos, amical, filtrer, exclure
+[es]
+Elegir el equipo y los partidos que cuentan
+Todo lo de esta página es de solo lectura y viene del Día de partido.
+- Elige temporada y equipo en el árbol.
+- [#match-picker-summary] Por defecto cuentan todos los partidos. Abre **Partidos incluidos** para desmarcar los que quieras dejar fuera (p. ej. un amistoso) de todas las cifras y gráficos.
+- Solo cuentan los partidos que puedes ver: uno que un compañero marcó «Solo yo» no entra.
+? partidos incluidos, matchs inclus, amistoso, filtrar, excluir
+
+@ stats-tabs | stats | rel=stats-start,stats-analysis
+[en]
+Where to find what: Summary, Players, Analysis, Opponents
+Four tabs, each one answers a different question.
+- **Summary**: record, scoring average, box-score totals and trends match by match.
+- **Players**: one row per player with averages (GP games played, GS started), sortable, plus Leaders (top 10 for any stat).
+- **Analysis**: where points come from, margins, per-minute production, with/without each player, compare players.
+- **Opponents**: grouped by the opponent name exactly as typed.
+? tabs, pestañas, onglets, summary, resumen, players, jugadores, analysis, análisis, opponents, rivales, leaders
+[fr]
+Où trouver quoi : Résumé, Joueurs, Analyse, Adversaires
+Quatre onglets, chacun répond à une question différente.
+- **Résumé** : bilan, moyenne de points, totaux de feuille de match et tendances match par match.
+- **Joueurs** : une ligne par joueur avec moyennes (MJ matchs joués, MT matchs titulaires), triable, plus les meilleurs (top 10 pour toute stat).
+- **Analyse** : d'où viennent les points, écarts, production par minute, avec/sans chaque joueur, comparer des joueurs.
+- **Adversaires** : regroupés par le nom d'adversaire exactement tel que saisi.
+? onglets, résumé, joueurs, analyse, adversaires, meilleurs, pestañas
+[es]
+Dónde encontrar qué: Resumen, Jugadores, Análisis, Rivales
+Cuatro pestañas, cada una responde a una pregunta distinta.
+- **Resumen**: balance, media de puntos, totales del acta y tendencias partido a partido.
+- **Jugadores**: una fila por jugador con medias (PJ partidos jugados, PT de titular), ordenable, más Líderes (top 10 en cualquier estadística).
+- **Análisis**: de dónde vienen los puntos, márgenes, producción por minuto, con/sin cada jugador, comparar jugadores.
+- **Rivales**: agrupados por el nombre del rival exactamente como se escribió.
+? pestañas, onglets, resumen, jugadores, análisis, rivales, líderes
+
+@ stats-analysis | stats | rel=stats-tabs,stats-compare-players
+[en]
+Read the Analysis tab
+Four cards computed from what you recorded; nothing is guessed.
+- **Where points come from**: free throws, 2-pointers and 3-pointers (only matches with shots logged). "Not broken down" is the part of the official score the shots do not explain.
+- **Margins and close games**: average margin in wins and losses, record in close (5 or less) and blowout (15 or more) games, home and away, last 5.
+- **Production per minute**: per 10 or 40 minutes. Needs minutes logged (20 or more per player).
+- **With and without**: team margin and win % with and without each player. Needs 3 matches with and 3 without; it is a comparison, not proof of cause.
+- Players below a minimum appear in grey with a reason, never hidden.
+? analysis, análisis, analyse, points by type, margins, per minute, por minuto, with without, con sin, advanced stats
+[fr]
+Lire l'onglet Analyse
+Quatre cartes calculées à partir de ce que vous avez saisi ; rien n'est deviné.
+- **D'où viennent les points** : lancers francs, 2 points et 3 points (seulement les matchs avec tirs saisis). « Non détaillé » est la part du score officiel que les tirs n'expliquent pas.
+- **Écarts et matchs serrés** : écart moyen en victoire et défaite, bilan en matchs serrés (5 ou moins) et en raclées (15 ou plus), domicile et extérieur, 5 derniers.
+- **Production par minute** : par 10 ou 40 minutes. Il faut des minutes saisies (20 ou plus par joueur).
+- **Avec et sans** : écart et % de victoires de l'équipe avec et sans chaque joueur. Il faut 3 matchs avec et 3 sans ; c'est une comparaison, pas une preuve de cause.
+- Les joueurs sous un minimum apparaissent en gris avec la raison, jamais masqués.
+? analyse, analysis, points par type, écarts, par minute, avec sans, stats avancées
+[es]
+Leer la pestaña Análisis
+Cuatro tarjetas calculadas con lo que registraste; no se adivina nada.
+- **De dónde vienen los puntos**: tiros libres, dobles y triples (solo partidos con tiros apuntados). «Sin desglosar» es la parte del marcador oficial que los tiros no explican.
+- **Márgenes y partidos igualados**: margen medio en victorias y derrotas, balance en igualados (5 o menos) y palizas (15 o más), en casa y fuera, últimos 5.
+- **Producción por minuto**: por 10 o 40 minutos. Hacen falta minutos apuntados (20 o más por jugador).
+- **Con y sin**: margen y % de victorias del equipo con y sin cada jugador. Hacen falta 3 partidos con y 3 sin; es una comparación, no una prueba de causa.
+- Los jugadores por debajo de un mínimo salen en gris con el motivo, nunca ocultos.
+? análisis, analysis, analyse, puntos por tipo, márgenes, por minuto, con sin, estadísticas avanzadas
+
+@ stats-compare-players | stats | rel=stats-analysis
+[en]
+Compare several players side by side
+A table with one column per player, best value highlighted.
+- Open the **Analysis** tab and find **Compare players**.
+- [#an-compare-all] Tap player buttons to add or remove them (by default the 3 top scorers). **Select all** and **Select none** help.
+- Rows cover games, starts, minutes, per-game and per-10/40-minute figures, shot split, with/without margin and win % with.
+- The best value is highlighted where more is better; rows without data are hidden.
+? compare players, comparar jugadores, comparer joueurs, side by side, versus
+[fr]
+Comparer plusieurs joueurs côte à côte
+Un tableau avec une colonne par joueur, la meilleure valeur surlignée.
+- Ouvrez l'onglet **Analyse** et trouvez **Comparer des joueurs**.
+- [#an-compare-all] Touchez les boutons des joueurs pour les ajouter ou retirer (par défaut les 3 meilleurs marqueurs). **Tout sélectionner** et **Tout désélectionner** aident.
+- Les lignes couvrent matchs, titularisations, minutes, chiffres par match et par 10/40 minutes, répartition des tirs, écart avec/sans et % de victoires avec.
+- La meilleure valeur est surlignée quand plus est mieux ; les lignes sans données sont masquées.
+? comparer joueurs, compare players, côte à côte
+[es]
+Comparar varios jugadores lado a lado
+Una tabla con una columna por jugador y el mejor valor resaltado.
+- Abre la pestaña **Análisis** y busca **Comparar jugadores**.
+- [#an-compare-all] Toca los botones de jugador para añadirlos o quitarlos (por defecto los 3 máximos anotadores). **Seleccionar todo** y **No seleccionar ninguno** ayudan.
+- Las filas cubren partidos, titularidades, minutos, cifras por partido y por 10/40 minutos, reparto de tiros, margen con/sin y % de victorias con.
+- El mejor valor se resalta donde más es mejor; las filas sin datos se ocultan.
+? comparar jugadores, compare players, comparer joueurs, lado a lado
+
+@ stats-columns | stats | rel=stats-tabs
+[en]
+Choose which stats to show
+Show only the stats you actually log.
+- [#team-columns-btn] Click **Columns ▾** above the team summary or the player table.
+- [#player-columns-btn] Tick the stats you want. The choice is remembered.
+- In the Players tab, click any column header to sort by it.
+? columns, columnas, colonnes, sort, ordenar, trier, show hide stats
+[fr]
+Choisir les stats à afficher
+N'affichez que les stats que vous saisissez vraiment.
+- [#team-columns-btn] Cliquez sur **Colonnes ▾** au-dessus du résumé d'équipe ou du tableau des joueurs.
+- [#player-columns-btn] Cochez les stats voulues. Le choix est mémorisé.
+- Dans l'onglet Joueurs, cliquez sur l'en-tête d'une colonne pour trier.
+? colonnes, trier, afficher, masquer, stats
+[es]
+Elegir qué estadísticas mostrar
+Muestra solo las estadísticas que de verdad registras.
+- [#team-columns-btn] Pulsa **Columnas ▾** sobre el resumen del equipo o la tabla de jugadores.
+- [#player-columns-btn] Marca las estadísticas que quieres. La elección se recuerda.
+- En la pestaña Jugadores, haz clic en la cabecera de una columna para ordenar.
+? columnas, ordenar, trier, mostrar, ocultar, estadísticas
+
+@ stats-numbers-differ | stats | rel=stats-start,trouble-stats-zero
+[en]
+Why the totals do not match the score
+Two different sources: the official score, and what you typed per player.
+- Win/loss record and scoring average come from the **official score** of each match.
+- The **box-score totals** add up what you entered per player in Match day. If some players have no stats in a match, that total is lower.
+- Averages count only matches with real data for that stat. A stat that was not recorded is not treated as zero.
+- A player's games count only when they actually played (called up alone does not count).
+? totals, totales, totaux, difference, diferencia, score, marcador, zero, cero
+[fr]
+Pourquoi les totaux ne correspondent pas au score
+Deux sources différentes : le score officiel, et ce que vous avez saisi par joueur.
+- Le bilan et la moyenne de points viennent du **score officiel** de chaque match.
+- Les **totaux de la feuille** additionnent ce que vous avez saisi par joueur au Jour de match. Si certains joueurs n'ont pas de stats, ce total est plus bas.
+- Les moyennes ne comptent que les matchs avec de vraies données pour cette stat. Une stat non saisie n'est pas traitée comme zéro.
+- Les matchs d'un joueur ne comptent que s'il a vraiment joué (être convoqué seul ne compte pas).
+? totaux, différence, score, zéro, ne correspond pas
+[es]
+Por qué los totales no coinciden con el marcador
+Dos fuentes distintas: el marcador oficial y lo que escribiste por jugador.
+- El balance y la media de puntos salen del **marcador oficial** de cada partido.
+- Los **totales del acta** suman lo que metiste por jugador en el Día de partido. Si a algunos jugadores les faltan estadísticas, ese total es menor.
+- Las medias cuentan solo partidos con datos reales de esa estadística. Una que no se registró no se trata como cero.
+- Los partidos de un jugador cuentan solo si jugó de verdad (estar convocado no basta).
+? totales, diferencia, marcador, cero, no cuadra
+
+@ compare-players | compare | rel=stats-compare-players,assess-compare
+[en]
+Compare players across training, matches and assessments
+Pick a team, then players; everything updates live.
+- Open **Statistics** from the Dashboard card. Pick a season/team on the left.
+- Click player chips to add them to the comparison.
+- Team overview shows sessions, minutes trained, average attendance and the categories worked most.
+- [#criterion-select] Below you get matches (averages), training attendance and the latest assessment on a chart, plus one chosen criterion (out of 36) side by side.
+- Development over time needs at least 2 assessments for a player.
+? statistics, estadísticas, statistiques, compare, comparar, players, chips, overview
+[fr]
+Comparer des joueurs sur entraînements, matchs et évaluations
+Choisissez une équipe, puis des joueurs ; tout se met à jour en direct.
+- Ouvrez **Statistiques** depuis la carte du Tableau de bord. Choisissez saison / équipe à gauche.
+- Cliquez sur des pastilles de joueurs pour les ajouter à la comparaison.
+- La vue d'ensemble montre séances, minutes d'entraînement, présence moyenne et catégories les plus travaillées.
+- [#criterion-select] Plus bas : matchs (moyennes), présence aux séances et dernière évaluation sur un graphique, plus un critère choisi (sur 36) côte à côte.
+- L'évolution dans le temps demande au moins 2 évaluations pour un joueur.
+? statistiques, comparer, joueurs, vue d'ensemble, compare
+[es]
+Comparar jugadores en entrenos, partidos y evaluaciones
+Elige un equipo y luego jugadores; todo se actualiza en directo.
+- Abre **Estadísticas** desde la tarjeta del Panel. Elige temporada/equipo a la izquierda.
+- Pulsa las etiquetas de jugador para añadirlos a la comparación.
+- El resumen del equipo muestra sesiones, minutos entrenados, asistencia media y las categorías más trabajadas.
+- [#criterion-select] Debajo: partidos (medias), asistencia a entrenos y última evaluación en un gráfico, más un criterio elegido (de 36) lado a lado.
+- La evolución en el tiempo necesita al menos 2 evaluaciones del jugador.
+? estadísticas, statistiques, comparar, jugadores, resumen del equipo, compare

@@ -75,7 +75,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: var(--ink); margin-bottom: 12px; }
 
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
@@ -290,6 +289,7 @@
 </script>
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -2249,30 +2249,6 @@
     el.addEventListener("change", refresh);
   });
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    els.detailCard.insertAdjacentElement; // no-op, garde la structure
-    if (!document.getElementById("help-box-inline")) {
-      const inline = document.createElement("div");
-      inline.id = "help-box-inline";
-      inline.className = "help-box";
-      inline.style.display = "block";
-      inline.innerHTML = `
-        <strong>How to use Library</strong>
-        <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
-          <li><strong>Notebooks</strong> (near the top) — ready-made exercise lists grouped by theme (e.g. "Defense", "U8"), not tied to a season or team. Build one once, reuse it in any session, in any team, forever. Check exercises from your library to fill one in, then <strong>Export whole notebook</strong> for a real printable booklet: a cover page, followed by the full sheet for every exercise in it — court diagrams included, same as exporting one exercise. Training builder's "Filter by notebook" (when adding exercises to a session) picks up whatever you build here.</li>
-          <li>Search &amp; filters sit in one row at the top — click any exercise below to see its full details in a popup, which works the same on mobile as on a computer.</li>
-          <li><strong>Search</strong> looks across name, tags, description, variants, objectives, and material.</li>
-          <li><strong>Category / Age</strong> — tick several to combine them (age requires ALL ticked ages to match; category matches ANY ticked one).</li>
-          <li><strong>Never used</strong> — hides any exercise already pulled into a training session, to help you rediscover ones you haven't tried.</li>
-          <li><strong>🎲 Pick at random</strong> — picks one exercise among whatever the current filters show.</li>
-          <li>Exercises from other clubs (🌐) can be viewed but not edited or deleted — only their owner can.</li>
-        </ul>`;
-      document.querySelector(".sub").insertAdjacentElement("afterend", inline);
-    } else {
-      document.getElementById("help-box-inline").remove();
-    }
-  });
 
   els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -2294,5 +2270,6 @@
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

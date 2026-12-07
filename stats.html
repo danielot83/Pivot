@@ -102,7 +102,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 14.5px; color: var(--ink); margin-bottom: 12px; }
 
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
   .card-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -334,6 +333,7 @@
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./team-bar.css" />
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -428,7 +428,6 @@
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <p class="sub" id="current-selection">Pick a team and season below.</p>
-  <div class="help-box" id="help-box"></div>
   <div class="msg" id="msg"></div>
 
   <div class="team-bar-card">
@@ -2239,29 +2238,6 @@
     ) + `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("A player needs at least {n} matches played and {n} missed to be compared. Margin = average points scored minus points allowed. This is a comparison, not proof of cause: the opponent, who else played and a few matches can explain a lot. Use it as a conversation starter.", { n: AN_MIN_WITH_WITHOUT }))}</p>`;
   }
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to read Match stats</strong>
-      <p style="margin:10px 0 4px; font-weight:600;">1–2. Pick a team and season</p>
-      <p style="margin:0 0 10px;">Same teams/seasons as Match day and Roster. This page only reads matches you can already see there — it doesn't create or change anything.</p>
-      <p style="margin:0 0 4px; font-weight:600;">Matches included</p>
-      <p style="margin:0 0 10px;">By default every match of the season counts. Open "choose specific matches" to untick any you want left out of every number and chart on this page (e.g. a friendly that shouldn't count).</p>
-      <p style="margin:0 0 4px; font-weight:600;">Team summary</p>
-      <p style="margin:0 0 10px;">Win/loss record and scoring average come from the official score of each match. The "box-score totals" further down are the sum of whatever you entered per player in Match day's "Call-up &amp; stats" — if a match is missing stats for some players, those totals will run a bit below the official score. Use "Columns ▾" to only show the stats you actually log.</p>
-      <p style="margin:0 0 4px; font-weight:600;">Trends</p>
-      <p style="margin:0 0 10px;">Pick any stat to see it match by match, for your team and (when logged) the opponent too.</p>
-      <p style="margin:0 0 4px; font-weight:600;">Player averages</p>
-      <p style="margin:0 0 10px;">One row per player with at least one match actually played this season (called up alone doesn't count), even if they're no longer on the current roster. GP = games played, GS = games started. Click any column header to sort, use "Columns ▾" to pick which stats show.</p>
-      <p style="margin:0 0 4px; font-weight:600;">Leaders</p>
-      <p style="margin:0 0 10px;">Top 10 players for whichever stat you pick.</p>
-      <p style="margin:0 0 4px; font-weight:600;">By opponent</p>
-      <p style="margin:0 0 10px;">Grouped by the opponent name exactly as typed in each match — if the same rival was spelled two different ways across matches, they'll show as two separate rows.</p>
-      <p style="margin:0;">Only matches you're allowed to see count towards any of this — a match a teammate marked "Only me" won't show up in your numbers, even for your own club.</p>
-    `;
-    box.style.display = "block";
-  });
 
   els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -2300,5 +2276,6 @@
   })();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

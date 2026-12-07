@@ -60,7 +60,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--ink); margin-bottom: 12px; }
 
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   .tree-season { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
@@ -472,6 +471,7 @@
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./team-bar.css" />
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -566,7 +566,6 @@
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <p class="sub" id="current-selection">Pick a season/team above.</p>
-  <div class="help-box" id="help-box"></div>
   <div class="msg" id="msg"></div>
 
   <!-- Módulo 1: Teams & Seasons -->
@@ -3587,26 +3586,6 @@
     }
   });
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use Training builder</strong>
-      <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
-        <li><strong>Teams &amp; Seasons</strong>, at the top, is where you pick who you're planning for — then <strong>Sessions</strong> below it lists that team's sessions as a table; click a row or hit <strong>"+ New session"</strong> to open the session builder underneath it.</li>
-        <li>No teams showing up? Click <strong>"+ New season/team"</strong> to create one on the spot — no need to add players first.</li>
-        <li><strong>Main objective</strong> is a quick one-line summary of what the session is mainly about (Warm-up, Shooting, Defense…) — same list the exercises themselves use.</li>
-        <li>Filters above <strong>"Add from library"</strong> (difficulty, language, category, age, favorites) narrow that dropdown down so you can actually find something in a big library — <strong>Filter by notebook</strong> does the same but by a whole ready-made list at once. <strong>Created by</strong> narrows it to just your own exercises, just your club's, just your association's, just the PlayPivot Community ones, or one specific person's (every exercise shows "by &lt;name&gt;" underneath it so you know who made it, when that's known). Reset them anytime with "Reset filters".</li>
-        <li>Click <strong>"Edit"</strong> next to an exercise in the plan to set key points and a variant just for this session, without touching the original exercise. Use ↑/↓ to reorder anything in the plan, <strong>⏸ Add pause</strong> to drop in a rest period between exercises, <strong>Add match</strong> to drop in a scrimmage (choose 5v5, 4v4, or 3v3 right in the row), and <strong>📝 Add free text</strong> for anything else that isn't in the exercise library (a team talk, video analysis, water break…) — all three count toward the total time same as anything else.</li>
-        <li>The banner above the exercise list tracks your running total against the planned length, and turns red if you go over.</li>
-        <li><strong>Auto-summary</strong> fills itself in from the exercises you add (categories, material, up to 4 objectives) — edit it by hand any time.</li>
-        <li><strong>Attendance</strong> starts blank for every session — click a player's badge to cycle Present → Absent → Excused → Late → Coach → Table official (OT) → blank. It's saved instantly (once the session itself has been saved once) and shared live with Match day and the Attendance page — mark it in any of the three and it shows the same everywhere.</li>
-        <li><strong>Post-session feedback</strong> is deliberately separate from everything above — the rest is what you planned, this is what actually happened: a rating, comments, and ideas for next time. Fill it in after the session, whenever you're ready.</li>
-        <li><strong>Export PDF</strong> makes a session sheet in the same style as the exercise sheets: attendance on the left, the plan in the middle, the summary and feedback on the right. <strong>Export whole book</strong> (under Sessions) does the same for every session of the selected team/season at once, with a cover page.</li>
-        <li><strong>Who can see it</strong> — 🔒 only you, 👥 your whole club, 🤝 your club association (needs approval), or 🌐 every club on PlayPivot (view only for them). The icon next to each session in the list shows its current circle.</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
   // El "Help" del menú lateral todavía no tiene su propia sección aquí --
   // de momento manda al Dashboard, que sí sabe abrir "Contact us" directamente.
@@ -3662,5 +3641,6 @@
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

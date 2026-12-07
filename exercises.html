@@ -57,7 +57,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: var(--ink); margin-bottom: 12px; }
   /* Intro -- a petición de Dani: el principio de esta página era solo el
      título y los 3 botones, sin ningún contexto ("no me gusta asi", "no me
      parece que el principio sea atractivo"). Primera versión: una franja
@@ -65,7 +64,7 @@
      márcalo con un cuadradito"): sin balón, y un cuadradito propio por
      opción explicando en un par de frases qué hace cada una, en vez de una
      sola frase para las tres juntas -- siempre visible, a diferencia de
-     help-box (escondida detrás del "?"). */
+     panel de ayuda (el "?"). */
   .intro-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
   @media (max-width: 700px) { .intro-tiles { grid-template-columns: 1fr; } }
   .intro-tile { background: var(--accent-tint); border-radius: 10px; padding: 14px 16px; }
@@ -220,6 +219,7 @@
 </script>
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -332,7 +332,6 @@
          limpia al duplicar, ver copyToMyLibrary en library.html) -- aquí solo
          hacía falta mostrarlo. -->
     <p class="hint" id="ex-created-by" style="display:none; margin:-4px 0 12px;"></p>
-    <div class="help-box" id="help-box"></div>
     <div class="msg" id="msg"></div>
 
     <div class="intro-tiles">
@@ -2275,40 +2274,6 @@
   document.getElementById("pdf-ex-btn").addEventListener("click", exportExercisePdf);
   document.getElementById("delete-ex-btn").addEventListener("click", deleteExercise);
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use Exercise creator</strong>
-      <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
-        <li>This page always shows a ready-to-fill exercise — the "Number" field at the top is assigned automatically the moment you land here, and it never changes no matter which of the 3 buttons below you use. No need to click anything first. The small text next to "Number" shows how many exercises your club already has, so the number has some context — it only counts your own club's exercises, not ones shared by other clubs.</li>
-        <li><strong>How to use "Fill in with AI", step by step:</strong>
-          <ol style="margin:6px 0 0; padding-left:18px; line-height:1.7;">
-            <li>Click the "Fill in with AI" button to open the section.</li>
-            <li>Click "📋 Copy this template" — it's copied to your clipboard.</li>
-            <li>Open any AI chat (ChatGPT, Claude…) in another tab, paste the template, and replace the very last line ("The exercise is about: …") with your own idea.</li>
-            <li>Send it. If your idea was vague, the AI will ask you questions first — answer them in that same chat.</li>
-            <li>Once the AI gives you the final sheet, copy its whole reply and paste it into the box on this page.</li>
-            <li>Click "Fill from AI reply" — the form fills in below. Review everything, <strong>draw the diagram yourself</strong> (the AI never touches that), then Save.</li>
-          </ol>
-        </li>
-        <li><strong>"📎 Copy my last exercise"</strong> — before describing a new idea to the AI, paste this in the chat first. It shows the AI a real exercise you already made, so it keeps the same style.</li>
-        <li><strong>"Fill in from a photo"</strong> — take or upload a photo of a paper sheet, whiteboard, or notes; it reads the text and drops it all into "Description" as one block, in whatever order it read it (it doesn't know how to reorganize it). This just recognizes letters, it doesn't understand the exercise — you still pick Name, Category, Material, etc. yourself, and <strong>draw the diagram by hand</strong>, using the photo as reference. Runs entirely on your device (nothing sent anywhere), so it works even without setting anything up.</li>
-        <li><strong>"Start from existing exercise"</strong> (also at the top) — pick one from the dropdown and "Use as starting point": copies everything, including the diagram, into this new exercise. The original is untouched.</li>
-        <li>Every one of the 3 buttons above shows a short explainer the first time anyone at your club clicks it — reopen any of them anytime with the "❔" link next to it.</li>
-        <li>Placing a player or defender on the diagram numbers them automatically (1, 2, 3…) — attack and defense count separately, same as Play design. Double-click one to change its label by hand.</li>
-        <li>Anything you place on the diagram (cones, marker cones, balls) is added to Material automatically when you save — no need to double-list it.</li>
-        <li><strong>Court diagram section</strong> — 5 diagrams, each independent — they're not steps you have to fill in order. Each one has its own "This diagram's court" dropdown (half court / vertical / full court) — they start half/half/half/vertical/full by default, but pick whatever you need for each, including all 5 the same, if that's clearer for what you're drawing. Pick a tool, click the court to place a player/defender/cone/etc, or click-drag to draw a movement, pass, screen, or zone.</li>
-        <li><strong>Color</strong> picker lets you distinguish sequences (e.g. move 1 in black, move 2 in red).</li>
-        <li><strong>Copy to next diagram</strong> duplicates everything into the next diagram — handy when you ARE drawing a sequence: draw diagram 1, copy it forward, then just move a couple of things for diagram 2, instead of starting from scratch each time. Any movement/dribble/pass/shot arrow is applied first (the player or ball lands where the arrow pointed) and doesn't carry over itself, so diagram 2 starts from the result, ready for its own arrows.</li>
-        <li><strong>🗑 Delete element</strong> — pick "Move/Select", click the player/arrow/zone/etc. you want gone, then this button (or Del/Backspace on a keyboard) removes just that one.</li>
-        <li><strong>Export PDF</strong> downloads the exercise sheet straight away: your club's logo and name, number, name, only the categories/material you actually picked, objectives, difficulty stars, description, variants, and all 5 diagrams — same one-page sheet as the desktop app.</li>
-        <li><strong>Numbering</strong> — the next free number in your own club is filled in automatically; nobody has to track it by hand. <strong>Language</strong> — this page always edits one language at a time; to add a translation of an exercise, use "Duplicate as translation" in the Library, which creates a linked copy in another language.</li>
-        <li>Editing an existing exercise bumps its version number (v1 at creation) — visible in the Library, handy for tracking which ones changed recently.</li>
-        <li><strong>Who can see it</strong> — 🔒 only you, 👥 your whole club, 🤝 your club association (needs approval), or 🌐 every club on PlayPivot (view only for them).</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
   // El "Help" del menú lateral todavía no tiene su propia sección aquí --
   // de momento manda al Dashboard, que sí sabe abrir "Contact us" directamente.
@@ -2356,5 +2321,6 @@
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

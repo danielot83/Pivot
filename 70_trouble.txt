@@ -1,0 +1,311 @@
+@ trouble-no-data | trouble | page=roster.html | rel=club-circles,trouble-cant-edit
+[en]
+I do not see my team, players or something a colleague made
+Almost always it is one of four things, in this order.
+- [#org-switcher] **Club**: check the club selector in the sidebar. You may be in another club.
+- **Season and team**: pick the right season in the tree; the same team name can exist in several seasons or categories.
+- **Sharing**: what a colleague marked **Only me** is invisible to you, even in the same club. Ask them to share it with the **Whole club** (see "Who can see what").
+- **Access**: if you were blocked or removed from the club, you will not see its data. Ask your club admin.
+? missing, no veo, no aparece, je ne vois pas, disappeared, desaparecido, empty, vacío, vide, not showing, where is
+[fr]
+Je ne vois pas mon équipe, mes joueurs ou ce qu'un collègue a fait
+Presque toujours, c'est l'une de ces quatre choses, dans cet ordre.
+- [#org-switcher] **Club** : vérifiez le sélecteur de club dans la barre latérale. Vous êtes peut-être dans un autre club.
+- **Saison et équipe** : choisissez la bonne saison dans l'arbre ; un même nom d'équipe peut exister dans plusieurs saisons ou catégories.
+- **Partage** : ce qu'un collègue a mis en **Moi seul** vous est invisible, même dans le même club. Demandez-lui de le partager avec **Tout le club** (voir « Qui peut voir quoi »).
+- **Accès** : si vous avez été bloqué ou retiré du club, vous ne verrez pas ses données. Demandez à votre administrateur.
+? manquant, je ne vois pas, disparu, vide, n'apparaît pas, où est
+[es]
+No veo mi equipo, mis jugadores o lo que hizo un compañero
+Casi siempre es una de estas cuatro cosas, en este orden.
+- [#org-switcher] **Club**: mira el selector de club en la barra lateral. Puede que estés en otro club.
+- **Temporada y equipo**: elige la temporada correcta en el árbol; el mismo nombre de equipo puede existir en varias temporadas o categorías.
+- **Compartir**: lo que un compañero marcó **Solo yo** no lo ves, ni siquiera en el mismo club. Pídele que lo comparta con **Todo el club** (mira «Quién puede ver qué»).
+- **Acceso**: si te bloquearon o quitaron del club, no verás sus datos. Pregunta a tu administrador.
+? falta, no veo, no aparece, desaparecido, vacío, dónde está
+
+@ trouble-cant-edit | trouble | page=settings.html | rel=club-roles,club-circles
+[en]
+I cannot edit or delete something
+There is a reason; these are the usual ones.
+- It comes from **another club** (🌐): it can be viewed but never edited or deleted. Only its owner can.
+- It belongs to a colleague and was shared view-only.
+- [#members-card] In **Settings** a coach sees everything locked: only club admins can change it.
+- You are trying to demote, block or remove the **last admin** of the club: the app prevents it on purpose.
+- Solution: make a copy (Start from existing exercise, Duplicate a saved play) and edit your copy.
+? cannot edit, no puedo editar, impossible modifier, locked, bloqueado, verrouillé, delete, borrar, supprimer, permission, grey, disabled, deshabilitado
+[fr]
+Je ne peux pas modifier ou supprimer quelque chose
+Il y a une raison ; voici les plus courantes.
+- Cela vient d'**un autre club** (🌐) : consultable mais jamais modifiable ni supprimable. Seul son auteur le peut.
+- Cela appartient à un collègue et a été partagé en lecture seule.
+- [#members-card] Dans les **Paramètres**, un entraîneur voit tout verrouillé : seuls les administrateurs peuvent modifier.
+- Vous essayez de rétrograder, bloquer ou retirer le **dernier administrateur** du club : l'appli l'empêche volontairement.
+- Solution : faites-en une copie (Partir d'un exercice existant, Dupliquer un système enregistré) et modifiez votre copie.
+? impossible modifier, verrouillé, supprimer, permission, grisé, désactivé
+[es]
+No puedo editar o borrar algo
+Hay una razón; estas son las habituales.
+- Viene de **otro club** (🌐): se puede ver pero nunca editar ni borrar. Solo su dueño puede.
+- Es de un compañero y se compartió solo para ver.
+- [#members-card] En **Ajustes** un entrenador lo ve todo bloqueado: solo los administradores del club pueden cambiarlo.
+- Intentas degradar, bloquear o quitar al **último administrador** del club: la app lo impide a propósito.
+- Solución: haz una copia (Partir de un ejercicio existente, Duplicar una jugada guardada) y edita tu copia.
+? no puedo editar, bloqueado, borrar, permiso, gris, deshabilitado, no se puede
+
+@ trouble-save-first | trouble | page=match.html | rel=match-callup,match-create
+[en]
+"Present" is greyed out in Match day
+It needs the match to exist first.
+- On a brand-new match the **Present** column stays greyed with a "—".
+- [#save-match-btn] Click **Save match details** once. From then on it is clickable.
+- If you import stats into an unsaved match, PlayPivot asks to **save the match now** first.
+? present, presente, présent, greyed, gris, disabled, save first, guardar primero, match, partido
+[fr]
+« Présent » est grisé au Jour de match
+Il faut que le match existe d'abord.
+- Sur un match tout neuf, la colonne **Présent** reste grisée avec un « — ».
+- [#save-match-btn] Cliquez une fois sur **Enregistrer les détails du match**. Ensuite elle est cliquable.
+- Si vous importez des stats dans un match non enregistré, PlayPivot propose d'**enregistrer le match maintenant** d'abord.
+? présent, grisé, désactivé, enregistrer d'abord, match
+[es]
+«Presente» sale en gris en el Día de partido
+Hace falta que el partido exista antes.
+- En un partido recién creado la columna **Presente** sale en gris con un «—».
+- [#save-match-btn] Pulsa una vez **Guardar detalles del partido**. A partir de ahí se puede pulsar.
+- Si importas estadísticas a un partido sin guardar, PlayPivot te pide **guardar el partido ahora** primero.
+? presente, gris, deshabilitado, guardar primero, partido
+
+@ trouble-import | trouble | page=match.html | rel=roster-import-excel,match-import-excel
+[en]
+An import did not recognise my columns or players
+Check the header row, the names and the file.
+- The first row should hold the **column names** (English, French or Spanish: Name, Points, Pts, Rebounds…). A title above the table is fine in match imports.
+- Players are matched by **name** against the roster of the selected team. Spelling that is very different is not matched; similar names are shown for you to confirm.
+- Rows that match nobody are kept as **opponent** rows in a match import (nothing is thrown away).
+- A row with only the name and nothing else counts as "did not play".
+- Still stuck? Open the table in Excel, keep only the table, save as .xlsx and try again; or try **Fill with AI**.
+? import, importar, importer, columns, columnas, colonnes, not recognised, no reconoce, names, nombres, error, excel, csv
+[fr]
+Un import n'a pas reconnu mes colonnes ou mes joueurs
+Vérifiez la ligne d'en-tête, les noms et le fichier.
+- La première ligne doit contenir les **noms de colonnes** (anglais, français ou espagnol : Nom, Points, Pts, Rebonds…). Un titre au-dessus du tableau passe pour l'import de match.
+- Les joueurs sont associés par **nom** à l'effectif de l'équipe choisie. Une orthographe très différente n'est pas associée ; les noms proches sont proposés pour confirmation.
+- Les lignes sans correspondance sont gardées comme lignes **adversaire** dans un import de match (rien n'est jeté).
+- Une ligne avec seulement le nom compte comme « n'a pas joué ».
+- Toujours bloqué ? Ouvrez le tableau dans Excel, gardez seulement le tableau, enregistrez en .xlsx et réessayez ; ou essayez **Remplir avec l'IA**.
+? importer, colonnes, non reconnu, noms, erreur, excel, csv
+[es]
+Una importación no reconoció mis columnas o jugadores
+Revisa la fila de cabecera, los nombres y el archivo.
+- La primera fila debe tener los **nombres de columna** (inglés, francés o español: Nombre, Puntos, Pts, Rebotes…). Un título sobre la tabla vale en la importación de partido.
+- Los jugadores se emparejan por **nombre** con la plantilla del equipo elegido. Una grafía muy distinta no se empareja; los nombres parecidos se muestran para que confirmes.
+- Las filas sin pareja se guardan como filas de **rival** en una importación de partido (no se tira nada).
+- Una fila con solo el nombre cuenta como «no jugó».
+- ¿Sigues atascado? Abre la tabla en Excel, deja solo la tabla, guarda como .xlsx y prueba de nuevo; o usa **Rellenar con IA**.
+? importar, columnas, no reconoce, nombres, error, excel, csv
+
+@ trouble-stats-zero | trouble | page=stats.html | rel=stats-numbers-differ
+[en]
+A stat shows a dash, zero or fewer matches than expected
+PlayPivot tells "zero" apart from "not recorded".
+- A dash means that stat was **not recorded** in that match. It is not counted as zero in averages.
+- A player's games count only when they actually played (real stats, or Present/Late in attendance). Called up alone does not count.
+- [#match-picker-summary] Check **Matches included**: you may have left some out.
+- Players below a minimum for a calculation (for example fewer than 20 minutes logged for per-minute figures) appear in grey with the reason.
+? dash, guion, tiret, zero, cero, zéro, missing, falta, average, media, moyenne, games played, pj, matches
+[fr]
+Une stat affiche un tiret, un zéro ou moins de matchs que prévu
+PlayPivot distingue « zéro » de « non saisi ».
+- Un tiret signifie que cette stat n'a **pas été saisie** dans ce match. Elle n'est pas comptée comme zéro dans les moyennes.
+- Les matchs d'un joueur ne comptent que s'il a vraiment joué (vraies stats, ou Présent/En retard aux présences). Être convoqué seul ne compte pas.
+- [#match-picker-summary] Vérifiez **Matchs inclus** : vous en avez peut-être exclu.
+- Les joueurs sous un minimum pour un calcul (par exemple moins de 20 minutes saisies pour les chiffres par minute) apparaissent en gris avec la raison.
+? tiret, zéro, manquant, moyenne, matchs joués, mj
+[es]
+Una estadística sale con guion, cero o con menos partidos de los esperados
+PlayPivot distingue «cero» de «no registrado».
+- Un guion significa que esa estadística **no se registró** en ese partido. No cuenta como cero en las medias.
+- Los partidos de un jugador cuentan solo si jugó de verdad (estadísticas reales, o Presente/Tarde en asistencia). Estar convocado no basta.
+- [#match-picker-summary] Revisa **Partidos incluidos**: puede que hayas dejado fuera alguno.
+- Los jugadores por debajo de un mínimo para un cálculo (por ejemplo menos de 20 minutos apuntados en las cifras por minuto) salen en gris con el motivo.
+? guion, cero, falta, media, partidos jugados, pj
+
+@ trouble-lost-work | trouble | page=exercises.html | rel=ex-draft,match-live
+[en]
+I lost what I was typing
+Most forms only keep your work once you press Save; a few keep a draft.
+- [#draft-restore-btn] **New exercise**: a draft is kept on this device. Reopen the Exercise creator and click **Restore draft**.
+- **Live counter**: the counting is kept as a local draft; reopen the match and the Live counter and it offers to recover it.
+- Everything else (match details, sessions, assessments, plays) is saved only when you click its **Save** button. Save before leaving.
+- A draft lives only in this browser and device. Clearing site data erases it.
+? lost, perdido, perdu, draft, borrador, brouillon, recover, recuperar, récupérer, unsaved, sin guardar, closed, cerré
+[fr]
+J'ai perdu ce que j'étais en train de saisir
+La plupart des formulaires ne gardent votre travail qu'une fois **Enregistrer** pressé ; quelques-uns gardent un brouillon.
+- [#draft-restore-btn] **Nouvel exercice** : un brouillon est gardé sur cet appareil. Rouvrez la Création d'exercices et cliquez sur **Récupérer le brouillon**.
+- **Compteur en direct** : le comptage est gardé en brouillon local ; rouvrez le match et le Compteur en direct, il propose de le récupérer.
+- Tout le reste (détails de match, séances, évaluations, systèmes) n'est enregistré que quand vous cliquez sur **Enregistrer**. Enregistrez avant de partir.
+- Un brouillon n'existe que dans ce navigateur et cet appareil. Effacer les données du site l'efface.
+? perdu, brouillon, récupérer, non enregistré, fermé
+[es]
+He perdido lo que estaba escribiendo
+La mayoría de formularios solo guardan tu trabajo al pulsar Guardar; unos pocos guardan un borrador.
+- [#draft-restore-btn] **Ejercicio nuevo**: se guarda un borrador en este dispositivo. Vuelve a abrir el Creador de ejercicios y pulsa **Recuperar borrador**.
+- **Contador en directo**: lo contado se guarda como borrador local; vuelve a abrir el partido y el Contador en directo y ofrece recuperarlo.
+- Todo lo demás (detalles de partido, sesiones, evaluaciones, jugadas) solo se guarda al pulsar su botón de **Guardar**. Guarda antes de salir.
+- Un borrador vive solo en este navegador y dispositivo. Borrar los datos del sitio lo elimina.
+? perdido, borrador, recuperar, sin guardar, cerré, perdu
+
+@ trouble-offline | trouble | page=dashboard.html | rel=start-offline
+[en]
+The page says I am offline, or does not load
+It needs a connection to read and save data.
+- Check the Wi-Fi or mobile data of the device.
+- Screens you already opened can still open without a connection, but data cannot load or save.
+- Once you are back online, reload the page. Do not press Save while offline.
+- If a screen was never opened before, it cannot open offline.
+? offline, sin conexión, hors ligne, no loads, no carga, ne charge pas, internet, wifi, error de red, network
+[fr]
+La page dit que je suis hors ligne, ou ne charge pas
+Il faut une connexion pour lire et enregistrer les données.
+- Vérifiez le Wi-Fi ou les données mobiles de l'appareil.
+- Les écrans déjà ouverts peuvent encore s'ouvrir sans connexion, mais les données ne se chargent ni ne s'enregistrent.
+- Une fois de nouveau en ligne, rechargez la page. N'appuyez pas sur Enregistrer hors ligne.
+- Un écran jamais ouvert auparavant ne peut pas s'ouvrir hors ligne.
+? hors ligne, ne charge pas, internet, wifi, réseau, erreur
+[es]
+La página dice que estoy sin conexión, o no carga
+Necesita conexión para leer y guardar datos.
+- Revisa el Wi-Fi o los datos móviles del dispositivo.
+- Las pantallas que ya abriste aún pueden abrirse sin conexión, pero los datos no se cargan ni se guardan.
+- Cuando vuelvas a tener conexión, recarga la página. No pulses Guardar sin conexión.
+- Una pantalla que nunca abriste antes no se puede abrir sin conexión.
+? sin conexión, no carga, internet, wifi, red, error de red, offline
+
+@ trouble-language | trouble | page=dashboard.html | rel=start-language
+[en]
+Some texts are in another language
+That is usually what people typed, which is never translated.
+- [#pivot-lang-switch] The app, PDFs and Excel files follow the **EN / FR / ES** buttons at the top right.
+- Names, descriptions, notes, exercise and play text are written by people and stay in the language they were typed in.
+- Exercises have a language field: to get one in another language use **Duplicate as translation** in the Library.
+- If a page still shows the old language after switching, reload it.
+? language, idioma, langue, translation, traducción, traduction, english, spanish, french, mixed, mezclado
+[fr]
+Certains textes sont dans une autre langue
+En général c'est ce que les gens ont écrit, qui n'est jamais traduit.
+- [#pivot-lang-switch] L'appli, les PDF et les fichiers Excel suivent les boutons **EN / FR / ES** en haut à droite.
+- Noms, descriptions, notes, textes d'exercices et de systèmes sont écrits par des personnes et restent dans la langue saisie.
+- Les exercices ont un champ de langue : pour en obtenir un dans une autre langue, utilisez **Dupliquer comme traduction** dans la Bibliothèque.
+- Si une page affiche encore l'ancienne langue après le changement, rechargez-la.
+? langue, traduction, anglais, espagnol, français, mélangé
+[es]
+Algunos textos están en otro idioma
+Normalmente es lo que escribió la gente, que nunca se traduce.
+- [#pivot-lang-switch] La app, los PDF y los Excel siguen los botones **EN / FR / ES** de arriba a la derecha.
+- Nombres, descripciones, notas y textos de ejercicios y jugadas los escribe la gente y quedan en el idioma en que se escribieron.
+- Los ejercicios tienen un campo de idioma: para tener uno en otro idioma usa **Duplicar como traducción** en la Biblioteca.
+- Si una página sigue en el idioma anterior tras cambiarlo, recárgala.
+? idioma, traducción, inglés, español, francés, mezclado, language
+
+@ trouble-pdf | trouble | page=match.html | rel=match-pdf,ex-pdf
+[en]
+A PDF or Excel file looks wrong or is too packed
+Exports follow what you have on screen.
+- [#callup-columns-btn] PDFs and Excel files print the **columns you have ticked** in Columns ▾. If it is too packed, hide a column or two first.
+- Text that does not fit is shrunk or cut with "…" rather than overlapping.
+- The language follows the **EN / FR / ES** buttons; sections of the exercise sheet are set in Settings → Exports.
+- Large exports (a whole book, many sessions) can take a few seconds: wait for the download.
+? pdf, excel, export, exportar, exporter, wrong, mal, cortado, cut, packed, apretado, columns, print
+[fr]
+Un PDF ou un fichier Excel est bizarre ou trop chargé
+Les exports suivent ce que vous avez à l'écran.
+- [#callup-columns-btn] Les PDF et fichiers Excel impriment les **colonnes cochées** dans Colonnes ▾. Si c'est trop chargé, masquez d'abord une ou deux colonnes.
+- Le texte qui ne tient pas est réduit ou coupé avec « … » plutôt que de se chevaucher.
+- La langue suit les boutons **EN / FR / ES** ; les sections de la fiche d'exercice se règlent dans Paramètres → Exports.
+- Les gros exports (un carnet entier, beaucoup de séances) peuvent prendre quelques secondes : attendez le téléchargement.
+? pdf, excel, exporter, mal, coupé, chargé, colonnes, imprimer
+[es]
+Un PDF o Excel sale raro o demasiado apretado
+Las exportaciones siguen lo que tienes en pantalla.
+- [#callup-columns-btn] Los PDF y Excel imprimen las **columnas que tienes marcadas** en Columnas ▾. Si queda apretado, oculta antes una o dos columnas.
+- El texto que no cabe se reduce o se corta con «…» en vez de solaparse.
+- El idioma sigue los botones **EN / FR / ES**; las secciones de la ficha de ejercicio se fijan en Ajustes → Exportaciones.
+- Las exportaciones grandes (un cuaderno entero, muchas sesiones) pueden tardar unos segundos: espera la descarga.
+? pdf, excel, exportar, mal, cortado, apretado, columnas, imprimir
+
+@ trouble-update | trouble | page=dashboard.html | rel=trouble-offline
+[en]
+I do not see the latest changes
+Your browser may still be showing an older copy of the page.
+- Reload the page; on a computer use Ctrl+Shift+R (Cmd+Shift+R on Mac).
+- On a phone, close the tab or the home-screen app completely and open it again.
+- The **What's new** card on the Dashboard lists the latest features.
+- If something still looks old, tell us with **💬 Contact us**.
+? update, actualizar, mise à jour, new version, nueva versión, cache, caché, old, antiguo, reload, recargar, refresh, not changed
+[fr]
+Je ne vois pas les derniers changements
+Votre navigateur affiche peut-être encore une ancienne copie de la page.
+- Rechargez la page ; sur ordinateur, Ctrl+Maj+R (Cmd+Maj+R sur Mac).
+- Sur téléphone, fermez complètement l'onglet ou l'appli de l'écran d'accueil et rouvrez-la.
+- La carte **Nouveautés** du Tableau de bord liste les dernières fonctions.
+- Si quelque chose paraît encore ancien, dites-le-nous avec **💬 Contactez-nous**.
+? mise à jour, nouvelle version, cache, ancien, recharger, actualiser
+[es]
+No veo los últimos cambios
+Tu navegador puede estar mostrando aún una copia antigua de la página.
+- Recarga la página; en ordenador usa Ctrl+Mayús+R (Cmd+Mayús+R en Mac).
+- En el móvil, cierra del todo la pestaña o la app de la pantalla de inicio y vuelve a abrirla.
+- La tarjeta **Novedades** del Panel lista las últimas funciones.
+- Si algo sigue viéndose antiguo, avísanos con **💬 Contáctanos**.
+? actualizar, nueva versión, caché, antiguo, recargar, refrescar, no cambia
+
+@ trouble-table-wide | trouble | page=match.html | rel=roster-columns,att-grid
+[en]
+A table is too wide on my phone
+Tables scroll sideways; you can also show fewer columns.
+- Swipe the table sideways to see the rest of its columns.
+- [#callup-columns-btn] Use **Columns ▾** to hide what you do not need; the choice is remembered.
+- In Attendance, **Compact** fits more dates on screen.
+- Turning the phone to landscape helps for big tables.
+? wide, ancho, large, phone, móvil, téléphone, scroll, desplazar, small screen, pantalla pequeña, columns
+[fr]
+Un tableau est trop large sur mon téléphone
+Les tableaux défilent latéralement ; vous pouvez aussi afficher moins de colonnes.
+- Faites glisser le tableau sur le côté pour voir le reste des colonnes.
+- [#callup-columns-btn] Utilisez **Colonnes ▾** pour masquer ce dont vous n'avez pas besoin ; le choix est mémorisé.
+- Dans Présences, **Compact** fait tenir plus de dates à l'écran.
+- Tourner le téléphone en paysage aide pour les grands tableaux.
+? large, téléphone, défiler, petit écran, colonnes
+[es]
+Una tabla es demasiado ancha en mi móvil
+Las tablas se desplazan de lado; también puedes mostrar menos columnas.
+- Desliza la tabla hacia los lados para ver el resto de columnas.
+- [#callup-columns-btn] Usa **Columnas ▾** para ocultar lo que no necesitas; la elección se recuerda.
+- En Asistencia, **Compacto** mete más fechas en pantalla.
+- Girar el móvil a horizontal ayuda con tablas grandes.
+? ancho, móvil, desplazar, pantalla pequeña, columnas, tabla
+
+@ trouble-contact | trouble | page=dashboard.html | rel=club-messages
+[en]
+Report a bug or ask for something
+A message straight to the PlayPivot admin.
+- [#contact-support-btn] At the bottom of any page click **💬 Contact us**.
+- Say which screen you were on and what you expected to happen; a screenshot helps.
+- If you can, say which club and team you were in.
+? contact, contacto, contacter, bug, error, fallo, problème, suggestion, sugerencia, support, soporte, feedback, idea
+[fr]
+Signaler un bug ou demander quelque chose
+Un message direct à l'administrateur de PlayPivot.
+- [#contact-support-btn] En bas de n'importe quelle page, cliquez sur **💬 Contactez-nous**.
+- Dites sur quel écran vous étiez et ce que vous attendiez ; une capture d'écran aide.
+- Si possible, précisez le club et l'équipe.
+? contact, contacter, bug, erreur, problème, suggestion, support, idée
+[es]
+Avisar de un fallo o pedir algo
+Un mensaje directo al administrador de PlayPivot.
+- [#contact-support-btn] Al final de cualquier página pulsa **💬 Contáctanos**.
+- Cuenta en qué pantalla estabas y qué esperabas que pasara; una captura ayuda.
+- Si puedes, di en qué club y equipo estabas.
+? contacto, contactar, bug, error, fallo, sugerencia, soporte, idea, problema

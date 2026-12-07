@@ -45,7 +45,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: var(--ink); margin-bottom: 12px; }
 
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
@@ -179,6 +178,7 @@
 </script>
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -606,27 +606,6 @@
     el.addEventListener("change", refresh);
   });
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    if (!document.getElementById("help-box-inline")) {
-      const inline = document.createElement("div");
-      inline.id = "help-box-inline";
-      inline.className = "help-box";
-      inline.style.display = "block";
-      inline.innerHTML = `
-        <strong>How to use Playbook</strong>
-        <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
-          <li>Every play you can see — your own club's, across every team, plus anything shared by other clubs — shows up here in one list. Search &amp; filters sit in one row at the top; click any play to see its details in a popup.</li>
-          <li><strong>Team / Category</strong> — only show the teams/categories that actually have plays right now; they update as plays are added.</li>
-          <li><strong>Source</strong> — 👤 plays you made yourself, 👥 plays from others in your club, 🌐 plays shared by other clubs.</li>
-          <li><strong>🎲 Pick at random</strong> — picks one play among whatever the current filters show.</li>
-          <li><strong>Open in Play design →</strong> — opens that exact play in the editor, ready to look at, animate, or (if it's yours) edit and save.</li>
-          <li>Plays from other clubs (🌐) can be opened and looked at, but not edited or deleted — only their owner can.</li>
-        </ul>`;
-      document.querySelector(".sub").insertAdjacentElement("afterend", inline);
-    } else {
-      document.getElementById("help-box-inline").remove();
-    }
-  });
 
   els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -646,5 +625,6 @@
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

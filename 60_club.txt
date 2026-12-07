@@ -1,0 +1,381 @@
+@ dash-overview | dashboard | rel=dash-calendar,dash-hide
+[en]
+What is on the Dashboard
+Your home screen: what is coming up, what is missing, and a few numbers.
+- [#gs-card] **Getting started** ticks off by itself as you create your team, exercises, a session, attendance and a match.
+- [#upnext-row] **Up next** shows your next trainings and matches. **To do** lists things left pending (for example sessions without attendance). **Heads up** flags things worth a look.
+- [#news-card] **What's new** lists the latest features; a "New" badge shows until you open it.
+- [#stat-teams] The tiles count your own club only: Teams, Players, Assessments, Exercises, Notebooks, Play designs, Matches, Wins, Losses. Example data is never counted.
+- [#recent-activity-content] **Recent activity** shows the last things added to your club.
+? dashboard, panel, tableau de bord, home, inicio, accueil, up next, to do, news, novedades, numbers, tiles
+[fr]
+Ce qu'il y a sur le Tableau de bord
+Votre page d'accueil : ce qui arrive, ce qui manque et quelques chiffres.
+- [#gs-card] **Pour démarrer** se coche tout seul quand vous créez votre équipe, des exercices, une séance, des présences et un match.
+- [#upnext-row] **À venir** montre vos prochains entraînements et matchs. **À faire** liste ce qui reste en attente (par exemple des séances sans présences). **À surveiller** signale ce qui mérite un coup d'œil.
+- [#news-card] **Nouveautés** liste les dernières fonctions ; un badge « Nouveau » reste jusqu'à ce que vous l'ouvriez.
+- [#stat-teams] Les tuiles ne comptent que votre club : Équipes, Joueurs, Évaluations, Exercices, Carnets, Systèmes, Matchs, Victoires, Défaites. Les données d'exemple ne sont jamais comptées.
+- [#recent-activity-content] **Activité récente** montre les derniers ajouts de votre club.
+? tableau de bord, accueil, à venir, à faire, nouveautés, chiffres, tuiles
+[es]
+Qué hay en el Panel
+Tu pantalla de inicio: lo que viene, lo que falta y algunos números.
+- [#gs-card] **Primeros pasos** se va marcando solo según creas tu equipo, ejercicios, una sesión, asistencia y un partido.
+- [#upnext-row] **Lo próximo** muestra tus próximos entrenos y partidos. **Pendiente** lista lo que queda por hacer (por ejemplo sesiones sin asistencia). **Ojo con esto** marca lo que merece una mirada.
+- [#news-card] **Novedades** lista las últimas funciones; una insignia «Nuevo» sale hasta que la abres.
+- [#stat-teams] Los números cuentan solo tu club: Equipos, Jugadores, Evaluaciones, Ejercicios, Cuadernos, Jugadas, Partidos, Victorias, Derrotas. Los datos de ejemplo nunca cuentan.
+- [#recent-activity-content] **Actividad reciente** muestra lo último que se añadió a tu club.
+? panel, dashboard, tableau de bord, inicio, lo próximo, pendiente, novedades, números
+
+@ dash-calendar | dashboard | rel=dash-overview,att-add-event
+[en]
+Use the calendar
+Matches, trainings and events of your club, and a shortcut to add new ones.
+- [#calendar-grid] Colours: orange = match, navy = training, green = event.
+- [#cal-team-filter] Use the arrows to change month and the team filter to see one team.
+- Click a day to see what is on it, or to add a match, training or event right there.
+- What you add shows up in its own module automatically.
+? calendar, calendario, calendrier, day, día, add event, añadir, planning, agenda
+[fr]
+Utiliser le calendrier
+Matchs, entraînements et événements de votre club, et un raccourci pour en ajouter.
+- [#calendar-grid] Couleurs : orange = match, marine = entraînement, vert = événement.
+- [#cal-team-filter] Utilisez les flèches pour changer de mois et le filtre d'équipe pour voir une seule équipe.
+- Cliquez sur un jour pour voir ce qu'il y a, ou pour ajouter un match, entraînement ou événement sur place.
+- Ce que vous ajoutez apparaît tout seul dans son module.
+? calendrier, calendar, jour, ajouter, agenda, planning
+[es]
+Usar el calendario
+Partidos, entrenos y eventos de tu club, y un atajo para añadir nuevos.
+- [#calendar-grid] Colores: naranja = partido, azul marino = entrenamiento, verde = evento.
+- [#cal-team-filter] Usa las flechas para cambiar de mes y el filtro de equipo para ver uno solo.
+- Haz clic en un día para ver lo que hay, o para añadir un partido, entrenamiento o evento ahí mismo.
+- Lo que añades aparece solo en su módulo.
+? calendario, calendar, calendrier, día, añadir, agenda
+
+@ dash-hide | dashboard | rel=dash-overview
+[en]
+Hide a notice you do not need
+Every notice has a × to hide it, and you can bring them back.
+- Click the **×** on an item in Up next, To do, Heads up or What's new.
+- It stays hidden on this browser. Notices with a number come back only if the number goes up; trainings and matches come back if their date or title changes.
+- [#dm-restore-btn] Click **Show them again** under the cards to restore everything.
+- **Getting started** has its own **Hide** button.
+? hide, ocultar, masquer, dismiss, restore, mostrar de nuevo, notices, avisos, x
+[fr]
+Masquer un avis dont vous n'avez pas besoin
+Chaque avis a un × pour le masquer, et vous pouvez les récupérer.
+- Cliquez sur le **×** d'un élément de À venir, À faire, À surveiller ou Nouveautés.
+- Il reste masqué sur ce navigateur. Les avis chiffrés ne reviennent que si le chiffre augmente ; les entraînements et matchs reviennent si leur date ou titre change.
+- [#dm-restore-btn] Cliquez sur **Les afficher à nouveau** sous les cartes pour tout restaurer.
+- **Pour démarrer** a son propre bouton **Masquer**.
+? masquer, hide, avis, restaurer, afficher à nouveau, croix
+[es]
+Ocultar un aviso que no necesitas
+Cada aviso tiene una × para ocultarlo, y puedes recuperarlos.
+- Pulsa la **×** de un elemento de Lo próximo, Pendiente, Ojo con esto o Novedades.
+- Queda oculto en este navegador. Los avisos con número solo vuelven si el número sube; los entrenos y partidos vuelven si cambia su fecha o título.
+- [#dm-restore-btn] Pulsa **Mostrarlos de nuevo** bajo las tarjetas para restaurarlo todo.
+- **Primeros pasos** tiene su propio botón **Ocultar**.
+? ocultar, hide, masquer, avisos, restaurar, mostrar de nuevo, cruz
+
+@ club-join | dashboard | rel=club-roles,club-members
+[en]
+Join a club or create your own
+PlayPivot works inside a club. You need one to unlock the tools.
+- [#no-club-gate] If you have no club, the Dashboard offers to **create your club** or **ask to join** one you already coach for.
+- [#org-switcher] You can also do it any time from the **club selector** in the sidebar.
+- When you ask to join, the club admin sees your request (on the Dashboard and with a 🔔) and approves or rejects it.
+- Once approved, the club appears in your selector; use it to switch between clubs.
+? join, unirse, rejoindre, create club, crear club, créer club, request, solicitud, demande, no club, sin club
+[fr]
+Rejoindre un club ou créer le vôtre
+PlayPivot fonctionne dans un club. Il en faut un pour débloquer les outils.
+- [#no-club-gate] Si vous n'avez pas de club, le Tableau de bord propose de **créer votre club** ou de **demander à rejoindre** un club où vous entraînez déjà.
+- [#org-switcher] Vous pouvez aussi le faire à tout moment depuis le **sélecteur de club** de la barre latérale.
+- Quand vous demandez à rejoindre, l'administrateur du club voit votre demande (sur le Tableau de bord et avec une 🔔) et l'approuve ou la refuse.
+- Une fois approuvé, le club apparaît dans votre sélecteur ; utilisez-le pour passer d'un club à l'autre.
+? rejoindre, créer club, demande, sans club, join, unirse
+[es]
+Unirte a un club o crear el tuyo
+PlayPivot funciona dentro de un club. Necesitas uno para desbloquear las herramientas.
+- [#no-club-gate] Si no tienes club, el Panel te ofrece **crear tu club** o **pedir unirte** a uno en el que ya entrenas.
+- [#org-switcher] También puedes hacerlo cuando quieras desde el **selector de club** de la barra lateral.
+- Cuando pides unirte, el administrador del club ve tu solicitud (en el Panel y con una 🔔) y la aprueba o rechaza.
+- Una vez aprobada, el club aparece en tu selector; úsalo para cambiar de club.
+? unirse, crear club, solicitud, sin club, join, rejoindre
+
+@ club-members | settings | rel=club-roles,club-join
+[en]
+Manage the members of your club
+Roles, blocking and removing, from Settings → Club (club admins only).
+- [#stab-bar] Open **Settings → Club → Members**.
+- [#members-card] Change anyone's role with the dropdown (club admin or coach).
+- **Block** cuts someone's access without deleting their history; they can be reactivated any time. **Remove** takes them out for good.
+- You can never demote, block or remove the club's last admin: the app prevents it on purpose.
+- People asking to join show up on your Dashboard, not here.
+- Coaches can see this page but it is locked, with a note explaining why.
+? members, miembros, membres, role, rol, rôle, block, bloquear, bloquer, remove, quitar, retirer, admin, coach, staff
+[fr]
+Gérer les membres de votre club
+Rôles, blocage et retrait, depuis Paramètres → Club (administrateurs du club uniquement).
+- [#stab-bar] Ouvrez **Paramètres → Club → Membres**.
+- [#members-card] Changez le rôle de quelqu'un avec la liste (administrateur du club ou entraîneur).
+- **Bloquer** coupe l'accès sans effacer l'historique ; on peut réactiver à tout moment. **Retirer** sort la personne définitivement.
+- Vous ne pouvez jamais rétrograder, bloquer ou retirer le dernier administrateur du club : l'appli l'empêche volontairement.
+- Les personnes qui demandent à rejoindre apparaissent sur votre Tableau de bord, pas ici.
+- Les entraîneurs voient cette page mais elle est verrouillée, avec une note qui explique pourquoi.
+? membres, rôle, bloquer, retirer, administrateur, entraîneur, staff
+[es]
+Gestionar los miembros de tu club
+Roles, bloqueo y retirada, desde Ajustes → Club (solo administradores del club).
+- [#stab-bar] Abre **Ajustes → Club → Miembros**.
+- [#members-card] Cambia el rol de cualquiera con el desplegable (administrador del club o entrenador).
+- **Bloquear** corta su acceso sin borrar su historial; se puede reactivar cuando quieras. **Quitar** lo saca para siempre.
+- Nunca puedes degradar, bloquear ni quitar al último administrador del club: la app lo impide a propósito.
+- Las personas que piden unirse aparecen en tu Panel, no aquí.
+- Los entrenadores ven esta página pero bloqueada, con una nota que explica por qué.
+? miembros, rol, bloquear, quitar, administrador, entrenador, staff
+
+@ club-roles | settings | rel=club-members,club-circles
+[en]
+Who can do what (roles)
+Three roles; most people are coaches.
+- [#members-card] **Platform admin**: can do anything in any club (the PlayPivot owner and whoever they add).
+- **Club admin**: full control inside their own club, including Settings.
+- **Coach**: creates and edits content (teams, players, trainings, matches…) within their club.
+- Everyone can open Settings, but only admins can change things there.
+- A **player** account only sees what is shared with it; it never sees other players' evaluations.
+? roles, roles, rôles, permissions, permisos, admin, coach, entrenador, entraîneur, who can, quién puede
+[fr]
+Qui peut faire quoi (rôles)
+Trois rôles ; la plupart des gens sont entraîneurs.
+- [#members-card] **Administrateur de la plateforme** : peut tout faire dans n'importe quel club (le propriétaire de PlayPivot et ceux qu'il ajoute).
+- **Administrateur du club** : contrôle total dans son club, y compris les Paramètres.
+- **Entraîneur** : crée et modifie le contenu (équipes, joueurs, séances, matchs…) dans son club.
+- Tout le monde peut ouvrir les Paramètres, mais seuls les administrateurs peuvent y changer quelque chose.
+- Un compte **joueur** ne voit que ce qui est partagé avec lui ; il ne voit jamais les évaluations des autres joueurs.
+? rôles, permissions, qui peut, administrateur, entraîneur
+[es]
+Quién puede hacer qué (roles)
+Tres roles; la mayoría de la gente es entrenador.
+- [#members-card] **Administrador de la plataforma**: puede hacer cualquier cosa en cualquier club (el propietario de PlayPivot y quien él añada).
+- **Administrador del club**: control total dentro de su club, incluidos los Ajustes.
+- **Entrenador**: crea y edita contenido (equipos, jugadores, entrenos, partidos…) dentro de su club.
+- Todo el mundo puede abrir Ajustes, pero solo los administradores pueden cambiar algo allí.
+- Una cuenta de **jugador** solo ve lo que se comparte con ella; nunca ve las evaluaciones de otros jugadores.
+? roles, permisos, quién puede, administrador, entrenador, rol
+
+@ club-circles | settings | rel=club-sharing-bulk,club-association
+[en]
+Who can see what (the four sharing circles)
+Everything you create has a circle. The same four choices exist in every module.
+- 🔒 **Only me**: private, even from your own teammates.
+- 👥 **Whole club**: everyone active in your club.
+- 🤝 **My club association**: a small group of clubs that agreed to share. Needs approval from the platform controller.
+- 🌐 **PlayPivot Community**: every club on PlayPivot, view only for them.
+- [#sharing-card] You choose per item (exercise, play, match, session, notebook, assessment) in its own module, or all at once in Settings → Sharing.
+- Assessments are real players' evaluations: think before sharing beyond your club. A player account never sees "Whole club" assessments in bulk.
+? share, compartir, partager, visibility, visibilidad, visibilité, private, privado, privé, circle, círculo, cercle, community, comunidad, communauté, who can see
+[fr]
+Qui peut voir quoi (les quatre cercles de partage)
+Tout ce que vous créez a un cercle. Les quatre mêmes choix existent dans chaque module.
+- 🔒 **Moi seul** : privé, même vis-à-vis de vos collègues.
+- 👥 **Tout le club** : toute personne active dans votre club.
+- 🤝 **Mon association de clubs** : un petit groupe de clubs qui ont accepté de partager. Demande l'approbation du contrôleur de la plateforme.
+- 🌐 **Communauté PlayPivot** : tous les clubs de PlayPivot, en lecture seule pour eux.
+- [#sharing-card] Vous choisissez élément par élément (exercice, système, match, séance, carnet, évaluation) dans son module, ou tout d'un coup dans Paramètres → Partage.
+- Les évaluations sont celles de vrais joueurs : réfléchissez avant de partager hors du club. Un compte joueur ne voit jamais les évaluations « Tout le club » en bloc.
+? partager, visibilité, privé, cercle, communauté, qui peut voir
+[es]
+Quién puede ver qué (los cuatro círculos de compartir)
+Todo lo que creas tiene un círculo. Las mismas cuatro opciones existen en cada módulo.
+- 🔒 **Solo yo**: privado, incluso para tus compañeros.
+- 👥 **Todo el club**: cualquier persona activa en tu club.
+- 🤝 **Mi asociación de clubes**: un grupo pequeño de clubes que aceptaron compartir. Necesita aprobación del controlador de la plataforma.
+- 🌐 **Comunidad PlayPivot**: todos los clubes de PlayPivot, solo lectura para ellos.
+- [#sharing-card] Eliges elemento a elemento (ejercicio, jugada, partido, sesión, cuaderno, evaluación) en su módulo, o todo de golpe en Ajustes → Compartir.
+- Las evaluaciones son de jugadores reales: piénsalo antes de compartir fuera del club. Una cuenta de jugador nunca ve las evaluaciones «Todo el club» en bloque.
+? compartir, visibilidad, privado, círculo, comunidad, quién puede ver, partager
+
+@ club-sharing-bulk | settings | rel=club-circles
+[en]
+Change the sharing of everything at once
+Set all exercises, plays, matches, trainings or assessments to one circle.
+- [#sharing-card] Open **Settings → Sharing**.
+- On the row of the type (Exercises, Plays, Matches…) pick the circle in the dropdown.
+- Click the button on that row ("Set all … to this") and confirm.
+- You can still change single items afterwards, in their own module.
+? bulk, todo a la vez, tout d'un coup, set all, change sharing, compartir todo, cambiar
+[fr]
+Changer le partage de tout d'un coup
+Mettez tous les exercices, systèmes, matchs, séances ou évaluations dans un même cercle.
+- [#sharing-card] Ouvrez **Paramètres → Partage**.
+- Sur la ligne du type (Exercices, Systèmes, Matchs…) choisissez le cercle dans la liste.
+- Cliquez sur le bouton de cette ligne (« Mettre tous les … sur ceci ») et confirmez.
+- Vous pouvez encore changer des éléments un par un ensuite, dans leur module.
+? en bloc, tout d'un coup, partage global, changer le partage
+[es]
+Cambiar lo que se comparte de golpe
+Pon todos los ejercicios, jugadas, partidos, entrenos o evaluaciones en un mismo círculo.
+- [#sharing-card] Abre **Ajustes → Compartir**.
+- En la fila del tipo (Ejercicios, Jugadas, Partidos…) elige el círculo en el desplegable.
+- Pulsa el botón de esa fila («Poner todos … en esto») y confirma.
+- Después aún puedes cambiar elementos sueltos en su propio módulo.
+? en bloque, todo de golpe, cambiar compartir, compartir todo
+
+@ club-association | settings | rel=club-circles
+[en]
+Create or join a club association
+A small group of clubs that agree to share with each other.
+- [#associations-card] Open **Settings → Club → Club association**.
+- Propose a **new group** (name and a short message) or **join** an existing one by typing its exact name.
+- Nothing is shared until the platform controller approves it. You see the request status here, and a 🔔 on the Dashboard shows what is pending.
+- Once approved, choose "My club association" as the circle in any module.
+? association, asociación, association de clubs, group, grupo, groupe, clubs, approve, aprobar
+[fr]
+Créer ou rejoindre une association de clubs
+Un petit groupe de clubs qui acceptent de partager entre eux.
+- [#associations-card] Ouvrez **Paramètres → Club → Association de clubs**.
+- Proposez un **nouveau groupe** (nom et court message) ou **rejoignez** un existant en tapant son nom exact.
+- Rien n'est partagé avant l'approbation du contrôleur de la plateforme. Vous voyez le statut ici, et une 🔔 sur le Tableau de bord montre ce qui est en attente.
+- Une fois approuvé, choisissez « Mon association de clubs » comme cercle dans n'importe quel module.
+? association, groupe, clubs, approuver, demande
+[es]
+Crear o unirte a una asociación de clubes
+Un grupo pequeño de clubes que aceptan compartir entre sí.
+- [#associations-card] Abre **Ajustes → Club → Asociación de clubes**.
+- Propón un **grupo nuevo** (nombre y un mensaje corto) o **únete** a uno existente escribiendo su nombre exacto.
+- No se comparte nada hasta que el controlador de la plataforma lo apruebe. Ves el estado de la solicitud aquí, y una 🔔 en el Panel muestra lo pendiente.
+- Una vez aprobada, elige «Mi asociación de clubes» como círculo en cualquier módulo.
+? asociación, grupo, clubes, aprobar, solicitud, association
+
+@ settings-logo | settings | rel=ex-pdf
+[en]
+Set your club logo
+It appears in the sidebar and on every PDF.
+- [#logo-card] Open **Settings → Club**.
+- [#logo-input] Choose an image (PNG, JPG or WebP). It is resized and converted automatically.
+- [#logo-save-btn] Click **Upload logo**. Tips for the best result are under the button.
+- Only club admins can change it.
+? logo, escudo, club logo, image, imagen, upload, subir, pdf
+[fr]
+Mettre le logo de votre club
+Il apparaît dans la barre latérale et sur chaque PDF.
+- [#logo-card] Ouvrez **Paramètres → Club**.
+- [#logo-input] Choisissez une image (PNG, JPG ou WebP). Elle est redimensionnée et convertie automatiquement.
+- [#logo-save-btn] Cliquez sur **Téléverser le logo**. Des conseils pour un meilleur résultat sont sous le bouton.
+- Seuls les administrateurs du club peuvent le changer.
+? logo, écusson, image, téléverser, pdf
+[es]
+Poner el logo de tu club
+Sale en la barra lateral y en cada PDF.
+- [#logo-card] Abre **Ajustes → Club**.
+- [#logo-input] Elige una imagen (PNG, JPG o WebP). Se redimensiona y convierte sola.
+- [#logo-save-btn] Pulsa **Subir logo**. Debajo del botón hay consejos para el mejor resultado.
+- Solo los administradores del club pueden cambiarlo.
+? logo, escudo, imagen, subir, pdf
+
+@ settings-pdf | settings | rel=ex-pdf,start-language
+[en]
+Choose what appears in your PDFs and Excel files
+Language and the sections of the exercise sheet.
+- [#export-language-card] Open **Settings → Exports**.
+- PDFs and Excel files follow the **screen language** (EN / FR / ES) chosen at the top right.
+- **Default exercise language** sets which exercise language lists show first.
+- [#pdf-sections-card] In **Exercise PDF**, turn off any section you do not want printed (age, categories, material, objectives, difficulty).
+? pdf, export, exportar, language, idioma, langue, sections, secciones, exercise sheet
+[fr]
+Choisir ce qui apparaît dans vos PDF et fichiers Excel
+La langue et les sections de la fiche d'exercice.
+- [#export-language-card] Ouvrez **Paramètres → Exports**.
+- Les PDF et fichiers Excel suivent la **langue de l'écran** (EN / FR / ES) choisie en haut à droite.
+- **Langue d'exercice par défaut** fixe la langue d'exercice affichée en premier dans les listes.
+- [#pdf-sections-card] Dans **PDF d'exercice**, désactivez toute section que vous ne voulez pas imprimer (âge, catégories, matériel, objectifs, difficulté).
+? pdf, export, langue, sections, fiche d'exercice
+[es]
+Elegir qué aparece en tus PDF y archivos Excel
+El idioma y las secciones de la ficha de ejercicio.
+- [#export-language-card] Abre **Ajustes → Exportaciones**.
+- Los PDF y Excel siguen el **idioma de pantalla** (EN / FR / ES) elegido arriba a la derecha.
+- **Idioma de ejercicio por defecto** fija qué idioma de ejercicio salen primero en las listas.
+- [#pdf-sections-card] En **PDF del ejercicio**, desactiva cualquier sección que no quieras imprimir (edad, categorías, material, objetivos, dificultad).
+? pdf, exportaciones, idioma, secciones, ficha de ejercicio
+
+@ club-messages | dashboard | rel=start-sidebar
+[en]
+Send and read messages
+Direct messages between you and a teammate or a PlayPivot admin.
+- [#messages-btn] Click the **✉** at the top right to open your inbox. A number means unread messages.
+- Pick a person to read the conversation and reply.
+- [#pending-requests-btn] The **🔔** (only when there is something) shows requests: to join your club, or club-association requests (platform admins and validators can approve or reject).
+- [#contact-support-btn] To reach PlayPivot, use **💬 Contact us** at the bottom of any page.
+? messages, mensajes, messages, inbox, bandeja, contact, contacto, contacter, support, soporte
+[fr]
+Envoyer et lire des messages
+Messages directs entre vous et un collègue ou un administrateur PlayPivot.
+- [#messages-btn] Cliquez sur l'**✉** en haut à droite pour ouvrir votre messagerie. Un chiffre indique des messages non lus.
+- Choisissez une personne pour lire la conversation et répondre.
+- [#pending-requests-btn] La **🔔** (seulement s'il y a quelque chose) montre les demandes : pour rejoindre votre club, ou d'association de clubs (les administrateurs de la plateforme et validateurs peuvent approuver ou refuser).
+- [#contact-support-btn] Pour joindre PlayPivot, utilisez **💬 Contactez-nous** en bas de n'importe quelle page.
+? messages, messagerie, contact, support, contacter
+[es]
+Enviar y leer mensajes
+Mensajes directos entre tú y un compañero o un administrador de PlayPivot.
+- [#messages-btn] Pulsa el **✉** de arriba a la derecha para abrir tu bandeja. Un número indica mensajes sin leer.
+- Elige a una persona para leer la conversación y responder.
+- [#pending-requests-btn] La **🔔** (solo cuando hay algo) muestra solicitudes: para unirse a tu club o de asociación de clubes (administradores de la plataforma y validadores pueden aprobar o rechazar).
+- [#contact-support-btn] Para contactar con PlayPivot usa **💬 Contáctanos** al final de cualquier página.
+? mensajes, messages, bandeja, contacto, contactar, soporte
+
+@ club-data-notice | roster | rel=roster-add-player,club-circles
+[en]
+The notice about players' data (minors)
+A one-time window the first time you save real players.
+- The first time you add a player, import an Excel, copy players from another season or add a guest in a match, a window appears.
+- It reminds you that your club must have the right to store that data (for example parents' consent where the law requires it), that PlayPivot does not check it, and that sensitive data should not be written.
+- Tick the box to continue. It is recorded with the date, and shown again only if the text changes.
+- It never blocks your work because of a technical failure.
+? data, datos, données, minors, menores, mineurs, consent, consentimiento, consentement, privacy, privacidad, rgpd, gdpr, notice, aviso
+[fr]
+L'avis sur les données des joueurs (mineurs)
+Une fenêtre unique la première fois que vous enregistrez de vrais joueurs.
+- La première fois que vous ajoutez un joueur, importez un Excel, copiez des joueurs d'une autre saison ou ajoutez un invité dans un match, une fenêtre apparaît.
+- Elle rappelle que votre club doit avoir le droit de stocker ces données (par exemple le consentement des parents là où la loi l'exige), que PlayPivot ne le vérifie pas, et qu'il ne faut pas écrire de données sensibles.
+- Cochez la case pour continuer. C'est enregistré avec la date, et réaffiché seulement si le texte change.
+- Cela ne bloque jamais votre travail à cause d'une panne technique.
+? données, mineurs, consentement, rgpd, confidentialité, avis
+[es]
+El aviso sobre los datos de los jugadores (menores)
+Una ventana única la primera vez que guardas jugadores reales.
+- La primera vez que añades un jugador, importas un Excel, copias jugadores de otra temporada o añades un invitado en un partido, sale una ventana.
+- Te recuerda que tu club debe tener derecho a guardar esos datos (por ejemplo el consentimiento de los padres donde la ley lo exija), que PlayPivot no lo comprueba, y que no se deben escribir datos sensibles.
+- Marca la casilla para continuar. Queda registrado con la fecha, y solo vuelve a salir si cambia el texto.
+- Nunca bloquea tu trabajo por un fallo técnico.
+? datos, menores, consentimiento, rgpd, privacidad, aviso, protección de datos
+
+@ settings-delete-account | settings | rel=club-members
+[en]
+Delete my account and data
+You choose exactly what to remove, and nothing is done before asking.
+- [#delete-account-card] Open **Settings → Account & legal**.
+- Under **Delete my account & data** you see your memberships; choose what to remove.
+- Deleting the login itself needs a person on the PlayPivot side: **Request deletion of my login itself** sends that request directly.
+- It is not reversible, which is why you are asked first.
+? delete account, borrar cuenta, supprimer compte, privacy, privacidad, data, datos, rgpd, gdpr, remove me
+[fr]
+Supprimer mon compte et mes données
+Vous choisissez exactement ce qui est supprimé, et rien n'est fait sans demander.
+- [#delete-account-card] Ouvrez **Paramètres → Compte et mentions légales**.
+- Sous **Supprimer mon compte et mes données**, vous voyez vos appartenances ; choisissez ce qu'il faut retirer.
+- Supprimer l'identifiant de connexion demande une personne côté PlayPivot : **Demander la suppression de mon identifiant** envoie directement la demande.
+- C'est irréversible, c'est pourquoi on vous demande d'abord.
+? supprimer compte, données, rgpd, confidentialité, effacer
+[es]
+Borrar mi cuenta y mis datos
+Eliges exactamente qué se quita, y no se hace nada sin preguntar.
+- [#delete-account-card] Abre **Ajustes → Cuenta y legal**.
+- En **Borrar mi cuenta y mis datos** ves tus membresías; elige qué quitar.
+- Borrar el acceso en sí necesita a una persona de PlayPivot: **Solicitar la eliminación de mi acceso** envía esa petición directamente.
+- No se puede deshacer, por eso se te pregunta antes.
+? borrar cuenta, eliminar cuenta, datos, rgpd, privacidad, quitar

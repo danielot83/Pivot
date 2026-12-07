@@ -118,7 +118,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 14.5px; color: var(--ink); margin-bottom: 12px; }
 
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   .new-play-btn { font-size: 14px; color: var(--accent-deep); background: none; border: none; cursor: pointer; padding: 6px 8px; text-align: left; width: 100%; font-weight: 600; }
@@ -292,6 +291,7 @@
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./team-bar.css" />
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -388,7 +388,6 @@
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <p class="sub">Draw sets, cuts, screens, and passes — as many steps as the play needs — then animate the whole sequence or export it.</p>
-  <div class="help-box" id="help-box"></div>
   <div class="msg" id="msg"></div>
 
   <div class="team-bar-card">
@@ -2770,30 +2769,6 @@
   document.getElementById("export-pdf-btn").addEventListener("click", exportToPdf);
   document.getElementById("delete-play-btn").addEventListener("click", () => currentPlayId && deletePlay(currentPlayId));
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use Play design</strong>
-      <ul style="margin:8px 0 0; padding-left:18px; line-height:1.9;">
-        <li><strong>Team &amp; season</strong> — pick them at the top, exactly like in Roster/Attendance/Match day. Every play you save is filed under the team selected there; switching teams switches which saved plays you see below.</li>
-        <li><strong>+ New play</strong> — starts a blank play for whichever team is currently selected above. <strong>↻ Duplicate a saved play</strong>, right next to it, starts instead from one of this team's existing plays (pick it from the panel that opens) — the original stays untouched, only the new copy gets saved.</li>
-        <li><strong>Your saved plays</strong> — every play saved for the selected team, across all its seasons (a "Defense" category usually still makes sense next season). Grouped by <strong>Category</strong> underneath.</li>
-        <li><strong>Category = the "subfolder"</strong> — free text, typed by you (e.g. "Half-court offense", "Out of bounds", "Press break", "Zone offense"). There's no separate screen to "create" one — just type a name here and save; the next play you give the same name will automatically group with it. Typos create a new, separate folder, so keep the wording consistent (e.g. always "Out of bounds", not sometimes "OOB").</li>
-        <li>Looking for a play from another team, another season, or shared by another club? Use <strong>🌐 Browse Playbook</strong>, below your saved plays — it has its own filters (team, category, language, and who made it) and can open any play straight into this editor.</li>
-        <li>A new play starts <strong>completely empty</strong> — nothing is pre-placed. Pick "Attacker", "Defender", "Ball", "Cone", "Coach", "Post", or "Handoff" and click the court to add one; you'll be asked for a number/label for attackers and defenders.</li>
-        <li><strong>Move/select</strong> — drag any point you've placed. Double-click a player/defender to rename it, or double-click any other point to remove it. Clicking a line/screen/zone (or a point) selects it — then <strong>🗑 Delete element</strong> (or Delete/Backspace on a keyboard) removes just that one, without touching anything else on the step. Drawing a new line leaves that drawing tool active (so you can draw several in a row) — switch back to <strong>Move/Select</strong> first if you want to click and delete something you just drew; "Delete element" tells you if nothing is selected yet instead of doing nothing.</li>
-        <li><strong>Steps</strong> — click "+ Add step" as many times as the play needs. Each new step starts with points positioned exactly where the previous step's cuts/dribbles/screens ended — draw a pass from 1 to 2 and step 2 opens with the ball already at 2; draw a screen and the screener carries over positioned right where they set it, not where they started.</li>
-        <li><strong>Options (branches)</strong> — when a play can go one way or another depending on what the defense does, click "🔀 Split into options here" on the play's last step. The first option (V1) keeps the play's usual black — nothing changes color yet; the second option (V2) onward each gets its own distinct color, so the moment a play actually forks into something different, the color change is obvious. Each option has its own mini-sequence of steps (reusing everything above), reached through the tabs that appear — its lines/screens/zones are drawn in that option's color automatically. An option can branch again into its own sub-options (a "variant of the variant") the same way, from ITS last step — a sub-option shades its parent's own color (lighter/darker) instead of a brand new one, so you can tell at a glance which family it belongs to. Once a play has options, "Download animation (GIF)" turns into two buttons: one GIF per option (each labelled "V1"/"V2"… in its own color, centered, with the play's name right underneath), or a single combined GIF with every option played in full, one after another, each labelled as it starts; "Export PDF (all steps)" prints every step of every option on its own page, breadcrumbed so you can tell which option you're reading.</li>
-        <li><strong>Note for this step</strong> — a short caption (e.g. "1 passes to 2 and cuts backdoor") that appears on screen while that step plays during "Animate", and under the diagram in the exported PDF.</li>
-        <li><strong>This step's court</strong> — half or full, chosen independently for every step.</li>
-        <li><strong>Speed</strong> — slows down or speeds up "Animate whole sequence"; the same speed also gets baked into the downloaded GIF.</li>
-        <li><strong>Download animation (GIF)</strong> — renders the whole sequence as a GIF file you can send or embed anywhere, not just play it here.</li>
-        <li><strong>Undo</strong> removes the last action, or the last point if there are no actions left. <strong>Clear this step</strong> wipes everything on the current step only.</li>
-        <li><strong>Who can see it</strong> — 🔒 only you, 👥 your whole club, 🤝 your club association (needs approval), or 🌐 every club on PlayPivot (view only for them). The icon next to each play in the list shows its current circle.</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -2833,5 +2808,6 @@ els.logoutBtn.addEventListener("click", async () => {
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

@@ -1,0 +1,730 @@
+@ roster-create-team | roster | rel=roster-add-player,roster-edit-team,start-first-steps
+[en]
+Create a team (and a season)
+A team lives inside a season. You can create it before adding any player.
+- [#new-team-btn] Click **+ New season/team** above the tree.
+- Choose the **season** first (this year is pre-selected).
+- Type the **team name**. It is pre-filled with your club name; change it to what you really call the team.
+- Add a **category** (U8, U10…) if it has one. Two teams with the same name but a different category are kept fully apart, each with its own players.
+- Click **Create**. It appears in the tree straight away. The same team is used in Attendance, Match day and every other module.
+? team, equipo, équipe, season, temporada, saison, category, categoría, new team, nuevo equipo, crear
+[fr]
+Créer une équipe (et une saison)
+Une équipe vit dans une saison. On peut la créer avant d'ajouter le moindre joueur.
+- [#new-team-btn] Cliquez sur **+ Nouvelle saison / équipe** au-dessus de l'arbre.
+- Choisissez d'abord la **saison** (celle de cette année est pré-sélectionnée).
+- Saisissez le **nom de l'équipe**. Il est pré-rempli avec le nom du club ; changez-le pour ce que vous appelez vraiment l'équipe.
+- Ajoutez une **catégorie** (U8, U10…) s'il y en a une. Deux équipes de même nom mais de catégories différentes restent complètement séparées, chacune avec ses joueurs.
+- Cliquez sur **Créer**. Elle apparaît tout de suite dans l'arbre. La même équipe sert dans Présences, Jour de match et tous les autres modules.
+? équipe, team, equipo, saison, temporada, catégorie, categoría, nouvelle équipe, créer
+[es]
+Crear un equipo (y una temporada)
+Un equipo vive dentro de una temporada. Puedes crearlo antes de añadir ningún jugador.
+- [#new-team-btn] Pulsa **+ Nueva temporada/equipo** sobre el árbol.
+- Elige primero la **temporada** (la de este año ya viene marcada).
+- Escribe el **nombre del equipo**. Viene con el nombre de tu club; cámbialo por como llamas de verdad al equipo.
+- Añade una **categoría** (U8, U10…) si la tiene. Dos equipos con el mismo nombre y distinta categoría quedan totalmente separados, cada uno con sus jugadores.
+- Pulsa **Crear**. Aparece al instante en el árbol. El mismo equipo se usa en Asistencia, Día de partido y el resto de módulos.
+? equipo, team, équipe, temporada, season, categoría, nuevo equipo, crear
+
+@ roster-edit-team | roster | rel=roster-delete-team
+[en]
+Rename or edit a team
+Change the name, category or gender without losing players or history.
+- Select the team in the tree.
+- [#tsc-edit-btn] Click **✎ Edit** on the selected-team card.
+- Change the name, category or gender and click **Save**.
+- The change shows everywhere at once (Attendance, Match day, Training…): it is the same team.
+? rename, renombrar, renommer, edit team, editar equipo, category, gender
+[fr]
+Renommer ou modifier une équipe
+Changez le nom, la catégorie ou le genre sans perdre joueurs ni historique.
+- Sélectionnez l'équipe dans l'arbre.
+- [#tsc-edit-btn] Cliquez sur **✎ Modifier** sur la carte de l'équipe sélectionnée.
+- Changez le nom, la catégorie ou le genre, puis **Enregistrer**.
+- Le changement apparaît partout en même temps (Présences, Jour de match, Séances…) : c'est la même équipe.
+? renommer, rename, modifier équipe, catégorie, genre
+[es]
+Cambiar el nombre u otros datos de un equipo
+Cambia nombre, categoría o género sin perder jugadores ni historial.
+- Selecciona el equipo en el árbol.
+- [#tsc-edit-btn] Pulsa **✎ Editar** en la tarjeta del equipo seleccionado.
+- Cambia nombre, categoría o género y pulsa **Guardar**.
+- El cambio se ve a la vez en todas partes (Asistencia, Día de partido, Entrenamientos…): es el mismo equipo.
+? renombrar, rename, renommer, editar equipo, categoría, género
+
+@ roster-delete-team | roster | rel=roster-edit-team
+[en]
+Delete a team
+This also deletes its players, so it always asks you to confirm first.
+- Select the team in the tree.
+- [#tsc-delete-btn] Click the small **🗑** on the selected-team card.
+- Read the confirmation: it deletes the team **and its players**.
+- Only delete if you are sure. To keep the history for a new season, use "Copy players from another season" instead.
+? delete team, borrar equipo, eliminar, supprimer équipe, remove
+[fr]
+Supprimer une équipe
+Cela supprime aussi ses joueurs : une confirmation est toujours demandée.
+- Sélectionnez l'équipe dans l'arbre.
+- [#tsc-delete-btn] Cliquez sur la petite **🗑** de la carte de l'équipe.
+- Lisez la confirmation : elle supprime l'équipe **et ses joueurs**.
+- Ne supprimez que si vous êtes sûr. Pour garder l'historique d'une nouvelle saison, utilisez plutôt « Copier des joueurs d'une autre saison ».
+? supprimer équipe, delete team, borrar equipo, eliminer
+[es]
+Borrar un equipo
+También borra a sus jugadores, así que siempre pide confirmación antes.
+- Selecciona el equipo en el árbol.
+- [#tsc-delete-btn] Pulsa la pequeña **🗑** de la tarjeta del equipo seleccionado.
+- Lee la confirmación: borra el equipo **y a sus jugadores**.
+- Borra solo si estás seguro. Para conservar el historial en una temporada nueva, usa mejor «Copiar jugadores de otra temporada».
+? borrar equipo, eliminar equipo, delete team, supprimer équipe
+
+@ roster-add-player | roster | rel=roster-import-excel,roster-edit-player,roster-copy-season
+[en]
+Add a player
+You only need a first and last name. The rest can be filled in later.
+- Select your team in the tree.
+- [#add-btn] Click **+ Add player** above the table.
+- Fill in the panel (at least first and last name) and click **Save**.
+- Need many at once? Use **Import ▾ → From Excel** instead.
+- The player appears in Attendance and Match day automatically.
+? add player, añadir jugador, ajouter joueur, new player, alta, jugador nuevo
+[fr]
+Ajouter un joueur
+Il suffit d'un prénom et d'un nom. Le reste se complète plus tard.
+- Sélectionnez votre équipe dans l'arbre.
+- [#add-btn] Cliquez sur **+ Ajouter un joueur** au-dessus du tableau.
+- Remplissez le panneau (au minimum prénom et nom) puis **Enregistrer**.
+- Beaucoup à la fois ? Utilisez plutôt **Importer ▾ → Depuis Excel**.
+- Le joueur apparaît automatiquement dans Présences et Jour de match.
+? ajouter joueur, add player, añadir jugador, nouveau joueur
+[es]
+Añadir un jugador
+Solo necesitas nombre y apellido. El resto se puede rellenar después.
+- Selecciona tu equipo en el árbol.
+- [#add-btn] Pulsa **+ Añadir jugador** sobre la tabla.
+- Rellena el panel (mínimo nombre y apellido) y pulsa **Guardar**.
+- ¿Muchos a la vez? Usa **Importar ▾ → Desde Excel**.
+- El jugador aparece solo en Asistencia y Día de partido.
+? añadir jugador, add player, ajouter joueur, nuevo jugador, alta
+
+@ roster-edit-player | roster | rel=roster-add-player,roster-profile
+[en]
+Edit a player (click the cell)
+There is no separate edit screen: you edit directly in the table.
+- Click any cell (name, category, checkboxes…).
+- Type the new value, then press **Enter** or click elsewhere.
+- It saves immediately.
+- **Position** is a dropdown on purpose (PG, SG, SF, PF, C) so filters and reports group players properly.
+- **Ready** is a plain yes/no: whether the player is cleared to play. PlayPivot does not store licences or documents.
+? edit player, editar jugador, modifier joueur, cell, celda, position, posición, ready, licencia
+[fr]
+Modifier un joueur (cliquer dans la cellule)
+Il n'y a pas d'écran de modification : on édite directement dans le tableau.
+- Cliquez sur une cellule (nom, catégorie, cases à cocher…).
+- Saisissez la nouvelle valeur, puis **Entrée** ou cliquez ailleurs.
+- C'est enregistré immédiatement.
+- Le **poste** est une liste volontairement fermée (PG, SG, SF, PF, C) pour que filtres et rapports regroupent bien les joueurs.
+- **Prêt** est un simple oui/non : le joueur est-il apte à jouer. PlayPivot ne stocke ni licences ni documents.
+? modifier joueur, edit player, cellule, poste, position, licence, prêt
+[es]
+Editar un jugador (clic en la celda)
+No hay pantalla de edición aparte: se edita directamente en la tabla.
+- Haz clic en una celda (nombre, categoría, casillas…).
+- Escribe el nuevo valor y pulsa **Enter** o haz clic fuera.
+- Se guarda al momento.
+- La **posición** es un desplegable a propósito (PG, SG, SF, PF, C) para que filtros e informes agrupen bien.
+- **Listo** es un simple sí/no: si el jugador está apto para jugar. PlayPivot no guarda licencias ni documentos.
+? editar jugador, edit player, modifier joueur, celda, posición, licencia, listo
+
+@ roster-profile | roster | rel=roster-edit-player,assess-new
+[en]
+Open a player's profile
+One window with the player's data, attendance, match averages and latest assessment.
+- In the Roster table, click the **👤 Profile** button on the player's row.
+- You see their data, attendance %, match stats with averages and the last assessment.
+- Only stats you actually record are shown; a missing stat is not shown as zero.
+- Close the window to go back to the table.
+? profile, ficha, fiche, player card, perfil, resumen jugador
+[fr]
+Ouvrir la fiche d'un joueur
+Une seule fenêtre avec les données, les présences, les moyennes de match et la dernière évaluation.
+- Dans le tableau de l'Effectif, cliquez sur **👤 Fiche** sur la ligne du joueur.
+- Vous voyez ses données, son % de présence, ses stats de match avec moyennes et sa dernière évaluation.
+- Seules les stats réellement saisies s'affichent ; une stat absente n'est pas affichée comme zéro.
+- Fermez la fenêtre pour revenir au tableau.
+? fiche, profile, profil, player card, résumé joueur
+[es]
+Abrir la ficha de un jugador
+Una sola ventana con sus datos, asistencia, medias de partido y la última evaluación.
+- En la tabla de Plantilla, pulsa **👤 Ficha** en la fila del jugador.
+- Ves sus datos, % de asistencia, estadísticas de partido con medias y la última evaluación.
+- Solo se muestran las estadísticas que de verdad registras; una que falta no sale como cero.
+- Cierra la ventana para volver a la tabla.
+? ficha, perfil, profil, fiche, resumen jugador
+
+@ roster-columns | roster | rel=roster-edit-player
+[en]
+Show or hide columns
+Keep the table to what you really use. Your choice is remembered.
+- [#columns-btn] Click **Columns ▾** above the table.
+- Tick the columns you want to see.
+- It is remembered for next time on this device.
+? columns, columnas, colonnes, hide, ocultar, masquer, show, table
+[fr]
+Afficher ou masquer des colonnes
+Gardez le tableau à ce que vous utilisez vraiment. Votre choix est mémorisé.
+- [#columns-btn] Cliquez sur **Colonnes ▾** au-dessus du tableau.
+- Cochez les colonnes à voir.
+- C'est mémorisé pour la prochaine fois sur cet appareil.
+? colonnes, columns, columnas, masquer, afficher, tableau
+[es]
+Mostrar u ocultar columnas
+Deja la tabla con lo que de verdad usas. Tu elección se recuerda.
+- [#columns-btn] Pulsa **Columnas ▾** sobre la tabla.
+- Marca las columnas que quieres ver.
+- Se recuerda la próxima vez en este dispositivo.
+? columnas, columns, colonnes, ocultar, mostrar, tabla
+
+@ roster-import-excel | roster | rel=roster-add-player,trouble-import
+[en]
+Import players from Excel
+Bring in a whole roster at once; common column names are recognised automatically.
+- [#import-btn] Click **⬆ Import ▾** and choose **From Excel**.
+- Pick your .xlsx or .csv file.
+- Columns are recognised by name in English, French or Spanish. A combined "Last, First" column and full birth dates also work.
+- A file with only first names works too; the last name stays blank and you can edit it in the table.
+- Check the result in the table; you can still edit any cell.
+? import, importar, importer, excel, csv, upload, subir, spreadsheet, plantilla masiva
+[fr]
+Importer des joueurs depuis Excel
+Importez un effectif entier d'un coup ; les noms de colonnes usuels sont reconnus automatiquement.
+- [#import-btn] Cliquez sur **⬆ Importer ▾** et choisissez **Depuis Excel**.
+- Choisissez votre fichier .xlsx ou .csv.
+- Les colonnes sont reconnues par leur nom en anglais, français ou espagnol. Une colonne « Nom, Prénom » combinée et les dates de naissance complètes fonctionnent aussi.
+- Un fichier avec seulement les prénoms marche aussi ; le nom reste vide et se complète dans le tableau.
+- Vérifiez le résultat dans le tableau ; chaque cellule reste modifiable.
+? importer, import, excel, csv, fichier, tableur, effectif
+[es]
+Importar jugadores desde Excel
+Mete una plantilla entera de golpe; los nombres de columna habituales se reconocen solos.
+- [#import-btn] Pulsa **⬆ Importar ▾** y elige **Desde Excel**.
+- Elige tu archivo .xlsx o .csv.
+- Las columnas se reconocen por nombre en inglés, francés o español. También sirve una columna «Apellido, Nombre» y fechas de nacimiento completas.
+- Un archivo con solo nombres también vale; el apellido queda vacío y lo editas en la tabla.
+- Revisa el resultado en la tabla; cada celda sigue siendo editable.
+? importar, import, importer, excel, csv, archivo, subir, hoja de cálculo
+
+@ roster-export | roster | rel=roster-import-excel
+[en]
+Export the roster (Excel or PDF)
+A spreadsheet or a printable sheet of the selected team.
+- Select the team.
+- [#export-btn] Click **⬇ Export ▾** → **Excel** for a spreadsheet.
+- [#export-pdf-btn] Or **PDF** for a printable sheet ready to send or archive.
+- The file follows the language you have selected.
+? export, exportar, exporter, pdf, excel, print, imprimir, imprimer, descargar
+[fr]
+Exporter l'effectif (Excel ou PDF)
+Un tableur ou une feuille imprimable de l'équipe sélectionnée.
+- Sélectionnez l'équipe.
+- [#export-btn] Cliquez sur **⬇ Exporter ▾** → **Excel** pour un tableur.
+- [#export-pdf-btn] Ou **PDF** pour une feuille imprimable, prête à envoyer ou archiver.
+- Le fichier suit la langue choisie.
+? exporter, export, pdf, excel, imprimer, télécharger
+[es]
+Exportar la plantilla (Excel o PDF)
+Una hoja de cálculo o una hoja imprimible del equipo seleccionado.
+- Selecciona el equipo.
+- [#export-btn] Pulsa **⬇ Exportar ▾** → **Excel** para una hoja de cálculo.
+- [#export-pdf-btn] O **PDF** para una hoja imprimible lista para enviar o archivar.
+- El archivo sigue el idioma que tengas elegido.
+? exportar, export, exporter, pdf, excel, imprimir, descargar
+
+@ roster-copy-season | roster | rel=roster-create-team
+[en]
+Start a new season by copying players
+Two clicks to carry last year's players over into the new team.
+- Create the new season/team first.
+- [#copy-season-btn] Select it and click **↺ Copy players from another season**.
+- Tick the players to copy and click **Copy selected**.
+- Update categories or positions afterwards if they changed.
+? copy players, copiar jugadores, copier joueurs, new season, nueva temporada, nouvelle saison, renew
+[fr]
+Commencer une saison en copiant les joueurs
+Deux clics pour reprendre les joueurs de l'an dernier dans la nouvelle équipe.
+- Créez d'abord la nouvelle saison / équipe.
+- [#copy-season-btn] Sélectionnez-la et cliquez sur **↺ Copier des joueurs d'une autre saison**.
+- Cochez les joueurs à copier puis **Copier la sélection**.
+- Mettez ensuite à jour catégories ou postes si besoin.
+? copier joueurs, nouvelle saison, renouveler, copy players
+[es]
+Empezar temporada copiando jugadores
+Dos clics para pasar los jugadores del año pasado al equipo nuevo.
+- Crea primero la nueva temporada/equipo.
+- [#copy-season-btn] Selecciónalo y pulsa **↺ Copiar jugadores de otra temporada**.
+- Marca los jugadores a copiar y pulsa **Copiar seleccionados**.
+- Actualiza después categorías o posiciones si han cambiado.
+? copiar jugadores, nueva temporada, renovar, copy players, copier joueurs
+
+@ roster-example | roster | rel=start-first-steps
+[en]
+Try the app with example data
+Load a real historical roster to play with before you have your own.
+- In Roster, scroll to the bottom and click **Load example data**.
+- It fills in a historical roster so you can try attendance, stats and plans.
+- Safe to click more than once: it replaces itself, it does not duplicate.
+- Example data is never counted in your Dashboard numbers.
+? example, ejemplo, exemple, demo, test, practice, probar
+[fr]
+Essayer l'application avec des données d'exemple
+Chargez un effectif historique réel pour jouer avec avant d'avoir le vôtre.
+- Dans l'Effectif, descendez en bas et cliquez sur **Charger des données d'exemple**.
+- Cela remplit un effectif historique pour essayer présences, stats et plans.
+- Sans risque de cliquer plusieurs fois : il se remplace, il ne se duplique pas.
+- Les données d'exemple ne comptent jamais dans les chiffres du Tableau de bord.
+? exemple, démo, essai, tester, example, demo
+[es]
+Probar la app con datos de ejemplo
+Carga una plantilla histórica real para practicar antes de tener la tuya.
+- En Plantilla, baja hasta el final y pulsa **Cargar datos de ejemplo**.
+- Rellena una plantilla histórica para probar asistencia, estadísticas y planes.
+- Se puede pulsar varias veces: se reemplaza, no se duplica.
+- Los datos de ejemplo nunca cuentan en las cifras del Panel.
+? ejemplo, demo, exemple, probar, practicar, example
+
+@ att-take | attendance | rel=att-states,att-grid
+[en]
+Take attendance quickly
+The fastest way to mark who is here, one session at a time.
+- Select the team.
+- [#take-att-btn] Click **📋 Take attendance** and pick the session (training, match or event).
+- Tap each player to set the status, or use **Mark unmarked as present** and fix only the exceptions.
+- Click **Done**. It is saved and shown in Attendance, Training builder and Match day.
+? attendance, asistencia, présences, take attendance, pasar lista, roll call, present, list
+[fr]
+Prendre les présences rapidement
+Le moyen le plus rapide de noter qui est là, séance par séance.
+- Sélectionnez l'équipe.
+- [#take-att-btn] Cliquez sur **📋 Prendre les présences** et choisissez la séance (entraînement, match ou événement).
+- Touchez chaque joueur pour fixer son statut, ou utilisez **Marquer les non renseignés comme présents** et corrigez seulement les exceptions.
+- Cliquez sur **Terminé**. C'est enregistré et visible dans Présences, Préparation des séances et Jour de match.
+? présences, attendance, asistencia, appel, faire l'appel, présent
+[es]
+Pasar lista rápido
+La forma más rápida de marcar quién ha venido, sesión a sesión.
+- Selecciona el equipo.
+- [#take-att-btn] Pulsa **📋 Pasar lista** y elige la sesión (entrenamiento, partido o evento).
+- Toca a cada jugador para poner su estado, o usa **Marcar los que faltan como presentes** y corrige solo las excepciones.
+- Pulsa **Listo**. Queda guardado y se ve en Asistencia, Constructor de entrenamientos y Día de partido.
+? asistencia, pasar lista, attendance, présences, presente, lista
+
+@ att-states | attendance | rel=att-take,glossary-ot
+[en]
+What each attendance status means
+Click a cell to cycle through the states.
+- Order: blank → **Present** → **Absent** → **Excused** → **Late** → **Coach** → **Table official (OT)** → blank.
+- **Coach** and **OT** mean the person was there in another role. It counts as present for trainings and events, but not as a match played.
+- The same record is shared with Training builder and Match day: mark it in any of the three.
+- A blank cell means "not marked", not "absent".
+? status, estados, statuts, present, absent, excused, justificado, late, tarde, coach, ot, mesa
+[fr]
+Que veut dire chaque statut de présence
+Cliquez sur une cellule pour passer d'un état au suivant.
+- Ordre : vide → **Présent** → **Absent** → **Excusé** → **En retard** → **Entraîneur** → **Officiel de table (OT)** → vide.
+- **Entraîneur** et **OT** signifient que la personne était là avec un autre rôle. Cela compte comme présent pour les entraînements et événements, mais pas comme match joué.
+- Le même enregistrement est partagé avec la Préparation des séances et le Jour de match : marquez-le dans l'un des trois.
+- Une cellule vide veut dire « non renseigné », pas « absent ».
+? statut, estados, present, absent, excusé, retard, entraîneur, ot, table
+[es]
+Qué significa cada estado de asistencia
+Haz clic en una celda para pasar al siguiente estado.
+- Orden: vacío → **Presente** → **Ausente** → **Justificado** → **Tarde** → **Entrenador** → **Oficial de mesa (OT)** → vacío.
+- **Entrenador** y **OT** significan que la persona estuvo con otro rol. Cuenta como presente en entrenos y eventos, pero no como partido jugado.
+- Es el mismo registro que en el Constructor de entrenamientos y el Día de partido: márcalo en cualquiera de los tres.
+- Una celda vacía significa «sin marcar», no «ausente».
+? estados, status, statuts, presente, ausente, justificado, tarde, entrenador, ot, mesa
+
+@ att-grid | attendance | rel=att-take
+[en]
+Read and move around the attendance grid
+Many dates at once: compact view, jump to today, choose date types.
+- Dates are filled in on their own: every match, training and event of the team is a column.
+- 🏀 orange = match, ⏱ navy = training, 📌 green = event (same colours as the calendar).
+- [#att-compact-btn] Use **Compact** to fit more columns on screen, and **Today** or the arrows to move along dates.
+- [#columns-btn] **Columns ▾** chooses which types (matches, trainings, events) are shown.
+? grid, tabla, tableau, dates, compact, today, hoy, scroll, columns
+[fr]
+Lire et parcourir la grille des présences
+Beaucoup de dates à la fois : vue compacte, aller à aujourd'hui, choisir les types de dates.
+- Les dates se remplissent toutes seules : chaque match, entraînement et événement de l'équipe est une colonne.
+- 🏀 orange = match, ⏱ marine = entraînement, 📌 vert = événement (mêmes couleurs que le calendrier).
+- [#att-compact-btn] Utilisez **Compact** pour afficher plus de colonnes, et **Aujourd'hui** ou les flèches pour avancer dans les dates.
+- [#columns-btn] **Colonnes ▾** choisit les types affichés (matchs, entraînements, événements).
+? grille, tableau, dates, compact, aujourd'hui, colonnes, défiler
+[es]
+Leer y moverse por la cuadrícula de asistencia
+Muchas fechas a la vez: vista compacta, ir a hoy, elegir tipos de fecha.
+- Las fechas se rellenan solas: cada partido, entrenamiento y evento del equipo es una columna.
+- 🏀 naranja = partido, ⏱ azul marino = entrenamiento, 📌 verde = evento (los mismos colores del calendario).
+- [#att-compact-btn] Usa **Compacto** para ver más columnas, y **Hoy** o las flechas para moverte por las fechas.
+- [#columns-btn] **Columnas ▾** elige qué tipos se ven (partidos, entrenos, eventos).
+? cuadrícula, tabla, fechas, compacto, hoy, columnas, desplazar
+
+@ att-add-event | attendance | rel=att-grid
+[en]
+Add a match, training or event from Attendance
+It creates the real thing, so it also shows up in the calendar and its own module.
+- [#add-event-btn] Click **+ Add match / training / event**.
+- Choose the type, the date and a short title or opponent.
+- Click **Save**. A new column appears and the item is in the calendar.
+? add event, añadir evento, ajouter événement, new training, nuevo entreno, calendar
+[fr]
+Ajouter un match, un entraînement ou un événement depuis les Présences
+Cela crée la vraie chose : elle apparaît aussi dans le calendrier et dans son module.
+- [#add-event-btn] Cliquez sur **+ Ajouter un match / entraînement / événement**.
+- Choisissez le type, la date et un titre court ou l'adversaire.
+- Cliquez sur **Enregistrer**. Une colonne apparaît et l'élément est dans le calendrier.
+? ajouter événement, nouvel entraînement, calendrier, add event
+[es]
+Añadir un partido, entrenamiento o evento desde Asistencia
+Crea la cosa de verdad, así que también sale en el calendario y en su módulo.
+- [#add-event-btn] Pulsa **+ Añadir partido / entrenamiento / evento**.
+- Elige el tipo, la fecha y un título corto o el rival.
+- Pulsa **Guardar**. Aparece una columna y el elemento está en el calendario.
+? añadir evento, nuevo entreno, calendario, add event, ajouter événement
+
+@ att-add-player | attendance | rel=roster-add-player
+[en]
+Add a player from Attendance
+Just first and last name; the player is also added to Roster.
+- [#add-player-btn] Click **+ Add player**.
+- Type first and last name and click **Save**.
+- The player is now in Roster too. Complete the other data there.
+? add player, añadir jugador, ajouter joueur
+[fr]
+Ajouter un joueur depuis les Présences
+Juste prénom et nom ; le joueur est aussi ajouté à l'Effectif.
+- [#add-player-btn] Cliquez sur **+ Ajouter un joueur**.
+- Saisissez prénom et nom, puis **Enregistrer**.
+- Le joueur est maintenant aussi dans l'Effectif. Complétez les autres données là-bas.
+? ajouter joueur, add player
+[es]
+Añadir un jugador desde Asistencia
+Solo nombre y apellido; el jugador se añade también a Plantilla.
+- [#add-player-btn] Pulsa **+ Añadir jugador**.
+- Escribe nombre y apellido y pulsa **Guardar**.
+- El jugador ya está también en Plantilla. Completa el resto de datos allí.
+? añadir jugador, add player, ajouter joueur
+
+@ att-export-import | attendance | rel=att-grid
+[en]
+Export or import attendance
+Take the grid out as Excel or PDF, or bring in a list of names.
+- [#export-excel-btn] Open **⬇ Export ▾**: **Excel** or **PDF** exports the grid you are looking at.
+- [#import-btn] Open **⬆ Import ▾** → **From Excel** imports a list of names for the selected team.
+- Check the columns you have visible first: the export follows them.
+? export, import, excel, pdf, exportar, importar, imprimir
+[fr]
+Exporter ou importer les présences
+Sortez la grille en Excel ou PDF, ou importez une liste de noms.
+- [#export-excel-btn] Ouvrez **⬇ Exporter ▾** : **Excel** ou **PDF** exporte la grille que vous voyez.
+- [#import-btn] Ouvrez **⬆ Importer ▾** → **Depuis Excel** importe une liste de noms pour l'équipe sélectionnée.
+- Vérifiez d'abord les colonnes visibles : l'export les suit.
+? exporter, importer, excel, pdf, imprimer
+[es]
+Exportar o importar la asistencia
+Saca la cuadrícula en Excel o PDF, o importa una lista de nombres.
+- [#export-excel-btn] Abre **⬇ Exportar ▾**: **Excel** o **PDF** exporta la cuadrícula que estás viendo.
+- [#import-btn] Abre **⬆ Importar ▾** → **Desde Excel** importa una lista de nombres para el equipo seleccionado.
+- Mira antes qué columnas tienes visibles: la exportación las sigue.
+? exportar, importar, excel, pdf, imprimir
+
+@ assess-new | assessment | rel=assess-advanced,assess-ai,assess-history
+[en]
+Assess a player
+Score a player on 18 basic criteria, in sectors; leave blank what you did not observe.
+- Pick the season/team, then the player.
+- [#new-btn] Click **+ New assessment**.
+- Fill in what you can: a blank stays blank, it is never forced to a random score.
+- Sector averages update live as you fill each score.
+- [#save-btn] Click **Save assessment**. Use **Generate PDF** for a printable report.
+? assessment, evaluación, évaluation, score, rate, valorar, evaluate, player
+[fr]
+Évaluer un joueur
+Notez un joueur sur 18 critères de base, par secteurs ; laissez vide ce que vous n'avez pas observé.
+- Choisissez la saison / équipe, puis le joueur.
+- [#new-btn] Cliquez sur **+ Nouvelle évaluation**.
+- Remplissez ce que vous pouvez : un champ vide reste vide, il n'est jamais forcé à une note au hasard.
+- Les moyennes par secteur se mettent à jour en direct.
+- [#save-btn] Cliquez sur **Enregistrer l'évaluation**. **Générer le PDF** donne un rapport imprimable.
+? évaluation, assessment, evaluación, noter, évaluer, joueur
+[es]
+Evaluar a un jugador
+Puntúa a un jugador en 18 criterios básicos, por sectores; deja en blanco lo que no hayas observado.
+- Elige temporada/equipo y luego el jugador.
+- [#new-btn] Pulsa **+ Nueva evaluación**.
+- Rellena lo que puedas: un campo vacío se queda vacío, nunca se fuerza a una nota al azar.
+- Las medias por sector se actualizan en directo.
+- [#save-btn] Pulsa **Guardar evaluación**. **Generar PDF** da un informe imprimible.
+? evaluación, assessment, évaluation, puntuar, valorar, jugador
+
+@ assess-advanced | assessment | rel=assess-new
+[en]
+Show the 18 advanced criteria
+Add tactical / game-IQ criteria on top of the 18 basic ones.
+- [#advanced-toggle] In the assessment form tick **Show advanced criteria too**.
+- 18 more criteria appear (36 in total).
+- Leave it off for a quicker, simpler evaluation.
+? advanced, avanzados, avancés, criteria, criterios, tactical, iq
+[fr]
+Afficher les 18 critères avancés
+Ajoutez des critères tactiques / de lecture du jeu en plus des 18 de base.
+- [#advanced-toggle] Dans le formulaire d'évaluation, cochez **Afficher aussi les critères avancés**.
+- 18 critères de plus apparaissent (36 au total).
+- Laissez décoché pour une évaluation plus rapide et simple.
+? avancés, critères, tactique, advanced, criteria
+[es]
+Mostrar los 18 criterios avanzados
+Añade criterios tácticos / de lectura de juego sobre los 18 básicos.
+- [#advanced-toggle] En el formulario de evaluación marca **Mostrar también los criterios avanzados**.
+- Aparecen 18 criterios más (36 en total).
+- Déjalo apagado para una evaluación más rápida y simple.
+? avanzados, criterios, táctico, advanced, avancés
+
+@ assess-ai | assessment | rel=assess-new,glossary-ai-prompt
+[en]
+Fill an assessment with an AI chat
+PlayPivot never calls an AI itself: you copy and paste between two tabs.
+- [#copy-ai-prompt-btn] In a new assessment, open **Fill in with AI** and click **Copy this prompt**.
+- Paste it in any AI chat and describe the player in your own words.
+- Copy the AI's reply and paste it into the box here.
+- [#fill-from-ai-btn] Click **Fill from AI reply**. Review every score before saving.
+? ai, ia, chatgpt, claude, prompt, rellenar con ia, remplir avec ia
+[fr]
+Remplir une évaluation avec une IA
+PlayPivot n'appelle jamais d'IA lui-même : vous copiez-collez entre deux onglets.
+- [#copy-ai-prompt-btn] Dans une nouvelle évaluation, ouvrez **Remplir avec l'IA** et cliquez sur **Copier ce prompt**.
+- Collez-le dans n'importe quel chat IA et décrivez le joueur avec vos mots.
+- Copiez la réponse de l'IA et collez-la dans la zone ici.
+- [#fill-from-ai-btn] Cliquez sur **Remplir depuis la réponse de l'IA**. Relisez chaque note avant d'enregistrer.
+? ia, ai, chatgpt, claude, prompt, remplir avec l'ia
+[es]
+Rellenar una evaluación con un chat de IA
+PlayPivot nunca llama a una IA por su cuenta: copias y pegas entre dos pestañas.
+- [#copy-ai-prompt-btn] En una evaluación nueva abre **Rellenar con IA** y pulsa **Copiar este prompt**.
+- Pégalo en cualquier chat de IA y describe al jugador con tus palabras.
+- Copia la respuesta de la IA y pégala en el cuadro de aquí.
+- [#fill-from-ai-btn] Pulsa **Rellenar desde la respuesta de la IA**. Revisa cada nota antes de guardar.
+? ia, ai, chatgpt, claude, prompt, rellenar con ia
+
+@ assess-history | assessment | rel=assess-new,assess-compare
+[en]
+Open, edit or compare past assessments
+All of a player's assessments are listed below the form.
+- Pick the player: their past assessments appear below, newest first.
+- Click one to open it, change what you want and save again.
+- The **radar** shows the last assessment against the previous one, on a 1–5 scale, with the difference per sector.
+- To compare several players or seasons, use the **Compare** tab.
+? history, historial, historique, past, edit assessment, radar, previous
+[fr]
+Ouvrir, modifier ou comparer d'anciennes évaluations
+Toutes les évaluations d'un joueur sont listées sous le formulaire.
+- Choisissez le joueur : ses évaluations passées apparaissent dessous, la plus récente d'abord.
+- Cliquez sur l'une d'elles pour l'ouvrir, modifier ce que vous voulez et enregistrer de nouveau.
+- Le **radar** montre la dernière évaluation face à la précédente, sur une échelle de 1 à 5, avec l'écart par secteur.
+- Pour comparer plusieurs joueurs ou saisons, utilisez l'onglet **Comparer**.
+? historique, history, anciennes, radar, modifier évaluation
+[es]
+Abrir, editar o comparar evaluaciones anteriores
+Todas las evaluaciones de un jugador se listan bajo el formulario.
+- Elige al jugador: sus evaluaciones pasadas salen debajo, la más reciente primero.
+- Haz clic en una para abrirla, cambia lo que quieras y vuelve a guardar.
+- El **radar** muestra la última evaluación frente a la anterior, en escala 1–5, con la diferencia por sector.
+- Para comparar varios jugadores o temporadas, usa la pestaña **Comparar**.
+? historial, history, anteriores, radar, editar evaluación
+
+@ assess-tracking | assessment | rel=assess-tracking-import,assess-compare
+[en]
+Track a measurement over time (sprint, free throws, weight…)
+For things that are a number, not a 1–5 score.
+- [#atab-track] Open the **Tracking** tab.
+- Define your criterion with its unit (e.g. "Sprint 20 m" in seconds, "Free throws in a row", "Weight" in kg).
+- [#add-tracking-btn] Click **+ Add measurement**, pick the player and date, and type the value.
+- Each criterion gets its own mini chart and table. You can edit or delete a measurement later.
+? tracking, seguimiento, suivi, measurement, medida, mesure, sprint, weight, peso, test físico
+[fr]
+Suivre une mesure dans le temps (sprint, lancers francs, poids…)
+Pour ce qui est un nombre, pas une note de 1 à 5.
+- [#atab-track] Ouvrez l'onglet **Suivi**.
+- Définissez votre critère avec son unité (ex. « Sprint 20 m » en secondes, « Lancers francs de suite », « Poids » en kg).
+- [#add-tracking-btn] Cliquez sur **+ Ajouter une mesure**, choisissez joueur et date, saisissez la valeur.
+- Chaque critère a son mini-graphique et son tableau. Vous pouvez modifier ou supprimer une mesure plus tard.
+? suivi, tracking, mesure, sprint, poids, test physique
+[es]
+Seguir una medida en el tiempo (sprint, tiros libres, peso…)
+Para lo que es un número, no una nota de 1 a 5.
+- [#atab-track] Abre la pestaña **Seguimiento**.
+- Define tu criterio con su unidad (p. ej. «Sprint 20 m» en segundos, «Tiros libres seguidos», «Peso» en kg).
+- [#add-tracking-btn] Pulsa **+ Añadir medida**, elige jugador y fecha, y escribe el valor.
+- Cada criterio tiene su mini gráfico y su tabla. Puedes editar o borrar una medida después.
+? seguimiento, tracking, suivi, medida, mesure, sprint, peso, test físico
+
+@ assess-tracking-import | assessment | rel=assess-tracking
+[en]
+Load many measurements at once
+Paste a table or import a file instead of typing them one by one.
+- In the Tracking tab open **⬆ Import ▾**.
+- [#paste-tracking-btn] **Paste a table**: copy it from Excel or Google Sheets (first row = column names, first column = player, unit in the name like "Sprint (s)") and paste.
+- Review the columns and players PlayPivot recognised and confirm.
+- [#download-tracking-template-btn] Or use **Excel template** to download a file and **From Excel** to load it back. Measurements already recorded are not duplicated.
+? paste, pegar, coller, import tracking, tabla, excel, google sheets, bulk
+[fr]
+Charger beaucoup de mesures d'un coup
+Collez un tableau ou importez un fichier au lieu de tout saisir un par un.
+- Dans l'onglet Suivi, ouvrez **⬆ Importer ▾**.
+- [#paste-tracking-btn] **Coller un tableau** : copiez-le depuis Excel ou Google Sheets (1re ligne = noms de colonnes, 1re colonne = joueur, unité dans le nom, ex. « Sprint (s) ») et collez.
+- Vérifiez les colonnes et joueurs reconnus, puis confirmez.
+- [#download-tracking-template-btn] Ou utilisez **Modèle Excel** pour télécharger un fichier et **Depuis Excel** pour le recharger. Les mesures déjà enregistrées ne sont pas dupliquées.
+? coller, paste, import suivi, tableau, excel, google sheets
+[es]
+Cargar muchas medidas de golpe
+Pega una tabla o importa un archivo en vez de escribirlas una a una.
+- En la pestaña Seguimiento abre **⬆ Importar ▾**.
+- [#paste-tracking-btn] **Pegar una tabla**: cópiala de Excel o Google Sheets (1.ª fila = nombres de columna, 1.ª columna = jugador, unidad en el nombre, p. ej. «Sprint (s)») y pega.
+- Revisa las columnas y jugadores reconocidos y confirma.
+- [#download-tracking-template-btn] O usa **Plantilla Excel** para descargar un archivo y **Desde Excel** para volver a cargarlo. Las medidas ya guardadas no se duplican.
+? pegar, paste, coller, importar seguimiento, tabla, excel, google sheets
+
+@ assess-compare | assessment | rel=assess-history
+[en]
+Compare players or seasons
+Three views in the Compare tab.
+- [#atab-cmp] Open the **Compare** tab.
+- [#cmp-tab-radar] **Assessments (radar)**: put several players or seasons on one chart.
+- [#cmp-tab-evo] **Evolution of a player**: how one player's overall score changes assessment after assessment (needs 2 or more).
+- [#cmp-tab-track] **Tracking measurements**: compare the same measurement between players.
+- **Excel** exports what you see.
+? compare, comparar, comparer, radar, evolution, evolución, progress
+[fr]
+Comparer des joueurs ou des saisons
+Trois vues dans l'onglet Comparer.
+- [#atab-cmp] Ouvrez l'onglet **Comparer**.
+- [#cmp-tab-radar] **Évaluations (radar)** : plusieurs joueurs ou saisons sur un même graphique.
+- [#cmp-tab-evo] **Évolution d'un joueur** : comment son score global change d'une évaluation à l'autre (il en faut 2 ou plus).
+- [#cmp-tab-track] **Mesures de suivi** : comparez la même mesure entre joueurs.
+- **Excel** exporte ce que vous voyez.
+? comparer, compare, radar, évolution, progression
+[es]
+Comparar jugadores o temporadas
+Tres vistas en la pestaña Comparar.
+- [#atab-cmp] Abre la pestaña **Comparar**.
+- [#cmp-tab-radar] **Evaluaciones (radar)**: pon varios jugadores o temporadas en un mismo gráfico.
+- [#cmp-tab-evo] **Evolución de un jugador**: cómo cambia su nota global evaluación tras evaluación (hacen falta 2 o más).
+- [#cmp-tab-track] **Medidas de seguimiento**: compara la misma medida entre jugadores.
+- **Excel** exporta lo que ves.
+? comparar, compare, comparer, radar, evolución, progreso
+
+@ season-objectives | season | rel=season-months,glossary-global-objective
+[en]
+Set the season objectives
+Objectives are measured automatically from what you record.
+- Pick the team and season.
+- [#obj-card] **Global objectives** come from PlayPivot and apply to every team. Your club admin can add objectives for the team.
+- [#obj-add-btn] Click **+ Add objective** to create your own, with a theme and a target.
+- Progress is calculated from trainings, attendance, assessments and matches. "Free" objectives you tick yourself.
+- Pause, edit or delete an objective from its row.
+? objectives, objetivos, objectifs, season plan, plan de temporada, targets, goals
+[fr]
+Fixer les objectifs de la saison
+Les objectifs sont mesurés automatiquement à partir de ce que vous saisissez.
+- Choisissez l'équipe et la saison.
+- [#obj-card] Les **objectifs globaux** viennent de PlayPivot et valent pour toutes les équipes. L'administrateur du club peut ajouter ceux de l'équipe.
+- [#obj-add-btn] Cliquez sur **+ Ajouter un objectif** pour créer le vôtre, avec un thème et une cible.
+- La progression est calculée à partir des séances, présences, évaluations et matchs. Les objectifs « libres » se cochent à la main.
+- Mettez en pause, modifiez ou supprimez un objectif depuis sa ligne.
+? objectifs, objetivos, plan de saison, cibles, goals
+[es]
+Fijar los objetivos de la temporada
+Los objetivos se miden solos con lo que vas registrando.
+- Elige equipo y temporada.
+- [#obj-card] Los **objetivos globales** vienen de PlayPivot y valen para todos los equipos. El administrador del club puede añadir los del equipo.
+- [#obj-add-btn] Pulsa **+ Añadir objetivo** para crear el tuyo, con un tema y una meta.
+- El progreso se calcula con entrenos, asistencia, evaluaciones y partidos. Los objetivos «libres» los marcas tú.
+- Pausa, edita o borra un objetivo desde su fila.
+? objetivos, objectifs, plan de temporada, metas, goals
+
+@ season-months | season | rel=season-objectives,season-themes
+[en]
+Plan month by month
+Switch between the whole season and one month, and fill in a monthly plan.
+- The buttons above the figures switch between the **whole season** and one **month**; every card then shows only that month.
+- A season objective applies to every month unless you click **Set for this month** and give it its own value.
+- You can also add an objective that exists only in one month.
+- [#mx-card] The **Monthly plan** table shows all months at once and lets you fill them in.
+? months, meses, mois, monthly plan, plan mensual, per month
+[fr]
+Planifier mois par mois
+Basculez entre toute la saison et un mois, et remplissez un plan par mois.
+- Les boutons au-dessus des chiffres basculent entre **toute la saison** et un **mois** ; chaque carte n'affiche alors que ce mois.
+- Un objectif de saison vaut pour tous les mois, sauf si vous cliquez sur **Définir pour ce mois** et lui donnez sa propre valeur.
+- Vous pouvez aussi ajouter un objectif qui n'existe que pour un mois.
+- [#mx-card] Le tableau **Plan par mois** montre tous les mois d'un coup et permet de les remplir.
+? mois, meses, plan par mois, plan mensuel
+[es]
+Planificar mes a mes
+Cambia entre toda la temporada y un mes, y rellena un plan mensual.
+- Los botones sobre las cifras cambian entre **toda la temporada** y un **mes**; cada tarjeta muestra entonces solo ese mes.
+- Un objetivo de temporada vale para todos los meses salvo que pulses **Fijar para este mes** y le des su propio valor.
+- También puedes añadir un objetivo que solo existe en un mes.
+- [#mx-card] La tabla **Plan por meses** muestra todos los meses a la vez y te deja rellenarlos.
+? meses, mois, plan por meses, plan mensual, mensual
+
+@ season-themes | season | rel=tr-main-objective,ex-create
+[en]
+Understand the training themes and tips
+What you actually worked on, and what is still missing.
+- [#themes-card] The **themes** of each exercise (set in the Exercise creator) tell what was worked. Time is split equally when an exercise has several themes.
+- Free-text blocks and match blocks have no theme.
+- [#main-card] The **main theme** of a session is the one you pick as "Main objective" in Training builder. "Undefined" means none was picked.
+- Only your own team's data is used, and only what you recorded: nothing is guessed.
+? themes, temas, thèmes, minutes, time, tiempo, missing, tips, consejos
+[fr]
+Comprendre les thèmes d'entraînement et les conseils
+Ce que vous avez vraiment travaillé, et ce qui manque encore.
+- [#themes-card] Les **thèmes** de chaque exercice (définis dans la Création d'exercices) indiquent ce qui a été travaillé. Le temps est réparti à parts égales quand un exercice a plusieurs thèmes.
+- Les blocs de texte libre et de match n'ont pas de thème.
+- [#main-card] Le **thème principal** d'une séance est celui choisi comme « Objectif principal » dans la Préparation des séances. « Non défini » veut dire qu'aucun n'a été choisi.
+- Seules les données de votre équipe sont utilisées, et seulement ce que vous avez saisi : rien n'est deviné.
+? thèmes, temas, temps, minutes, conseils, manque
+[es]
+Entender los temas de entrenamiento y los consejos
+Qué has trabajado de verdad y qué falta todavía.
+- [#themes-card] Los **temas** de cada ejercicio (definidos en el Creador de ejercicios) dicen qué se trabajó. El tiempo se reparte a partes iguales si un ejercicio tiene varios temas.
+- Los bloques de texto libre y de partido no tienen tema.
+- [#main-card] El **tema principal** de una sesión es el que eliges como «Objetivo principal» en el Constructor de entrenamientos. «Sin definir» significa que no se eligió ninguno.
+- Solo se usan datos de tu propio equipo, y solo lo que registraste: no se adivina nada.
+? temas, thèmes, minutos, tiempo, consejos, falta
+
+@ season-report | season | rel=season-objectives
+[en]
+Export the season report (PDF or Excel)
+A summary of objectives, themes and what is missing, ready to share.
+- Pick the team and season.
+- [#report-card] Go to the **report** card at the bottom.
+- [#report-pdf-btn] Click **PDF** for a printable report or **Excel** for the figures.
+? report, informe, rapport, pdf, excel, season report, export
+[fr]
+Exporter le rapport de saison (PDF ou Excel)
+Un résumé des objectifs, thèmes et manques, prêt à partager.
+- Choisissez l'équipe et la saison.
+- [#report-card] Allez à la carte **rapport** en bas.
+- [#report-pdf-btn] Cliquez sur **PDF** pour un rapport imprimable ou **Excel** pour les chiffres.
+? rapport, informe, pdf, excel, exporter, bilan
+[es]
+Exportar el informe de temporada (PDF o Excel)
+Un resumen de objetivos, temas y lo que falta, listo para compartir.
+- Elige equipo y temporada.
+- [#report-card] Ve a la tarjeta de **informe** al final.
+- [#report-pdf-btn] Pulsa **PDF** para un informe imprimible o **Excel** para las cifras.
+? informe, report, rapport, pdf, excel, exportar, resumen

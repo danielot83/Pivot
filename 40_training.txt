@@ -1,0 +1,537 @@
+@ ex-create | exercises | rel=ex-diagram,ex-ai,ex-draft
+[en]
+Create an exercise
+The page always opens with a ready-to-fill exercise; nothing to click first.
+- The **Number** is assigned for you (next free number in your club) and never changes.
+- Fill in the name, categories, material, objectives, difficulty, description and variants.
+- Draw the court diagram (see "Draw a court diagram").
+- Choose who can see it (see "Who can see what") and the exercise language.
+- [#save-ex-btn] Click **Save exercise**. Editing an existing exercise raises its version (v1 at creation), shown in the Library.
+? create exercise, crear ejercicio, créer exercice, new exercise, drill, ejercicio, number, número
+[fr]
+Créer un exercice
+La page s'ouvre toujours sur un exercice prêt à remplir ; rien à cliquer avant.
+- Le **Numéro** est attribué pour vous (prochain numéro libre de votre club) et ne change jamais.
+- Remplissez nom, catégories, matériel, objectifs, difficulté, description et variantes.
+- Dessinez le schéma de terrain (voir « Dessiner un schéma de terrain »).
+- Choisissez qui peut le voir (voir « Qui peut voir quoi ») et la langue de l'exercice.
+- [#save-ex-btn] Cliquez sur **Enregistrer l'exercice**. Modifier un exercice existant augmente sa version (v1 à la création), visible dans la Bibliothèque.
+? créer exercice, nouvel exercice, crear ejercicio, exercice, numéro
+[es]
+Crear un ejercicio
+La página siempre se abre con un ejercicio listo para rellenar; no hay que pulsar nada antes.
+- El **Número** se asigna solo (el siguiente libre de tu club) y nunca cambia.
+- Rellena nombre, categorías, material, objetivos, dificultad, descripción y variantes.
+- Dibuja el diagrama de la pista (mira «Dibujar un diagrama de pista»).
+- Elige quién puede verlo (mira «Quién puede ver qué») y el idioma del ejercicio.
+- [#save-ex-btn] Pulsa **Guardar ejercicio**. Editar uno existente sube su versión (v1 al crearlo), visible en la Biblioteca.
+? crear ejercicio, nuevo ejercicio, créer exercice, ejercicio, número, drill
+
+@ ex-diagram | exercises | rel=ex-create,play-draw
+[en]
+Draw a court diagram
+Up to 5 independent diagrams per exercise; each can be half, vertical or full court.
+- [#sec-diagram-toggle] Open **Court diagram**. Each of the 5 diagrams has its own **court** dropdown (half, vertical, full).
+- Pick a tool, click the court to place a player, defender, cone or ball, or click-drag to draw a movement, pass, screen or zone.
+- Attackers and defenders are numbered automatically (1, 2, 3…) and counted separately. Double-click one to change its label.
+- [#color-select] Use the **colour** picker to tell moves apart (move 1 black, move 2 red).
+- [#copy-step-btn] **Copy to next diagram** duplicates it forward, applying the arrows so the next diagram starts from the result.
+- [#delete-element-btn] **Delete element** removes the selected item (or press Del); **Undo** removes the last action.
+- Cones and balls you place are added to Material automatically when you save.
+? diagram, diagrama, schéma, court, pista, terrain, draw, dibujar, dessiner, arrows, flechas, player, cone, screen, pass
+[fr]
+Dessiner un schéma de terrain
+Jusqu'à 5 schémas indépendants par exercice ; chacun peut être demi-terrain, vertical ou terrain entier.
+- [#sec-diagram-toggle] Ouvrez **Schéma du terrain**. Chacun des 5 schémas a sa propre liste **terrain** (demi, vertical, entier).
+- Choisissez un outil, cliquez sur le terrain pour placer un joueur, défenseur, plot ou ballon, ou glissez pour tracer un déplacement, une passe, un écran ou une zone.
+- Attaquants et défenseurs sont numérotés automatiquement (1, 2, 3…) et comptés séparément. Double-cliquez pour changer l'étiquette.
+- [#color-select] Utilisez le **sélecteur de couleur** pour distinguer les mouvements (mouvement 1 noir, mouvement 2 rouge).
+- [#copy-step-btn] **Copier vers le schéma suivant** le duplique en appliquant les flèches : le suivant part du résultat.
+- [#delete-element-btn] **Supprimer l'élément** retire l'élément sélectionné (ou touche Suppr) ; **Annuler** retire la dernière action.
+- Plots et ballons placés sont ajoutés au Matériel automatiquement à l'enregistrement.
+? schéma, diagramme, terrain, dessiner, flèches, joueur, plot, écran, passe
+[es]
+Dibujar un diagrama de pista
+Hasta 5 diagramas independientes por ejercicio; cada uno puede ser media pista, vertical o pista entera.
+- [#sec-diagram-toggle] Abre **Diagrama de la pista**. Cada uno de los 5 diagramas tiene su propio desplegable de **pista** (media, vertical, entera).
+- Elige una herramienta, haz clic en la pista para colocar un jugador, defensor, cono o balón, o arrastra para dibujar un movimiento, pase, bloqueo o zona.
+- Atacantes y defensores se numeran solos (1, 2, 3…) y se cuentan por separado. Doble clic para cambiar la etiqueta.
+- [#color-select] Usa el **selector de color** para distinguir movimientos (movimiento 1 negro, movimiento 2 rojo).
+- [#copy-step-btn] **Copiar al siguiente diagrama** lo duplica aplicando las flechas: el siguiente parte del resultado.
+- [#delete-element-btn] **Eliminar elemento** quita el elemento seleccionado (o la tecla Supr); **Deshacer** quita la última acción.
+- Los conos y balones que colocas se añaden solos a Material al guardar.
+? diagrama, pista, dibujar, flechas, jugador, cono, bloqueo, pase, schéma, dessiner
+
+@ ex-ai | exercises | rel=ex-create,glossary-ai-prompt
+[en]
+Fill an exercise with an AI chat
+PlayPivot never calls an AI itself; you copy and paste between two tabs.
+- [#ai-toggle-btn] Click **Fill in with AI** to open the section, then **📋 Copy this template**.
+- In any AI chat paste the template and replace the last line ("The exercise is about: …") with your idea.
+- If your idea is vague the AI asks questions first: answer in that chat.
+- [#fill-from-ai-btn] Copy the AI's final sheet, paste it into the box here and click **Fill from AI reply**.
+- Review everything and draw the diagram yourself (the AI never touches it), then save.
+- [#copy-last-ex-btn] Tip: paste **📎 Copy my last exercise** in the chat first so the AI keeps your style.
+? ai, ia, chatgpt, claude, template, plantilla, prompt, rellenar con ia, remplir avec ia
+[fr]
+Remplir un exercice avec un chat IA
+PlayPivot n'appelle jamais d'IA lui-même ; vous copiez-collez entre deux onglets.
+- [#ai-toggle-btn] Cliquez sur **Remplir avec l'IA** pour ouvrir la section, puis **📋 Copier ce modèle**.
+- Dans un chat IA, collez le modèle et remplacez la dernière ligne (« L'exercice porte sur : … ») par votre idée.
+- Si l'idée est vague, l'IA pose d'abord des questions : répondez dans ce chat.
+- [#fill-from-ai-btn] Copiez la fiche finale de l'IA, collez-la dans la zone ici et cliquez sur **Remplir depuis la réponse de l'IA**.
+- Relisez tout et dessinez le schéma vous-même (l'IA n'y touche jamais), puis enregistrez.
+- [#copy-last-ex-btn] Astuce : collez d'abord **📎 Copier mon dernier exercice** dans le chat pour que l'IA garde votre style.
+? ia, ai, chatgpt, claude, modèle, prompt, remplir avec l'ia
+[es]
+Rellenar un ejercicio con un chat de IA
+PlayPivot nunca llama a una IA por su cuenta; copias y pegas entre dos pestañas.
+- [#ai-toggle-btn] Pulsa **Rellenar con IA** para abrir la sección y luego **📋 Copiar esta plantilla**.
+- En cualquier chat de IA pega la plantilla y cambia la última línea («El ejercicio trata de: …») por tu idea.
+- Si tu idea es vaga, la IA hará preguntas primero: respóndelas en ese chat.
+- [#fill-from-ai-btn] Copia la ficha final de la IA, pégala en el cuadro de aquí y pulsa **Rellenar desde la respuesta de la IA**.
+- Revisa todo y dibuja tú el diagrama (la IA nunca lo toca), luego guarda.
+- [#copy-last-ex-btn] Truco: pega antes **📎 Copiar mi último ejercicio** en el chat para que la IA mantenga tu estilo.
+? ia, ai, chatgpt, claude, plantilla, prompt, rellenar con ia, remplir avec ia
+
+@ ex-photo | exercises | rel=ex-create
+[en]
+Fill an exercise from a photo of a paper sheet
+Reads the text on your own device; nothing is sent anywhere.
+- [#photo-toggle-btn] Click **Fill in from a photo** and choose a photo of a sheet, whiteboard or notes.
+- [#read-photo-btn] Pick its language and click **📷 Read this photo**.
+- All the text lands in **Description** as one block, in reading order. It recognises letters, it does not understand the exercise.
+- Pick name, category and material yourself and draw the diagram by hand, using the photo as a guide.
+? photo, foto, ocr, paper, papel, whiteboard, pizarra, notes
+[fr]
+Remplir un exercice depuis une photo d'une feuille papier
+Lit le texte sur votre appareil ; rien n'est envoyé ailleurs.
+- [#photo-toggle-btn] Cliquez sur **Remplir depuis une photo** et choisissez une photo de feuille, tableau ou notes.
+- [#read-photo-btn] Indiquez sa langue et cliquez sur **📷 Lire cette photo**.
+- Tout le texte arrive dans **Description** en un bloc, dans l'ordre de lecture. Il reconnaît les lettres, il ne comprend pas l'exercice.
+- Choisissez nom, catégorie et matériel vous-même et dessinez le schéma à la main avec la photo comme guide.
+? photo, ocr, papier, tableau, notes
+[es]
+Rellenar un ejercicio desde la foto de una hoja en papel
+Lee el texto en tu propio dispositivo; no se envía nada a ningún sitio.
+- [#photo-toggle-btn] Pulsa **Rellenar desde una foto** y elige una foto de una hoja, pizarra o apuntes.
+- [#read-photo-btn] Indica su idioma y pulsa **📷 Leer esta foto**.
+- Todo el texto cae en **Descripción** como un bloque, en orden de lectura. Reconoce letras, no entiende el ejercicio.
+- Elige tú nombre, categoría y material y dibuja el diagrama a mano, usando la foto de guía.
+? foto, ocr, papel, pizarra, apuntes, imagen
+
+@ ex-start-from | exercises | rel=ex-create,lib-translation
+[en]
+Start from an existing exercise
+Copy an exercise (diagram included) as the base of a new one.
+- [#start-from-toggle-btn] Click **Start from existing exercise**.
+- [#start-from-btn] Pick one in the dropdown and click **Use as starting point**.
+- Everything is copied into the new exercise, including the diagram. The original is untouched.
+- Change what you need and save it as a new exercise.
+? copy, copiar, copier, duplicate, duplicar, dupliquer, start from, base
+[fr]
+Partir d'un exercice existant
+Copiez un exercice (schéma compris) comme base d'un nouveau.
+- [#start-from-toggle-btn] Cliquez sur **Partir d'un exercice existant**.
+- [#start-from-btn] Choisissez-en un dans la liste et cliquez sur **Utiliser comme point de départ**.
+- Tout est copié dans le nouvel exercice, schéma compris. L'original n'est pas touché.
+- Changez ce qu'il faut et enregistrez comme nouvel exercice.
+? copier, dupliquer, partir de, base, copy
+[es]
+Partir de un ejercicio existente
+Copia un ejercicio (con diagrama) como base de uno nuevo.
+- [#start-from-toggle-btn] Pulsa **Partir de un ejercicio existente**.
+- [#start-from-btn] Elige uno en el desplegable y pulsa **Usar como punto de partida**.
+- Todo se copia en el nuevo ejercicio, diagrama incluido. El original no se toca.
+- Cambia lo que necesites y guárdalo como ejercicio nuevo.
+? copiar, duplicar, dupliquer, partir de, base, copy
+
+@ ex-draft | exercises | rel=ex-create,trouble-lost-work
+[en]
+Recover an unsaved exercise (automatic draft)
+A new exercise is saved as a draft on your device while you work.
+- [#draft-restore-btn] If you left or reloaded the page, a bar offers **Restore draft** or **Discard**.
+- Restoring brings back the form and diagrams as they were.
+- Drafts exist only for new exercises, only on this device and browser.
+- The draft is removed when you save.
+? draft, borrador, brouillon, restore, recuperar, récupérer, lost, perdido, unsaved
+[fr]
+Récupérer un exercice non enregistré (brouillon automatique)
+Un nouvel exercice est gardé comme brouillon sur votre appareil pendant que vous travaillez.
+- [#draft-restore-btn] Si vous avez quitté ou rechargé la page, une barre propose **Récupérer le brouillon** ou **Ignorer**.
+- Récupérer remet le formulaire et les schémas comme ils étaient.
+- Les brouillons n'existent que pour les nouveaux exercices, sur cet appareil et ce navigateur.
+- Le brouillon disparaît à l'enregistrement.
+? brouillon, draft, borrador, récupérer, perdu, non enregistré
+[es]
+Recuperar un ejercicio sin guardar (borrador automático)
+Un ejercicio nuevo se guarda como borrador en tu dispositivo mientras trabajas.
+- [#draft-restore-btn] Si saliste o recargaste la página, una barra ofrece **Recuperar borrador** o **Descartar**.
+- Recuperar devuelve el formulario y los diagramas como estaban.
+- Los borradores solo existen para ejercicios nuevos, en este dispositivo y navegador.
+- El borrador se borra al guardar.
+? borrador, draft, brouillon, recuperar, perdido, sin guardar
+
+@ ex-pdf | exercises | rel=ex-create,settings-pdf
+[en]
+Export an exercise as a PDF sheet
+One-page sheet with your club logo, data and the 5 diagrams.
+- Open or finish the exercise.
+- [#pdf-ex-btn] Click **Export PDF**.
+- The sheet has your club's logo and name, number, name, the categories and material you picked, objectives, difficulty stars, description, variants and all diagrams.
+- To hide sections (age, material…) from every sheet, see Settings → PDF.
+? pdf, export, exportar, exporter, sheet, ficha, print, imprimir, download
+[fr]
+Exporter un exercice en fiche PDF
+Une fiche d'une page avec le logo de votre club, les données et les 5 schémas.
+- Ouvrez ou terminez l'exercice.
+- [#pdf-ex-btn] Cliquez sur **Exporter en PDF**.
+- La fiche reprend le logo et le nom du club, le numéro, le nom, les catégories et le matériel choisis, objectifs, étoiles de difficulté, description, variantes et tous les schémas.
+- Pour masquer des sections (âge, matériel…) sur toutes les fiches, voir Paramètres → PDF.
+? pdf, exporter, fiche, imprimer, télécharger
+[es]
+Exportar un ejercicio como ficha PDF
+Una hoja con el logo de tu club, los datos y los 5 diagramas.
+- Abre o termina el ejercicio.
+- [#pdf-ex-btn] Pulsa **Exportar a PDF**.
+- La ficha lleva el logo y nombre del club, número, nombre, las categorías y material elegidos, objetivos, estrellas de dificultad, descripción, variantes y todos los diagramas.
+- Para ocultar secciones (edad, material…) de todas las fichas, mira Ajustes → PDF.
+? pdf, exportar, ficha, imprimir, descargar, export
+
+@ lib-find | library | rel=lib-notebooks
+[en]
+Find an exercise in the Library
+Search, quick chips and filters in one row; click an exercise to see it in a popup.
+- Type in the **search box**: it looks in name, tags, description, variants, objectives and material.
+- [#quick-chips] Use the quick **chips** (favourites, source, never used) and the sort (A–Z, most used, newest).
+- [#more-filters-summary] **More filters** has difficulty, language, source, category and age. Categories match ANY ticked one; ages must ALL match.
+- **Never used** hides exercises already placed in a training session.
+- [#random-btn] **🎲 Pick at random** chooses one among the current results.
+- Click an exercise to open its full details; it works the same on a phone.
+? search, buscar, chercher, filter, filtrar, filtrer, library, biblioteca, bibliothèque, random, azar, never used, favoritos
+[fr]
+Trouver un exercice dans la Bibliothèque
+Recherche, pastilles rapides et filtres sur une ligne ; cliquez sur un exercice pour le voir dans une fenêtre.
+- Tapez dans la **recherche** : elle cherche dans le nom, tags, description, variantes, objectifs et matériel.
+- [#quick-chips] Utilisez les **pastilles** rapides (favoris, source, jamais utilisé) et le tri (A–Z, plus utilisés, plus récents).
+- [#more-filters-summary] **Plus de filtres** : difficulté, langue, source, catégorie et âge. Les catégories correspondent à N'IMPORTE LAQUELLE cochée ; les âges doivent TOUS correspondre.
+- **Jamais utilisé** masque les exercices déjà placés dans une séance.
+- [#random-btn] **🎲 Au hasard** en choisit un parmi les résultats actuels.
+- Cliquez sur un exercice pour ouvrir ses détails ; pareil sur téléphone.
+? recherche, chercher, filtrer, bibliothèque, au hasard, jamais utilisé, favoris
+[es]
+Encontrar un ejercicio en la Biblioteca
+Buscador, chips rápidos y filtros en una fila; haz clic en un ejercicio para verlo en una ventana.
+- Escribe en el **buscador**: mira en nombre, etiquetas, descripción, variantes, objetivos y material.
+- [#quick-chips] Usa los **chips** rápidos (favoritos, origen, sin usar) y el orden (A–Z, más usados, más nuevos).
+- [#more-filters-summary] **Más filtros** tiene dificultad, idioma, origen, categoría y edad. Las categorías coinciden con CUALQUIERA marcada; las edades deben coincidir TODAS.
+- **Sin usar** oculta los ejercicios ya puestos en una sesión.
+- [#random-btn] **🎲 Elegir al azar** elige uno entre los resultados actuales.
+- Haz clic en un ejercicio para abrir sus detalles; igual en el móvil.
+? buscar, filtrar, biblioteca, al azar, sin usar, favoritos, chercher
+
+@ lib-notebooks | library | rel=lib-find,tr-add-exercises
+[en]
+Make a notebook (a reusable list of exercises)
+Group exercises by theme once and reuse the list in any session, forever.
+- [#notebooks-picker-btn] Click **Notebooks ▾** → **+ New notebook**.
+- Name it (e.g. "Defense" or "U8") and tick exercises from your library.
+- Click **Save notebook**. It is not tied to a season or team.
+- **📖 Export whole notebook (PDF)** prints a booklet: cover page and a full sheet for every exercise, diagrams included.
+- In Training builder, **Filter by notebook** uses what you build here.
+? notebook, cuaderno, carnet, list, lista, booklet, book, playlist, collection
+[fr]
+Faire un carnet (une liste d'exercices réutilisable)
+Regroupez des exercices par thème une fois et réutilisez la liste dans n'importe quelle séance.
+- [#notebooks-picker-btn] Cliquez sur **Carnets ▾** → **+ Nouveau carnet**.
+- Nommez-le (ex. « Défense » ou « U8 ») et cochez des exercices de votre bibliothèque.
+- Cliquez sur **Enregistrer le carnet**. Il n'est lié à aucune saison ni équipe.
+- **📖 Exporter le carnet complet (PDF)** imprime un livret : page de garde et fiche complète de chaque exercice, schémas compris.
+- Dans la préparation des séances, **Filtrer par carnet** utilise ce que vous construisez ici.
+? carnet, notebook, cuaderno, liste, livret, collection
+[es]
+Hacer un cuaderno (una lista de ejercicios reutilizable)
+Agrupa ejercicios por tema una vez y reutiliza la lista en cualquier sesión, siempre.
+- [#notebooks-picker-btn] Pulsa **Cuadernos ▾** → **+ Nuevo cuaderno**.
+- Ponle nombre (p. ej. «Defensa» o «U8») y marca ejercicios de tu biblioteca.
+- Pulsa **Guardar cuaderno**. No está ligado a una temporada ni a un equipo.
+- **📖 Exportar el cuaderno completo (PDF)** imprime un librito: portada y la ficha completa de cada ejercicio, con diagramas.
+- En el Constructor de entrenamientos, **Filtrar por cuaderno** usa lo que construyes aquí.
+? cuaderno, notebook, carnet, lista, librito, colección
+
+@ lib-bulk | library | rel=lib-find
+[en]
+Select several exercises at once
+Useful to delete or manage many in one go.
+- [#select-mode-btn] Click **Select multiple…**.
+- Tick the exercises you want.
+- Use the bar that appears (for example **Delete selected**) and confirm.
+- Exercises from other clubs (🌐) can be viewed but never edited or deleted: only their owner can.
+? select multiple, seleccionar varios, sélection multiple, delete many, borrar varios, bulk
+[fr]
+Sélectionner plusieurs exercices à la fois
+Utile pour supprimer ou gérer beaucoup d'exercices d'un coup.
+- [#select-mode-btn] Cliquez sur **Sélection multiple…**.
+- Cochez les exercices voulus.
+- Utilisez la barre qui apparaît (par exemple **Supprimer la sélection**) et confirmez.
+- Les exercices d'autres clubs (🌐) se consultent mais ne se modifient ni ne se suppriment : seul leur auteur le peut.
+? sélection multiple, select multiple, supprimer plusieurs
+[es]
+Seleccionar varios ejercicios a la vez
+Útil para borrar o gestionar muchos de golpe.
+- [#select-mode-btn] Pulsa **Seleccionar varios…**.
+- Marca los ejercicios que quieras.
+- Usa la barra que aparece (por ejemplo **Eliminar seleccionados**) y confirma.
+- Los ejercicios de otros clubes (🌐) se pueden ver pero nunca editar ni borrar: solo su dueño puede.
+? seleccionar varios, select multiple, sélection multiple, borrar varios
+
+@ lib-translation | library | rel=ex-start-from,start-language
+[en]
+Add a translation of an exercise
+Make a linked copy of an exercise in another language.
+- Open the exercise in the Library.
+- Choose **Duplicate as translation** and pick the language.
+- Translate the text in the new copy and save. The Exercise creator edits one language at a time.
+? translation, traducción, traduction, duplicate as translation, language, idioma
+[fr]
+Ajouter une traduction d'un exercice
+Faites une copie liée d'un exercice dans une autre langue.
+- Ouvrez l'exercice dans la Bibliothèque.
+- Choisissez **Dupliquer comme traduction** et la langue.
+- Traduisez le texte dans la nouvelle copie et enregistrez. La Création d'exercices modifie une langue à la fois.
+? traduction, translation, dupliquer comme traduction, langue
+[es]
+Añadir una traducción de un ejercicio
+Haz una copia enlazada de un ejercicio en otro idioma.
+- Abre el ejercicio en la Biblioteca.
+- Elige **Duplicar como traducción** y el idioma.
+- Traduce el texto en la copia nueva y guarda. El Creador de ejercicios edita un idioma cada vez.
+? traducción, translation, traduction, duplicar como traducción, idioma
+
+@ tr-plan | training | rel=tr-add-exercises,att-take,tr-feedback
+[en]
+Plan a training session
+Pick the team, open a session, add exercises and save.
+- Pick the season and team in the tree (no team yet? **+ New season/team** creates one on the spot).
+- [#new-training-btn] Click **+ New session**, or click a row in the table to open it.
+- Set date, duration and **Main objective** (see "Set the main objective").
+- Add exercises (see "Add exercises to a session").
+- [#save-training-btn] Click **Save session**. The banner above the list tracks the total time against the planned length and turns red if you go over.
+? training, entrenamiento, entraînement, session, sesión, séance, plan, planificar, new session
+[fr]
+Préparer une séance d'entraînement
+Choisissez l'équipe, ouvrez une séance, ajoutez des exercices et enregistrez.
+- Choisissez saison et équipe dans l'arbre (pas encore d'équipe ? **+ Nouvelle saison / équipe** en crée une sur place).
+- [#new-training-btn] Cliquez sur **+ Nouvelle séance**, ou sur une ligne du tableau pour l'ouvrir.
+- Réglez date, durée et **Objectif principal** (voir « Définir l'objectif principal »).
+- Ajoutez des exercices (voir « Ajouter des exercices à une séance »).
+- [#save-training-btn] Cliquez sur **Enregistrer la séance**. La bannière au-dessus de la liste suit le temps total par rapport à la durée prévue et devient rouge si vous dépassez.
+? entraînement, séance, preparer, planifier, nouvelle séance, session
+[es]
+Planificar un entrenamiento
+Elige el equipo, abre una sesión, añade ejercicios y guarda.
+- Elige temporada y equipo en el árbol (¿aún sin equipo? **+ Nueva temporada/equipo** lo crea en el momento).
+- [#new-training-btn] Pulsa **+ Nueva sesión**, o haz clic en una fila de la tabla para abrirla.
+- Pon fecha, duración y **Objetivo principal** (mira «Definir el objetivo principal»).
+- Añade ejercicios (mira «Añadir ejercicios a una sesión»).
+- [#save-training-btn] Pulsa **Guardar sesión**. El aviso sobre la lista cuenta el tiempo total frente a la duración prevista y se pone rojo si te pasas.
+? entrenamiento, sesión, entraînement, séance, planificar, nueva sesión
+
+@ tr-add-exercises | training | rel=tr-plan,lib-notebooks
+[en]
+Add exercises to a session (with filters)
+Narrow the dropdown so you can find something in a big library.
+- In the session, use **Add from library**.
+- [#notebook-filter] Narrow the list with the filters: difficulty, language, category, age, favourites, **Filter by notebook**, and **Created by** (yours, your club, your association, PlayPivot Community, or one person).
+- [#add-exercise-reset-filters-btn] **Reset filters** clears them all.
+- Click an exercise name to preview it and use **+ Add to this session**.
+- In the plan, **Edit** sets key points and a variant just for this session without touching the original. **↑/↓** reorder.
+? add exercise, añadir ejercicio, ajouter exercice, filters, filtros, filtres, library, notebook, created by, reorder
+[fr]
+Ajouter des exercices à une séance (avec filtres)
+Réduisez la liste pour retrouver quelque chose dans une grande bibliothèque.
+- Dans la séance, utilisez **Ajouter depuis la bibliothèque**.
+- [#notebook-filter] Réduisez la liste avec les filtres : difficulté, langue, catégorie, âge, favoris, **Filtrer par carnet** et **Créé par** (vous, votre club, votre association, Communauté PlayPivot, ou une personne).
+- [#add-exercise-reset-filters-btn] **Réinitialiser les filtres** efface tout.
+- Cliquez sur le nom d'un exercice pour l'aperçu et **+ Ajouter à cette séance**.
+- Dans le plan, **Modifier** règle points clés et variante pour cette séance seulement sans toucher l'original. **↑/↓** réordonnent.
+? ajouter exercice, filtres, bibliothèque, carnet, créé par, réordonner
+[es]
+Añadir ejercicios a una sesión (con filtros)
+Reduce la lista para encontrar algo en una biblioteca grande.
+- En la sesión usa **Añadir desde la biblioteca**.
+- [#notebook-filter] Reduce la lista con los filtros: dificultad, idioma, categoría, edad, favoritos, **Filtrar por cuaderno** y **Creado por** (tuyos, de tu club, de tu asociación, Comunidad PlayPivot o una persona).
+- [#add-exercise-reset-filters-btn] **Restablecer filtros** los limpia todos.
+- Haz clic en el nombre de un ejercicio para la vista previa y **+ Añadir a esta sesión**.
+- En el plan, **Editar** fija puntos clave y una variante solo para esta sesión sin tocar el original. **↑/↓** reordenan.
+? añadir ejercicio, filtros, biblioteca, cuaderno, creado por, reordenar
+
+@ tr-blocks | training | rel=tr-add-exercises
+[en]
+Add a pause, a scrimmage or free text
+Not everything in a session is an exercise from the library.
+- [#add-pause-btn] **⏸ Add pause** drops in a rest period between exercises.
+- [#add-match-btn] **Add match** adds a scrimmage; choose 5v5, 4v4 or 3v3 in its row.
+- [#add-freetext-btn] **📝 Add free text** is for anything else (team talk, video, water break…).
+- All three count toward the total time. Match and free-text blocks have no theme in the Season plan.
+? pause, pausa, scrimmage, partido, match, free text, texto libre, texte libre, block, bloque
+[fr]
+Ajouter une pause, un match ou du texte libre
+Tout dans une séance n'est pas un exercice de la bibliothèque.
+- [#add-pause-btn] **⏸ Ajouter une pause** insère un temps de repos entre exercices.
+- [#add-match-btn] **Ajouter un match** ajoute un jeu réduit ; choisissez 5c5, 4c4 ou 3c3 dans sa ligne.
+- [#add-freetext-btn] **📝 Ajouter du texte libre** pour tout le reste (discours, vidéo, pause eau…).
+- Les trois comptent dans le temps total. Les blocs match et texte libre n'ont pas de thème dans le Plan de saison.
+? pause, match, texte libre, bloc, jeu réduit
+[es]
+Añadir una pausa, un partidillo o texto libre
+No todo en una sesión es un ejercicio de la biblioteca.
+- [#add-pause-btn] **⏸ Añadir pausa** mete un descanso entre ejercicios.
+- [#add-match-btn] **Añadir partido** añade un partidillo; elige 5c5, 4c4 o 3c3 en su fila.
+- [#add-freetext-btn] **📝 Añadir texto libre** sirve para lo demás (charla, vídeo, parada para beber…).
+- Los tres cuentan en el tiempo total. Los bloques de partido y texto libre no tienen tema en el Plan de temporada.
+? pausa, partidillo, texto libre, bloque, scrimmage, descanso
+
+@ tr-main-objective | training | rel=season-themes
+[en]
+Set the main objective and the summary
+A one-line focus for the session; the rest fills itself.
+- [#tr-main-objective-btn] **Main objective** is the main theme of the session (Warm-up, Shooting, Defense…), from the same list the exercises use. It feeds the Season plan.
+- [#tr-cat-toggle-btn] The auto-summary fills in categories, material and up to 4 objectives from the exercises you add.
+- Edit the summary by hand any time with the **+ Add** buttons and pickers.
+? main objective, objetivo principal, objectif principal, summary, resumen, résumé, theme, tema
+[fr]
+Définir l'objectif principal et le résumé
+Un focus d'une ligne pour la séance ; le reste se remplit tout seul.
+- [#tr-main-objective-btn] **Objectif principal** est le thème principal de la séance (Échauffement, Tir, Défense…), dans la même liste que les exercices. Il alimente le Plan de saison.
+- [#tr-cat-toggle-btn] Le résumé automatique reprend catégories, matériel et jusqu'à 4 objectifs des exercices ajoutés.
+- Modifiez le résumé à la main quand vous voulez avec les boutons **+ Ajouter** et les sélecteurs.
+? objectif principal, résumé, thème, main objective
+[es]
+Definir el objetivo principal y el resumen
+Un foco de una línea para la sesión; el resto se rellena solo.
+- [#tr-main-objective-btn] **Objetivo principal** es el tema principal de la sesión (Calentamiento, Tiro, Defensa…), de la misma lista que usan los ejercicios. Alimenta el Plan de temporada.
+- [#tr-cat-toggle-btn] El resumen automático toma categorías, material y hasta 4 objetivos de los ejercicios que añades.
+- Edita el resumen a mano cuando quieras con los botones **+ Añadir** y los selectores.
+? objetivo principal, resumen, tema, main objective, objectif principal
+
+@ tr-attendance | training | rel=att-take,att-states
+[en]
+Mark attendance inside the session
+Starts blank for every session; click a player's badge to cycle the status.
+- In the session, click a player's badge: Present → Absent → Excused → Late → Coach → Table official (OT) → blank.
+- It saves instantly once the session itself has been saved once.
+- It is the same record as the Attendance page and Match day.
+? attendance, asistencia, présences, badge, session, present
+[fr]
+Noter les présences dans la séance
+Vide au départ pour chaque séance ; cliquez sur la pastille d'un joueur pour changer le statut.
+- Dans la séance, cliquez sur la pastille d'un joueur : Présent → Absent → Excusé → En retard → Entraîneur → Officiel de table (OT) → vide.
+- C'est enregistré tout de suite une fois la séance enregistrée une première fois.
+- C'est le même enregistrement que la page Présences et le Jour de match.
+? présences, attendance, pastille, séance
+[es]
+Marcar la asistencia dentro de la sesión
+Empieza en blanco en cada sesión; haz clic en la etiqueta de un jugador para cambiar el estado.
+- En la sesión haz clic en la etiqueta de un jugador: Presente → Ausente → Justificado → Tarde → Entrenador → Oficial de mesa (OT) → vacío.
+- Se guarda al instante cuando la sesión ya se guardó una vez.
+- Es el mismo registro que la página Asistencia y el Día de partido.
+? asistencia, attendance, présences, etiqueta, sesión
+
+@ tr-feedback | training | rel=tr-plan
+[en]
+Write the post-session feedback
+What actually happened, kept apart from what you planned.
+- [#feedback-toggle-link] Open the session and click **Post-session feedback**.
+- Give it a rating and write comments and ideas for next time.
+- Fill it in after the session, whenever you are ready, and **Save session**.
+- It appears on the right of the session PDF.
+? feedback, valoración, bilan, rating, comments, comentarios, after session
+[fr]
+Écrire le bilan de la séance
+Ce qui s'est vraiment passé, séparé de ce que vous aviez prévu.
+- [#feedback-toggle-link] Ouvrez la séance et cliquez sur **Bilan de la séance**.
+- Donnez une note et écrivez commentaires et idées pour la suite.
+- Remplissez-le après la séance, quand vous voulez, puis **Enregistrer la séance**.
+- Il apparaît à droite du PDF de la séance.
+? bilan, feedback, note, commentaires, après séance
+[es]
+Escribir la valoración de la sesión
+Lo que pasó de verdad, separado de lo que habías planeado.
+- [#feedback-toggle-link] Abre la sesión y pulsa **Valoración de la sesión**.
+- Pon una nota y escribe comentarios e ideas para la próxima.
+- Rellénala después de la sesión, cuando quieras, y **Guardar sesión**.
+- Sale a la derecha del PDF de la sesión.
+? valoración, feedback, bilan, nota, comentarios, después de la sesión
+
+@ tr-duplicate | training | rel=tr-plan
+[en]
+Repeat a session (duplicate)
+Copy a session to another date or team and tweak it.
+- Open the session you want to repeat.
+- [#duplicate-training-btn] Click **⧉ Duplicate session**.
+- Change the date (and team if needed) and adjust the exercises.
+- Save: the original stays as it was.
+? duplicate, duplicar, dupliquer, copy session, repeat, copiar sesión
+[fr]
+Répéter une séance (dupliquer)
+Copiez une séance vers une autre date ou équipe et ajustez-la.
+- Ouvrez la séance à répéter.
+- [#duplicate-training-btn] Cliquez sur **⧉ Dupliquer la séance**.
+- Changez la date (et l'équipe si besoin) et ajustez les exercices.
+- Enregistrez : l'original reste tel quel.
+? dupliquer, copier séance, répéter, duplicate
+[es]
+Repetir una sesión (duplicar)
+Copia una sesión a otra fecha o equipo y retócala.
+- Abre la sesión que quieres repetir.
+- [#duplicate-training-btn] Pulsa **⧉ Duplicar sesión**.
+- Cambia la fecha (y el equipo si hace falta) y ajusta los ejercicios.
+- Guarda: la original queda como estaba.
+? duplicar, copiar sesión, repetir, duplicate, dupliquer
+
+@ tr-court-mode | training | rel=tr-plan,start-mobile
+[en]
+Run the session on court (Court mode)
+Full-screen view for the phone in your hand, one exercise at a time.
+- [#court-mode-btn] Open the session and click **🏟 Court mode**.
+- **▶ Start** runs the timer of the current exercise. **Previous / Next** move between exercises, **Reset** restarts the timer.
+- You see the key points, variants and the diagram of each exercise. The screen stays awake while it runs.
+- **✕ Exit** goes back to the session.
+? court mode, modo pista, mode terrain, timer, cronómetro, chrono, phone, móvil, live, on court
+[fr]
+Mener la séance sur le terrain (Mode terrain)
+Vue plein écran pour le téléphone en main, un exercice à la fois.
+- [#court-mode-btn] Ouvrez la séance et cliquez sur **🏟 Mode terrain**.
+- **▶ Démarrer** lance le chrono de l'exercice en cours. **Précédent / Suivant** passent d'un exercice à l'autre, **Réinitialiser** relance le chrono.
+- Vous voyez points clés, variantes et schéma de chaque exercice. L'écran reste allumé pendant l'exécution.
+- **✕ Quitter** revient à la séance.
+? mode terrain, court mode, chrono, minuteur, téléphone, sur le terrain
+[es]
+Dirigir la sesión en pista (Modo pista)
+Vista a pantalla completa para el móvil en la mano, un ejercicio cada vez.
+- [#court-mode-btn] Abre la sesión y pulsa **🏟 Modo pista**.
+- **▶ Iniciar** arranca el cronómetro del ejercicio actual. **Anterior / Siguiente** mueven entre ejercicios, **Reiniciar** reinicia el cronómetro.
+- Ves los puntos clave, las variantes y el diagrama de cada ejercicio. La pantalla se mantiene encendida mientras corre.
+- **✕ Salir** vuelve a la sesión.
+? modo pista, court mode, cronómetro, móvil, en pista, temporizador
+
+@ tr-pdf | training | rel=tr-plan
+[en]
+Export a session or the whole book (PDF)
+A printable sheet per session, or a book of all sessions of a team.
+- [#export-pdf-btn] Open a session and click **Export PDF**: attendance on the left, the plan in the middle, the summary and feedback on the right.
+- [#export-book-btn] Above the table, **📖 Export whole book (PDF)** does it for every session of the selected team and season, with a cover page.
+? pdf, export, exportar, exporter, book, libro, livre, print, imprimir, sheet
+[fr]
+Exporter une séance ou le carnet complet (PDF)
+Une fiche imprimable par séance, ou un livre de toutes les séances d'une équipe.
+- [#export-pdf-btn] Ouvrez une séance et cliquez sur **Exporter en PDF** : présences à gauche, plan au centre, résumé et bilan à droite.
+- [#export-book-btn] Au-dessus du tableau, **📖 Exporter le carnet complet (PDF)** le fait pour toutes les séances de l'équipe et de la saison, avec page de garde.
+? pdf, exporter, livre, imprimer, fiche, carnet
+[es]
+Exportar una sesión o el cuaderno completo (PDF)
+Una hoja imprimible por sesión, o un libro con todas las sesiones de un equipo.
+- [#export-pdf-btn] Abre una sesión y pulsa **Exportar a PDF**: asistencia a la izquierda, el plan en medio, el resumen y la valoración a la derecha.
+- [#export-book-btn] Sobre la tabla, **📖 Exportar el cuaderno completo (PDF)** lo hace con todas las sesiones del equipo y la temporada, con portada.
+? pdf, exportar, libro, imprimir, ficha, cuaderno

@@ -115,7 +115,6 @@
   .assess-dup { margin: 0 0 12px; padding: 8px 12px; border: 1px solid #f0c78a; background: #fff7ea; border-radius: 8px; font-size: 13px; display: none; align-items: center; gap: 10px; flex-wrap: wrap; }
   .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
 
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--ink); margin-bottom: 12px; }
 
   /* ---------------------------------------------------------------------
      App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
@@ -298,6 +297,7 @@
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./team-bar.css" />
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -391,7 +391,6 @@
     Player assessment
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
-  <div class="help-box" id="help-box"></div>
   <p class="sub" id="current-selection">Pick a season/team above.</p>
 
   <div class="msg" id="msg"></div>
@@ -3054,26 +3053,6 @@
   els.deleteBtn.addEventListener("click", deleteAssessment);
   els.playerSelect.addEventListener("change", () => { els.formArea.style.display = "none"; loadHistory(); loadTracking(); });
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use Player assessment</strong>
-      <ul style="margin:8px 0 0; padding-left:18px; line-height:1.7;">
-        <li><strong>Pick a season/team</strong> above, then a player — the list updates to match.</li>
-        <li><strong>Show advanced criteria</strong> (Criteria card) reveals 18 more tactical/IQ-focused criteria on top of the 18 basic ones — leave it off for a quicker, simpler evaluation.</li>
-        <li><strong>Heights</strong> (player, father, mother) are optional, used to get a feel for likely adult height.</li>
-        <li><strong>Fill in with AI</strong> — copy a ready-made prompt into any AI chat, describe the player, paste its reply back in, and it fills the scores in for you to review.</li>
-        <li><strong>Click "+ New assessment"</strong>, fill in what you can (blank stays blank, it's not forced to a random score), Save.</li>
-        <li>Sector averages update live as you fill each one in, both on screen and in the exported PDF.</li>
-        <li><strong>Past assessments</strong> below are clickable — opens that one back up to review or edit.</li>
-        <li><strong>Tracking</strong> tab — a different kind of tracking: define your own criterion with its unit (e.g. "Sprint 20m" in seconds, "Free throws in a row" in made shots, "Weight" in kg) and add dated measurements over time — the result itself is always a number. Each criterion gets its own mini chart and table — this is for things that don't fit the 1-5 scoring above.</li>
-        <li><strong>Import ▾ → Paste a table</strong> — in the Tracking tab, copy a table from Excel or Google Sheets (first row = column names, first column = player, unit in the column name like "Sprint (s)") and paste it: you review the columns and players, then save one dated measurement per player and column in a single go. Already recorded measurements are not duplicated.</li>
-        <li><strong>Who can see it</strong> — 🔒 only you, 👥 your whole club, 🤝 your club association (needs approval), or 🌐 every club on PlayPivot (view only for them). An assessment is a real player's evaluation, so think before sharing beyond your club.</li>
-        <li>A <strong>player account</strong> never sees "Whole club" assessments in bulk, even from their own club — that would mean seeing every other player's evaluation.</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -3094,5 +3073,6 @@ els.logoutBtn.addEventListener("click", async () => {
   init();
 </script>
 
+<script src="./help.js"></script>
 </body>
 </html>

@@ -114,7 +114,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
-  .help-box { display: none; background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; font-size: 14.5px; color: var(--ink); margin-bottom: 12px; }
 
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
 
@@ -273,6 +272,7 @@
 <!-- End Matomo Code -->
 <link rel="stylesheet" href="./team-bar.css" />
 <link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
 </head>
@@ -366,7 +366,6 @@
     Attendance
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
-  <div class="help-box" id="help-box"></div>
   <div class="msg" id="msg"></div>
 
   <div class="team-bar-card">
@@ -1131,35 +1130,6 @@
     }
   }
 
-  document.getElementById("help-btn").addEventListener("click", () => {
-    const box = document.getElementById("help-box");
-    if (box.style.display === "block") { box.style.display = "none"; return; }
-    box.innerHTML = `
-      <strong>How to use Attendance — step by step</strong>
-      <p style="margin:8px 0 4px; font-weight:600;">1. Pick a team</p>
-      <ol style="margin:0 0 10px; padding-left:18px; line-height:1.7;">
-        <li>Use the tree above (Team → Category → Season) — same one as Roster, and it's the exact same teams. Create, rename, or delete a team here and it shows up in Roster too, and the other way around.</li>
-      </ol>
-      <p style="margin:8px 0 4px; font-weight:600;">2. The dates fill in on their own</p>
-      <ol style="margin:0 0 10px; padding-left:18px; line-height:1.7;">
-        <li>Every match, training, and event already scheduled for this team shows up as a column automatically — nothing to set up.</li>
-        <li><strong>Orange 🏀</strong> = match, <strong>navy ⏱</strong> = training, <strong>green 📌</strong> = event — same colors as the Calendar.</li>
-        <li>Nothing scheduled yet? Click <strong>"+ Add match / training / event"</strong> — it creates the real thing, so it shows up in the Calendar and its own module too.</li>
-      </ol>
-      <p style="margin:8px 0 4px; font-weight:600;">3. Mark attendance</p>
-      <ol style="margin:0 0 10px; padding-left:18px; line-height:1.7;">
-        <li>Click a cell to cycle through the states: blank → Present → Absent → Excused → Late → Coach → Table official (OT) → back to blank.</li>
-        <li>Coach and OT mean the person was there in another role: it counts as present for trainings and events, but not as a match played or attended.</li>
-      </ol>
-      <p style="margin:8px 0 4px; font-weight:600;">4. The rest</p>
-      <ul style="margin:0; padding-left:18px; line-height:1.7;">
-        <li><strong>+ Add player</strong> — just first and last name; they're added to Roster too.</li>
-        <li><strong>Columns ▾</strong> — choose which types of dates show up (matches / trainings / events).</li>
-        <li><strong>Export ▾ → Excel or PDF</strong> — the grid you're looking at, as a file.</li>
-        <li><strong>Import ▾ → From Excel</strong> — brings in a list of names for the team you have selected.</li>
-      </ul>`;
-    box.style.display = "block";
-  });
 
 document.getElementById("logout-btn").addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -1651,5 +1621,6 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
 </script>
 
 <script src="./menu-dropdown.js"></script>
+<script src="./help.js"></script>
 </body>
 </html>
