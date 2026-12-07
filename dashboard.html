@@ -225,7 +225,7 @@
      Recent activity (con pocos items) se quedaba mucho más baja. */
   .dashboard-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 8px; align-items: stretch; }
   .dashboard-row-2 .panel-card { display: flex; flex-direction: column; }
-  @media (max-width: 800px) { .dashboard-row-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .dashboard-row-2 { grid-template-columns: minmax(0, 1fr); } }
   .panel-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
   .panel-card h2 { font-size: 14.5px; margin: 0 0 14px; }
   .activity-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
@@ -2438,9 +2438,9 @@
     const now = new Date();
     const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
-    let html = '<div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; font-size:12px; color:var(--muted); text-align:center; margin-bottom:6px; font-weight:600;">';
+    let html = '<div style="display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; font-size:12px; color:var(--muted); text-align:center; margin-bottom:6px; font-weight:600;">';
     ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach((d) => { html += `<div>${d}</div>`; });
-    html += '</div><div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;">';
+    html += '</div><div style="display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px;">';
     for (let i = 0; i < startWeekday; i++) html += "<div></div>";
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${year}-${pad(month + 1)}-${pad(d)}`;

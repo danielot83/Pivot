@@ -2,9 +2,12 @@
    Arreglos para móvil (2026-11-06, revisión global): ninguna página debe hacer scroll
    lateral. Se carga después del CSS de cada página.
    ============================================================================= */
-@media (max-width: 700px) {
-  /* tablas anchas: el scroll queda DENTRO de la tabla, no de la página */
+/* tablas anchas: el scroll queda DENTRO de la tabla, no de la página (también en tablet y portátil pequeño: con el menú lateral
+   la Plantilla, con hasta 16 columnas, sacaba la página entera de la pantalla entre 700 y ~1100 px) */
+@media (max-width: 1100px) {
   #roster-table:not([style*="none"]), #matches-table:not([style*="none"]), table.date-table:not([style*="none"]) { display: block !important; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 700px) {
   /* pestañas de pasos del creador de ejercicios */
   .step-tabs { flex-wrap: wrap; }
   /* miembros en Ajustes: acciones en una segunda línea */

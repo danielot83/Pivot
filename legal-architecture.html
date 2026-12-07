@@ -44,6 +44,7 @@
   .toc a:hover { text-decoration: underline; }
   .chain { text-align: center; font-weight: 600; font-size: 13.5px; color: var(--muted); margin: 16px 0; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; } }  /* móvil: la tabla se desplaza dentro de su caja en vez de ensanchar la página */
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .02em; }
   .disclaimer { background: var(--accent-tint); border-radius: 8px; padding: 14px 16px; font-size: 13px; color: var(--accent-deep); }
@@ -318,10 +319,18 @@
 
   async function loadAcceptances() {
     const tbody = document.getElementById("acceptances-tbody");
+    // Dos consultas en vez de "profiles(full_name)" incrustado: terms_acceptances.user_id apunta a auth.users, no a profiles,
+    // así que PostgREST no encuentra la relación y la consulta única fallaba siempre.
     const { data, error } = await supabaseClient
       .from("terms_acceptances")
-      .select("terms_version, accepted_at, profiles(full_name)")
+      .select("user_id, terms_version, accepted_at")
       .order("accepted_at", { ascending: false });
+    if (!error && data && data.length) {
+      const ids = [...new Set(data.map((r) => r.user_id).filter(Boolean))];
+      const pr = ids.length ? await supabaseClient.from("profiles").select("id, full_name").in("id", ids) : { data: [] };
+      const names = {}; (pr.data || []).forEach((p) => { names[p.id] = p.full_name; });
+      data.forEach((r) => { r.profiles = { full_name: names[r.user_id] || null }; });
+    }
     if (error) {
       tbody.innerHTML = `<tr><td colspan="3" style="color:#991b1b;">Couldn't load this — you probably need to be the platform admin to see it. (${escapeHtml(error.message)})</td></tr>`;
       return;

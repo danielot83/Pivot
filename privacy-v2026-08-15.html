@@ -183,26 +183,20 @@
   <p>Questions about your data, or a request to access/correct/delete something? Use the <strong>"💬 Contact us"</strong> link at the bottom of the Dashboard to message the Pivot team directly, or ask your club admin — they can usually resolve most of this themselves, right from Settings.</p>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
   // Página archivada: la versión es FIJA (no la vigente). Muestra solo si esta persona aceptó ESTA versión.
   const ARCHIVED_VERSION = "2026-08-15";
   document.getElementById("version-badge").textContent = "Archived version " + ARCHIVED_VERSION;
-  pivotInitSidebarChrome();
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  document.getElementById("logout-btn").addEventListener("click", async () => {
-    await supabaseClient.auth.signOut();
-    window.location.href = "./login.html";
-  });
   (async () => {
     try {
       const { data: sessionData } = await supabaseClient.auth.getSession();
       if (!sessionData.session) return;
       const uid = sessionData.session.user.id;
-      const { data: profile } = await supabaseClient.from("profiles").select("full_name").eq("id", uid).maybeSingle();
-      pivotUpdateSidebarUser((profile && profile.full_name) || sessionData.session.user.email, null);
-      const { data: acc } = await supabaseClient.from("terms_acceptances").select("accepted_at").eq("user_id", uid).eq("terms_version", ARCHIVED_VERSION).order("accepted_at", { ascending: true }).limit(1);
+            const { data: acc } = await supabaseClient.from("terms_acceptances").select("accepted_at").eq("user_id", uid).eq("terms_version", ARCHIVED_VERSION).order("accepted_at", { ascending: true }).limit(1);
       const card = document.getElementById("acceptance-status-card");
       if (acc && acc.length) {
         card.textContent = "✓ You accepted this version (" + ARCHIVED_VERSION + ") on " + new Date(acc[0].accepted_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) + ".";

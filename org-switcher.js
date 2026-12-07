@@ -309,3 +309,28 @@ function pivotRenderOrgSwitcher(containerId, memberships, activeOrgId, options) 
     window.location.reload();
   };
 }
+
+/**
+ * Equipo "fijado" de un entrenador de equipo (memberships.team_season/team_name, step55/85).
+ * Las pantallas con selector de equipo lo usan como primera elección cuando el usuario aún no ha elegido ninguno:
+ * antes se elegía el primero por orden alfabético (p. ej. "Senior") y el entrenador de U10 veía una tabla vacía.
+ * Devuelve la fila de `rows` ({season, team, team_category, team_gender}) que corresponde, o null
+ * (admin / entrenador de todo el club, sin membresía fijada, o equipo que ya no existe).
+ */
+async function pivotPinnedTeamRow(client, orgId, rows) {
+  try {
+    const { data: u } = await client.auth.getUser();
+    const uid = u && u.user && u.user.id;
+    if (!uid || !orgId || !rows || !rows.length) return null;
+    const { data: ms, error } = await client.from("memberships")
+      .select("team_season, team_name, team_category, team_gender").eq("user_id", uid).eq("organization_id", orgId).eq("status", "active");
+    if (error || !ms || !ms.length) return null;
+    if (ms.some((m) => !m.team_name && !m.team_season)) return null; // alguna membresía es de todo el club: sin equipo fijado
+    for (const m of ms) {
+      const hit = rows.filter((r) => r.team === m.team_name && (!m.team_season || r.season === m.team_season)
+        && (!m.team_category || (r.team_category || "") === m.team_category) && (!m.team_gender || (r.team_gender || "") === m.team_gender));
+      if (hit.length) return hit.sort((a, b) => b.season.localeCompare(a.season))[0];
+    }
+    return null;
+  } catch (e) { return null; }
+}
