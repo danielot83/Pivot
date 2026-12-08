@@ -38,6 +38,7 @@ Up to 5 independent diagrams per exercise; each can be half, vertical or full co
 - [#copy-step-btn] **Copy to next diagram** duplicates it forward, applying the arrows so the next diagram starts from the result.
 - [#delete-element-btn] **Delete element** removes the selected item (or press Del); **Undo** removes the last action.
 - Cones and balls you place are added to Material automatically when you save.
+- **Free text** writes a short note on the court (up to 80 characters): click where you want it, type it, and double-click the note later to edit it (leave it empty to delete it). It is copied with the diagram when you use Copy to next diagram.
 ? diagram, diagrama, schéma, court, pista, terrain, draw, dibujar, dessiner, arrows, flechas, player, cone, screen, pass
 [fr]
 Dessiner un schéma de terrain
@@ -49,6 +50,7 @@ Jusqu'à 5 schémas indépendants par exercice ; chacun peut être demi-terrain,
 - [#copy-step-btn] **Copier vers le schéma suivant** le duplique en appliquant les flèches : le suivant part du résultat.
 - [#delete-element-btn] **Supprimer l'élément** retire l'élément sélectionné (ou touche Suppr) ; **Annuler** retire la dernière action.
 - Plots et ballons placés sont ajoutés au Matériel automatiquement à l'enregistrement.
+- **Texte libre** écrit une courte note sur le terrain (80 caractères max.) : cliquez où vous la voulez, saisissez-la, puis double-cliquez dessus plus tard pour la modifier (laissez-la vide pour la supprimer). Elle est copiée avec le schéma via Copier vers le schéma suivant.
 ? schéma, diagramme, terrain, dessiner, flèches, joueur, plot, écran, passe
 [es]
 Dibujar un diagrama de pista
@@ -60,6 +62,7 @@ Hasta 5 diagramas independientes por ejercicio; cada uno puede ser media pista, 
 - [#copy-step-btn] **Copiar al siguiente diagrama** lo duplica aplicando las flechas: el siguiente parte del resultado.
 - [#delete-element-btn] **Eliminar elemento** quita el elemento seleccionado (o la tecla Supr); **Deshacer** quita la última acción.
 - Los conos y balones que colocas se añaden solos a Material al guardar.
+- **Texto libre** escribe una nota corta en la pista (hasta 80 caracteres): haz clic donde la quieras, escríbela y haz doble clic en la nota más tarde para editarla (déjala vacía para borrarla). Se copia con el diagrama al usar Copiar al siguiente diagrama.
 ? diagrama, pista, dibujar, flechas, jugador, cono, bloqueo, pase, schéma, dessiner
 
 @ ex-ai | exercises | rel=ex-create,glossary-ai-prompt
@@ -443,7 +446,9 @@ Empieza en blanco en cada sesión; haz clic en la etiqueta de un jugador para ca
 Write the post-session feedback
 What actually happened, kept apart from what you planned.
 - [#feedback-toggle-link] Open the session and click **Post-session feedback**.
-- Give it a rating and write comments and ideas for next time.
+- Give it a rating, answer the quick questions (times, objective, understanding, improvement, intensity, energy, minutes, incidents) and mark each exercise as worked, to adjust or to drop.
+- Write comments, then add ideas for next time with **＋ Add an idea**: a pop-up lets you pick what to work on (themes, an exercise from this session or the library, and what to do with it) instead of typing it all.
+- The totals appear in the season page (see "Read the session feedback").
 - Fill it in after the session, whenever you are ready, and **Save session**.
 - It appears on the right of the session PDF.
 ? feedback, valoración, bilan, rating, comments, comentarios, after session
@@ -451,7 +456,9 @@ What actually happened, kept apart from what you planned.
 Écrire le bilan de la séance
 Ce qui s'est vraiment passé, séparé de ce que vous aviez prévu.
 - [#feedback-toggle-link] Ouvrez la séance et cliquez sur **Bilan de la séance**.
-- Donnez une note et écrivez commentaires et idées pour la suite.
+- Donnez une note, répondez aux questions rapides (horaires, objectif, compréhension, progrès, intensité, énergie, minutes, incidents) et marquez chaque exercice : a marché, à ajuster ou à abandonner.
+- Écrivez des commentaires, puis ajoutez des idées pour la suite avec **＋ Ajouter une idée** : une fenêtre permet de choisir quoi travailler (thèmes, un exercice de cette séance ou de la bibliothèque, et quoi en faire) au lieu de tout saisir.
+- Les totaux apparaissent dans la page de saison (voir « Lire les retours des séances »).
 - Remplissez-le après la séance, quand vous voulez, puis **Enregistrer la séance**.
 - Il apparaît à droite du PDF de la séance.
 ? bilan, feedback, note, commentaires, après séance
@@ -459,7 +466,9 @@ Ce qui s'est vraiment passé, séparé de ce que vous aviez prévu.
 Escribir la valoración de la sesión
 Lo que pasó de verdad, separado de lo que habías planeado.
 - [#feedback-toggle-link] Abre la sesión y pulsa **Valoración de la sesión**.
-- Pon una nota y escribe comentarios e ideas para la próxima.
+- Pon una nota, responde las preguntas rápidas (tiempos, objetivo, comprensión, mejora, intensidad, energía, minutos, incidencias) y marca cada ejercicio como funcionó, ajustar o quitar.
+- Escribe comentarios y añade ideas para la próxima con **＋ Añadir una idea**: un pop-up te deja elegir qué trabajar (temas, un ejercicio de esta sesión o de la biblioteca, y qué hacer con él) en vez de escribirlo todo.
+- Los totales salen en la página de temporada (mira «Leer el feedback de las sesiones»).
 - Rellénala después de la sesión, cuando quieras, y **Guardar sesión**.
 - Sale a la derecha del PDF de la sesión.
 ? valoración, feedback, bilan, nota, comentarios, después de la sesión
@@ -520,18 +529,18 @@ Vista a pantalla completa para el móvil en la mano, un ejercicio cada vez.
 [en]
 Export a session or the whole book (PDF)
 A printable sheet per session, or a book of all sessions of a team.
-- [#export-pdf-btn] Open a session and click **Export PDF**: attendance on the left, the plan in the middle, the summary and feedback on the right.
+- [#export-menu-btn] Open a session and use **⬇ Export ▾ → PDF of this session** (tick **Include exercise sheets** to add one page per exercise): attendance on the left, the plan in the middle, the summary and feedback on the right.
 - [#export-book-btn] Above the table, **📖 Export whole book (PDF)** does it for every session of the selected team and season, with a cover page.
 ? pdf, export, exportar, exporter, book, libro, livre, print, imprimir, sheet
 [fr]
 Exporter une séance ou le carnet complet (PDF)
 Une fiche imprimable par séance, ou un livre de toutes les séances d'une équipe.
-- [#export-pdf-btn] Ouvrez une séance et cliquez sur **Exporter en PDF** : présences à gauche, plan au centre, résumé et bilan à droite.
+- [#export-menu-btn] Ouvrez une séance et utilisez **⬇ Exporter ▾ → PDF de cette séance** (cochez **Inclure les fiches d'exercices** pour ajouter une page par exercice) : présences à gauche, plan au centre, résumé et bilan à droite.
 - [#export-book-btn] Au-dessus du tableau, **📖 Exporter le carnet complet (PDF)** le fait pour toutes les séances de l'équipe et de la saison, avec page de garde.
 ? pdf, exporter, livre, imprimer, fiche, carnet
 [es]
 Exportar una sesión o el cuaderno completo (PDF)
 Una hoja imprimible por sesión, o un libro con todas las sesiones de un equipo.
-- [#export-pdf-btn] Abre una sesión y pulsa **Exportar a PDF**: asistencia a la izquierda, el plan en medio, el resumen y la valoración a la derecha.
+- [#export-menu-btn] Abre una sesión y usa **⬇ Exportar ▾ → PDF de esta sesión** (marca **Incluir las fichas de ejercicios** para añadir una página por ejercicio): asistencia a la izquierda, el plan en medio, el resumen y la valoración a la derecha.
 - [#export-book-btn] Sobre la tabla, **📖 Exportar el cuaderno completo (PDF)** lo hace con todas las sesiones del equipo y la temporada, con portada.
 ? pdf, exportar, libro, imprimir, ficha, cuaderno

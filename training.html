@@ -20,6 +20,7 @@
 <meta name="description" content="Build basketball training sessions from your exercise library, organize drills, set timings and plan your team's practices." />
 <link rel="stylesheet" href="./pivot.css" />
 <style>
+  .menu-wrap.menu-up > .menu-panel { top: auto; bottom: 100%; margin: 0 0 6px; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("./sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -142,6 +143,22 @@
   .present-ot { background: #ede9fe; color: #5b21b6; font-size: 10px; }
   .present-unknown { background: var(--line); color: var(--muted); }
 
+  /* Pop-up «Añadir una idea» (feedback de la sesión) */
+  .idea-overlay { position: fixed; inset: 0; background: rgba(20,20,22,0.55); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+  .idea-box { background: var(--card); border-radius: 14px; max-width: 520px; width: 100%; max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .idea-box h3 { margin: 0 0 4px; font-size: 17px; }
+  .idea-box .idea-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+  .idea-q { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+  .idea-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .idea-chip { padding: 6px 11px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .idea-chip:hover { border-color: var(--accent); }
+  .idea-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .idea-box input[type=text], .idea-box select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; font-family: inherit; background: var(--card); color: var(--ink); }
+  .idea-box select { margin-top: 6px; }
+  .idea-err { display: none; margin: 10px 0 0; font-size: 12.5px; color: #991b1b; }
+  .idea-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+  .idea-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+
   /* Modo pista (2026-11-07) */
   .cm-overlay { position: fixed; inset: 0; background: #080026; color: #fff; z-index: 400; display: flex; flex-direction: column; overflow-y: auto; }
   .cm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; }
@@ -242,7 +259,7 @@
   .filters-row .multiselect { margin-bottom: 0; }
   .filters-row .checkbox-field { margin-bottom: 0; }
   .filters-row .reset-btn { width: auto; padding: 8px 16px; align-self: center; }
-  @media (max-width: 700px) { .filters-row { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .filters-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filters-row .field > input, .filters-row .field > select { min-width: 0; max-width: 100%; box-sizing: border-box; } }
   /* "Add from library" | "In this session" en dos columnas, a petición de
      Dani -- mismo patrón de grid ya usado en la tarjeta de Team & Season
      (.tsc-cols) más arriba en esta misma página. */
@@ -908,7 +925,7 @@
           <div class="field" id="fb-q-wrap" style="margin-bottom:12px;"><label>Quick questions</label><div id="fb-questions"></div></div>
           <div class="field" id="fb-ex-wrap" style="margin-bottom:12px;"><label>How did each exercise go?</label><div id="fb-exercises"></div></div>
           <div class="field" style="margin-bottom:12px;"><label for="tr-comments">Comments</label><textarea id="tr-comments" rows="3" style="width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-family:inherit;"></textarea></div>
-          <div class="field"><label for="tr-next">Ideas for next time</label><textarea id="tr-next" rows="3" style="width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-family:inherit;"></textarea></div>
+          <div class="field"><div class="idea-head"><label for="tr-next" style="margin:0;">Ideas for next time</label><button type="button" class="btn btn-secondary" id="add-idea-btn">＋ Add an idea</button></div><textarea id="tr-next" rows="3" style="width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-family:inherit;"></textarea></div>
         </div>
       </div>
 
@@ -916,11 +933,14 @@
         <button class="btn btn-primary" id="save-training-btn">Save session</button>
         <button class="btn btn-secondary" id="duplicate-training-btn" type="button">⧉ Duplicate session</button>
         <button class="btn btn-secondary" id="court-mode-btn" type="button">🏟 Court mode</button>
-        <button class="btn btn-secondary" id="export-pdf-btn">Export PDF</button>
-        <label style="display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--muted); cursor:pointer;" title="Adds one extra page per exercise at the end of the PDF, with its full sheet -- categories, age, material, objectives, difficulty, description, variants and court diagrams, same as exporting that exercise on its own from Library.">
-          <input type="checkbox" id="export-pdf-include-sheets" style="cursor:pointer;">
-          Include exercise sheets
-        </label>
+        <div class="menu-wrap menu-up"><button type="button" class="btn btn-secondary" id="export-menu-btn" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
+          <div class="menu-panel">
+            <button class="btn btn-secondary menu-item" id="export-pdf-btn">PDF of this session</button>
+            <div class="menu-row"><label style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--muted); cursor:pointer;" title="Adds one extra page per exercise at the end of the PDF, with its full sheet -- categories, age, material, objectives, difficulty, description, variants and court diagrams, same as exporting that exercise on its own from Library.">
+              <input type="checkbox" id="export-pdf-include-sheets" style="cursor:pointer;">
+              Include exercise sheets
+            </label></div>
+          </div></div>
         <div class="spacer"></div>
         <button class="btn btn-secondary" id="delete-training-btn" style="color:#991b1b;">Delete this session</button>
       </div>
@@ -952,7 +972,7 @@
 <script src="sidebar-widgets.js"></script>
 <script src="example-data.js"></script>
 <script src="exercise-categories.js"></script>
-<script src="court-diagram.js?v=4"></script>
+<script src="court-diagram.js?v=6"></script>
 <script src="team-tree.js"></script>
 <script>
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
@@ -1294,6 +1314,112 @@
     els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
     return currentOrgId;
   }
+
+  // ---------------------------------------------------------------------------
+  // «Ideas para el siguiente entreno» con un pequeño menú (Dani, 2026-12-07): en vez de escribirlo todo, un pop-up
+  // pregunta qué quieres trabajar, con qué ejercicio y qué harías con él, y lo añade como una línea al cuadro de ideas
+  // (el texto se guarda igual que siempre, sin cambios en la base de datos).
+  // ---------------------------------------------------------------------------
+  const IDEA_ACTIONS = ["Repeat it", "Make it easier", "Make it harder", "Adjust it", "Spend more time on it", "Spend less time on it", "Try a new one", "Drop it"];
+  function openIdeaDialog() {
+    if (document.getElementById("idea-overlay")) return;
+    const T = (k, v) => (typeof _t === "function" ? _t(k, v) : k);
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const overlay = mk("div", "idea-overlay"); overlay.id = "idea-overlay";
+    const box = mk("div", "idea-box"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+    box.appendChild(mk("h3", null, T("Add an idea for next time")));
+    box.appendChild(mk("p", "idea-sub", T("Pick what you want to work on — everything is optional, but add at least one thing.")));
+
+    // 1. Qué trabajar
+    box.appendChild(mk("span", "idea-q", T("What would you like to work on?")));
+    const themes = new Set();
+    const chipsT = mk("div", "idea-chips");
+    CATEGORIES.forEach((c) => {
+      const b = mk("button", "idea-chip", (CATEGORY_ICONS[c] ? CATEGORY_ICONS[c] + " " : "") + T(c)); b.type = "button"; b.setAttribute("data-i18n-skip", "");
+      b.addEventListener("click", () => { if (themes.has(c)) themes.delete(c); else themes.add(c); b.classList.toggle("on", themes.has(c)); fillExercises(); });
+      chipsT.appendChild(b);
+    });
+    box.appendChild(chipsT);
+
+    // 2. Qué ejercicio (filtrado por lo elegido arriba; los de esta sesión primero)
+    box.appendChild(mk("span", "idea-q", T("Which exercise?")));
+    const search = mk("input"); search.type = "text"; search.placeholder = T("Search an exercise…"); search.setAttribute("autocomplete", "off");
+    const sel = mk("select"); sel.size = 6; sel.setAttribute("data-i18n-skip", "");
+    box.appendChild(search); box.appendChild(sel);
+    const inSession = () => sessionExercises.filter((se) => se.exercise_id && !se.is_pause && !se.is_match && !se.is_freetext);
+    function fillExercises() {
+      const q = search.value.trim().toLowerCase();
+      const prev = sel.value;
+      sel.innerHTML = "";
+      const add = (parent, id, name) => { const o = document.createElement("option"); o.value = id; o.textContent = name; parent.appendChild(o); };
+      add(sel, "", "— " + T("No specific exercise") + " —");
+      const matches = (name, cats) => (!q || String(name).toLowerCase().includes(q)) && (!themes.size || (cats || []).some((c) => themes.has(c)));
+      const seen = new Set();
+      const g1 = document.createElement("optgroup"); g1.label = T("In this session");
+      inSession().forEach((se) => {
+        const ex = allExercises.find((e) => e.id === se.exercise_id);
+        if (seen.has(se.exercise_id) || !matches(se.name || (ex && ex.name) || "", ex && ex.categories)) return;
+        seen.add(se.exercise_id); add(g1, se.exercise_id, se.name || (ex && ex.name) || "");
+      });
+      if (g1.children.length) sel.appendChild(g1);
+      const g2 = document.createElement("optgroup"); g2.label = T("From the library");
+      allExercises.slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))).forEach((e) => {
+        if (seen.has(e.id) || !matches(e.name || "", e.categories)) return;
+        add(g2, e.id, e.name || "");
+      });
+      if (g2.children.length) sel.appendChild(g2);
+      if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+    }
+    search.addEventListener("input", fillExercises);
+    fillExercises();
+
+    // 3. Qué harías
+    box.appendChild(mk("span", "idea-q", T("What would you do?")));
+    let action = "";
+    const chipsA = mk("div", "idea-chips");
+    IDEA_ACTIONS.forEach((a) => {
+      const b = mk("button", "idea-chip", T(a)); b.type = "button";
+      b.addEventListener("click", () => { action = action === a ? "" : a; [...chipsA.children].forEach((c, i) => c.classList.toggle("on", IDEA_ACTIONS[i] === action)); });
+      chipsA.appendChild(b);
+    });
+    box.appendChild(chipsA);
+
+    // 4. Nota
+    box.appendChild(mk("span", "idea-q", T("A note (optional)")));
+    const note = mk("input"); note.type = "text"; note.maxLength = 200; note.placeholder = T("e.g. shorter lines, more passes, add a defender");
+    box.appendChild(note);
+    const err = mk("p", "idea-err", T("Pick something to work on or an exercise, or write a note.")); box.appendChild(err);
+
+    const actions = mk("div", "idea-actions");
+    const cancel = mk("button", "btn btn-secondary", T("Cancel")); cancel.type = "button";
+    const addBtn = mk("button", "btn btn-primary", T("Add idea")); addBtn.type = "button"; addBtn.id = "idea-add-confirm";
+    actions.appendChild(cancel); actions.appendChild(addBtn); box.appendChild(actions);
+    overlay.appendChild(box); document.body.appendChild(overlay);
+
+    const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); const b = document.getElementById("add-idea-btn"); if (b) b.focus(); };
+    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+    document.addEventListener("keydown", onKey);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    cancel.addEventListener("click", close);
+    addBtn.addEventListener("click", () => {
+      const exId = sel.value, exName = exId ? (sel.options[sel.selectedIndex].textContent || "") : "";
+      const n = note.value.replace(/\s+/g, " ").trim();
+      if (!themes.size && !exId && !n) { err.style.display = "block"; return; }
+      const parts = [];
+      if (themes.size) parts.push(T("Work on") + ": " + CATEGORIES.filter((c) => themes.has(c)).map((c) => T(c)).join(", "));
+      if (exId) parts.push(T("Exercise") + ": " + exName);
+      if (action) parts.push(T(action));
+      if (n) parts.push(n);
+      const line = "• " + parts.join(" · ");
+      const cur = els.nextNotes.value.replace(/\s+$/, "");
+      els.nextNotes.value = (cur ? cur + "\n" : "") + line;
+      els.nextNotes.dispatchEvent(new Event("input", { bubbles: true }));
+      close();
+      els.nextNotes.scrollIntoView({ block: "nearest" });
+    });
+    (chipsT.firstChild || search).focus();
+  }
+  document.getElementById("add-idea-btn").addEventListener("click", openIdeaDialog);
 
   async function loadExerciseOptions() {
     // 2026-09-30: mismo arreglo que exercises.html/library.html -- visible_exercises()
@@ -3561,16 +3687,16 @@
   document.getElementById("save-training-btn").addEventListener("click", saveTraining);
   document.getElementById("delete-training-btn").addEventListener("click", deleteTraining);
   document.getElementById("export-pdf-btn").addEventListener("click", async () => {
-    const btn = document.getElementById("export-pdf-btn");
-    const original = btn.textContent;
-    btn.textContent = "Generating…"; btn.disabled = true;
+    const btn = document.getElementById("export-pdf-btn"), tog = document.getElementById("export-menu-btn");
+    const original = btn.textContent, togOriginal = tog.textContent;
+    btn.textContent = _t("Generating…"); btn.disabled = true; tog.textContent = _t("Generating…"); tog.disabled = true;
     try {
       await exportToPdf();
     } catch (err) {
       console.error("Export PDF error:", err);
       showMessage("Couldn't generate that PDF: " + (err.message || "unknown error"), "error");
     } finally {
-      btn.textContent = original; btn.disabled = false;
+      btn.textContent = original; btn.disabled = false; tog.textContent = togOriginal; tog.disabled = false;
     }
   });
 
@@ -3643,6 +3769,7 @@
   init();
 </script>
 
+<script src="./menu-dropdown.js"></script>
 <script src="./help.js"></script>
 </body>
 </html>

@@ -552,6 +552,7 @@
           <canvas id="court-canvas" width="300" height="300"></canvas>
         </div>
         <p class="hint-text">Placing a player/defender asks for its number right away (double-click one afterwards to change it). Click an element with "Move/Select", then "🗑 Delete element" (or Del/Backspace) to remove just that one — click anywhere inside a highlighted zone to select it, not just its corner. "Copy to next diagram" is for drawing a sequence: draw diagram 1, copy it forward (it also copies that diagram's court type, so the sequence stays the same shape) — any player or the ball lands wherever its movement/dribble/pass/shot arrow pointed to, ready for you to draw what happens next. It's greyed out on "Diagram 5" — there's no next one to copy into.</p>
+        <p class="hint-text">Free text writes a short note on the court. Click where you want it, type it, and double-click the note afterwards to edit it.</p>
       </div>
 
       <div class="toolbar" style="margin-top:16px;">
@@ -580,7 +581,7 @@
 <script src="./i18n.js?v=2"></script>
 <script src="./sw-register.js"></script>
 <script src="./pivot-dialog.js"></script>
-<script src="court-diagram.js?v=4"></script>
+<script src="court-diagram.js?v=6"></script>
 <script src="exercise-categories.js"></script>
 <script src="./lazy-libs.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -1169,7 +1170,7 @@
   // -----------------------------------------------------------------------
   // Barre d'outils du diagramme (17 outils, comme court_editor.py)
   // -----------------------------------------------------------------------
-  buildSharedToolbar(["tools-row1", "tools-row2", "tools-row3"], (key) => { activeTool = key; });
+  buildSharedToolbar(["tools-row1", "tools-row2", "tools-row3"], (key) => { activeTool = key; }, { text: true });
 
   // Antes el nombre de la pestaña incluía el tipo FIJO ("Diagram 4
   // (vertical)") porque nunca podía cambiar. Ahora que sí puede, se
@@ -1259,6 +1260,10 @@
       const [x2, y2] = toPx(el.x + el.w, el.y + el.h);
       ctx.lineWidth = 2;
       ctx.strokeRect(x - 3, y - 3, (x2 - x) + 6, (y2 - y) + 6);
+    } else if (el.type === "text") {
+      const [px, py] = toPx(el.x, el.y), b = diagramTextBox(el);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px - b.w / 2 - 3, py - b.h / 2 - 3, b.w + 6, b.h + 6);
     } else if (el.x !== undefined) {
       const [px, py] = toPx(el.x, el.y);
       ctx.lineWidth = 2;
@@ -1315,6 +1320,11 @@
         const pad = 0.015;
         return x >= el.x - pad && x <= el.x + el.w + pad && y >= el.y - pad && y <= el.y + el.h + pad;
       }
+      if (el.type === "text") {
+        // Texto libre: se selecciona haciendo clic en cualquier punto de su caja (con un pequeño margen).
+        const b = diagramTextBox(el), pad = 4;
+        return Math.abs(x - el.x) * cssW <= b.w / 2 + pad && Math.abs(y - el.y) * cssH <= b.h / 2 + pad;
+      }
       return el.x !== undefined && Math.hypot(el.x - x, el.y - y) < 0.06;
     });
   }
@@ -1338,6 +1348,17 @@
     }) || null;
   }
 
+  // Texto libre sobre la pista: pregunta el texto (diálogo propio) y lo coloca donde se hizo clic.
+  // Cancelar o dejarlo vacío no añade nada. Doble clic sobre un texto lo edita (vacío = lo borra).
+  const FREE_TEXT_MAX = 80;
+  async function placeTextAt(x, y) {
+    const t = await pivotPrompt(_t("Text to write on the diagram:"), "");
+    if (t === null || t === undefined) return;
+    const text = String(t).replace(/\s+/g, " ").trim().slice(0, FREE_TEXT_MAX);
+    if (!text) return;
+    currentElements().push({ type: "text", x: Math.min(0.97, Math.max(0.03, x)), y: Math.min(0.97, Math.max(0.03, y)), text, color: els.colorSelect.value });
+    exerciseDirty = true; render();
+  }
   els.canvas.addEventListener("mousedown", onDown); els.canvas.addEventListener("touchstart", onDown);
   function onDown(e) {
     e.preventDefault();
@@ -1354,6 +1375,7 @@
       render();
       return;
     }
+    if (activeTool === "text") { placeTextAt(x, y); return; }
     if (["player","defender","coach","cone","ball","post","handoff"].includes(activeTool)) {
       const el = { type: activeTool, x, y, color: els.colorSelect.value };
       // BUG arreglado (Dani, voz, 2026-10-04: "cuando clicas jugadores...
@@ -1410,9 +1432,17 @@
       drawingFrom = null; render();
     }
   }
-  els.canvas.addEventListener("dblclick", (e) => {
+  els.canvas.addEventListener("dblclick", async (e) => {
     const { x, y } = eventToFraction(e);
     const el = elementAt(x, y);
+    if (el && el.type === "text") {
+      const t = await pivotPrompt(_t("Text to write on the diagram:"), el.text || "");
+      if (t === null || t === undefined) return;
+      const text = String(t).replace(/\s+/g, " ").trim().slice(0, FREE_TEXT_MAX);
+      if (!text) { selectedElement = el; deleteSelectedElement(); } else { el.text = text; render(); }
+      exerciseDirty = true;
+      return;
+    }
     if (el && (el.type === "player" || el.type === "defender")) {
       const label = prompt("Label for this player:", el.label || "");
       if (label !== null) { el.label = label.trim(); render(); }

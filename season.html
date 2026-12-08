@@ -344,6 +344,27 @@
   .themes-table th.sortable:hover, .themes-table th.sortable:focus-visible { color:var(--text, inherit); }
   .themes-sub td { font-size:13px; }
   .table-scroll { overflow-x:auto; }
+  /* Feedback de las sesiones */
+  .fbk-table { width:100%; border-collapse:collapse; font-size:14px; }
+  .fbk-table th, .fbk-table td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+  .fbk-table th { font-size:12px; color:var(--muted); font-weight:600; }
+  .fbk-table .num { text-align:right; white-space:nowrap; }
+  .fbk-q { display:grid; grid-template-columns:minmax(180px, 1.1fr) minmax(160px, 1.4fr) minmax(120px, 1fr); gap:6px 14px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .fbk-q:last-child { border-bottom:none; }
+  .fbk-stack { display:flex; height:10px; border-radius:5px; overflow:hidden; background:var(--line); }
+  .fbk-seg { height:100%; } .fbk-seg.g { background:#2e7d4f; } .fbk-seg.a { background:#c58a00; } .fbk-seg.r { background:#c0522b; } .fbk-seg.n { background:#9aa0a6; } .fbk-seg.b { background:#4a78b5; }
+  .fbk-legend { font-size:12.5px; color:var(--muted); }
+  .fbk-legend b { color:var(--ink); font-weight:600; }
+  .fbk-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:3px; } .fbk-dot.g { background:#2e7d4f; } .fbk-dot.a { background:#c58a00; } .fbk-dot.r { background:#c0522b; } .fbk-dot.n { background:#9aa0a6; } .fbk-dot.b { background:#4a78b5; }
+  .fbk-sub { font-size:13.5px; font-weight:600; margin:18px 0 6px; }
+  .fbk-chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .fbk-ex-toggle { background:none; border:none; cursor:pointer; font:inherit; color:var(--accent-deep, #b85012); padding:0 4px; }
+  .fbk-notes td { background:var(--paper); font-size:13px; }
+  .fbk-notes ul { margin:0; padding-left:18px; }
+  .fbk-idea { padding:7px 0; border-bottom:1px solid var(--line); font-size:14px; white-space:pre-line; overflow-wrap:anywhere; }
+  .fbk-idea:last-child { border-bottom:none; }
+  .fbk-idea small { display:block; color:var(--muted); font-size:12px; margin-bottom:2px; }
+  @media (max-width:640px) { .fbk-q { grid-template-columns:1fr; } .fbk-table th:nth-child(4), .fbk-table td:nth-child(4) { display:none; } }
   .tip-row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
   .tip-row:last-child { border-bottom:none; }
   .tip-text { overflow-wrap:anywhere; } .tip-text a { color:var(--ink); text-decoration:underline; text-decoration-color:var(--line); }
@@ -553,6 +574,14 @@
       </div>
       <p class="hint" style="margin:0 0 12px;" id="themes-hint"></p>
       <div id="themes-area"></div>
+    </div>
+
+    <div class="team-bar-card" id="fb-card">
+      <div class="card-head-row">
+        <h2>Session feedback</h2>
+      </div>
+      <p class="hint" style="margin:0 0 12px;" id="fb-hint"></p>
+      <div id="fb-area"></div>
     </div>
 
     <div class="team-bar-card" id="tips-card">
@@ -818,7 +847,7 @@
 
   async function loadSeasonData() {
     const [trR, maR, plR] = await Promise.all([
-      sameTeamFilter(supabaseClient.from("trainings").select("id, date, title, main_objective")).order("date", { ascending: true }),
+      sameTeamFilter(supabaseClient.from("trainings").select("id, date, title, main_objective, rating, planned_minutes, next_training_notes")).order("date", { ascending: true }),
       sameTeamFilter(supabaseClient.from("matches").select("id, date, opponent, team_score, opponent_score")).order("date", { ascending: true }),
       sameTeamFilter(supabaseClient.from("players").select("id, first_name, last_name, active")),
     ]);
@@ -833,7 +862,18 @@
     const mps = await fetchIn("match_player_stats", "match_id, player_id, started, minutes, periods_played", "match_id", mids);
     const asm = await fetchIn("player_assessments", "player_id, date", "player_id", pids);
     await loadObjectives();
-    ctx = { trainings, matches, players, tex, exCats, exNames, att, mps, asm };
+    // Feedback de las sesiones (cuestionario + valoración por ejercicio). Sin el SQL step97 no existen las tablas:
+    // la tarjeta lo explica y el resto de la página funciona igual.
+    let fbOk = true, fbq = [], fbx = [];
+    try {
+      const probe = await supabaseClient.from("training_feedback").select("training_id").limit(1);
+      if (probe.error) fbOk = false;
+      else {
+        fbq = await fetchIn("training_feedback", "training_id, answers", "training_id", tids);
+        fbx = await fetchIn("training_exercise_feedback", "training_id, exercise_id, position, verdict, reasons, note", "training_id", tids);
+      }
+    } catch (e) { fbOk = false; }
+    ctx = { trainings, matches, players, tex, exCats, exNames, att, mps, asm, fbOk, fbq, fbx };
   }
 
   // ---------------------------------------------------------------------
@@ -1177,6 +1217,152 @@
     });
   }
 
+  // ---------------------------------------------------------------------
+  // Feedback de las sesiones (Dani, 2026-12-07): las respuestas del cuestionario y la valoración por ejercicio que se
+  // rellenan en Training builder → «Post-session feedback», agregadas para el equipo y el mes elegidos.
+  // ---------------------------------------------------------------------
+  const FBK_QUESTIONS = () => [
+    { k: "times", label: _t("Did you keep to the planned times?"), opts: [["yes", _t("Yes"), "g"], ["mostly", _t("Mostly"), "a"], ["no", _t("No"), "r"]] },
+    { k: "goal", label: _t("Did you reach the main objective of the session?"), opts: [["yes", _t("Yes"), "g"], ["partly", _t("In part"), "a"], ["no", _t("No"), "r"]] },
+    { k: "understood", label: _t("Did they understand the explanations the first time?"), opts: [["yes", _t("Yes"), "g"], ["partly", _t("In part"), "a"], ["no", _t("No"), "r"]] },
+    { k: "improvement", label: _t("Did you see improvement in what you were working on?"), opts: [["yes", _t("Yes"), "g"], ["little", _t("A little"), "a"], ["no", _t("No"), "r"], ["early", _t("Too early to say"), "n"]] },
+    { k: "intensity", label: _t("Intensity"), opts: [["low", _t("Low"), "b"], ["right", _t("Right"), "g"], ["high", _t("High"), "r"]] },
+  ];
+  const FBK_INCIDENTS = () => ({ material: _t("Material"), court: _t("Court / space"), few_players: _t("Few players"), late_start: _t("Late start"), injuries: _t("Injuries"), weather: _t("Weather") });
+  const FBK_REASONS = () => ({ too_easy: _t("Too easy"), too_hard: _t("Too hard"), long_explanation: _t("Long explanation"), too_little_time: _t("Too little time"), queues: _t("Long queues"), no_material: _t("Missing material"), not_engaged: _t("They weren't engaged"), group_level: _t("Group level") });
+  const FBK_VERDICTS = () => ({ worked: _t("Worked"), adjust: _t("Adjust"), drop: _t("Drop") });
+  let fbkFilter = "all", fbkOpenEx = new Set();
+
+  function computeFeedback() {
+    const today = todayStr();
+    let trs = ctx.trainings;
+    if (period) trs = trs.filter((t) => (t.date || "").slice(0, 7) === period);
+    trs = trs.filter((t) => includePlanned || t.date <= today);
+    const ids = new Set(trs.map((t) => t.id)), byId = {}; trs.forEach((t) => { byId[t.id] = t; });
+    const ans = {}; ctx.fbq.forEach((r) => { if (ids.has(r.training_id) && r.answers && typeof r.answers === "object") ans[r.training_id] = r.answers; });
+    const withAns = trs.filter((t) => ans[t.id] && Object.keys(ans[t.id]).some((k) => k !== "v"));
+    const rated = trs.filter((t) => Number(t.rating) > 0);
+    const dist = {};
+    FBK_QUESTIONS().forEach((q) => { const d = {}; let n = 0; withAns.forEach((t) => { const v = ans[t.id][q.k]; if (v !== undefined && q.opts.some((o) => o[0] === v)) { d[v] = (d[v] || 0) + 1; n++; } }); dist[q.k] = { d, n }; });
+    const energy = [0, 0, 0, 0, 0, 0]; let eN = 0, eSum = 0; withAns.forEach((t) => { const e = ans[t.id].energy; if (Number.isInteger(e) && e >= 1 && e <= 5) { energy[e]++; eN++; eSum += e; } });
+    const plannedBy = {}; ctx.tex.forEach((r) => { if (ids.has(r.training_id)) plannedBy[r.training_id] = (plannedBy[r.training_id] || 0) + (Number(r.duration_minutes) || 0); });
+    let mN = 0, mPlan = 0, mReal = 0; const minRows = {};
+    withAns.forEach((t) => {
+      const real = ans[t.id].minutes; if (!Number.isInteger(real)) return;
+      const plan = t.planned_minutes != null ? Number(t.planned_minutes) : (plannedBy[t.id] || null);
+      minRows[t.id] = { real, plan };
+      if (plan) { mN++; mPlan += plan; mReal += real; }
+    });
+    const inc = {}; withAns.forEach((t) => (Array.isArray(ans[t.id].incidents) ? ans[t.id].incidents : []).forEach((k) => { inc[k] = (inc[k] || 0) + 1; }));
+    // por ejercicio
+    const usedBy = {}; ctx.tex.forEach((r) => { if (ids.has(r.training_id) && r.exercise_id && !r.is_pause && !r.is_match && !r.is_freetext) (usedBy[r.exercise_id] = usedBy[r.exercise_id] || new Set()).add(r.training_id); });
+    const ex = {};
+    ctx.fbx.forEach((r) => {
+      if (!ids.has(r.training_id) || !r.exercise_id) return;
+      const e = ex[r.exercise_id] = ex[r.exercise_id] || { id: r.exercise_id, worked: 0, adjust: 0, drop: 0, reasons: {}, notes: [] };
+      if (e[r.verdict] !== undefined) e[r.verdict]++;
+      (Array.isArray(r.reasons) ? r.reasons : []).forEach((k) => { e.reasons[k] = (e.reasons[k] || 0) + 1; });
+      if (r.note && String(r.note).trim()) e.notes.push({ date: byId[r.training_id].date, title: byId[r.training_id].title, verdict: r.verdict, note: String(r.note).trim() });
+    });
+    const exRows = Object.values(ex).map((e) => ({ ...e, n: e.worked + e.adjust + e.drop, used: (usedBy[e.id] || new Set()).size, name: ctx.exNames[e.id] || "—" }))
+      .filter((e) => e.n > 0);
+    exRows.forEach((e) => { e.bad = (e.adjust + e.drop) / e.n; e.notes.sort((a, b) => String(b.date).localeCompare(String(a.date))); });
+    const ideas = trs.filter((t) => String(t.next_training_notes || "").trim()).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const avgStars = rated.length ? rated.reduce((a, t) => a + Number(t.rating), 0) / rated.length : null;
+    return { trs, ans, withAns, rated, avgStars, dist, energy, eN, eAvg: eN ? eSum / eN : null, mN, mPlan, mReal, minRows, inc, exRows, ideas };
+  }
+
+  function renderFeedback() {
+    const hint = document.getElementById("fb-hint"), area = document.getElementById("fb-area");
+    if (!ctx.fbOk) {
+      hint.textContent = _t("Session feedback needs one more database step (step97). Until then the questions in Training builder can't be saved or shown here.");
+      area.innerHTML = ""; return;
+    }
+    const f = computeFeedback();
+    const any = f.withAns.length || f.rated.length || f.exRows.length || f.ideas.length;
+    hint.textContent = any
+      ? _t("What you answered after each session in Training builder (Post-session feedback), added up for this team. Only your club can see it. Based on {n} sessions.", { n: f.trs.length })
+      : _t("No feedback yet. After a session, open it in Training builder → Post-session feedback and answer the quick questions; the numbers appear here.");
+    if (!any) { area.innerHTML = `<p class="hint" style="margin:0;"><a href="./training.html">${escapeHtml(_t("Go to Training builder"))}</a></p>`; return; }
+    const tile = (v, l) => `<div class="stat-tile"><div class="stat-tile-value">${v}</div><div class="stat-tile-label">${escapeHtml(l)}</div></div>`;
+    const qd = f.dist;
+    const share = (k, v) => (qd[k].n ? Math.round((qd[k].d[v] || 0) / qd[k].n * 100) + "%" : "—");
+    let h = `<div class="stat-tile-grid">`
+      + tile(`${f.withAns.length} / ${f.trs.length}`, _t("Sessions with answers"))
+      + tile(f.avgStars === null ? "—" : f1(f.avgStars) + " ★", _t("Average rating"))
+      + tile(share("times", "yes"), _t("Kept to the times"))
+      + tile(share("goal", "yes"), _t("Reached the objective"))
+      + tile(share("intensity", "right"), _t("Right intensity"))
+      + tile(f.eAvg === null ? "—" : f1(f.eAvg) + " / 5", _t("Group energy"))
+      + (f.mN ? tile((f.mReal - f.mPlan >= 0 ? "+" : "") + f1((f.mReal - f.mPlan) / f.mN) + " min", _t("Actual vs planned length")) : "")
+      + `</div>`;
+    // preguntas
+    h += `<p class="fbk-sub">${escapeHtml(_t("Quick questions"))}</p>`;
+    FBK_QUESTIONS().forEach((q) => {
+      const { d, n } = qd[q.k];
+      if (!n) { h += `<div class="fbk-q"><div>${escapeHtml(q.label)}</div><div class="hint">${escapeHtml(_t("No answers yet"))}</div><div></div></div>`; return; }
+      h += `<div class="fbk-q"><div>${escapeHtml(q.label)}</div><div class="fbk-stack" role="img" aria-label="${escapeHtml(q.opts.map((o) => `${o[1]} ${d[o[0]] || 0}`).join(", "))}">`
+        + q.opts.map((o) => (d[o[0]] ? `<span class="fbk-seg ${o[2]}" style="width:${(d[o[0]] / n * 100).toFixed(1)}%" title="${escapeHtml(o[1] + ": " + d[o[0]])}"></span>` : "")).join("")
+        + `</div><div class="fbk-legend">${q.opts.filter((o) => d[o[0]]).map((o) => `<span class="fbk-dot ${o[2]}"></span>${escapeHtml(o[1])} <b>${d[o[0]]}</b>`).join(" · ")}</div></div>`;
+    });
+    // energía
+    if (f.eN) {
+      const mx = Math.max(...f.energy);
+      h += `<div class="fbk-q"><div>${escapeHtml(_t("Energy and attitude of the group"))}</div><div style="display:flex; gap:4px; align-items:flex-end; height:34px;">`
+        + [1, 2, 3, 4, 5].map((n) => `<div title="${n}: ${f.energy[n]}" style="flex:1; text-align:center; font-size:11px; color:var(--muted);"><div style="height:${Math.max(2, f.energy[n] / mx * 22)}px; background:${n >= 4 ? "#2e7d4f" : n === 3 ? "#c58a00" : "#c0522b"}; border-radius:3px 3px 0 0;"></div>${n}</div>`).join("")
+        + `</div><div class="fbk-legend">${escapeHtml(_t("Average"))} <b>${f1(f.eAvg)}</b> / 5</div></div>`;
+    }
+    // minutos
+    if (f.mN) h += `<div class="fbk-q"><div>${escapeHtml(_t("Actual length (minutes)"))}</div><div class="fbk-legend">${escapeHtml(_t("Planned {p} min · actual {r} min on average ({n} sessions)", { p: f1(f.mPlan / f.mN), r: f1(f.mReal / f.mN), n: f.mN }))}</div><div></div></div>`;
+    // incidencias
+    const incKeys = Object.keys(f.inc).sort((a, b) => f.inc[b] - f.inc[a]);
+    if (incKeys.length) {
+      const lab = FBK_INCIDENTS();
+      h += `<div class="fbk-q"><div>${escapeHtml(_t("Incidents"))}</div><div class="fbk-chips" style="grid-column: span 2;">${incKeys.map((k) => `<span class="obj-pill obj-nodata">${escapeHtml(lab[k] || k)} × ${f.inc[k]}</span>`).join("")}</div></div>`;
+    }
+    // por ejercicio
+    if (f.exRows.length) {
+      const rows = f.exRows.filter((e) => fbkFilter === "all" || e.adjust + e.drop > 0)
+        .sort((a, b) => (b.bad - a.bad) || (b.n - a.n) || a.name.localeCompare(b.name));
+      const rl = FBK_REASONS(), vl = FBK_VERDICTS();
+      h += `<p class="fbk-sub">${escapeHtml(_t("How each exercise went"))}</p>`
+        + `<div class="pill-choice-row" id="fbk-filter" style="margin-bottom:8px;">${[["all", _t("All")], ["bad", _t("To adjust or drop")]].map(([v, l]) => `<button type="button" class="pill-choice${fbkFilter === v ? " active" : ""}" data-v="${v}">${escapeHtml(l)}</button>`).join("")}</div>`
+        + `<div class="table-scroll"><table class="fbk-table"><thead><tr><th>${escapeHtml(_t("Exercise"))}</th><th class="num">${escapeHtml(_t("Used"))}</th><th style="min-width:140px;">${escapeHtml(_t("Ratings"))}</th><th>${escapeHtml(_t("Main reasons"))}</th><th></th></tr></thead><tbody>`
+        + rows.map((e) => {
+          const top = Object.keys(e.reasons).sort((a, b) => e.reasons[b] - e.reasons[a]).slice(0, 3).map((k) => `${rl[k] || k} × ${e.reasons[k]}`).join(", ");
+          const open = fbkOpenEx.has(e.id);
+          const seg = (c, v) => (v ? `<span class="fbk-seg ${c}" style="width:${(v / e.n * 100).toFixed(1)}%"></span>` : "");
+          return `<tr><td data-i18n-skip>${escapeHtml(e.name)}</td><td class="num">${e.used}</td>`
+            + `<td><div class="fbk-stack" title="${escapeHtml(`${vl.worked} ${e.worked} · ${vl.adjust} ${e.adjust} · ${vl.drop} ${e.drop}`)}">${seg("g", e.worked)}${seg("a", e.adjust)}${seg("r", e.drop)}</div>`
+            + `<div class="fbk-legend"><span class="fbk-dot g"></span>${e.worked} <span class="fbk-dot a"></span>${e.adjust} <span class="fbk-dot r"></span>${e.drop}</div></td>`
+            + `<td class="fbk-legend">${escapeHtml(top) || "—"}</td>`
+            + `<td>${e.notes.length ? `<button type="button" class="fbk-ex-toggle" data-ex="${escapeHtml(e.id)}" aria-expanded="${open}">${escapeHtml(open ? "▾ " : "▸ ")}${escapeHtml(_t(e.notes.length === 1 ? "{n} note" : "{n} notes", { n: e.notes.length }))}</button>` : ""}</td></tr>`
+            + (open ? `<tr class="fbk-notes"><td colspan="5" data-i18n-skip><ul>${e.notes.map((x) => `<li><strong>${escapeHtml(x.date || "")}</strong> · ${escapeHtml(vl[x.verdict] || "")} — ${escapeHtml(x.note)}</li>`).join("")}</ul></td></tr>` : "");
+        }).join("")
+        + `</tbody></table></div>`;
+      if (!rows.length) h += `<p class="hint" style="margin-top:8px;">${escapeHtml(_t("Nothing to adjust or drop so far."))}</p>`;
+    }
+    // ideas para el siguiente entreno
+    if (f.ideas.length) {
+      h += `<p class="fbk-sub">${escapeHtml(_t("Ideas noted for the next sessions"))}</p>`
+        + f.ideas.slice(0, 6).map((t) => `<div class="fbk-idea" data-i18n-skip><small>${escapeHtml(t.date || "")}${t.title ? " · " + escapeHtml(t.title) : ""}</small>${escapeHtml(String(t.next_training_notes).trim())}</div>`).join("")
+        + (f.ideas.length > 6 ? `<p class="hint" style="margin-top:6px;">${escapeHtml(_t("{n} more in Training builder.", { n: f.ideas.length - 6 }))}</p>` : "");
+    }
+    // sesión por sesión
+    if (f.withAns.length || f.rated.length) {
+      const ql = FBK_QUESTIONS(), pick = (t, k) => { const o = ql.find((q) => q.k === k).opts.find((x) => x[0] === (f.ans[t.id] || {})[k]); return o ? `<span class="fbk-dot ${o[2]}"></span>${escapeHtml(o[1])}` : "—"; };
+      const list = f.trs.filter((t) => f.ans[t.id] || Number(t.rating) > 0).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      h += `<details style="margin-top:14px;"><summary class="fbk-sub" style="cursor:pointer; display:list-item; margin:0;">${escapeHtml(_t("Session by session"))}</summary>`
+        + `<div class="table-scroll" style="margin-top:8px;"><table class="fbk-table"><thead><tr><th>${escapeHtml(_t("Date"))}</th><th>${escapeHtml(_t("Session"))}</th><th>★</th><th>${escapeHtml(_t("Times"))}</th><th>${escapeHtml(_t("Objective"))}</th><th>${escapeHtml(_t("Intensity"))}</th><th class="num">${escapeHtml(_t("Energy"))}</th><th class="num">${escapeHtml(_t("Minutes"))}</th></tr></thead><tbody>`
+        + list.map((t) => { const a = f.ans[t.id] || {}, m = f.minRows[t.id]; return `<tr><td>${escapeHtml(t.date || "")}</td><td data-i18n-skip>${escapeHtml(t.title || "—")}</td><td>${Number(t.rating) > 0 ? t.rating : "—"}</td><td>${pick(t, "times")}</td><td>${pick(t, "goal")}</td><td>${pick(t, "intensity")}</td><td class="num">${a.energy || "—"}</td><td class="num">${m ? m.real + (m.plan ? " / " + m.plan : "") : "—"}</td></tr>`; }).join("")
+        + `</tbody></table></div></details>`;
+    }
+    area.innerHTML = h;
+    const fl = area.querySelector("#fbk-filter");
+    if (fl) fl.querySelectorAll(".pill-choice").forEach((b) => b.addEventListener("click", () => { fbkFilter = b.dataset.v; renderFeedback(); }));
+    area.querySelectorAll(".fbk-ex-toggle").forEach((b) => b.addEventListener("click", () => { const id = b.dataset.ex; if (fbkOpenEx.has(id)) fbkOpenEx.delete(id); else fbkOpenEx.add(id); renderFeedback(); }));
+  }
+
   function seasonalTip() {
     const mo = new Date().getMonth(); // 0 = enero
     if (mo === 8 || mo === 9) return _t("Early season: prioritise fundamentals and shared team rules, and assess each player once so you have a starting point.");
@@ -1327,7 +1513,7 @@
     if (period && !seasonMonths().includes(period)) period = null;
     objectives = effectiveObjectives(allObjectives, period);
     metrics = computeMetrics();
-    renderPeriodBar(); renderGlance(); renderObjectives(); renderMatrix(); renderMain(); renderThemes(); renderTips();
+    renderPeriodBar(); renderGlance(); renderObjectives(); renderMatrix(); renderMain(); renderThemes(); renderFeedback(); renderTips();
     els.chipMatches.textContent = String(ctx.matches.length);
   }
 

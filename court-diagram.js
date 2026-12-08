@@ -23,6 +23,8 @@ const DIAGRAM_COLORS = [["#141414", "Black"], ["#c9002b", "Red"], ["#1560bd", "B
 const TOOLS_ROW1 = [["select","Move/Select"],["player","Attacker"],["defender","Defender"],["coach","Coach (C)"],["ball","Ball"],["cone","Cone"],["post","Post"],["handoff","Handoff (#)"]];
 const TOOLS_ROW2 = [["arrow","Movement (no ball)"],["dribble","Movement (dribble)"],["pass","Pass (dashed)"],["screen","Screen"],["zone","Highlighted zone"]];
 const TOOLS_ROW3 = [["shot","Shot/finish (double line)"],["fake_move","Fake move"],["fake_pass","Fake pass"],["fake_shot","Fake shot"]];
+// Texto libre sobre la pista (solo lo piden las pantallas que lo gestionan: buildSharedToolbar(..., { text: true })).
+const TOOL_TEXT = ["text","Free text"];
 
 /** Dessine le fond de terrain (demi, vertical, ou complet horizontal) sur un canvas 2D context donné. */
 /** Configure un canvas pour un rendu net sur les écrans haute résolution
@@ -257,10 +259,61 @@ function drawPointElement(ctx, toPx, el) {
     ctx.fillRect(px - 6, py - 6, 12, 12);
   } else if (el.type === "handoff") {
     ctx.font = "bold 13px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("#", px, py);
+  } else if (el.type === "text") {
+    drawTextElement(ctx, px, py, el, color);
   }
 }
 
-const POINT_KINDS = ["player", "defender", "coach", "cone", "ball", "post", "handoff"];
+const POINT_KINDS = ["player", "defender", "coach", "cone", "ball", "post", "handoff", "text"];
+
+// ---- Texto libre: una anotación escrita sobre la pista (el.text, centrada en el.x/el.y).
+const TEXT_FONT = "600 12px Inter, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const TEXT_MAX_CHARS = 22, TEXT_MAX_LINES = 4, TEXT_PAD_X = 6, TEXT_PAD_Y = 4, TEXT_LINE_H = 15;
+let _textMeasureCtx = null;
+/** Parte el texto en líneas de ~22 caracteres (respeta saltos de línea; máx. 4 líneas). */
+function diagramTextLines(text) {
+  const out = [];
+  String(text == null ? "" : text).split(/\n/).forEach((para) => {
+    let line = "";
+    para.split(/\s+/).filter(Boolean).forEach((word) => {
+      while (word.length > TEXT_MAX_CHARS) { if (line) { out.push(line); line = ""; } out.push(word.slice(0, TEXT_MAX_CHARS)); word = word.slice(TEXT_MAX_CHARS); }
+      if (!line) line = word;
+      else if ((line + " " + word).length <= TEXT_MAX_CHARS) line += " " + word;
+      else { out.push(line); line = word; }
+    });
+    if (line) out.push(line);
+  });
+  if (out.length > TEXT_MAX_LINES) { out.length = TEXT_MAX_LINES; out[TEXT_MAX_LINES - 1] = out[TEXT_MAX_LINES - 1].replace(/.{0,2}$/, "…"); }
+  return out;
+}
+/** Tamaño (px de lienzo) de la caja de un texto: lo usan el dibujo y la selección con el ratón. */
+function diagramTextBox(el) {
+  const lines = diagramTextLines(el.text);
+  if (!_textMeasureCtx) { try { _textMeasureCtx = document.createElement("canvas").getContext("2d"); } catch (e) { _textMeasureCtx = null; } }
+  let w = 0;
+  if (_textMeasureCtx) { _textMeasureCtx.font = TEXT_FONT; lines.forEach((l) => { w = Math.max(w, _textMeasureCtx.measureText(l).width); }); }
+  else lines.forEach((l) => { w = Math.max(w, l.length * 6.6); });
+  return { lines, w: Math.ceil(w) + TEXT_PAD_X * 2, h: lines.length * TEXT_LINE_H + TEXT_PAD_Y * 2 - 2 };
+}
+function drawTextElement(ctx, px, py, el, color) {
+  const b = diagramTextBox(el);
+  if (!b.lines.length) return;
+  // que la caja no se salga del lienzo
+  const cw = parseFloat(ctx.canvas.style.width) || ctx.canvas.width, ch = parseFloat(ctx.canvas.style.height) || ctx.canvas.height;
+  const cx = Math.min(Math.max(px, b.w / 2 + 2), cw - b.w / 2 - 2), cy = Math.min(Math.max(py, b.h / 2 + 2), ch - b.h / 2 - 2);
+  const x0 = cx - b.w / 2, y0 = cy - b.h / 2, r = 5;
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.strokeStyle = color; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x0 + r, y0); ctx.lineTo(x0 + b.w - r, y0); ctx.quadraticCurveTo(x0 + b.w, y0, x0 + b.w, y0 + r);
+  ctx.lineTo(x0 + b.w, y0 + b.h - r); ctx.quadraticCurveTo(x0 + b.w, y0 + b.h, x0 + b.w - r, y0 + b.h);
+  ctx.lineTo(x0 + r, y0 + b.h); ctx.quadraticCurveTo(x0, y0 + b.h, x0, y0 + b.h - r);
+  ctx.lineTo(x0, y0 + r); ctx.quadraticCurveTo(x0, y0, x0 + r, y0); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color; ctx.font = TEXT_FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  b.lines.forEach((l, i) => ctx.fillText(l, cx, y0 + TEXT_PAD_Y + TEXT_LINE_H / 2 - 1 + i * TEXT_LINE_H));
+  ctx.restore();
+}
 
 /** Dessine n'importe quel élément selon son type -- point, ligne, écran, ou zone. */
 function drawDiagramElement(ctx, toPx, canvas, el, progress) {
@@ -271,8 +324,8 @@ function drawDiagramElement(ctx, toPx, canvas, el, progress) {
 }
 
 /** Construit la barre d'outils des 17 outils dans les trois lignes fournies. */
-function buildSharedToolbar(rowIds, onSelect) {
-  const rows = [TOOLS_ROW1, TOOLS_ROW2, TOOLS_ROW3];
+function buildSharedToolbar(rowIds, onSelect, opts) {
+  const rows = [TOOLS_ROW1, TOOLS_ROW2, TOOLS_ROW3.concat(opts && opts.text ? [TOOL_TEXT] : [])];
   rowIds.forEach((rowId, i) => {
     const row = document.getElementById(rowId);
     row.innerHTML = "";

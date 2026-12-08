@@ -478,6 +478,9 @@
         </div>
         <button class="btn btn-secondary" id="animate-btn">▶ Animate whole sequence</button>
         <button class="btn btn-secondary" id="download-gif-btn">⬇ Download animation (GIF)</button>
+        <!-- Dani (2026-12-07): el GIF descargado se veía como una imagen fija en el móvil (la galería y WhatsApp
+             suelen mostrar el GIF como foto). El vídeo se reproduce siempre, también en iPhone. -->
+        <button class="btn btn-secondary" id="download-video-btn" title="Plays on every phone (WhatsApp, iPhone, Android). A GIF is often shown there as a still picture.">⬇ Download video (for mobile)</button>
         <!-- Solo visible cuando la jugada tiene opciones (Dani, 2026-10-19:
              "que te diera la opción de descargar variante 1, [...] variante
              2, variante 3, o descargar una al completo") -- un único GIF
@@ -487,6 +490,7 @@
              la muestra/oculta. -->
         <button class="btn btn-secondary" id="download-gif-combined-btn" style="display:none;">⬇ Download ALL options in one GIF</button>
       </div>
+      <p class="hint-text" style="margin-top:0;">Sending it to a phone? Galleries and WhatsApp often show a GIF as a still picture — send the video instead.</p>
 
       <div class="tool-group" id="tools-row1"></div>
       <div class="tool-group" id="tools-row2"></div>
@@ -576,7 +580,7 @@
 <script src="./sw-register.js"></script>
 <script src="./pivot-dialog.js"></script>
 <script src="./lazy-libs.js"></script>
-<script src="court-diagram.js?v=5"></script>
+<script src="court-diagram.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -706,6 +710,7 @@
   // siempre, porque ese caso nunca pasa por este umbral.
   const GIF_QUALITY = 16;
   const GIF_FRAME_CAPTURE_INTERVAL_MS = 130;
+  const GIF_STEP_HOLD_MS = 450; // pausa al final de cada paso (como en pantalla)
   // Si gif.js no manda ni un solo evento de progreso en este tiempo (ni
   // para arrancar, ni durante la codificación), se asume que está
   // colgado de verdad y se corta con un aviso -- ver wireGifProgress().
@@ -1495,17 +1500,23 @@
   // con "Generating GIF…" para que se vea que está en marcha y no se
   // lance dos veces.
   let gifBusy = false;
+  let videoBusy = false;
   
   function setGifBusy(busy) {
     gifBusy = busy;
-    ["download-gif-btn", "download-gif-combined-btn"].forEach((id) => {
+    ["download-gif-btn", "download-gif-combined-btn", "download-video-btn"].forEach((id) => {
       const b = document.getElementById(id);
       if (b) b.disabled = busy;
     });
+    const vb = document.getElementById("download-video-btn");
     if (busy) {
-      const b = document.getElementById("download-gif-btn");
-      if (b) b.textContent = "⏳ Generating GIF…";
+      if (videoBusy) { if (vb) vb.textContent = "⏳ Recording video…"; }
+      else {
+        const b = document.getElementById("download-gif-btn");
+        if (b) b.textContent = "⏳ Generating GIF…";
+      }
     } else {
+      if (vb) vb.textContent = "⬇ Download video (for mobile)";
       updateGifButtonsForBranching();
     }
   }
@@ -1806,7 +1817,12 @@
         }
         const badgePlayName = els.playName.value.trim() || null;
         if (cornerLabel || badgePlayName) drawBranchLabelBadge(ctx, cornerLabel || null, colorOverride, cssW, badgePlayName);
-        if (gif && now - lastFrameTime > GIF_FRAME_CAPTURE_INTERVAL_MS) { gif.addFrame(els.canvas, { copy: true, delay: 90 }); lastFrameTime = now; }
+        // Retardo de cada cuadro = el intervalo real entre capturas (antes un 90 fijo con capturas cada 130 ms: el GIF
+        // salía ~1,5 veces más rápido que en pantalla), y el último cuadro de cada paso se mantiene un momento.
+        if (gif && (t >= 1 || now - lastFrameTime > GIF_FRAME_CAPTURE_INTERVAL_MS)) {
+          gif.addFrame(els.canvas, { copy: true, delay: t >= 1 ? Math.round(GIF_STEP_HOLD_MS * speed) : GIF_FRAME_CAPTURE_INTERVAL_MS });
+          lastFrameTime = now;
+        }
         if (t < 1) requestAnimationFrame(frame);
         else resolve();
       }
@@ -1872,6 +1888,80 @@
     gif.render();
   }
   document.getElementById("download-gif-combined-btn").addEventListener("click", () => runCombinedGifExport());
+
+  // -----------------------------------------------------------------------
+  // Vídeo para el móvil (Dani, 2026-12-07): el GIF descargado "parece una imagen" en el móvil (galería, WhatsApp...).
+  // Se graba la misma animación en un vídeo (MP4 si el navegador puede; si no, WebM) que se reproduce en todos los
+  // móviles. Una jugada con opciones sale en un solo vídeo, una opción detrás de otra (como el GIF combinado).
+  // Se graba desde un lienzo auxiliar de tamaño fijo, para que cambiar de tipo de pista entre pasos no estropee el vídeo.
+  // -----------------------------------------------------------------------
+  function pickVideoMime() {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+    const list = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    return list.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || null;
+  }
+  async function runVideoExport() {
+    if (animating || gifBusy || steps.length === 0) return;
+    const mime = pickVideoMime();
+    if (!mime) { showMessage(_t("This browser can't record video. Use the GIF instead, or try Chrome or Safari."), "error"); return; }
+    videoBusy = true; setGifBusy(true);
+    showMessage(_t("Recording the video — keep this page open."), "success");
+    let rec = null, recording = false;
+    try {
+      const leaves = collectLeafSequences(steps, [], null);
+      const speed = parseFloat(els.animSpeed.value) || 1;
+      const plan = leaves.length <= 1
+        ? steps.map((st, i) => ({ step: st, index: i, color: null, label: null }))
+        : leaves.flatMap((leaf, li) => leaf.entries.map((en) => ({ step: en.step, color: en.color, label: "V" + (li + 1) })));
+      const sizes = plan.map((e) => CANVAS_SIZES[e.step.courtType] || CANVAS_SIZES.half);
+      const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+      const W = even(Math.max(...sizes.map((z) => z[0])) * 2), H = even(Math.max(...sizes.map((z) => z[1])) * 2);
+      const rc = document.createElement("canvas"); rc.width = W; rc.height = H;
+      const rctx = rc.getContext("2d");
+      const paint = () => {
+        rctx.fillStyle = "#ffffff"; rctx.fillRect(0, 0, W, H);
+        const sw = els.canvas.width, sh = els.canvas.height;
+        if (sw && sh) { const k = Math.min(W / sw, H / sh); rctx.drawImage(els.canvas, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k); }
+      };
+      paint();
+      const chunks = [];
+      rec = new MediaRecorder(rc.captureStream(30), { mimeType: mime, videoBitsPerSecond: 3000000 });
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      const stopped = new Promise((resolve) => { rec.onstop = resolve; });
+      const loop = () => { if (!recording) return; paint(); requestAnimationFrame(loop); };
+      recording = true; rec.start(250); requestAnimationFrame(loop);
+      animating = true;
+      let done = 0;
+      for (const e of plan) {
+        done++;
+        showMessage(_t("Recording the video — step {done} of {total}. Keep this page open.", { done, total: plan.length }), "success");
+        if (leaves.length <= 1) { currentStepIndex = e.index; buildStepTabs(); resizeCanvasForStep(); syncControls(); }
+        else resizeCanvasFor(e.step.courtType);
+        await animateStep(e.step, speed, null, e.color, e.label);
+        await new Promise((r) => setTimeout(r, 350 * speed));
+      }
+      await new Promise((r) => setTimeout(r, 700)); // que el último cuadro se vea un momento antes de cortar
+      recording = false; rec.stop(); await stopped;
+      animating = false; resizeCanvasForStep(); render();
+      const type = (rec.mimeType || mime).split(";")[0];
+      const blob = new Blob(chunks, { type });
+      if (!blob.size) throw new Error(_t("unknown error"));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(els.playName.value || _t("play||file name word")).replace(/\s+/g, "_")}${leaves.length > 1 ? "_all_options" : ""}.${type.includes("mp4") ? "mp4" : "webm"}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      showMessage(_t("Video downloaded."), "success");
+    } catch (err) {
+      console.error("Video export error:", err);
+      recording = false; try { if (rec && rec.state !== "inactive") rec.stop(); } catch (e) {}
+      animating = false; try { resizeCanvasForStep(); render(); } catch (e) {}
+      showMessage(_t("Couldn't create the video: {msg}", { msg: (err && err.message) || _t("unknown error") }), "error");
+    } finally {
+      videoBusy = false; setGifBusy(false);
+    }
+  }
+  document.getElementById("download-video-btn").addEventListener("click", () => runVideoExport());
 
   // -----------------------------------------------------------------------
   // Club + logo + saisons/équipes réelles du Roster
