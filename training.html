@@ -162,6 +162,8 @@
   .cm-bottom .btn.primary { background: var(--accent); border-color: var(--accent); }
   @media (max-width: 800px) { .cm-main { grid-template-columns: minmax(0, 1fr); } }
   .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 14px; }
+  /* Controles de los detalles de la sesión con la misma altura, para que las etiquetas queden alineadas en la fila. */
+  .session-fields .field > input:not([type=checkbox]), .session-fields .field > select, .session-fields .filter-dropdown-btn { height: 36px; box-sizing: border-box; }
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .checkbox-field label { font-size: 13px; }

@@ -113,7 +113,8 @@
 .pvh-pop .pvh-btn { padding: 6px 10px; font-size: 13px; }
 
 /* ---- ⓘ del glosario ---- */
-.pvh-tip { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line, #d4d4d4); background: var(--card, #fff); color: var(--muted, #6b6b70); font-size: 13px; line-height: 1; cursor: pointer; padding: 0; vertical-align: middle; font-family: inherit; }
+.pvh-tip { display: inline-flex; flex: none; position: relative; top: -1px; text-transform: none; letter-spacing: 0; font-weight: 400; align-items: center; justify-content: center; margin: -4px 0 -4px 6px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line, #d4d4d4); background: var(--card, #fff); color: var(--muted, #6b6b70); font-size: 12px; line-height: 1; cursor: pointer; padding: 0; vertical-align: middle; font-family: inherit; }
+.pvh-tip::after { content: ""; position: absolute; inset: -8px; }
 .pvh-tip:hover, .pvh-tip:focus-visible { border-color: var(--accent, #ec6718); color: var(--accent-deep, #b85012); outline: none; }
 .pvh-tippop { position: fixed; z-index: 9700; width: min(320px, calc(100vw - 16px)); background: var(--card, #fff); color: var(--ink, #1a1a1a); border: 1px solid var(--line, #e5e5e5); border-radius: 12px; box-shadow: 0 12px 36px rgba(0, 0, 0, .25); padding: 12px 14px; font-size: 13.5px; line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 .pvh-tippop p { margin: 4px 0 8px; }

@@ -12,6 +12,10 @@
 - Se quitan las cajas de ayuda antiguas de las 14 pantallas.
 - `sw.js` incluye los archivos nuevos (la caché sube sola).
 
+## Corrección (misma entrega)
+- Constructor de entrenamientos: los ⓘ ya no descuadran la fila de «Detalles de la sesión» (van dentro de la etiqueta del campo) y todos los campos de esa fila quedan a la misma altura.
+- Los ⓘ responden al clic aunque la pantalla tenga sus propios manejadores de clic.
+
 ## Archivos
 Nuevos: `help.js`, `help.css`, `help-index.js`, `help-en.js`, `help-fr.js`, `help-es.js`.
 Modificados: `help.html`, `sw.js` y las 14 pantallas (dashboard, roster, attendance, assessment, season, match, stats, compare, exercises, library, training, play_design, play_library, settings).

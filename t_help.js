@@ -185,5 +185,33 @@ const waitDrawer = (p) => p.waitForSelector("#pvh-drawer:not([hidden]) .pvh-row,
     await h2.close();
   }
 
+  // 9. ⓘ en Constructor de entrenamientos: clic real, dentro de la etiqueta y sin descuadrar la fila
+  {
+    const h = await open("training", lang, { viewport: { width: 1500, height: 900 } }); const p = h.page; await p.waitForTimeout(400);
+    await p.evaluate(async () => {
+      const base = { organization_id: "o1", season: "2026-2027", team: "Senior", team_category: null, team_gender: "Female" }, db = window.__DB;
+      db.players = [{ id: "p1", first_name: "Ana", last_name: "P", active: true, ...base }];
+      db["rpc:visible_exercises"] = []; db["rpc:visible_trainings"] = []; db.profiles = [{ id: "u1", full_name: "D" }];
+      currentOrgId = "o1"; myRole = "admin"; myOrgIds = new Set(["o1"]); currentUserId = "u1"; currentSeason = "2026-2027"; currentTeam = "Senior"; currentTeamCategory = ""; currentTeamGender = "Female";
+      lastTreeRows = [{ season: "2026-2027", team: "Senior", team_category: null, team_gender: "Female" }];
+      await loadExerciseOptions(); await loadTeamPlayers(); await loadTrainingsList();
+    });
+    await p.click("#new-training-btn"); await p.waitForTimeout(700);
+    await p.waitForSelector("#training-area .pvh-tip", { state: "attached", timeout: 9000 });
+    const lay = await p.evaluate(() => {
+      const rows = [...document.querySelectorAll("#training-area .session-fields")].map((row) => [...row.querySelectorAll(".field")].filter((f) => f.offsetHeight).map((f) => ({ l: Math.round(f.querySelector("label").getBoundingClientRect().top), c: Math.round(f.querySelector("input,select,button:not(.pvh-tip)").getBoundingClientRect().top), tipInLabel: [...f.querySelectorAll(".pvh-tip")].every((t) => t.parentElement.tagName === "LABEL") })));
+      return rows;
+    });
+    ok(lay.every((r) => new Set(r.map((x) => x.l)).size === 1 && new Set(r.map((x) => x.c)).size === 1), "Sesión: etiquetas y controles alineados en cada fila " + JSON.stringify(lay.map((r) => r.map((x) => x.l + "/" + x.c))));
+    ok(lay.every((r) => r.every((x) => x.tipInLabel)), "Sesión: ⓘ dentro de la etiqueta");
+    for (const i of [0, 1]) {
+      const t = p.locator("#training-area .pvh-tip").nth(i); await t.scrollIntoViewIfNeeded(); await t.click(); await p.waitForTimeout(900);
+      ok(await p.evaluate(() => !!document.querySelector(".pvh-tippop")), `Sesión: ⓘ nº${i + 1} abre su explicación con clic real`);
+      await p.mouse.click(5, 5); await p.waitForTimeout(250);
+    }
+    ok(h.errors.length === 0, "Sesión: sin errores JS " + h.errors.join("|"));
+    await h.close();
+  }
+
   console.log(fails ? "FAILS: " + fails : "ALL OK"); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.log("CRASH", e.message); process.exit(2); });

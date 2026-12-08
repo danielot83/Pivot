@@ -662,7 +662,10 @@
           var b = document.createElement("button");
           b.type = "button"; b.className = "pvh-tip"; b.textContent = "ⓘ"; b.setAttribute("data-i18n-skip", ""); b.setAttribute("data-term", it.id);
           b.setAttribute("aria-label", "?");
-          el.insertAdjacentElement("afterend", b);
+          // Dentro de la etiqueta del campo (si la hay) para no añadir un elemento más a la rejilla/columna del formulario.
+          var lab = (el.id && document.querySelector('label[for="' + el.id + '"]')) || null;
+          if (!lab) { var fld = el.closest(".field"); lab = fld && fld.querySelector(":scope > label"); }
+          if (lab) lab.appendChild(b); else el.insertAdjacentElement("afterend", b);
         });
       };
       run(); setTimeout(run, 1500); setTimeout(run, 4500);
@@ -674,6 +677,7 @@
       if (err || !TXT.terms[id]) return;
       hideTip();
       var x = TXT.terms[id], t = termsById[id];
+      tipOpenedAt = Date.now();
       tipPop = document.createElement("div");
       tipPop.className = "pvh-tippop"; tipPop.setAttribute("data-for", id); tipPop.setAttribute("role", "tooltip"); tipPop.setAttribute("data-i18n-skip", "");
       var guide = (t.rel || []).filter(function (r) { return cardsById[r]; })[0];
@@ -697,7 +701,7 @@
     if (tipPop && !t.closest(".pvh-tippop")) hideTip();
     var hb = t.closest("#help-btn");
     if (hb && !isHelpPage) { e.preventDefault(); toggleDrawer(); }
-  });
+  }, true); // fase de captura: ninguna página puede tragarse el clic con stopPropagation
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       if (tipPop) { hideTip(); return; }
@@ -718,7 +722,14 @@
       e.preventDefault(); toggleDrawer();
     }
   });
-  window.addEventListener("scroll", hideTip, true);
+  var tipOpenedAt = 0;
+  window.addEventListener("scroll", function (e) {
+    // Solo si se desplaza la página (no un cuadro interior) y no justo al abrir el ⓘ.
+    if (Date.now() - tipOpenedAt < 500) return;
+    var t = e.target;
+    if (t && t !== document && t !== document.documentElement && t !== document.body && t !== document.scrollingElement) return;
+    hideTip();
+  }, true);
 
   // ------------------------------------------------------------------ arranque
   function boot() {
