@@ -1937,7 +1937,7 @@
             canvas.width = img.naturalWidth || img.width;
             canvas.height = img.naturalHeight || img.height;
             canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/png"));
+            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
           } catch (e2) { resolve(null); }
         };
         img.onerror = () => resolve(null);
@@ -1994,7 +1994,7 @@
     const logoX = PAGE_W - MARGIN - logoSize, logoY = 8;
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
     if (logoDataUrl) {
-      try { doc.addImage(logoDataUrl, logoX, logoY, logoSize, logoSize); } catch (e) { /* logo inválido, se ignora */ }
+      try { pivotDrawLogo(doc, logoDataUrl, logoX, logoY, logoSize, logoSize, "boxcenter"); } catch (e) { /* logo inválido, se ignora */ }
     }
     const clubName = (els.orgName.textContent || "").trim();
 
@@ -2144,12 +2144,16 @@
       sectionFrame(leftX0, y0, leftX1, y1, L.difficulty);
       const cy = y0 + TITLE_H + PAD / 2 + 15;
       const filled = Math.max(0, Math.min(3, parseInt(els.difficulty.value, 10) || 1));
-      doc.setFont("helvetica", "normal"); doc.setFontSize(36);
+      // 3 estrellas iguales dibujadas: rellenas = dificultad (antes: «*» naranja y «-» gris, de aspecto desigual).
       [leftX0 + 34, leftX0 + 86, leftX0 + 138].forEach((cx, i) => {
-        if (i < filled) doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); else doc.setTextColor(190, 190, 190);
-        doc.text(i < filled ? "*" : "-", cx - 5, cy + 8);
+        const scy = cy + 1, R = 17, r = 7, pts = [];
+        for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, rad = q % 2 === 0 ? R : r; pts.push([cx + Math.cos(a) * rad, scy + Math.sin(a) * rad]); }
+        const segs = pts.slice(1).map((pt, k) => [pt[0] - pts[k][0], pt[1] - pts[k][1]]);
+        doc.setLineWidth(1);
+        if (i < filled) { doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.setDrawColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "FD", true); }
+        else { doc.setDrawColor(190, 190, 190); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S", true); }
       });
-      doc.setTextColor(DARK);
+      doc.setDrawColor(DARK); doc.setTextColor(DARK);
       ly = y1 + GAP;
     }
 
@@ -2188,7 +2192,7 @@
       doc.text(lines, innerX0, innerY0 + 5);
     }
 
-    const variantsText = (els.variants.value || "").trim();
+    const variantsText = (() => { const vl = String(els.variants.value || "").split(/\n+/).map((l) => l.trim()).filter(Boolean); return vl.length > 1 ? vl.map((l, i) => `${i + 1}. ${l.replace(/^(\d+[.)]|[-•*])\s+/, "")}`).join("\n") : vl.join(""); })(); // varias variantes: numeradas 1., 2.…
     const textBottom = courtRects.court_5[1] - GAP;
     let descBottom = textBottom;
     if (variantsText) {
@@ -2203,8 +2207,11 @@
     // comme dans le PDF de l'app de bureau, pour repérer "l'étape 3" d'un
     // coup d'œil.
     const savedStep = currentStep;
+    // Solo se imprimen los diagramas que tienen algo dibujado (si ninguno lo tiene, se mantienen los espacios para dibujar a mano).
+    const anyDiagram = Object.keys(courtRects).some((k) => (diagram[k] || []).length > 0);
     for (const [cid, rect] of Object.entries(courtRects)) {
       const [x0, y0, x1, y1] = rect;
+      if (anyDiagram && !((diagram[cid] || []).length)) continue;
       currentStep = cid;
       resizeCanvasForStep();
       render();

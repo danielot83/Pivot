@@ -2808,7 +2808,7 @@
             canvas.width = img.naturalWidth || img.width;
             canvas.height = img.naturalHeight || img.height;
             canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/png"));
+            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
           } catch (e2) { resolve(null); }
         };
         img.onerror = () => resolve(null);
@@ -2842,7 +2842,7 @@
 
     doc.setTextColor(DARK);
     const logoSize = 56;
-    if (logoDataUrl) { try { doc.addImage(logoDataUrl, MARGIN, 14, logoSize, logoSize); } catch (e) {} }
+    if (logoDataUrl) { try { pivotDrawLogo(doc, logoDataUrl, MARGIN, 14, logoSize, logoSize, "boxcenter"); } catch (e) {} }
     const textX = MARGIN + logoSize + 10;
     if (clubName) { doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text(clubName, textX, 26); }
     doc.setFont("helvetica", "bold"); doc.setFontSize(18);
@@ -2873,6 +2873,8 @@
       ["Duration", sess.planned_minutes ? `${sess.planned_minutes} min` : ""],
       ["Players", sess.players_count || ""],
     ];
+    // Plantilla escrita a mano en «Players» ≠ gente que vino: si hay asistencia anotada se añade «N present» al lado.
+    const presentCount = Object.values(sess.attendance || {}).filter(Boolean).length;
     let fx = MARGIN + 6;
     const fieldGap = 18;
     doc.setDrawColor(DARK); doc.setLineWidth(0.7);
@@ -2884,6 +2886,12 @@
       doc.line(fx, fieldLineY, fx + fieldW, fieldLineY);
       doc.setFont("helvetica", "bold"); doc.setFontSize(10.5);
       doc.text(String(value), fx, fieldLineY - 4);
+      if (label === "Players" && presentCount > 0) {
+        const vw = doc.getTextWidth(String(value));
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(GREY);
+        doc.text(_t("{n} present", { n: presentCount }), fx + vw + (value ? 5 : 0), fieldLineY - 4);
+        doc.setTextColor(DARK);
+      }
       fx += fieldW + fieldGap;
     });
 
@@ -2905,7 +2913,7 @@
     // drawContinuationPage, más abajo).
     const allObjectives = sess.objectives_summary || [];
     const objList = allObjectives.slice(0, 4);
-    const overflowObjectives = allObjectives.slice(4);
+    let overflowObjectives = allObjectives.slice(4);
 
     const leftNRows = CATEGORIES.length + MATERIALS.length + 4;
     const leftVarTitles = (TITLE_H + PAD) * 3;
@@ -2941,14 +2949,22 @@
     {
       const y0 = ly, y1 = ly + TITLE_H + 4 * leftRowH + PAD;
       sectionFrame(leftX0, y0, leftX1, y1, "OBJECTIVES:");
-      const maxw = leftX1 - (leftX0 + 18) - 8;
-      let sharedFs = 8;
-      doc.setFont("helvetica", "normal");
-      objList.forEach((obj) => {
-        let fs = sharedFs; doc.setFontSize(fs);
-        while (fs > 5.5 && doc.getTextWidth(obj) > maxw) { fs -= 0.3; }
-        if (fs < sharedFs) sharedFs = fs;
+      const maxw = leftX1 - (leftX0 + 18) - 4;
+      // Cada objetivo se parte en hasta 2 líneas dentro de su fila (letra legible, nunca invade la columna de al lado).
+      // Si aun así no cabe entero, se corta con «…» y el texto completo pasa a la página 2.
+      const objFs = Math.min(7, Math.max(5.6, leftRowH * 0.46));
+      doc.setFont("helvetica", "normal"); doc.setFontSize(objFs);
+      const cut = [];
+      const objLines = objList.map((obj) => {
+        let ls = doc.splitTextToSize(obj, maxw);
+        if (ls.length > 2) {
+          let l2 = ls[1];
+          while (l2.length > 1 && doc.getTextWidth(l2 + "…") > maxw) l2 = l2.slice(0, -1);
+          ls = [ls[0], l2 + "…"]; cut.push(obj);
+        }
+        return ls;
       });
+      overflowObjectives = cut.concat(overflowObjectives);
       let ry = y0 + TITLE_H + PAD / 2;
       for (let i = 0; i < 4; i++) {
         doc.setDrawColor(DARK); doc.setLineWidth(0.6);
@@ -2958,8 +2974,9 @@
           doc.setLineWidth(0.8);
           doc.line(leftX0 + 7, ry + 2, leftX0 + 14, ry + 9);
           doc.line(leftX0 + 7, ry + 9, leftX0 + 14, ry + 2);
-          doc.setFont("helvetica", "normal"); doc.setFontSize(sharedFs);
-          doc.text(obj, leftX0 + 18, ry + leftRowH / 2 + 2.5);
+          doc.setFont("helvetica", "normal"); doc.setFontSize(objFs);
+          const ls = objLines[i], lh = objFs + 0.8;
+          doc.text(ls, leftX0 + 18, ry + leftRowH / 2 + objFs * 0.35 - ((ls.length - 1) * lh) / 2);
         }
         ry += leftRowH;
       }
@@ -3093,9 +3110,16 @@
       let fy = boxTop + TITLE_H + 4;
       const rating = sess.rating || 0;
       if (rating > 0) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]);
-        doc.text("*".repeat(rating) + "-".repeat(5 - rating), midX0 + 8, fy);
-        doc.setTextColor(DARK); fy += 14;
+        // 5 estrellas dibujadas (rellenas = nota); antes salían como "***--" en texto.
+        for (let k = 0; k < 5; k++) {
+          const cx = midX0 + 14 + k * 14, cy = fy + 3, R = 5.4, r = 2.3, pts = [];
+          for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, rad = q % 2 === 0 ? R : r; pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); }
+          const segs = pts.slice(1).map((pt, q) => [pt[0] - pts[q][0], pt[1] - pts[q][1]]);
+          doc.setLineWidth(0.6);
+          if (k < rating) { doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.setDrawColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "FD", true); }
+          else { doc.setDrawColor(190); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S", true); }
+        }
+        doc.setDrawColor(DARK); doc.setTextColor(DARK); fy += 18;
       }
       const comments = (sess.comments || "").trim();
       if (comments) {
@@ -3230,7 +3254,7 @@
       if (BOTTOM - top < 140) top = drawContinuedHeader();
       if (overflow.objectives && overflow.objectives.length) {
         doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(DARK);
-        doc.text("MORE OBJECTIVES:", leftEdge, top + 10);
+        doc.text("OTHER OBJECTIVES:", leftEdge, top + 10);
         top += 16;
         doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
         overflow.objectives.forEach((obj) => {
@@ -3315,7 +3339,7 @@
     doc.setTextColor(DARK);
     const logoSize = 76;
     const logoX = PAGE_W - MARGIN - logoSize, logoY = 8;
-    if (logoDataUrl) { try { doc.addImage(logoDataUrl, logoX, logoY, logoSize, logoSize); } catch (err) {} }
+    if (logoDataUrl) { try { pivotDrawLogo(doc, logoDataUrl, logoX, logoY, logoSize, logoSize, "boxcenter"); } catch (err) {} }
 
     const labelX = MARGIN;
     doc.setFont("helvetica", "bold"); doc.setFontSize(13);
@@ -3445,12 +3469,16 @@
       sectionFrame(leftX0, y0, leftX1, y1, L.difficulty);
       const cy = y0 + TITLE_H + PAD / 2 + 15;
       const filled = Math.max(0, Math.min(3, e.difficulty || 1));
-      doc.setFont("helvetica", "normal"); doc.setFontSize(36);
+      // 3 estrellas iguales dibujadas: rellenas = dificultad (antes: «*» naranja y «-» gris, de aspecto desigual).
       [leftX0 + 34, leftX0 + 86, leftX0 + 138].forEach((cx, i) => {
-        if (i < filled) doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); else doc.setTextColor(190, 190, 190);
-        doc.text(i < filled ? "*" : "-", cx - 5, cy + 8);
+        const scy = cy + 1, R = 17, r = 7, pts = [];
+        for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, rad = q % 2 === 0 ? R : r; pts.push([cx + Math.cos(a) * rad, scy + Math.sin(a) * rad]); }
+        const segs = pts.slice(1).map((pt, k) => [pt[0] - pts[k][0], pt[1] - pts[k][1]]);
+        doc.setLineWidth(1);
+        if (i < filled) { doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.setDrawColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "FD", true); }
+        else { doc.setDrawColor(190, 190, 190); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S", true); }
       });
-      doc.setTextColor(DARK);
+      doc.setDrawColor(DARK); doc.setTextColor(DARK);
       ly = y1 + GAP;
     }
 
@@ -3483,7 +3511,7 @@
       doc.text(lines, innerX0, innerY0 + 5);
     }
 
-    const variantsText = (e.variants || "").trim();
+    const variantsText = (() => { const vl = String(e.variants || "").split(/\n+/).map((l) => l.trim()).filter(Boolean); return vl.length > 1 ? vl.map((l, i) => `${i + 1}. ${l.replace(/^(\d+[.)]|[-•*])\s+/, "")}`).join("\n") : vl.join(""); })(); // varias variantes: numeradas 1., 2.…
     const textBottom = courtRects.court_5[1] - GAP;
     let descBottom = textBottom;
     if (variantsText) {
@@ -3493,8 +3521,11 @@
     }
     drawTextBox(midX0, top, midX1, descBottom, L.description, (e.description || "").trim());
 
+    // Solo se imprimen los diagramas que tienen algo dibujado (si ninguno lo tiene, se mantienen los espacios para dibujar a mano).
+    const anyDiagram = Object.keys(courtRects).some((k) => ((e.diagram || {})[k] || []).length > 0);
     Object.entries(courtRects).forEach(([cid, rect]) => {
       const [x0, y0, x1, y1] = rect;
+      if (anyDiagram && !(((e.diagram || {})[cid] || []).length)) return;
       const courtType = COURT_TYPES[cid];
       const [origW, origH] = CANVAS_SIZES[courtType];
       const tmpCanvas = document.createElement("canvas");
@@ -3644,7 +3675,7 @@
     // ---------- Portada ----------
     if (logoDataUrl) {
       const logoSize = 140;
-      try { doc.addImage(logoDataUrl, (PAGE_W - logoSize) / 2, 200, logoSize, logoSize); } catch (e) {}
+      try { pivotDrawLogo(doc, logoDataUrl, (PAGE_W - logoSize) / 2, 200, logoSize, logoSize, "boxcenter"); } catch (e) {}
     }
     doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(GREY);
     doc.text(clubName || "PlayPivot", PAGE_W / 2, 370, { align: "center" });

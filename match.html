@@ -4141,7 +4141,7 @@
             canvas.width = img.naturalWidth || img.width;
             canvas.height = img.naturalHeight || img.height;
             canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/png"));
+            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
           } catch (e2) { resolve(null); }
         };
         img.onerror = () => resolve(null);
@@ -4193,6 +4193,23 @@
     })();
     const pageTop = () => PivotPdf.header(doc, { club: els.orgName.textContent || "PlayPivot", subtitle: headerSubtitle, logo: logoDataUrl, pageW, marginX });
     let y = pageTop();
+    // Marcador oficial grande + datos del partido (solo en la hoja con datos, y solo lo que está rellenado: nada se inventa).
+    if (!blank) {
+      const sT = els.matchTeamScore.value, sO = els.matchOpponentScore.value;
+      if (sT !== "" && sO !== "") {
+        doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(...ink);
+        const ours = (currentTeam || "").toUpperCase(), theirs = (els.matchOpponent.value || "").toUpperCase();
+        const mid = ` ${sT} — ${sO} `;
+        const half = (pageW - marginX * 2) / 2, midW = doc.getTextWidth(mid);
+        doc.setFontSize(12);
+        doc.text(PivotPdf.fit(doc, ours, half - midW / 2 - 8), pageW / 2 - midW / 2, y + 10, { align: "right" });
+        doc.text(PivotPdf.fit(doc, theirs, half - midW / 2 - 8), pageW / 2 + midW / 2, y + 10);
+        doc.setFontSize(20); doc.text(mid, pageW / 2, y + 12, { align: "center" });
+        y += 30;
+      }
+      const info = [[_t("Location"), els.matchLocation.value], [_t("Referee"), els.matchReferee.value]].filter((x) => String(x[1] || "").trim()).map((x) => `${x[0]}: ${String(x[1]).trim()}`);
+      if (info.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...muted); doc.text(PivotPdf.fit(doc, info.join("   ·   "), pageW - marginX * 2), marginX, y); y += 18; }
+    }
 
     // Dani (voz, ronda 36): "El PDF debe de exportar exactamente las
     // columnas" -- antes esta función tenía su propia lista fija de
@@ -4232,8 +4249,15 @@
     // stat queda vacía para completar a mano -- el número/nombre del
     // propio equipo sí se precarga (viene del roster real), igual que
     // antes de este cambio.
+    // «Sin estadísticas»: cuando todo un equipo está a cero/vacío no se pinta una tabla de ceros (parece un partido sin canastas
+    // cuando probablemente solo falta introducir los datos): se ve «—» y una nota. `noStatsNow` lo activa drawTeamSection.
+    let noStatsNow = false;
+    const STAT_KEYS = ["minutes", "points", "rebounds", "assists", "fouls", "periods_played", "periods_sub", "made_1", "made_2", "made_3"];
+    const recHasStats = (r) => STAT_KEYS.some((k) => Number(r[k]) > 0) || (r.custom_stats && Object.values(r.custom_stats).some((v) => Number(v) > 0));
     function pdfCellValue(col, rec) {
       if (blank && col.key !== "number" && col.key !== "player") return "";
+      if (noStatsNow && (STAT_KEYS.includes(col.key) || col.custom)) return "—";
+      if (!blank && col.key === "number" && String(rec.jersey_number ?? "").trim() === "") return "—"; // dorsal sin rellenar ≠ dorsal 0
       switch (col.key) {
         case "called_up": return rec.called_up ? "✓" : "";
         case "present": return rec.presentLabel || "";
@@ -4266,6 +4290,7 @@
       const vals = cols.map((col) => {
         if (!labelPlaced && col.key === "player") { labelPlaced = true; return "TOTAL"; }
         if (blank) return "";
+        if (noStatsNow && (SUMMABLE_PDF_KEYS.has(col.key) || col.custom)) return "—";
         if (SUMMABLE_PDF_KEYS.has(col.key)) return recs.reduce((acc, r) => acc + (Number(r[col.key]) || 0), 0);
         if (col.custom) return recs.reduce((acc, r) => acc + (Number(r.custom_stats && r.custom_stats[col.fieldKey]) || 0), 0);
         return "";
@@ -4278,6 +4303,12 @@
     // TOTAL) a partir de `y`, con salto de página automático si no entra
     // entera en lo que queda de la hoja. Devuelve el `y` siguiente.
     function drawTeamSection(title, cols, recs, needsPageBreak) {
+      if (!blank) {
+        // Columnas de marcas (Convocado / Presente / Titular) sin ninguna marca en este equipo: no se imprimen.
+        const FLAG = { called_up: (r) => r.called_up, present: (r) => r.presentLabel, started: (r) => r.started };
+        cols = cols.filter((c) => !FLAG[c.key] || recs.some((r) => FLAG[c.key](r)));
+      }
+      noStatsNow = !blank && recs.length > 0 && !recs.some(recHasStats);
       const headers = cols.map((c) => c.label);
       const contentW = pageW - marginX * 2;
       const cellPad = 4;
@@ -4301,6 +4332,11 @@
 
       doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.setTextColor(...ink);
       doc.text(title, marginX, y);
+      if (noStatsNow) { // nota a la derecha del título del equipo
+        doc.setFont("helvetica", "italic"); doc.setFontSize(8.5); doc.setTextColor(...muted);
+        doc.text(_t("Statistics not entered"), pageW - marginX, y, { align: "right" });
+        doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.setTextColor(...ink);
+      }
       y += 16;
       doc.setFont("helvetica", "bold"); doc.setFontSize(7.3); doc.setTextColor(...muted);
       headers.forEach((h, i) => doc.text(fitText(_t(String(h)).toUpperCase(), widths[i] - cellPad), xs[i], y));

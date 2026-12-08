@@ -1709,7 +1709,7 @@
       if (!raw) return null;
       return await new Promise((resolve) => {
         const img = new Image();
-        img.onload = () => { try { const c = document.createElement("canvas"); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height; c.getContext("2d").drawImage(img, 0, 0); resolve(c.toDataURL("image/png")); } catch (e2) { resolve(null); } };
+        img.onload = () => { try { const c = document.createElement("canvas"); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height; c.getContext("2d").drawImage(img, 0, 0); resolve(window.pivotTrimLogo ? window.pivotTrimLogo(c) : c.toDataURL("image/png")); } catch (e2) { resolve(null); } };
         img.onerror = () => resolve(null); img.src = raw;
       });
     } catch (e) { return null; }
@@ -1730,19 +1730,44 @@
     await PivotPdf.prepare(doc, [club, subtitleText].concat(flat(d.glance), flat(d.objRows), flat(d.mainRowsR), flat(d.themeRows), d.idle || [], [d.undefLine || ""], flat(d.tips)));
     const top = () => { y = PivotPdf.header(doc, { club, subtitle: subtitleText, logo, pageW: W, marginX: mx }); };
     const need = (h) => { if (y + h > H - 40) { doc.addPage(); top(); } };
+    // Párrafo de texto: se mide y se pasa de página ANTES de fijar fuente/color (la cabecera cambia ambos), y luego se pinta.
+    const para = (txt, size, color, gap, dy) => {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(size);
+      const ls = doc.splitTextToSize(txt, cw), lh = size + 1.8;
+      need(ls.length * lh + 6);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(size); doc.setTextColor(...color);
+      doc.text(ls, mx, y + (dy || 0)); y += ls.length * lh + gap;
+    };
     const h2 = (txt) => { need(80); doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(...navy); doc.text(txt, mx, y); y += 8; doc.setDrawColor(225, 225, 225); doc.setLineWidth(0.5); doc.line(mx, y, W - mx, y); y += 16; };
     const table = (head, rows, widths) => {
+      // Columnas sin ningún valor (p. ej. «Sesiones objetivo» sin objetivos puestos) no se imprimen; los anchos se reparten de nuevo.
+      const keep = head.map((h, i) => i).filter((i) => rows.some((r) => String(r[i] ?? "").trim() !== ""));
+      if (keep.length && keep.length < head.length) { const tot = keep.reduce((a, i) => a + widths[i], 0); widths = keep.map((i) => widths[i] / tot); head = keep.map((i) => head[i]); rows = rows.map((r) => keep.map((i) => r[i])); }
       const xs = []; let acc = mx; widths.forEach((w) => { xs.push(acc); acc += w * cw; });
-      const row = (cells, bold, fill) => {
+      const measure = (cells, bold) => {
         doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(8.8);
         const wrapped = cells.map((c, i) => doc.splitTextToSize(String(c || ""), widths[i] * cw - 8));
-        const lines = Math.max(1, ...wrapped.map((w) => w.length)), rh = lines * 11 + 6;
-        need(rh); if (fill) { doc.setFillColor(248, 248, 248); doc.rect(mx, y - 9, cw, rh, "F"); }
-        doc.setTextColor(...(bold ? muted : ink));
-        wrapped.forEach((w, i) => doc.text(w, xs[i] + 2, y));
-        y += rh;
+        return { wrapped, rh: Math.max(1, ...wrapped.map((w) => w.length)) * 11 + 6 };
       };
-      row(head, true, false); rows.forEach((r, i) => row(r, false, i % 2 === 1)); y += 10;
+      const draw = (m, bold, fill) => {
+        doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(8.8);
+        if (fill) { doc.setFillColor(248, 248, 248); doc.rect(mx, y - 9, cw, m.rh, "F"); }
+        doc.setTextColor(...(bold ? muted : ink));
+        m.wrapped.forEach((w, i) => doc.text(w, xs[i] + 2, y));
+        y += m.rh;
+      };
+      const hm = measure(head, true), ms = rows.map((r) => measure(r, false));
+      // La cabecera nunca queda sola al final de una página: caben a la vez ella y las primeras filas.
+      const firstN = Math.min(rows.length, 3);
+      need(hm.rh + ms.slice(0, firstN).reduce((a, m) => a + m.rh, 0));
+      draw(hm, true, false);
+      rows.forEach((r, i) => {
+        // Una fila suelta no se separa de su tabla: la penúltima y la última se mueven juntas.
+        const h = i === rows.length - 2 ? ms[i].rh + ms[i + 1].rh : ms[i].rh;
+        if (y + h > H - 40) { doc.addPage(); top(); draw(hm, true, false); } // tabla que continúa: se repite la cabecera
+        draw(ms[i], false, i % 2 === 1);
+      });
+      y += 10;
     };
     top();
     doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...muted);
@@ -1751,14 +1776,17 @@
     table([_t("Indicator"), _t("Value")], d.glance, [0.7, 0.3]);
     h2(_t("Objectives"));
     if (d.objRows.length) table(OBJ_HEAD(), d.objRows, [0.1, 0.3, 0.17, 0.13, 0.3]); else { doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...muted); doc.text(_t("No objectives set."), mx, y); y += 18; }
-    h2(_t("Main theme of each session"));
+    h2(_t("Dominant themes of the sessions"));
     if (d.mainRowsR.length) table([_t("Theme"), _t("% of sessions"), _t("Sessions")], d.mainRowsR, [0.5, 0.25, 0.25]); else { doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...muted); doc.text(_t("No training sessions counted yet."), mx, y); y += 18; }
+    if (d.mainRowsR.length) para(_t("A session can have several dominant themes, so these percentages add up to more than 100%. They count sessions, not minutes: the minutes really spent on each theme are in the next table."), 8.3, muted, 4, -4);
     h2(_t("Themes worked in the exercises"));
     if (d.themeRows.length) table(THEME_HEAD(), d.themeRows, [0.28, 0.17, 0.15, 0.2, 0.2]); else { doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...muted); doc.text(_t("No training sessions counted yet."), mx, y); y += 18; }
-    if (d.idle.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(8.8); doc.setTextColor(...ink); const ls = doc.splitTextToSize(_t("Not worked yet") + ": " + d.idle.join(", "), cw); need(ls.length * 11 + 8); doc.text(ls, mx, y); y += ls.length * 11 + 10; }
-    if (d.undefLine) { doc.setFont("helvetica", "normal"); doc.setFontSize(8.8); doc.setTextColor(...ink); const lu = doc.splitTextToSize(d.undefLine, cw); need(lu.length * 11 + 8); doc.text(lu, mx, y); y += lu.length * 11 + 10; }
-    h2(_t("What to look at"));
-    table([_t("Suggestion"), _t("Source")], d.tips, [0.76, 0.24]);
+    if (d.themeRows.length) para(_t("How % minutes is calculated: each exercise counts its full time in every theme it works (10 min with 3 themes = 10 min in each) and everything is then scaled to 100%. So it is a share of theme-minutes, not of the {total} training minutes. “About N more minutes” in the objectives means minutes of that theme added on top of that base.", { total: Math.round(metrics.totalMin) }), 8.3, muted, 8);
+    if (d.idle.length) para(_t("Not worked yet") + ": " + d.idle.join(", "), 8.8, ink, 10);
+    if (d.undefLine) para(d.undefLine, 8.8, ink, 10);
+    // Los avisos de «Objetivos» ya están en la tabla de objetivos (misma cifra, mismo déficit): aquí solo lo que no se ha dicho ya.
+    const tipsPdf = d.tips.filter((t) => t[1] !== _t("Objectives"));
+    if (tipsPdf.length) { h2(_t("What to look at")); table([_t("Suggestion"), _t("Source")], tipsPdf, [0.76, 0.24]); }
     PivotPdf.finish(doc, { pageW: W, pageH: H, marginX: mx, left: _t("Generated by PlayPivot on {date}", { date: pivotToday() }) });
     doc.save(reportFileBase() + ".pdf");
   });

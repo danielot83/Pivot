@@ -54,3 +54,34 @@
     });
   };
 })();
+
+/* Logos en los PDFs (2026-12-08): los escudos suelen venir en un cuadrado con mucho margen transparente o blanco, así que
+ * el dibujo visible salía más pequeño que el de otro club. pivotTrimLogo recorta ese margen (si lo hay) y
+ * pivotDrawLogo lo pinta dentro de una caja sin deformarlo. Todos los PDFs pasan por estas dos funciones. */
+(function () {
+  window.pivotTrimLogo = function (canvas) {
+    try {
+      var w = canvas.width, h = canvas.height, ctx = canvas.getContext("2d");
+      var d = ctx.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+        var i = (y * w + x) * 4, a = d[i + 3];
+        if (a > 24 && !(d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return canvas.toDataURL("image/png");
+      var m = Math.round(Math.max(w, h) * 0.01); x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w - 1, x1 + m); y1 = Math.min(h - 1, y1 + m);
+      var cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+      if (cw * ch > w * h * 0.92 || cw < w * 0.1 || ch < h * 0.1) return canvas.toDataURL("image/png"); // casi sin margen, o recorte absurdo: se deja tal cual
+      var c2 = document.createElement("canvas"); c2.width = cw; c2.height = ch;
+      c2.getContext("2d").drawImage(canvas, x0, y0, cw, ch, 0, 0, cw, ch);
+      return c2.toDataURL("image/png");
+    } catch (e) { return canvas.toDataURL("image/png"); }
+  };
+  // align: "left" (x = borde izquierdo de la caja), "center" (x = centro) o "right" (x = borde derecho). La imagen se centra en la caja.
+  window.pivotDrawLogo = function (doc, url, x, y, boxW, boxH, align) {
+    var w = boxH, h = boxH;
+    try { var p = doc.getImageProperties(url); if (p && p.width && p.height) { var ar = p.width / p.height; w = Math.min(boxW, boxH * ar); h = w / ar; } } catch (e) {}
+    var bx = align === "right" ? x - boxW : align === "center" ? x - boxW / 2 : x;
+    var ix = align === "right" ? x - w : align === "center" ? x - w / 2 : bx + (align === "boxcenter" ? (boxW - w) / 2 : 0);
+    doc.addImage(url, "PNG", ix, y + (boxH - h) / 2, w, h);
+  };
+})();

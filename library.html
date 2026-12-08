@@ -1475,7 +1475,7 @@
             canvas.width = img.naturalWidth || img.width;
             canvas.height = img.naturalHeight || img.height;
             canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/png"));
+            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
           } catch (e2) { resolve(null); }
         };
         img.onerror = () => resolve(null);
@@ -1538,7 +1538,7 @@
     const logoSize = 76;
     const logoX = PAGE_W - MARGIN - logoSize, logoY = 8;
     const logoDataUrl = await loadLogoDataUrl(e.organization_id);
-    if (logoDataUrl) { try { doc.addImage(logoDataUrl, logoX, logoY, logoSize, logoSize); } catch (err) {} }
+    if (logoDataUrl) { try { pivotDrawLogo(doc, logoDataUrl, logoX, logoY, logoSize, logoSize, "boxcenter"); } catch (err) {} }
 
     const { data: orgRow } = await supabaseClient.from("organizations").select("name").eq("id", e.organization_id).maybeSingle();
     const clubName = (orgRow && orgRow.name) || "";
@@ -1672,12 +1672,16 @@
       sectionFrame(leftX0, y0, leftX1, y1, L.difficulty);
       const cy = y0 + TITLE_H + PAD / 2 + 15;
       const filled = Math.max(0, Math.min(3, e.difficulty || 1));
-      doc.setFont("helvetica", "normal"); doc.setFontSize(36);
+      // 3 estrellas iguales dibujadas: rellenas = dificultad (antes: «*» naranja y «-» gris, de aspecto desigual).
       [leftX0 + 34, leftX0 + 86, leftX0 + 138].forEach((cx, i) => {
-        if (i < filled) doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); else doc.setTextColor(190, 190, 190);
-        doc.text(i < filled ? "*" : "-", cx - 5, cy + 8);
+        const scy = cy + 1, R = 17, r = 7, pts = [];
+        for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, rad = q % 2 === 0 ? R : r; pts.push([cx + Math.cos(a) * rad, scy + Math.sin(a) * rad]); }
+        const segs = pts.slice(1).map((pt, k) => [pt[0] - pts[k][0], pt[1] - pts[k][1]]);
+        doc.setLineWidth(1);
+        if (i < filled) { doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.setDrawColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "FD", true); }
+        else { doc.setDrawColor(190, 190, 190); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S", true); }
       });
-      doc.setTextColor(DARK);
+      doc.setDrawColor(DARK); doc.setTextColor(DARK);
       ly = y1 + GAP;
     }
 
@@ -1710,7 +1714,7 @@
       doc.text(lines, innerX0, innerY0 + 5);
     }
 
-    const variantsText = (e.variants || "").trim();
+    const variantsText = (() => { const vl = String(e.variants || "").split(/\n+/).map((l) => l.trim()).filter(Boolean); return vl.length > 1 ? vl.map((l, i) => `${i + 1}. ${l.replace(/^(\d+[.)]|[-•*])\s+/, "")}`).join("\n") : vl.join(""); })(); // varias variantes: numeradas 1., 2.…
     const textBottom = courtRects.court_5[1] - GAP;
     let descBottom = textBottom;
     if (variantsText) {
@@ -1720,8 +1724,11 @@
     }
     drawTextBox(midX0, top, midX1, descBottom, L.description, (e.description || "").trim());
 
+    // Solo se imprimen los diagramas que tienen algo dibujado (si ninguno lo tiene, se mantienen los espacios para dibujar a mano).
+    const anyDiagram = Object.keys(courtRects).some((k) => ((e.diagram || {})[k] || []).length > 0);
     Object.entries(courtRects).forEach(([cid, rect]) => {
       const [x0, y0, x1, y1] = rect;
+      if (anyDiagram && !(((e.diagram || {})[cid] || []).length)) return;
       const courtType = COURT_TYPES[cid];
       const [origW, origH] = CANVAS_SIZES[courtType];
       const tmpCanvas = document.createElement("canvas");
@@ -1793,7 +1800,7 @@
     doc.setTextColor(DARK);
     const logoSize = 76;
     const logoX = PAGE_W - MARGIN - logoSize, logoY = 8;
-    if (logoDataUrl) { try { doc.addImage(logoDataUrl, logoX, logoY, logoSize, logoSize); } catch (err) {} }
+    if (logoDataUrl) { try { pivotDrawLogo(doc, logoDataUrl, logoX, logoY, logoSize, logoSize, "boxcenter"); } catch (err) {} }
 
     const labelX = MARGIN;
     doc.setFont("helvetica", "bold"); doc.setFontSize(13);
@@ -1923,12 +1930,16 @@
       sectionFrame(leftX0, y0, leftX1, y1, L.difficulty);
       const cy = y0 + TITLE_H + PAD / 2 + 15;
       const filled = Math.max(0, Math.min(3, e.difficulty || 1));
-      doc.setFont("helvetica", "normal"); doc.setFontSize(36);
+      // 3 estrellas iguales dibujadas: rellenas = dificultad (antes: «*» naranja y «-» gris, de aspecto desigual).
       [leftX0 + 34, leftX0 + 86, leftX0 + 138].forEach((cx, i) => {
-        if (i < filled) doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); else doc.setTextColor(190, 190, 190);
-        doc.text(i < filled ? "*" : "-", cx - 5, cy + 8);
+        const scy = cy + 1, R = 17, r = 7, pts = [];
+        for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, rad = q % 2 === 0 ? R : r; pts.push([cx + Math.cos(a) * rad, scy + Math.sin(a) * rad]); }
+        const segs = pts.slice(1).map((pt, k) => [pt[0] - pts[k][0], pt[1] - pts[k][1]]);
+        doc.setLineWidth(1);
+        if (i < filled) { doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.setDrawColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "FD", true); }
+        else { doc.setDrawColor(190, 190, 190); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S", true); }
       });
-      doc.setTextColor(DARK);
+      doc.setDrawColor(DARK); doc.setTextColor(DARK);
       ly = y1 + GAP;
     }
 
@@ -1961,7 +1972,7 @@
       doc.text(lines, innerX0, innerY0 + 5);
     }
 
-    const variantsText = (e.variants || "").trim();
+    const variantsText = (() => { const vl = String(e.variants || "").split(/\n+/).map((l) => l.trim()).filter(Boolean); return vl.length > 1 ? vl.map((l, i) => `${i + 1}. ${l.replace(/^(\d+[.)]|[-•*])\s+/, "")}`).join("\n") : vl.join(""); })(); // varias variantes: numeradas 1., 2.…
     const textBottom = courtRects.court_5[1] - GAP;
     let descBottom = textBottom;
     if (variantsText) {
@@ -1971,8 +1982,11 @@
     }
     drawTextBox(midX0, top, midX1, descBottom, L.description, (e.description || "").trim());
 
+    // Solo se imprimen los diagramas que tienen algo dibujado (si ninguno lo tiene, se mantienen los espacios para dibujar a mano).
+    const anyDiagram = Object.keys(courtRects).some((k) => ((e.diagram || {})[k] || []).length > 0);
     Object.entries(courtRects).forEach(([cid, rect]) => {
       const [x0, y0, x1, y1] = rect;
+      if (anyDiagram && !(((e.diagram || {})[cid] || []).length)) return;
       const courtType = COURT_TYPES[cid];
       const [origW, origH] = CANVAS_SIZES[courtType];
       const tmpCanvas = document.createElement("canvas");
@@ -2044,7 +2058,7 @@
     // ---------- Portada, siempre la primera página ----------
     if (logoDataUrl) {
       const logoSize = 130;
-      try { doc.addImage(logoDataUrl, (COVER_W - logoSize) / 2, 190, logoSize, logoSize); } catch (e) {}
+      try { pivotDrawLogo(doc, logoDataUrl, (COVER_W - logoSize) / 2, 190, logoSize, logoSize, "boxcenter"); } catch (e) {}
     }
     doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(GREY);
     doc.text(clubName || "PlayPivot", COVER_W / 2, 350, { align: "center" });

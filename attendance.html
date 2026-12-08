@@ -1448,10 +1448,14 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
     // jugadores las filas se salían de la hoja). Ahora se reparte en
     // páginas: máx. ~20 fechas por página y las filas que quepan, y cada
     // fecha lleva su tipo (M partido / T entreno / E evento).
-    const nameColW = 130, minDateColW = 28, rowH = 16, headerH = 30, bottomPad = 34;
+    const nameColW = 130, minDateColW = 28, rowH = 16, headerH = 30, bottomPad = 34, statColW = 36, statsW = statColW * 3; // + 3 columnas de totales por jugador (presente / ausente / %)
     const TYPE_LETTER = { match: _t("M||type letter: match"), training: _t("T||type letter: training"), event: _t("E||type letter: event") };
     const TYPE_RGB = { match: accent, training: navy, event: [22, 163, 74] };
-    const colsPerPage = Math.max(1, Math.min(20, Math.floor((contentW - nameColW) / minDateColW)));
+    const colsPerPage = Math.max(1, Math.min(20, Math.floor((contentW - nameColW - statsW) / minDateColW)));
+    // Totales por jugador sobre TODAS las fechas (no solo las de la página): presente = presente o tarde; ausente = ausente o excusado; entrenador/OT no cuentan.
+    const PRES = new Set(["present", "late"]), ABS = new Set(["absent", "excused"]);
+    const tally = (p) => { let a = 0, b = 0; cols.forEach((c) => { const r = attendanceByKey[`${c.id}|${p.id}`]; if (!r) return; if (PRES.has(r.status)) a++; else if (ABS.has(r.status)) b++; }); return { a, b, pct: a + b ? (a / (a + b)) * 100 : null }; };
+    const colPresent = (c) => players.reduce((n, p) => { const r = attendanceByKey[`${c.id}|${p.id}`]; return n + (r && PRES.has(r.status) ? 1 : 0); }, 0);
     const colChunks = [];
     for (let i = 0; i < Math.max(cols.length, 1); i += colsPerPage) colChunks.push(cols.slice(i, i + colsPerPage));
     let firstPage = true;
@@ -1462,8 +1466,13 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
         if (!firstPage) doc.addPage();
         firstPage = false;
         let y = drawPageTop();
-        const rowsFit = Math.max(1, Math.floor((pageH - y - headerH - bottomPad) / rowH));
-        const dateColW = chunk.length ? Math.min(60, (contentW - nameColW) / chunk.length) : 60;
+        // Leyenda justo debajo de la cabecera (antes iba al pie, lejos de la tabla).
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...muted);
+        doc.text(PivotPdf.fit(doc, legendText, contentW), marginX, y);
+        y += 20;
+        const rowsFit = Math.max(1, Math.floor((pageH - y - headerH - bottomPad) / rowH) - 1); // -1: fila de totales por fecha
+        const dateColW = chunk.length ? Math.min(60, (contentW - nameColW - statsW) / chunk.length) : 60;
+        const statX = marginX + nameColW + dateColW * chunk.length + 14;
         // cabecera: tipo + fecha
         doc.setFont("helvetica", "bold"); doc.setFontSize(7.5);
         let x = marginX + nameColW;
@@ -1471,10 +1480,12 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
           doc.setTextColor(...TYPE_RGB[c.type]);
           doc.text(TYPE_LETTER[c.type], x, y - 8);
           doc.setTextColor(...muted);
-          doc.text(String(c.date).slice(5), x, y + 2);
+          doc.text(String(c.date).slice(8, 10) + "." + String(c.date).slice(5, 7), x, y + 2); // 25.08 (formato suizo)
           x += dateColW;
         });
         if (colChunks.length > 1) { doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...muted); doc.text(_t("Dates {from}–{to} of {total}", { from: ci * colsPerPage + 1, to: ci * colsPerPage + chunk.length, total: cols.length }), marginX, y + 2); }
+        doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(...muted);
+        [_t("Present"), _t("Absent"), "%"].forEach((h, k) => doc.text(PivotPdf.fit(doc, h, statColW - 4), statX + k * statColW, y + 2));
         y += 6;
         doc.setDrawColor(225, 225, 225); doc.setLineWidth(0.5); doc.line(marginX, y, pageW - marginX, y);
         y += rowH * 0.8;
@@ -1489,12 +1500,22 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
             doc.text(r ? STATUS_LETTER[r.status] : "—", x2, y);
             x2 += dateColW;
           });
+          const tt = tally(p);
+          doc.text(String(tt.a), statX, y); doc.text(String(tt.b), statX + statColW, y); doc.text(tt.pct === null ? "—" : Math.round(tt.pct) + " %", statX + statColW * 2, y);
           y += rowH;
         });
+        // Última página de filas: total de presentes por fecha (de un vistazo, qué entrenos tuvieron poca gente).
+        if (rowStart + rowsFit >= players.length) {
+          doc.setDrawColor(225, 225, 225); doc.setLineWidth(0.5); doc.line(marginX, y - rowH * 0.7, pageW - marginX, y - rowH * 0.7);
+          doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...ink);
+          doc.text(PivotPdf.fit(doc, _t("Present"), nameColW - 6), marginX, y);
+          let x3 = marginX + nameColW;
+          chunk.forEach((c) => { doc.text(String(colPresent(c)), x3, y); x3 += dateColW; });
+        }
         rowStart += rowsFit;
       } while (rowStart < players.length);
     });
-    PivotPdf.finish(doc, { pageW, pageH, marginX, left: [legendText, _t("Generated by PlayPivot on {date}", { date: pivotToday() })] });
+    PivotPdf.finish(doc, { pageW, pageH, marginX, left: [_t("Generated by PlayPivot on {date}", { date: pivotToday() })] });
     doc.save(`${teamFileLabel()}_${filterSeason}_${_t("attendance||file name word")}.pdf`);
   });
 
@@ -1521,7 +1542,7 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
             canvas.width = img.naturalWidth || img.width;
             canvas.height = img.naturalHeight || img.height;
             canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/png"));
+            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
           } catch (e2) { resolve(null); }
         };
         img.onerror = () => resolve(null);

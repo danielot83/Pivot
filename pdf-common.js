@@ -53,11 +53,19 @@
     return true;
   }
 
+  // Dibuja una imagen dentro de la caja (ancho máx. boxW × alto máx. boxH) sin deformarla; right = x del borde derecho.
+  function logo(doc, dataUrl, right, y, boxW, boxH) {
+    if (window.pivotDrawLogo) return window.pivotDrawLogo(doc, dataUrl, right, y, boxW, boxH, "right");
+    doc.addImage(dataUrl, "PNG", right - boxH, y, boxH, boxH);
+  }
+
   // Cabecera de los informes: nombre del club en azul marino, subtítulo naranja, raya naranja y logo arriba a la derecha.
   // Devuelve la y donde puede empezar el contenido.
   function header(doc, o) {
     var mx = o.marginX, W = o.pageW, logoSize = o.logoSize || 46;
-    if (o.logo) { try { doc.addImage(o.logo, "PNG", W - mx - logoSize, 24, logoSize, logoSize); } catch (e) {} }
+    // Logo dentro de una caja (alto 46, ancho hasta 2× el alto) respetando su proporción y alineado a la derecha:
+    // un escudo cuadrado mide como siempre; un logo apaisado ya no queda diminuto dentro de un cuadrado.
+    if (o.logo) { try { logo(doc, o.logo, W - mx, 24, logoSize * 2, logoSize); } catch (e) {} }
     doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.setTextColor.apply(doc, COLORS.navy);
     doc.text(o.club || "PlayPivot", mx, 44);
     doc.setFontSize(11.5); doc.setTextColor.apply(doc, COLORS.accent);
@@ -135,5 +143,5 @@
     return w.map(function (x) { return x * contentW / sum; });
   }
 
-  window.PivotPdf = { COLORS: COLORS, needsUnicode: needsUnicode, prepare: prepare, header: header, finish: finish, check: check, fit: fit, columnWidths: columnWidths, sheetBegin: sheetBegin, sheetEnd: sheetEnd, collectStrings: collectStrings };
+  window.PivotPdf = { COLORS: COLORS, needsUnicode: needsUnicode, prepare: prepare, header: header, logo: logo, finish: finish, check: check, fit: fit, columnWidths: columnWidths, sheetBegin: sheetBegin, sheetEnd: sheetEnd, collectStrings: collectStrings };
 })();
