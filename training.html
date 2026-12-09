@@ -2846,8 +2846,9 @@
       reasons: FB_REASONS(),
     };
   }
-  // Descripción del ejercicio (para el resumen en el programa del PDF) a partir de la librería ya cargada.
-  function descOf(se) { const full = se.exercise_id ? allExercises.find((ex) => ex.id === se.exercise_id) : null; return (full && full.description) || ""; }
+  // Mini resumen y descripción del ejercicio (para el programa del PDF) a partir de la librería ya cargada.
+  // El PDF imprime el mini resumen; si el ejercicio es anterior a ese campo (step102), el principio de su descripción.
+  function textsOf(se) { const full = se.exercise_id ? allExercises.find((ex) => ex.id === se.exercise_id) : null; return { summary: (full && full.summary) || "", description: (full && full.description) || "" }; }
   async function loadPdfSections(orgId) {
     try {
       const { data } = await supabaseClient.from("organizations").select("pdf_sections").eq("id", orgId).single();
@@ -2868,7 +2869,7 @@
       categories_summary: els.catSummary.value.split("\n").map((s) => s.trim()).filter(Boolean),
       material_summary: els.matSummary.value.split("\n").map((s) => s.trim()).filter(Boolean),
       objectives_summary: els.objSummary.value.split("\n").map((s) => s.trim()).filter(Boolean),
-      exercises: sessionExercises.map((se) => Object.assign({}, se, { description: descOf(se) })), teamPlayersList: teamPlayers, attendance: presentBoolMap(attendance),
+      exercises: sessionExercises.map((se) => Object.assign({}, se, textsOf(se))), teamPlayersList: teamPlayers, attendance: presentBoolMap(attendance),
       form: pdfFeedbackForm(sessionAnswers),
       rating: sessionRating, comments: els.comments.value, next_training_notes: els.nextNotes.value,
       team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender, season: currentSeason,
@@ -2928,10 +2929,10 @@
       const { data: training } = await supabaseClient.from("trainings").select("*").eq("id", t.id).single();
       if (!training) continue;
       const { data: exRows } = await supabaseClient
-        .from("training_exercises").select("exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name, description)")
+        .from("training_exercises").select("exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name, description, summary)")
         .eq("training_id", t.id).order("order_index");
       const exercises = (exRows || []).map((r) => ({
-        description: (r.exercises && r.exercises.description) || "",
+        description: (r.exercises && r.exercises.description) || "", summary: (r.exercises && r.exercises.summary) || "",
         exercise_id: r.exercise_id, is_pause: !!r.is_pause, is_match: !!r.is_match, match_format: r.match_format || "5v5",
         is_freetext: !!r.is_freetext,
         name: r.is_pause ? "Pause" : r.is_match ? "Match" : r.is_freetext ? (r.notes || "") : ((r.exercises && r.exercises.name) || "(deleted exercise)"),

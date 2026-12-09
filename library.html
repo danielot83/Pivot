@@ -1398,6 +1398,7 @@
       <div class="section"><div class="section-label">Material</div><p>${(e.material || []).map((m) => `<span class="tag-chip">${escapeHtml(m)}</span>`).join("") || "—"}</p></div>
       <div class="section"><div class="section-label">Tags</div><p>${(e.tags || []).map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join("") || "—"}</p></div>
       <div class="section"><div class="section-label">Objectives</div><p>${escapeHtml((e.objectives || []).join("\n")) || "—"}</p></div>
+      ${e.summary ? `<div class="section"><div class="section-label">Mini summary</div><p>${escapeHtml(e.summary)}</p></div>` : ""}
       <div class="section"><div class="section-label">Description</div><p>${escapeHtml(e.description) || "—"}</p></div>
       <div class="section"><div class="section-label">Variants</div><p>${escapeHtml(e.variants) || "—"}</p></div>
       ${diagramLine}

@@ -473,6 +473,7 @@
 
         <div class="field" style="margin-bottom:12px;"><label for="ex-tags">Tags (semicolon-separated)</label><input id="ex-tags" type="text" placeholder="e.g. Footwork; Balance" /></div>
         <div class="field" style="margin-bottom:12px;"><label for="ex-objectives">Objectives (one per line, up to 4)</label><textarea id="ex-objectives" rows="3"></textarea></div>
+        <div class="field" style="margin-bottom:12px;"><label for="ex-summary">Mini summary</label><textarea id="ex-summary" rows="2" maxlength="240" placeholder="One or two short sentences: what the exercise is, at a glance"></textarea><p class="hint" style="margin:4px 0 0;">Shown next to the exercise in the session PDF (up to 240 characters). If you leave it empty, the start of the description is used instead.</p></div>
         <div class="field" style="margin-bottom:12px;"><label for="ex-description">Description</label><textarea id="ex-description" rows="4"></textarea></div>
         <div class="field" style="margin-bottom:12px;"><label for="ex-variants">Variants</label><textarea id="ex-variants" rows="2"></textarea></div>
 
@@ -622,6 +623,7 @@
     objectives: document.getElementById("ex-objectives"),
     description: document.getElementById("ex-description"),
     variants: document.getElementById("ex-variants"),
+    summary: document.getElementById("ex-summary"),
     visibility: document.getElementById("ex-visibility"),
     language: document.getElementById("ex-language"),
     canvas: document.getElementById("court-canvas"),
@@ -698,6 +700,8 @@
     "TAGS: [a few free keywords separated by semicolons, to find this exercise again later]",
     "OBJECTIVES:",
     "[2 to 4 concrete coaching objectives, one per line]",
+    "SUMMARY:",
+    "[a mini summary: ONE or TWO short sentences, 200 characters at most, saying what the exercise is at a glance — it is printed next to the exercise on the session sheet]",
     "DESCRIPTION:",
     "[describe exactly how the exercise runs on the court: who does what, in what order, with what rules]",
     "VARIANTS:",
@@ -717,6 +721,7 @@
     age: ["AGE", "ÂGE", "EDAD"],
     tags: ["TAGS", "ETIQUETTES", "ÉTIQUETTES", "ETIQUETAS", "MOTS CLES", "MOTS-CLES"],
     objectives: ["OBJECTIVES", "OBJECTIF", "OBJECTIFS", "OBJETIVO", "OBJETIVOS"],
+    summary: ["SUMMARY", "MINI SUMMARY", "MINI-SUMMARY", "RESUME", "RÉSUMÉ", "MINI RESUME", "MINI RÉSUMÉ", "RESUMEN", "MINI RESUMEN", "MINIRESUMEN"],
     description: ["DESCRIPTION", "DESCRIPCION", "DESCRIPCIÓN"],
     variants: ["VARIANTS", "VARIANTE", "VARIANTES"],
   };
@@ -771,6 +776,7 @@
       material: matchOptions(sections.material || "", MATERIALS, ";"),
       tags: (sections.tags || "").split(";").map((t) => t.trim()).filter(Boolean).join("; "),
       objectives,
+      summary: (sections.summary || "").replace(/\s+/g, " ").trim().slice(0, 240),
       description: sections.description || "",
       variants: sections.variants || "Adapt the instructions to the group's level.",
     };
@@ -794,6 +800,8 @@
       `TAGS: ${(e.tags || []).join("; ")}`,
       "OBJECTIVES:",
       (e.objectives || []).join("\n"),
+      "SUMMARY:",
+      e.summary || "",
       "DESCRIPTION:",
       e.description || "",
       "VARIANTS:",
@@ -829,6 +837,7 @@
     setCheckedValues("material", data.material || []);
     els.tags.value = data.tags || "";
     els.objectives.value = (data.objectives || []).join("\n");
+    els.summary.value = data.summary || "";
     els.description.value = data.description || "";
     els.variants.value = data.variants || "";
   }
@@ -1110,7 +1119,7 @@
       number: nextNumber(), name: source.name, difficulty: source.difficulty,
       age: source.age, categories: source.categories, material: source.material,
       tags: (source.tags || []).join("; "), objectives: source.objectives,
-      description: source.description, variants: source.variants,
+      summary: source.summary, description: source.description, variants: source.variants,
     });
     diagram = JSON.parse(JSON.stringify(source.diagram || {}));
     diagramCourtTypes = Object.assign(defaultDiagramCourtTypes(), source.court_types || {});
@@ -1637,7 +1646,7 @@
 
   function resetForm() {
     els.number.value = ""; els.name.value = ""; els.difficulty.value = "1"; els.favorite.checked = false;
-    els.tags.value = ""; els.objectives.value = ""; els.description.value = ""; els.variants.value = "";
+    els.tags.value = ""; els.objectives.value = ""; els.summary.value = ""; els.description.value = ""; els.variants.value = "";
     // Dani 2026-11-06: recordar el último idioma y la última opción de "¿Quién puede ver este ejercicio?"
     // que se usaron, para no cambiarlos en cada ejercicio nuevo.
     const lastPrefs = loadLastExercisePrefs();
@@ -1687,11 +1696,11 @@
   function draftKey() { return `pivot_ex_draft_${currentOrgId || ""}`; }
   function collectDraft() {
     return { savedAt: Date.now(), number: els.number.value, name: els.name.value, difficulty: els.difficulty.value, favorite: els.favorite.checked, tags: els.tags.value, objectives: els.objectives.value,
-      description: els.description.value, variants: els.variants.value, language: els.language.value, visibility: els.visibility.value,
+      summary: els.summary.value, description: els.description.value, variants: els.variants.value, language: els.language.value, visibility: els.visibility.value,
       age: getCheckedValues("age"), categories: getCheckedValues("categories"), material: getCheckedValues("material"), diagram: diagram, court_types: diagramCourtTypes };
   }
   function draftHasContent(d) {
-    return !!((d.name || "").trim() || (d.description || "").trim() || (d.variants || "").trim() || (d.objectives || "").trim() || (d.tags || "").trim() || Object.values(d.diagram || {}).some((a) => a && a.length));
+    return !!((d.name || "").trim() || (d.summary || "").trim() || (d.description || "").trim() || (d.variants || "").trim() || (d.objectives || "").trim() || (d.tags || "").trim() || Object.values(d.diagram || {}).some((a) => a && a.length));
   }
   let draftTimer = null;
   function scheduleDraftSave() {
@@ -1719,7 +1728,7 @@
     let d = null; try { d = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch (e) {}
     if (!d) return;
     els.number.value = d.number || els.number.value; els.name.value = d.name || ""; els.difficulty.value = d.difficulty || "1"; els.favorite.checked = !!d.favorite;
-    els.tags.value = d.tags || ""; els.objectives.value = d.objectives || ""; els.description.value = d.description || ""; els.variants.value = d.variants || "";
+    els.tags.value = d.tags || ""; els.objectives.value = d.objectives || ""; els.summary.value = d.summary || ""; els.description.value = d.description || ""; els.variants.value = d.variants || "";
     if (d.language) els.language.value = d.language; if (d.visibility) els.visibility.value = d.visibility;
     setCheckedValues("age", d.age || []); setCheckedValues("categories", d.categories || []); setCheckedValues("material", d.material || []);
     diagram = d.diagram || {};
@@ -1747,7 +1756,7 @@
     els.editorArea.style.display = "block";
     document.getElementById("delete-ex-btn").style.display = "none";
     document.getElementById("save-ex-btn").style.display = "inline-block";
-    [els.number, els.name, els.difficulty, els.favorite, els.tags, els.objectives, els.description, els.variants, els.language, els.visibility]
+    [els.number, els.name, els.difficulty, els.favorite, els.tags, els.objectives, els.summary, els.description, els.variants, els.language, els.visibility]
       .forEach((el) => (el.disabled = false));
     resetPdfPreview();
     document.getElementById("ex-created-by").style.display = "none";
@@ -1767,7 +1776,7 @@
     els.favorite.checked = myFavoriteIds.has(e.id);
     els.tags.value = (e.tags || []).join("; ");
     els.objectives.value = (e.objectives || []).join("\n");
-    els.description.value = e.description || ""; els.variants.value = e.variants || "";
+    els.summary.value = e.summary || ""; els.description.value = e.description || ""; els.variants.value = e.variants || "";
     els.visibility.value = e.visibility || "team";
     els.language.value = e.language || "en";
     const createdByEl = document.getElementById("ex-created-by");
@@ -1798,7 +1807,7 @@
     // Supabase lo rechazaba con un error de permisos en vez de
     // impedirlo limpiamente desde la interfaz.
     document.getElementById("save-ex-btn").style.display = owned ? "inline-block" : "none";
-    [els.number, els.name, els.difficulty, els.favorite, els.tags, els.objectives, els.description, els.variants, els.language, els.visibility]
+    [els.number, els.name, els.difficulty, els.favorite, els.tags, els.objectives, els.summary, els.description, els.variants, els.language, els.visibility]
       .forEach((el) => (el.disabled = !owned));
     if (!owned) showMessage("This exercise belongs to another club — you can look, but not edit or save changes.", "success");
   }
@@ -1830,6 +1839,7 @@
       material,
       tags: els.tags.value.split(";").map((t) => t.trim()).filter(Boolean),
       objectives: els.objectives.value.split("\n").map((t) => t.trim()).filter(Boolean).slice(0, 4),
+      summary: els.summary.value.trim().slice(0, 240) || null,
       description: els.description.value.trim() || null,
       variants: els.variants.value.trim() || null,
       visibility: els.visibility.value,
@@ -1856,6 +1866,8 @@
         const existing = allExercises.find((e) => e.id === currentExId);
         payload.version = (existing && existing.version ? existing.version : 1) + 1;
         ({ error } = await supabaseClient.from("exercises").update(payload).eq("id", currentExId));
+        // Mini resumen (step102): si la columna aún no existe en la base de datos, se guarda el resto igualmente.
+        if (error && /summary/i.test(error.message || "")) { delete payload.summary; ({ error } = await supabaseClient.from("exercises").update(payload).eq("id", currentExId)); }
       } else {
         // "Created by" (a petición de Dani, sección "¿dónde se ve?") --
         // faltaba esto: el insert nunca guardaba quién lo creó, así que el
@@ -1863,7 +1875,8 @@
         // al editar -- así el autor original no cambia si otra persona del
         // club edita el ejercicio después.
         payload.created_by = currentUserId;
-        const { data, error: insErr } = await supabaseClient.from("exercises").insert(payload).select("id, translation_group_id").single();
+        let { data, error: insErr } = await supabaseClient.from("exercises").insert(payload).select("id, translation_group_id").single();
+        if (insErr && /summary/i.test(insErr.message || "")) { delete payload.summary; ({ data, error: insErr } = await supabaseClient.from("exercises").insert(payload).select("id, translation_group_id").single()); }
         error = insErr;
         if (!error) { currentExId = data.id; currentTranslationGroupId = data.translation_group_id; }
       }
@@ -1967,7 +1980,7 @@
       number: els.number.value, name: els.name.value, difficulty: parseInt(els.difficulty.value, 10) || 1,
       age: getCheckedValues("age"), categories: getCheckedValues("categories"), material,
       objectives: els.objectives.value.split("\n").map((t) => t.trim()).filter(Boolean).slice(0, 4),
-      description: (els.description.value || "").trim(), variants: els.variants.value || "",
+      summary: (els.summary.value || "").trim(), description: (els.description.value || "").trim(), variants: els.variants.value || "",
       diagram, court_types: diagramCourtTypes,
     };
     await PivotPdf.prepare(doc, PivotPdf.collectStrings(ex).concat([clubName]));

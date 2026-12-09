@@ -450,6 +450,7 @@
         i: i + 1, dur: d, from: t, to: t + d,
         name: se.is_pause ? tr(o, "Pause") : se.is_match ? tr(o, "Match") + " " + (se.match_format || "5v5") : String(se.name || ""),
         kp: list(se.key_points), vr: String(se.session_variants || "").trim(), free: !!se.is_freetext,
+        sum: (se.exercise_id && !se.is_pause && !se.is_match && !se.is_freetext) ? String(se.summary || "").replace(/\s+/g, " ").trim() : "",
         desc: (se.exercise_id && !se.is_pause && !se.is_match && !se.is_freetext) ? String(se.description || "").replace(/\s+/g, " ").trim() : "", fb: se.fb || null,
         rated: !!(se.exercise_id && !se.is_pause && !se.is_match && !se.is_freetext),
       };
@@ -460,12 +461,15 @@
     var wTime = 54, wNum = 24, wName = Math.max(110, (w - wTime - wNum) * 0.36), wDet = w - wTime - wNum - wName;
     var nl = wrapRich(doc, r.name, wName - 12, sz[0], "bold");
     var det = [];
-    if (r.kp.length) wrapRich(doc, r.kp.join("  ·  "), wDet - 22, sz[1]).forEach(function (l, li) { det.push({ s: l.s, bullet: li === 0, grey: false }); });
-    if (r.vr) wrapRich(doc, tr(o, "Variants") + ": " + r.vr, wDet - 14, sz[1]).forEach(function (l) { det.push({ s: l.s, bullet: false, grey: true }); });
-    if (!det.length && r.desc) { // sin puntos clave ni variantes: un resumen de la descripción del ejercicio (máx. 3 líneas)
-      var dl = wrapRich(doc, r.desc, wDet - 14, sz[1]);
-      dl.slice(0, 3).forEach(function (l, li) { det.push({ s: (li === 2 && dl.length > 3) ? fitText(doc, l.s + "…", wDet - 14) : l.s, bullet: false, grey: true }); });
+    // 1) mini resumen del ejercicio (campo propio, 1-2 frases); si el ejercicio es anterior a ese campo, el principio de su descripción (gris)
+    var lead = r.sum || r.desc, cap = r.sum ? 3 : ((r.kp.length || r.vr) ? 2 : 3);
+    if (lead) {
+      var dl = wrapRich(doc, lead, wDet - 14, sz[1]);
+      dl.slice(0, cap).forEach(function (l, li) { det.push({ s: (li === cap - 1 && dl.length > cap) ? fitText(doc, l.s + "…", wDet - 14) : l.s, bullet: false, grey: !r.sum }); });
     }
+    // 2) puntos clave de esta sesión (los que escribe el entrenador) y 3) variantes
+    if (r.kp.length) wrapRich(doc, r.kp.join("  ·  "), wDet - 22, sz[1]).forEach(function (l, li) { det.push({ s: l.s, bullet: li === 0, grey: false, indent: li > 0 }); });
+    if (r.vr) wrapRich(doc, tr(o, "Variants") + ": " + r.vr, wDet - 14, sz[1]).forEach(function (l) { det.push({ s: l.s, bullet: false, grey: true }); });
     var h = Math.max(30, nl.length * sz[0] * 1.3, det.length * sz[1] * 1.3) + 11;
     return { h: h, nl: nl, det: det, wTime: wTime, wNum: wNum, wName: wName, wDet: wDet };
   }
@@ -482,7 +486,7 @@
     g.det.forEach(function (l, i) {
       font(doc, sz[1], "normal", l.grey ? GREY : DARK);
       if (l.bullet) { doc.setFillColor.apply(doc, ACCENT); doc.rect(dx, dy + i * sz[1] * 1.3 - sz[1] * 0.55, 3, 3, "F"); }
-      doc.text(l.s, dx + (l.grey ? 0 : 9), dy + i * sz[1] * 1.3);
+      doc.text(l.s, dx + ((l.bullet || l.indent) ? 9 : 0), dy + i * sz[1] * 1.3);
     });
     doc.setTextColor.apply(doc, DARK);
     if (!last) { doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.6); doc.line(x + 6, y + g.h, x + g.wTime + g.wNum + g.wName + g.wDet - 6, y + g.h); }

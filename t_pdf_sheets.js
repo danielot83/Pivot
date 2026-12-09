@@ -21,7 +21,7 @@ const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++
     ex_objs: ["Hacer progresar el balón rápidamente mediante el pase hasta la canasta"], ex_three: ["Tres diagramas."],
     se_few: ["Ejercicio 1", "Buen trabajo general.", "Repetir el contraataque.", "Marc Dupont, Laura García", "Did you keep to the planned times?", "How did each exercise go?".toUpperCase(), "Worked", "Dos filas, pase y tiro."].filter((x) => x !== "Dos filas, pase y tiro."),
     se_noroster: ["Dos filas, pase y tiro."],
-    se_many: ["Ejercicio 16 con nombre largo para comprobar el ajuste"], se_mid: ["Ejercicio 7", "Trabajar la defensa del pick and roll"],
+    se_many: ["Ejercicio 16 con nombre largo para comprobar el ajuste"], se_mid: ["Ejercicio 6", "Trabajar la defensa del pick and roll"],
   };
   for (const [k, v] of Object.entries(res)) {
     if (v.error) { ok(false, k + ": error " + v.error); continue; }
