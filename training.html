@@ -653,6 +653,7 @@
     </table>
     <div class="empty-state" id="trainings-empty" style="display:none;">Pick a team above to see its sessions.</div>
     <button class="btn btn-secondary" id="export-book-btn" style="width:100%; margin-top:10px;">📖 Export whole book (PDF)</button>
+    <p class="hint" style="margin:6px 0 0; font-size:12px; color:var(--muted);">Print tip: A4 landscape, double-sided, flip on the short edge.</p>
   </div>
 
   <!-- Módulo 3: ficha de la sesión (se abre debajo del módulo 2 al elegir/crear una fecha) -->
@@ -940,6 +941,7 @@
               <input type="checkbox" id="export-pdf-include-sheets" style="cursor:pointer;">
               Include exercise sheets
             </label></div>
+            <div class="menu-row"><span class="hint" style="font-size:12px; color:var(--muted);">Print tip: A4 landscape, double-sided, flip on the short edge.</span></div>
           </div></div>
         <div class="spacer"></div>
         <button class="btn btn-secondary" id="delete-training-btn" style="color:#991b1b;">Delete this session</button>
@@ -1441,7 +1443,7 @@
     // compartidas = 64, como sí mostraba Library con "*").
     const { data } = await supabaseClient
       .rpc("visible_exercises")
-      .select("id, name, number, categories, material, objectives, description, variants, diagram, difficulty, language, favorite, age, created_by, organization_id, visibility")
+      .select("*") // "*" (como Library): así llega también court_types (tipo de pista de cada diagrama) sin romper si la columna aún no existe
       .order("name");
     allExercises = pivotFilterVisibleRows(data || [], currentOrgId, myOrgIds);
     const { data: usageRows } = await supabaseClient.from("training_exercises").select("exercise_id");
@@ -2817,478 +2819,7 @@
     } catch (e) { return null; }
   }
 
-  // -----------------------------------------------------------------------
-  // Dessine UNE fiche de séance sur la page courante du document -- ne
-  // crée jamais son propre jsPDF ni ne sauvegarde rien, pour pouvoir
-  // être appelée plusieurs fois de suite (une fois par séance) dans le
-  // même PDF, pour "exporter tout le cahier".
-  // -----------------------------------------------------------------------
-  function drawSessionPage(doc, sess, logoDataUrl, clubName) {
-    const PAGE_W = 595, PAGE_H = 842, MARGIN = 20, BOTTOM = PAGE_H - MARGIN;
-    const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
-
-    function sectionFrame(x0, y0, x1, y1, title) {
-      doc.setDrawColor(GREY); doc.setLineWidth(0.8);
-      doc.rect(x0, y0, x1 - x0, y1 - y0);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(9);
-      title = _t(title); // se mide ya traducido: en ES/FR el título es más largo y se salía de la barra naranja (texto blanco sobre blanco)
-      const barW = Math.max(doc.getTextWidth(title) + 14, 80);
-      doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]);
-      doc.rect(x0 + 4, y0 - 0.1, barW, 15, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.text(title, x0 + 7, y0 + 11);
-      doc.setTextColor(DARK);
-    }
-
-    doc.setTextColor(DARK);
-    const logoSize = 56;
-    if (logoDataUrl) { try { pivotDrawLogo(doc, logoDataUrl, MARGIN, 14, logoSize, logoSize, "boxcenter"); } catch (e) {} }
-    const textX = MARGIN + logoSize + 10;
-    if (clubName) { doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text(clubName, textX, 26); }
-    doc.setFont("helvetica", "bold"); doc.setFontSize(18);
-    doc.text("SESSION SHEET", textX, 46);
-    // Dani 2026-09-28 ("no pone el club, equipo categoria etc"): el nombre
-    // del club ya se dibujaba arriba, pero el equipo (currentTeam), su
-    // categoría/género (currentTeamCategory/currentTeamGender) y la
-    // temporada (currentSeason) no aparecían en ningún sitio de la ficha de
-    // sesión -- solo en la portada del "Export whole book". Ahora se pasan
-    // en `sess` (ver exportToPdf/exportWholeBook) y se pintan aquí, debajo
-    // del título.
-    {
-      const teamCat = [sess.team_category, sess.team_gender].filter(Boolean).join(" ");
-      const teamLine = [sess.team, teamCat].filter(Boolean).join(" · ");
-      const teamSeasonLine = [teamLine, sess.season].filter(Boolean).join(" — ");
-      if (teamSeasonLine) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(10.5); doc.setTextColor(GREY);
-        doc.text(teamSeasonLine, textX, 61);
-        doc.setTextColor(DARK);
-      }
-    }
-
-    const fieldY = 92, fieldLineY = 116;
-    const fields = [
-      ["Date", sess.date ? formatDateDisplay(sess.date) : ""],
-      ["Session #", sess.number || ""],
-      ["Category", sess.category || ""],
-      ["Duration", sess.planned_minutes ? `${sess.planned_minutes} min` : ""],
-      ["Players", sess.players_count || ""],
-    ];
-    // Plantilla escrita a mano en «Players» ≠ gente que vino: si hay asistencia anotada se añade «N present» al lado.
-    const presentCount = Object.values(sess.attendance || {}).filter(Boolean).length;
-    let fx = MARGIN + 6;
-    const fieldGap = 18;
-    doc.setDrawColor(DARK); doc.setLineWidth(0.7);
-    fields.forEach(([label, value], i) => {
-      const fieldW = i === 0 ? 112 : (i === 2 ? 92 : 82);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(GREY);
-      doc.text(label, fx, fieldY);
-      doc.setTextColor(DARK);
-      doc.line(fx, fieldLineY, fx + fieldW, fieldLineY);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(10.5);
-      doc.text(String(value), fx, fieldLineY - 4);
-      if (label === "Players" && presentCount > 0) {
-        const vw = doc.getTextWidth(String(value));
-        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(GREY);
-        doc.text(_t("{n} present", { n: presentCount }), fx + vw + (value ? 5 : 0), fieldLineY - 4);
-        doc.setTextColor(DARK);
-      }
-      fx += fieldW + fieldGap;
-    });
-
-    const coaches = (Array.isArray(sess.coaches) ? sess.coaches : (sess.coaches ? [sess.coaches] : [])).filter(Boolean);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(GREY);
-    doc.text(_t("Coach(es):") + " " + (coaches.join(", ") || "—"), MARGIN, 136);
-    doc.setTextColor(DARK);
-
-    const top = 150, leftX0 = MARGIN, leftX1 = 195, midX0 = 205, rightX1 = PAGE_W - MARGIN;
-    const TITLE_H = 17, PAD = 6, GAP = 10;
-
-    const catChecked = sess.categories_summary || [];
-    const matChecked = sess.material_summary || [];
-    // Dani, ronda 31: antes, un 5º objetivo (o más) se descartaba en
-    // silencio -- la caja de "OBJECTIVES" en sí sigue teniendo sitio fijo
-    // para 4 (tocar eso desestabilizaría todo el cálculo de alturas de la
-    // columna izquierda, que asume ese número), pero ahora lo que sobra
-    // ya no desaparece: se continúa en la página 2 (ver
-    // drawContinuationPage, más abajo).
-    const allObjectives = sess.objectives_summary || [];
-    const objList = allObjectives.slice(0, 4);
-    let overflowObjectives = allObjectives.slice(4);
-
-    const leftNRows = CATEGORIES.length + MATERIALS.length + 4;
-    const leftVarTitles = (TITLE_H + PAD) * 3;
-    const leftGaps = GAP * 3;
-    const leftAvail = BOTTOM - top - leftVarTitles - leftGaps;
-    const leftRowH = leftAvail / leftNRows;
-
-    let ly = top;
-    function drawFixedList(title, allLabels, checkedLabels) {
-      const bodyH = allLabels.length * leftRowH;
-      const y0 = ly, y1 = ly + TITLE_H + bodyH + PAD;
-      sectionFrame(leftX0, y0, leftX1, y1, title);
-      let ry = y0 + TITLE_H + PAD / 2;
-      allLabels.forEach((label) => {
-        doc.setDrawColor(DARK); doc.setLineWidth(0.6);
-        doc.rect(leftX0 + 7, ry + 2, 7, 7);
-        if (checkedLabels.includes(label)) {
-          doc.setLineWidth(0.8);
-          doc.line(leftX0 + 7, ry + 2, leftX0 + 14, ry + 9);
-          doc.line(leftX0 + 7, ry + 9, leftX0 + 14, ry + 2);
-        }
-        doc.setFont("helvetica", "normal");
-        let fs = 8; doc.setFontSize(fs);
-        const maxw = leftX1 - (leftX0 + 18) - 4;
-        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(_t(label), leftX0 + 18, ry + leftRowH / 2 + 2.5);
-        ry += leftRowH;
-      });
-      ly = y1 + GAP;
-    }
-    drawFixedList("CATEGORIES WORKED:", CATEGORIES, catChecked);
-    drawFixedList("MATERIAL:", MATERIALS, matChecked);
-    {
-      const y0 = ly, y1 = ly + TITLE_H + 4 * leftRowH + PAD;
-      sectionFrame(leftX0, y0, leftX1, y1, "OBJECTIVES:");
-      const maxw = leftX1 - (leftX0 + 18) - 4;
-      // Cada objetivo se parte en hasta 2 líneas dentro de su fila (letra legible, nunca invade la columna de al lado).
-      // Si aun así no cabe entero, se corta con «…» y el texto completo pasa a la página 2.
-      const objFs = Math.min(7, Math.max(5.6, leftRowH * 0.46));
-      doc.setFont("helvetica", "normal"); doc.setFontSize(objFs);
-      const cut = [];
-      const objLines = objList.map((obj) => {
-        let ls = doc.splitTextToSize(obj, maxw);
-        if (ls.length > 2) {
-          let l2 = ls[1];
-          while (l2.length > 1 && doc.getTextWidth(l2 + "…") > maxw) l2 = l2.slice(0, -1);
-          ls = [ls[0], l2 + "…"]; cut.push(obj);
-        }
-        return ls;
-      });
-      overflowObjectives = cut.concat(overflowObjectives);
-      let ry = y0 + TITLE_H + PAD / 2;
-      for (let i = 0; i < 4; i++) {
-        doc.setDrawColor(DARK); doc.setLineWidth(0.6);
-        doc.rect(leftX0 + 7, ry + 2, 7, 7);
-        const obj = objList[i];
-        if (obj) {
-          doc.setLineWidth(0.8);
-          doc.line(leftX0 + 7, ry + 2, leftX0 + 14, ry + 9);
-          doc.line(leftX0 + 7, ry + 9, leftX0 + 14, ry + 2);
-          doc.setFont("helvetica", "normal"); doc.setFontSize(objFs);
-          const ls = objLines[i], lh = objFs + 0.8;
-          doc.text(ls, leftX0 + 18, ry + leftRowH / 2 + objFs * 0.35 - ((ls.length - 1) * lh) / 2);
-        }
-        ry += leftRowH;
-      }
-    }
-
-    const sessionExercises = sess.exercises || [];
-    const colTime = 38, colNum = 22, colName = 114, colPoints = 96;
-    const colX = { time: midX0, num: midX0 + colTime, name: midX0 + colTime + colNum, points: midX0 + colTime + colNum + colName, variants: midX0 + colTime + colNum + colName + colPoints };
-    const tableRight = rightX1;
-    const headerH = 18;
-    doc.setDrawColor(DARK); doc.setLineWidth(0.7);
-    doc.setFillColor(240, 240, 240);
-    doc.rect(midX0, top, tableRight - midX0, headerH, "FD");
-    [["Time (min)", colX.time, colTime], ["N°", colX.num, colNum], ["Exercise", colX.name, colName], ["Key points", colX.points, colPoints], ["Variants", colX.variants, tableRight - colX.variants]].forEach(([label, x, w]) => {
-      // Se mide ya traducido y se reduce la letra si no cabe en su columna ("Tiempo (min)" pisaba la columna siguiente).
-      doc.setFont("helvetica", "bold"); doc.setTextColor(DARK);
-      let hfs = 7.8; doc.setFontSize(hfs);
-      while (hfs > 5 && doc.getTextWidth(_t(label)) > w - 6) { hfs -= 0.3; doc.setFontSize(hfs); }
-      doc.text(label, x + 4, top + 12);
-    });
-    [colX.num, colX.name, colX.points, colX.variants].forEach((x) => doc.line(x, top, x, top + headerH));
-
-    const teamPlayersList = sess.teamPlayersList || [];
-    const attendance = sess.attendance || {};
-    const TOTAL_LINE_H = 16;
-    const attRowsForReserve = teamPlayersList.length > 0 ? Math.ceil(teamPlayersList.length / 2) : 0;
-    const attRowH = 11;
-    const ATTENDANCE_H = teamPlayersList.length > 0 ? (TITLE_H + PAD + attRowsForReserve * attRowH) : 0;
-    const FEEDBACK_H = 140;
-    const reservedBottom = GAP + TOTAL_LINE_H + GAP + ATTENDANCE_H + (ATTENDANCE_H > 0 ? GAP : 0) + FEEDBACK_H;
-    const tableBottom = BOTTOM - reservedBottom;
-    const tableBodyH = tableBottom - top - headerH;
-    const rowsThatFit = Math.max(1, Math.floor(tableBodyH / 34));
-    // Dani 2026-09-18 ("qué pasa con más de 7 ejercicios"): antes nRows
-    // hacía Math.max(rowsThatFit, sessionExercises.length), así que con
-    // más exercicios de los que realmente caben a un tamaño legible
-    // (rowsThatFit -- depende del hueco libre, que se reduce con el
-    // listado de asistencia si el equipo es grande) el resultado ERA
-    // siempre sessionExercises.length: las filas se encogían sin límite,
-    // el nombre del ejercicio (hasta 3 líneas envueltas, ~30pt) se salía
-    // de una fila de pocos puntos y pisaba la siguiente.
-    //
-    // Dani, ronda 31 ("hazlo bien a largo plazo, que detecte solo cuántas
-    // páginas hacen falta"): el parche de la ronda anterior (aviso "+N
-    // more") ya no se usa -- ahora, si sobran ejercicios de los que caben
-    // a tamaño legible, la tabla de la página 1 se llena entera con
-    // ejercicios reales (sin fila de aviso, sin encoger nada) y el resto
-    // se continúa en una página 2 (y una 3ª, etc., si hiciera falta) --
-    // ver drawContinuationPage más abajo. Cuando SÍ caben todos, el
-    // comportamiento es idéntico a antes (mínimo 6 filas, alguna en
-    // blanco, para que la hoja impresa siga pareciendo un plan completo).
-    const hasExerciseOverflow = sessionExercises.length > rowsThatFit;
-    const nRows = hasExerciseOverflow ? rowsThatFit : Math.min(Math.max(sessionExercises.length, 6), rowsThatFit);
-    const overflowExercises = hasExerciseOverflow ? sessionExercises.slice(nRows) : [];
-    const rowH = tableBodyH / nRows;
-
-    let ty = top + headerH;
-    for (let i = 0; i < nRows; i++) {
-      doc.setDrawColor(GREY); doc.setLineWidth(0.5);
-      doc.line(midX0, ty + rowH, tableRight, ty + rowH);
-      [colX.num, colX.name, colX.points, colX.variants].forEach((x) => doc.line(x, ty, x, ty + rowH));
-      const se = sessionExercises[i] || null;
-      if (se) {
-        const midY = ty + rowH / 2 + 3;
-        doc.setFont("helvetica", "normal"); doc.setFontSize(9);
-        doc.text(String(se.duration_minutes || ""), colX.time + colTime / 2, midY, { align: "center" });
-        doc.text(String(i + 1), colX.num + colNum / 2, midY, { align: "center" });
-        doc.setFont("helvetica", "bold");
-        const nameLines = doc.splitTextToSize(se.is_pause ? _t("Pause") : se.is_match ? `${_t("Match")} ${se.match_format || "5v5"}` : se.name, colName - 8);
-        const nameStartY = ty + rowH / 2 - ((Math.min(nameLines.length, 3) - 1) * 10) / 2 + 3;
-        doc.text(nameLines.slice(0, 3), colX.name + 4, nameStartY);
-        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-        const pointsText = (se.key_points || []).join(" · ");
-        if (pointsText) doc.text(doc.splitTextToSize("- " + pointsText, colPoints - 8), colX.points + 4, ty + 14);
-        if (se.session_variants) doc.text(doc.splitTextToSize(se.session_variants, (tableRight - colX.variants) - 8), colX.variants + 4, ty + 14);
-      }
-      ty += rowH;
-    }
-    doc.setDrawColor(DARK); doc.setLineWidth(0.7);
-    doc.rect(midX0, top, tableRight - midX0, headerH + nRows * rowH);
-
-    const totalMinutes = sessionExercises.reduce((sum, se) => sum + (parseInt(se.duration_minutes, 10) || 0), 0);
-    const plannedMinutes = parseInt(sess.planned_minutes, 10) || 0;
-    const totalLineY = tableBottom + GAP + 11;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(9);
-    doc.text(`Total: ${totalMinutes} min`, midX0, totalLineY);
-    const totalTextW = doc.getTextWidth(_t(`Total: ${totalMinutes} min`)); // con la letra en negrita de arriba
-    if (plannedMinutes > 0) {
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-      doc.setTextColor(totalMinutes > plannedMinutes ? ACCENT[0] : GREY, totalMinutes > plannedMinutes ? ACCENT[1] : GREY, totalMinutes > plannedMinutes ? ACCENT[2] : GREY);
-      doc.text(`(planned: ${plannedMinutes} min)`, midX0 + totalTextW + 8, totalLineY);
-      doc.setTextColor(DARK);
-    }
-
-    if (teamPlayersList.length > 0) {
-      const attTop = tableBottom + GAP + TOTAL_LINE_H + GAP;
-      const attBottom = attTop + ATTENDANCE_H;
-      sectionFrame(midX0, attTop, tableRight, attBottom, "ATTENDANCE");
-      const colW = (tableRight - midX0 - 16) / 2;
-      teamPlayersList.forEach((p, i) => {
-        const col = i % 2, row = Math.floor(i / 2);
-        const cx = midX0 + 8 + col * colW;
-        const ry = attTop + TITLE_H + PAD / 2 + row * attRowH;
-        doc.setDrawColor(DARK); doc.setLineWidth(0.5);
-        doc.rect(cx, ry, 7, 7);
-        if (attendance[p.id]) {
-          doc.setLineWidth(0.7);
-          doc.line(cx, ry, cx + 7, ry + 7);
-          doc.line(cx, ry + 7, cx + 7, ry);
-        }
-        doc.setFont("helvetica", "normal"); doc.setFontSize(7.6);
-        let label = `${p.first_name} ${p.last_name}`;
-        const maxw = colW - 14;
-        while (doc.getTextWidth(label) > maxw && label.length > 3) label = label.slice(0, -1);
-        doc.text(label, cx + 10, ry + 6);
-      });
-    }
-
-    // Dani, ronda 31: antes, un comentario o nota demasiado larga para su
-    // caja simplemente se dibujaba igual con doc.text() -- las líneas de
-    // más caían fuera de la caja (y potencialmente pisando lo de abajo),
-    // invisible hasta que alguien mirara el PDF de cerca. Ahora se mide
-    // cuántas líneas caben de verdad en cada caja; lo que no quepa se
-    // continúa en la página 2 (overflowComments/overflowNextText).
-    let overflowComments = "";
-    let overflowNextText = "";
-    {
-      const boxTop = tableBottom + GAP + TOTAL_LINE_H + GAP + ATTENDANCE_H + (ATTENDANCE_H > 0 ? GAP : 0);
-      const boxH = (BOTTOM - boxTop - GAP) / 2;
-      sectionFrame(midX0, boxTop, tableRight, boxTop + boxH, "AFTER SESSION: COMMENTS");
-      let fy = boxTop + TITLE_H + 4;
-      const rating = sess.rating || 0;
-      if (rating > 0) {
-        // 5 estrellas dibujadas (rellenas = nota); antes salían como "***--" en texto.
-        for (let k = 0; k < 5; k++) {
-          const cx = midX0 + 14 + k * 14, cy = fy + 3, R = 5.4, r = 2.3, pts = [];
-          for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, rad = q % 2 === 0 ? R : r; pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); }
-          const segs = pts.slice(1).map((pt, q) => [pt[0] - pts[q][0], pt[1] - pts[q][1]]);
-          doc.setLineWidth(0.6);
-          if (k < rating) { doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.setDrawColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "FD", true); }
-          else { doc.setDrawColor(190); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S", true); }
-        }
-        doc.setDrawColor(DARK); doc.setTextColor(DARK); fy += 18;
-      }
-      const comments = (sess.comments || "").trim();
-      if (comments) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-        const allLines = doc.splitTextToSize(comments, tableRight - midX0 - 16);
-        const lineH = 8.5 * 1.15;
-        const maxLines = Math.max(0, Math.floor(((boxTop + boxH) - fy) / lineH));
-        doc.text(allLines.slice(0, maxLines), midX0 + 8, fy);
-        overflowComments = allLines.slice(maxLines).join(" ");
-      }
-
-      const box2Top = boxTop + boxH + GAP;
-      sectionFrame(midX0, box2Top, tableRight, BOTTOM, "IDEAS FOR NEXT TIME");
-      const nextText = (sess.next_training_notes || "").trim();
-      if (nextText) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-        const allLines = doc.splitTextToSize(nextText, tableRight - midX0 - 16);
-        const fy2 = box2Top + TITLE_H + 4;
-        const lineH = 8.5 * 1.15;
-        const maxLines = Math.max(0, Math.floor((BOTTOM - fy2) / lineH));
-        doc.text(allLines.slice(0, maxLines), midX0 + 8, fy2);
-        overflowNextText = allLines.slice(maxLines).join(" ");
-      }
-    }
-
-    doc.setFont("helvetica", "bold"); doc.setFontSize(8);
-    doc.setTextColor(DARK); doc.text("PlayPi", MARGIN, BOTTOM + 13);
-    const w1 = doc.getTextWidth("PlayPi");
-    doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text("v", MARGIN + w1, BOTTOM + 13);
-    const w2 = doc.getTextWidth("v");
-    doc.setTextColor(DARK); doc.text("ot", MARGIN + w1 + w2, BOTTOM + 13);
-    const w3 = doc.getTextWidth("ot");
-    doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text(".", MARGIN + w1 + w2 + w3, BOTTOM + 13);
-    doc.setTextColor(DARK);
-
-    // Dani, ronda 31: si algo no cupo en la página 1 (ejercicios de más,
-    // más de 4 objetivos, o comentarios/notas largas), se continúa en una
-    // página 2 -- y en una 3ª, 4ª, etc. si tampoco cupiera ahí. El PDF ya
-    // no pierde contenido ni lo aprieta artificialmente: crece lo que
-    // haga falta, detectado solo a partir de lo que de verdad no entró.
-    if (overflowExercises.length > 0 || overflowObjectives.length > 0 || overflowComments || overflowNextText) {
-      drawContinuationPage(doc, sess, {
-        exercises: overflowExercises, objectives: overflowObjectives, comments: overflowComments, nextText: overflowNextText,
-      }, logoDataUrl, clubName, nRows);
-    }
-  }
-
-  // -----------------------------------------------------------------------
-  // Dani, ronda 31: página(s) de continuación de drawSessionPage -- se
-  // dibuja una tabla de ejercicios simple (sin columna izquierda, sin
-  // asistencia, sin cajas de comentarios) usando TODA la altura de la
-  // página, así que caben bastantes más filas que en la página 1. Si
-  // incluso así sobran ejercicios, sigue añadiendo páginas en bucle hasta
-  // que no quede ninguno. Al final, si además sobraron objetivos o texto
-  // de comentarios/notas, se listan como texto simple debajo (con una
-  // página nueva si no queda sitio razonable). Simplificación consciente:
-  // ese bloque de texto final no se pagina más allá de una página -- un
-  // caso extremo (decenas de objetivos, un comentario kilométrico) podría
-  // salirse de esa última página; no se ha visto un caso así en la
-  // práctica, y añadir paginación también ahí se puede hacer si hace
-  // falta.
-  // -----------------------------------------------------------------------
-  function drawContinuationPage(doc, sess, overflow, logoDataUrl, clubName, startIndex) {
-    const PAGE_W = 595, PAGE_H = 842, MARGIN = 20, BOTTOM = PAGE_H - MARGIN;
-    const DARK = 30, GREY = 130;
-
-    function drawContinuedHeader() {
-      doc.addPage();
-      doc.setTextColor(DARK);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-      doc.text(`${clubName || "PlayPivot"} — SESSION SHEET (continued)`, MARGIN, 30);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(GREY);
-      doc.text(`${sess.date ? formatDateDisplay(sess.date) : ""}${sess.number ? " — " + _t("Session #") + sess.number : ""}`, MARGIN, 44);
-      doc.setTextColor(DARK);
-      return 62;
-    }
-
-    let top = drawContinuedHeader();
-    const leftEdge = MARGIN, tableRight = PAGE_W - MARGIN;
-    const colTime = 38, colNum = 22, colName = 170, colPoints = 150;
-    const colX = { time: leftEdge, num: leftEdge + colTime, name: leftEdge + colTime + colNum, points: leftEdge + colTime + colNum + colName, variants: leftEdge + colTime + colNum + colName + colPoints };
-
-    let remaining = overflow.exercises || [];
-    let idx = startIndex || 0;
-    while (remaining.length > 0) {
-      const headerH = 18;
-      doc.setDrawColor(DARK); doc.setLineWidth(0.7);
-      doc.setFillColor(240, 240, 240);
-      doc.rect(leftEdge, top, tableRight - leftEdge, headerH, "FD");
-      [["Time (min)", colX.time, colTime], ["N°", colX.num, colNum], ["Exercise", colX.name, colName], ["Key points", colX.points, colPoints], ["Variants", colX.variants, tableRight - colX.variants]].forEach(([label, x, w]) => {
-        doc.setFont("helvetica", "bold"); doc.setTextColor(DARK);
-        let hfs = 7.8; doc.setFontSize(hfs);
-        while (hfs > 5 && doc.getTextWidth(_t(label)) > w - 6) { hfs -= 0.3; doc.setFontSize(hfs); }
-        doc.text(label, x + 4, top + 12);
-      });
-      [colX.num, colX.name, colX.points, colX.variants].forEach((x) => doc.line(x, top, x, top + headerH));
-
-      const bodyH = BOTTOM - top - headerH;
-      const rowsThatFit = Math.max(1, Math.floor(bodyH / 34));
-      const shown = remaining.slice(0, rowsThatFit);
-      const rowH = 34;
-      let ty = top + headerH;
-      shown.forEach((se) => {
-        doc.setDrawColor(GREY); doc.setLineWidth(0.5);
-        doc.line(colX.time, ty + rowH, tableRight, ty + rowH);
-        [colX.num, colX.name, colX.points, colX.variants].forEach((x) => doc.line(x, ty, x, ty + rowH));
-        const midY = ty + rowH / 2 + 3;
-        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(DARK);
-        doc.text(String(se.duration_minutes || ""), colX.time + colTime / 2, midY, { align: "center" });
-        doc.text(String(idx + 1), colX.num + colNum / 2, midY, { align: "center" });
-        doc.setFont("helvetica", "bold");
-        const nameLines = doc.splitTextToSize(se.is_pause ? _t("Pause") : se.is_match ? `${_t("Match")} ${se.match_format || "5v5"}` : se.name, colName - 8);
-        const nameStartY = ty + rowH / 2 - ((Math.min(nameLines.length, 3) - 1) * 10) / 2 + 3;
-        doc.text(nameLines.slice(0, 3), colX.name + 4, nameStartY);
-        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-        const pointsText = (se.key_points || []).join(" · ");
-        if (pointsText) doc.text(doc.splitTextToSize("- " + pointsText, colPoints - 8), colX.points + 4, ty + 14);
-        if (se.session_variants) doc.text(doc.splitTextToSize(se.session_variants, (tableRight - colX.variants) - 8), colX.variants + 4, ty + 14);
-        idx++;
-        ty += rowH;
-      });
-      doc.setDrawColor(DARK); doc.setLineWidth(0.7);
-      doc.rect(leftEdge, top, tableRight - leftEdge, headerH + shown.length * rowH);
-
-      remaining = remaining.slice(shown.length);
-      top = ty + 16;
-      if (remaining.length > 0) top = drawContinuedHeader();
-    }
-
-    const hasMoreText = (overflow.objectives && overflow.objectives.length) || overflow.comments || overflow.nextText;
-    if (hasMoreText) {
-      if (BOTTOM - top < 140) top = drawContinuedHeader();
-      if (overflow.objectives && overflow.objectives.length) {
-        doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(DARK);
-        doc.text("OTHER OBJECTIVES:", leftEdge, top + 10);
-        top += 16;
-        doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-        overflow.objectives.forEach((obj) => {
-          const lines = doc.splitTextToSize("• " + obj, tableRight - leftEdge - 8);
-          doc.text(lines, leftEdge + 4, top + 8);
-          top += lines.length * 10 + 4;
-        });
-        top += 8;
-      }
-      if (overflow.comments) {
-        doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(DARK);
-        doc.text("COMMENTS (continued):", leftEdge, top + 10);
-        top += 16;
-        doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-        const lines = doc.splitTextToSize(overflow.comments, tableRight - leftEdge - 8);
-        doc.text(lines, leftEdge + 4, top + 8);
-        top += lines.length * 10 + 12;
-      }
-      if (overflow.nextText) {
-        doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(DARK);
-        doc.text("IDEAS FOR NEXT TIME (continued):", leftEdge, top + 10);
-        top += 16;
-        doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-        const lines = doc.splitTextToSize(overflow.nextText, tableRight - leftEdge - 8);
-        doc.text(lines, leftEdge + 4, top + 8);
-      }
-    }
-
-    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(GREY);
-    doc.text("PlayPivot. (continued)", MARGIN, BOTTOM + 13);
-    doc.setTextColor(DARK);
-  }
-
-  // El PDF (drawSessionPage) sigue esperando un mapa sencillo player_id ->
+  // El PDF (PivotSheets.session) espera un mapa sencillo player_id ->
   // boolean, como antes -- aquí se convierte desde el nuevo formato
   // player_id -> {id, status} de la tabla "attendance" compartida.
   function presentBoolMap(attMap) {
@@ -3297,282 +2828,23 @@
     return out;
   }
 
-  // A petición de Dani: casilla "Include exercise sheets" en el PDF de
-  // una sesión suelta -- si se marca, se añade al final del PDF (mismo
-  // documento, jsPDF admite un tamaño de página distinto por página) una
-  // ficha completa por cada ejercicio de la sesión (categorías, edad,
-  // material, objetivos, dificultad, descripción, variantes y los 5
-  // diagramas de cancha) -- exactamente la misma ficha que "Export PDF"
-  // de un ejercicio suelto en Library, no solo el diagrama a secas.
-  // PDF_LABELS/loadPdfLabels y drawExercisePageOnNewPage son un port
-  // literal de las funciones de library.html (que a su vez ya venían de
-  // aquí, de antes de la ronda 24 -- ver el comentario más abajo junto a
-  // exportWholeBook).
-  const PDF_LABELS = {
-    en: { number: "EXERCISE N°:", name: "NAME:", age: "AGE:", category: "CATEGORY:", material: "MATERIAL:", objectives: "OBJECTIVES:", difficulty: "DIFFICULTY:", description: "DESCRIPTION:", variants: "VARIANTS:" },
-    fr: { number: "EXERCICE N°:", name: "NOM DE L'EXERCICE:", age: "ÂGE:", category: "CATÉGORIE:", material: "MATÉRIEL:", objectives: "OBJECTIFS:", difficulty: "DIFFICULTÉ:", description: "DESCRIPTION:", variants: "VARIANTES:" },
-    es: { number: "EJERCICIO N°:", name: "NOMBRE:", age: "EDAD:", category: "CATEGORÍA:", material: "MATERIAL:", objectives: "OBJETIVOS:", difficulty: "DIFICULTAD:", description: "DESCRIPCIÓN:", variants: "VARIANTES:" },
-  };
-  async function loadPdfLabels() {
-    // Las etiquetas del PDF siguen el idioma de la pantalla (EN/FR/ES).
-    return PDF_LABELS[(window.pivotI18n && pivotI18n.lang) || "en"] || PDF_LABELS.en;
+  // Ficha de sesión en A4 apaisado, DOS páginas (recto: programa · verso: objetivos, asistencia, comentarios e ideas) para una sola
+  // hoja a doble cara. El diseño vive en pdf-sheets.js (el mismo que usan Ejercicios y Biblioteca para las fichas de ejercicio).
+  // A petición de Dani: casilla "Include exercise sheets" -- si se marca, se añade al final una ficha de ejercicio (también recto/verso)
+  // por cada ejercicio de la sesión, la misma que "Export PDF" de un ejercicio suelto.
+  const PRINT_TIP = "Print tip: A4 landscape, double-sided, flip on the short edge.";
+  async function loadPdfSections(orgId) {
+    try {
+      const { data } = await supabaseClient.from("organizations").select("pdf_sections").eq("id", orgId).single();
+      return (data && data.pdf_sections) || {};
+    } catch (err) { return {}; }
   }
-
-  function drawExercisePageOnNewPage(doc, e, logoDataUrl, clubName, L) {
-    const PAGE_W = 496.8, PAGE_H = 720, MARGIN = 14, BOTTOM = PAGE_H - MARGIN;
-    const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
-    doc.addPage("a4");
-    const sheet = PivotPdf.sheetBegin(doc, PAGE_W, PAGE_H); // ficha diseñada en 496,8×720, escalada a la hoja A4
-
-    function sectionFrame(x0, y0, x1, y1, title) {
-      doc.setDrawColor(GREY); doc.setLineWidth(0.8);
-      doc.rect(x0, y0, x1 - x0, y1 - y0);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(8.5);
-      const barW = Math.max(doc.getTextWidth(title) + 14, 70);
-      doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]);
-      doc.rect(x0 + 4, y0 - 0.1, barW, 14, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.text(title, x0 + 7, y0 + 10.5);
-      doc.setTextColor(DARK);
-    }
-
-    doc.setTextColor(DARK);
-    const logoSize = 76;
-    const logoX = PAGE_W - MARGIN - logoSize, logoY = 8;
-    if (logoDataUrl) { try { pivotDrawLogo(doc, logoDataUrl, logoX, logoY, logoSize, logoSize, "boxcenter"); } catch (err) {} }
-
-    const labelX = MARGIN;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-    doc.text(L.number, labelX, 36);
-    const numLabelW = doc.getTextWidth(L.number);
-    doc.setDrawColor(DARK); doc.setLineWidth(0.8);
-    doc.line(labelX + numLabelW + 8, 40, 260, 40);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(14);
-    doc.text(String(e.number || ""), labelX + numLabelW + 14, 37);
-
-    doc.setFont("helvetica", "bold"); doc.setFontSize(12);
-    doc.text(L.name, labelX, 58);
-    const nameLabelW = doc.getTextWidth(L.name);
-    const nameLineEnd = logoX - 10;
-    doc.line(labelX + nameLabelW + 8, 62, nameLineEnd, 62);
-    let nameFs = 13; doc.setFont("helvetica", "normal"); doc.setFontSize(nameFs);
-    const name = e.name || "";
-    const nameMaxW = nameLineEnd - (labelX + nameLabelW + 14) - 6;
-    while (nameFs > 7 && doc.getTextWidth(name) > nameMaxW) { nameFs -= 0.5; doc.setFontSize(nameFs); }
-    doc.text(name, labelX + nameLabelW + 14, 59);
-
-    if (clubName) {
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(GREY);
-      let clubFs = 7.5; doc.setFontSize(clubFs);
-      const clubMaxW = logoSize + 6;
-      while (clubFs > 5.5 && doc.getTextWidth(clubName) > clubMaxW) { clubFs -= 0.3; doc.setFontSize(clubFs); }
-      doc.text(clubName, logoX + logoSize / 2, logoY + logoSize + 3, { align: "center" });
-      doc.setTextColor(DARK);
-    }
-
-    const top = 90, leftX0 = MARGIN, leftX1 = 170, midX0 = 178, midX1 = 352, rightX0 = 360, rightX1 = PAGE_W - MARGIN;
-    const TITLE_H = 16, PAD = 6, GAP = 8, DIFF_BODY_H = 20;
-    const ageChecked = e.age || [];
-    const categoriesChecked = e.categories || [];
-    const materialChecked = e.material || [];
-
-    const ageRows = Math.ceil(AGE_GROUPS.length / 3);
-    const nRows = ageRows + CATEGORIES.length + MATERIALS.length + 4;
-    const varTitles = (TITLE_H + PAD) * 4;
-    const fixedTotal = DIFF_BODY_H + TITLE_H + PAD;
-    const avail = BOTTOM - top - fixedTotal - varTitles - GAP * 4;
-    const rowH = avail / nRows;
-
-    let ly = top;
-    function drawFixedList(title, allLabels, checkedLabels) {
-      const bodyH = allLabels.length * rowH;
-      const y0 = ly, y1 = ly + TITLE_H + bodyH + PAD;
-      sectionFrame(leftX0, y0, leftX1, y1, title);
-      let ry = y0 + TITLE_H + PAD / 2;
-      allLabels.forEach((label) => {
-        doc.setDrawColor(DARK); doc.setLineWidth(0.6);
-        doc.rect(leftX0 + 7, ry + 2, 7, 7);
-        if (checkedLabels.includes(label)) {
-          doc.setLineWidth(0.8);
-          doc.line(leftX0 + 7, ry + 2, leftX0 + 14, ry + 9);
-          doc.line(leftX0 + 7, ry + 9, leftX0 + 14, ry + 2);
-        }
-        doc.setFont("helvetica", "normal");
-        let fs = 7.2; doc.setFontSize(fs);
-        const maxw = leftX1 - (leftX0 + 18) - 4;
-        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(_t(label), leftX0 + 18, ry + rowH / 2 + 2.5);
-        ry += rowH;
-      });
-      ly = y1 + GAP;
-    }
-
-    {
-      const y0 = ly, y1 = ly + TITLE_H + ageRows * rowH + PAD;
-      sectionFrame(leftX0, y0, leftX1, y1, L.age);
-      const colW = (leftX1 - leftX0 - 14) / 3;
-      AGE_GROUPS.forEach((label, i) => {
-        const col = i % 3, row = Math.floor(i / 3);
-        const cx = leftX0 + 7 + col * colW;
-        const ry = y0 + TITLE_H + PAD / 2 + row * rowH;
-        doc.setDrawColor(DARK); doc.setLineWidth(0.6);
-        doc.rect(cx, ry + 2, 7, 7);
-        if (ageChecked.includes(label)) {
-          doc.setLineWidth(0.8);
-          doc.line(cx, ry + 2, cx + 7, ry + 9);
-          doc.line(cx, ry + 9, cx + 7, ry + 2);
-        }
-        doc.setFont("helvetica", "normal");
-        let fs = 7.4; doc.setFontSize(fs);
-        const maxw = colW - 11;
-        while (fs > 5.5 && doc.getTextWidth(_t(label)) > maxw) { fs -= 0.3; doc.setFontSize(fs); }
-        doc.text(_t(label), cx + 10, ry + rowH / 2 + 2.5);
-      });
-      ly = y1 + GAP;
-    }
-
-    drawFixedList(L.category, CATEGORIES, categoriesChecked);
-    drawFixedList(L.material, MATERIALS, materialChecked);
-
-    {
-      const objectives = (e.objectives || []).slice(0, 4);
-      const y0 = ly, y1 = ly + TITLE_H + 4 * rowH + PAD;
-      sectionFrame(leftX0, y0, leftX1, y1, L.objectives);
-      const maxw = leftX1 - (leftX0 + 20) - 10;
-      doc.setFont("helvetica", "normal");
-      let sharedFs = 7.6;
-      objectives.forEach((obj) => {
-        let fs = sharedFs; doc.setFontSize(fs);
-        while (fs > 5.5 && doc.getTextWidth(obj) > maxw) { fs -= 0.3; }
-        if (fs < sharedFs) sharedFs = fs;
-      });
-      let ry = y0 + TITLE_H + PAD / 2;
-      for (let i = 0; i < 4; i++) {
-        doc.setDrawColor(DARK); doc.setLineWidth(0.6);
-        doc.rect(leftX0 + 7, ry + 2, 8, 8);
-        doc.line(leftX0 + 20, ry + rowH / 2 + 3.5, leftX1 - 8, ry + rowH / 2 + 3.5);
-        const obj = objectives[i];
-        if (obj) {
-          doc.setLineWidth(0.9);
-          doc.line(leftX0 + 7, ry + 2, leftX0 + 15, ry + 10);
-          doc.line(leftX0 + 7, ry + 10, leftX0 + 15, ry + 2);
-          doc.setFont("helvetica", "normal"); doc.setFontSize(sharedFs);
-          doc.text(obj, leftX0 + 20, ry + rowH / 2 + 2);
-        }
-        ry += rowH;
-      }
-      ly = y1 + GAP;
-    }
-
-    {
-      const y0 = ly, y1 = ly + TITLE_H + DIFF_BODY_H + PAD;
-      sectionFrame(leftX0, y0, leftX1, y1, L.difficulty);
-      const cy = y0 + TITLE_H + PAD / 2 + 15;
-      const filled = Math.max(0, Math.min(3, e.difficulty || 1));
-      // 3 estrellas iguales dibujadas: rellenas = dificultad (antes: «*» naranja y «-» gris, de aspecto desigual).
-      [leftX0 + 34, leftX0 + 86, leftX0 + 138].forEach((cx, i) => {
-        const scy = cy + 1, R = 17, r = 7, pts = [];
-        for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, rad = q % 2 === 0 ? R : r; pts.push([cx + Math.cos(a) * rad, scy + Math.sin(a) * rad]); }
-        const segs = pts.slice(1).map((pt, k) => [pt[0] - pts[k][0], pt[1] - pts[k][1]]);
-        doc.setLineWidth(1);
-        if (i < filled) { doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.setDrawColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "FD", true); }
-        else { doc.setDrawColor(190, 190, 190); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S", true); }
-      });
-      doc.setDrawColor(DARK); doc.setTextColor(DARK);
-      ly = y1 + GAP;
-    }
-
-    const rightW = rightX1 - rightX0;
-    const halfH = rightW / 1.06;
-    const courtRects = {};
-    let cy0 = top;
-    [1, 2, 3].forEach((i) => { courtRects["court_" + i] = [rightX0, cy0, rightX1, cy0 + halfH]; cy0 += halfH + 8; });
-    const vH = Math.min(BOTTOM - cy0, rightW / 0.5233);
-    const vW = vH * 0.5233;
-    courtRects.court_4 = [rightX1 - vW, cy0, rightX1, cy0 + vH];
-    const midW = midX1 - midX0;
-    const c5H = midW / 1.883;
-    courtRects.court_5 = [midX0, BOTTOM - c5H, midX1, BOTTOM];
-
-    function drawTextBox(x0, y0, x1, y1, title, text) {
-      sectionFrame(x0, y0, x1, y1, title);
-      if (!text) return;
-      const innerX0 = x0 + 7, innerY0 = y0 + 20, innerX1 = x1 - 7, innerY1 = y1 - 6;
-      const maxW = innerX1 - innerX0;
-      const sizes = [9, 8.5, 8, 7.5, 7, 6.5, 6];
-      for (const fs of sizes) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(fs);
-        const lines = doc.splitTextToSize(text, maxW);
-        const lh = fs * 1.15;
-        if (lines.length * lh <= innerY1 - innerY0) { doc.text(lines, innerX0, innerY0 + fs * 0.8); return; }
-      }
-      doc.setFontSize(5.6);
-      const lines = doc.splitTextToSize(text, maxW);
-      doc.text(lines, innerX0, innerY0 + 5);
-    }
-
-    const variantsText = (() => { const vl = String(e.variants || "").split(/\n+/).map((l) => l.trim()).filter(Boolean); return vl.length > 1 ? vl.map((l, i) => `${i + 1}. ${l.replace(/^(\d+[.)]|[-•*])\s+/, "")}`).join("\n") : vl.join(""); })(); // varias variantes: numeradas 1., 2.…
-    const textBottom = courtRects.court_5[1] - GAP;
-    let descBottom = textBottom;
-    if (variantsText) {
-      const varH = 118;
-      drawTextBox(midX0, textBottom - varH, midX1, textBottom, L.variants, variantsText);
-      descBottom = textBottom - varH - GAP;
-    }
-    drawTextBox(midX0, top, midX1, descBottom, L.description, (e.description || "").trim());
-
-    // Solo se imprimen los diagramas que tienen algo dibujado (si ninguno lo tiene, se mantienen los espacios para dibujar a mano).
-    const anyDiagram = Object.keys(courtRects).some((k) => ((e.diagram || {})[k] || []).length > 0);
-    Object.entries(courtRects).forEach(([cid, rect]) => {
-      const [x0, y0, x1, y1] = rect;
-      if (anyDiagram && !(((e.diagram || {})[cid] || []).length)) return;
-      const courtType = COURT_TYPES[cid];
-      const [origW, origH] = CANVAS_SIZES[courtType];
-      const tmpCanvas = document.createElement("canvas");
-      const ctx = setupHiDPICanvas(tmpCanvas, origW, origH);
-      const toPx = (x, y) => [x * origW, y * origH];
-      drawCourtBackground(ctx, tmpCanvas, courtType, origW, origH);
-      ((e.diagram || {})[cid] || []).forEach((el) => drawDiagramElement(ctx, toPx, tmpCanvas, el, 1));
-      const imgData = tmpCanvas.toDataURL("image/png");
-      const w = x1 - x0, h = y1 - y0;
-      const canvasAR = tmpCanvas.width / tmpCanvas.height, rectAR = w / h;
-      let dw = w, dh = h, dx = x0, dy = y0;
-      if (canvasAR > rectAR) { dh = w / canvasAR; dy = y0 + (h - dh) / 2; }
-      else { dw = h * canvasAR; dx = x0 + (w - dw) / 2; }
-      doc.addImage(imgData, "PNG", dx, dy, dw, dh);
-      doc.setDrawColor(GREY); doc.setLineWidth(0.6);
-      doc.rect(x0, y0, w, h);
-
-      const stepNum = COURT_IDS.indexOf(cid) + 1;
-      const badgeR = 7, badgeCx = x0 + badgeR + 3, badgeCy = y1 - badgeR - 3;
-      doc.setFillColor(DARK); doc.setDrawColor(DARK);
-      doc.circle(badgeCx, badgeCy, badgeR, "F");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(255, 255, 255);
-      doc.text(String(stepNum), badgeCx, badgeCy + 3, { align: "center" });
-      doc.setTextColor(DARK);
-    });
-
-    doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    doc.setTextColor(DARK); doc.text("PlayPi", MARGIN, BOTTOM + 11);
-    const w1 = doc.getTextWidth("PlayPi");
-    doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text("v", MARGIN + w1, BOTTOM + 11);
-    const w2 = doc.getTextWidth("v");
-    doc.setTextColor(DARK); doc.text("ot", MARGIN + w1 + w2, BOTTOM + 11);
-    const w3 = doc.getTextWidth("ot");
-    doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text(".", MARGIN + w1 + w2 + w3, BOTTOM + 11);
-    doc.setTextColor(DARK);
-    PivotPdf.sheetEnd(doc);
-    return { pageW: doc.internal.pageSize.getWidth(), pageH: doc.internal.pageSize.getHeight(), marginX: doc.internal.pageSize.getWidth() - sheet.x(PAGE_W - MARGIN), y: sheet.y(BOTTOM + 11) };
-  }
-
-  // Pie "Página n de N" de la ficha de sesión: en la línea de la marca PlayPivot (abajo), margen de 20.
-  const SESSION_FOOTER = { pageW: 595.28, pageH: 841.89, marginX: 20, y: 841.89 - 20 + 13 };
 
   async function exportToPdf() {
-    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon")) || !(await pivotLoadLib("pdfsheets"))) return;
     const { jsPDF } = window.jspdf;
-    const doc = _pdf(new jsPDF({ unit: "pt", format: "a4" }));
-    const logoDataUrl = await loadLogoDataUrl(currentOrgId);
+    const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
+    const [logoDataUrl, sections] = await Promise.all([loadLogoDataUrl(currentOrgId), loadPdfSections(currentOrgId)]);
     const clubName = (els.orgName.textContent || "").trim();
     const sess = {
       date: els.date.value, number: els.number.value, category: els.category.value,
@@ -3597,15 +2869,10 @@
     }
     // Fuente con alfabeto completo SOLO si algún texto (ejercicios, notas, nombres…) lleva letras que Helvetica no tiene.
     await PivotPdf.prepare(doc, PivotPdf.collectStrings(sess).concat(PivotPdf.collectStrings(sheetExercises), [clubName]));
-    drawSessionPage(doc, sess, logoDataUrl, clubName);
-    let sheetFooter = null, firstSheetPage = Infinity;
-    if (sheetExercises.length) {
-      const L = await loadPdfLabels();
-      firstSheetPage = doc.getNumberOfPages() + 1;
-      sheetExercises.forEach((full) => { sheetFooter = drawExercisePageOnNewPage(doc, full, logoDataUrl, clubName, L); });
-    }
-    // "Página n de N" en todas las páginas (cada tipo de ficha lo pone en su línea de la marca PlayPivot).
-    PivotPdf.finish(doc, { pageW: SESSION_FOOTER.pageW, pageH: SESSION_FOOTER.pageH, marginX: (p) => (p >= firstSheetPage ? sheetFooter.marginX : SESSION_FOOTER.marginX), y: (p) => (p >= firstSheetPage ? sheetFooter.y : SESSION_FOOTER.y) });
+    const opts = { club: clubName, logo: logoDataUrl, sections, t: window._t, formatDate: formatDateDisplay };
+    PivotSheets.session(doc, sess, Object.assign({ reuseFirstPage: true }, opts));
+    sheetExercises.forEach((full) => PivotSheets.exercise(doc, full, opts));
+    PivotPdf.finish(doc, PivotSheets.footer); // "Página n de N" en todas las páginas
 
     // BUG arreglado (Dani, captura: dos PDFs llamados "Week 6_2026-10-05.pdf"
     // -- el navegador le añadió "(1)" al segundo para no pisar el primero):
@@ -3620,26 +2887,25 @@
     // nunca choca con "U12 Girls_Week 6_2026-10-05.pdf".
     const fileLabel = [teamFileLabel(), els.title.value.trim()].filter(Boolean).join("_") || _t("session||file name word");
     doc.save(`${fileLabel}_${els.date.value}.pdf`);
+    showMessage(PRINT_TIP, "success");
   }
 
   // -----------------------------------------------------------------------
-  // "Exporter tout le cahier" -- une portada (logo, saison, équipe) puis
-  // une page par séance du classeur actuel, dans un seul PDF.
+  // "Exporter tout le cahier" -- portada (logo, temporada, equipo) con el índice de sesiones en su reverso, y después
+  // una ficha de dos páginas (recto/verso) por sesión del cuaderno actual, todo en un solo PDF A4 apaisado.
   // -----------------------------------------------------------------------
   async function exportWholeBook() {
     if (!currentTeam) { showMessage("Pick a season/team above first.", "error"); return; }
     const mine = allTrainingsCache.filter((t) => t.organization_id === currentOrgId && t.season === currentSeason && t.team === currentTeam && (t.team_category || "") === (currentTeamCategory || "") && (t.team_gender || "") === (currentTeamGender || ""));
     if (mine.length === 0) { showMessage("No sessions to export for this team yet.", "error"); return; }
 
-    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon")) || !(await pivotLoadLib("pdfsheets"))) return;
     const { jsPDF } = window.jspdf;
-    const doc = _pdf(new jsPDF({ unit: "pt", format: "a4" }));
-    const PAGE_W = 595, PAGE_H = 842;
-    const DARK = 30, GREY = 130, ACCENT = [236, 103, 24];
+    const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
     const logoDataUrl = await loadLogoDataUrl(currentOrgId);
     const clubName = (els.orgName.textContent || "").trim();
 
-    // ---------- Une page par séance, triée par numéro ----------
+    // ---------- Una ficha por sesión, ordenada por número ----------
     const sorted = [...mine].sort((a, b) => (a.number || 0) - (b.number || 0) || new Date(a.date) - new Date(b.date));
     const sessionsData = [];
     for (const t of sorted) {
@@ -3659,7 +2925,7 @@
       (attRows || []).forEach((r) => (sessAttendance[r.player_id] = r.status === "present" || r.status === "coach" || r.status === "ot"));
 
       sessionsData.push({
-        date: training.date, number: training.number, category: training.category,
+        date: training.date, number: training.number, title: training.title, category: training.category,
         planned_minutes: training.planned_minutes, players_count: training.players_count,
         coaches: training.coaches || [], categories_summary: training.categories_summary || [],
         material_summary: training.material_summary || [], objectives_summary: training.objectives_summary || [],
@@ -3671,39 +2937,20 @@
 
     // Fuente con alfabeto completo SOLO si algún texto (ejercicios, notas, nombres…) lleva letras que Helvetica no tiene.
     await PivotPdf.prepare(doc, PivotPdf.collectStrings(sessionsData).concat([clubName, currentTeam, currentSeason]));
+    const opts = { club: clubName, logo: logoDataUrl, t: window._t, formatDate: formatDateDisplay };
 
-    // ---------- Portada ----------
-    if (logoDataUrl) {
-      const logoSize = 140;
-      try { pivotDrawLogo(doc, logoDataUrl, (PAGE_W - logoSize) / 2, 200, logoSize, logoSize, "boxcenter"); } catch (e) {}
-    }
-    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(GREY);
-    doc.text(clubName || "PlayPivot", PAGE_W / 2, 370, { align: "center" });
-    doc.setFont("helvetica", "bold"); doc.setFontSize(28); doc.setTextColor(DARK);
-    doc.text("Training notebook", PAGE_W / 2, 410, { align: "center" });
-    doc.setFont("helvetica", "normal"); doc.setFontSize(15); doc.setTextColor(GREY);
-    doc.text(`${currentTeam} — ${currentSeason}`, PAGE_W / 2, 436, { align: "center" });
-    doc.setFontSize(11);
-    doc.text(`${mine.length} session${mine.length === 1 ? "" : "s"}`, PAGE_W / 2, 456, { align: "center" });
-    doc.setFont("helvetica", "bold"); doc.setFontSize(9);
-    {
-      const fullW = doc.getTextWidth("PlayPivot.");
-      const startX = PAGE_W / 2 - fullW / 2;
-      doc.setTextColor(DARK); doc.text("PlayPi", startX, 780);
-      const cw1 = doc.getTextWidth("PlayPi");
-      doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text("v", startX + cw1, 780);
-      const cw2 = doc.getTextWidth("v");
-      doc.setTextColor(DARK); doc.text("ot", startX + cw1 + cw2, 780);
-      const cw3 = doc.getTextWidth("ot");
-      doc.setTextColor(ACCENT[0], ACCENT[1], ACCENT[2]); doc.text(".", startX + cw1 + cw2 + cw3, 780);
-      doc.setTextColor(DARK);
-    }
-
-    sessionsData.forEach((sessData) => { doc.addPage(); drawSessionPage(doc, sessData, logoDataUrl, clubName); });
+    // ---------- Portada (+ índice en su reverso) ----------
+    PivotSheets.cover(doc, {
+      title: _t("Training notebook"), subtitle: `${currentTeam} — ${currentSeason}`,
+      detail: _t(mine.length === 1 ? "{n} session" : "{n} sessions", { n: mine.length }),
+      items: sessionsData.map((sd) => ({ n: sd.number, label: [sd.date ? formatDateDisplay(sd.date) : "", sd.title || ""].filter(Boolean).join(" — ") })), itemsTitle: "Contents",
+    }, Object.assign({ reuseFirstPage: true, subtitle: currentSeason }, opts));
+    sessionsData.forEach((sessData) => PivotSheets.session(doc, sessData, opts));
     // "Página n de N" (la portada no lleva número, pero cuenta como página 1).
-    PivotPdf.finish(doc, Object.assign({ from: 2 }, SESSION_FOOTER));
+    PivotPdf.finish(doc, Object.assign({ from: 2 }, PivotSheets.footer));
 
     doc.save(`${teamFileLabel()}_${currentSeason}_${_t("notebook||file name word")}.pdf`);
+    showMessage(PRINT_TIP, "success");
   }
 
   // -----------------------------------------------------------------------

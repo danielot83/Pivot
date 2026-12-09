@@ -15,7 +15,9 @@
     jspdf: { url: "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", ready: function () { return !!(window.jspdf && window.jspdf.jsPDF); } },
     // Piezas propias de los PDFs (mismo origen): cabecera/pie comunes y, solo si hace falta, la fuente con alfabeto completo.
     pdfcommon: { url: "./pdf-common.js", ready: function () { return !!window.PivotPdf; } },
-    pdffont: { url: "./pdf-font.js", ready: function () { return !!window.PIVOT_PDF_FONT; } }
+    pdffont: { url: "./pdf-font.js", ready: function () { return !!window.PIVOT_PDF_FONT; } },
+    // Fichas A4 apaisado a doble cara (ejercicio y sesión): se carga solo al exportarlas.
+    pdfsheets: { url: "./pdf-sheets.js", ready: function () { return !!window.PivotSheets; } }
   };
   var inflight = {};
   // cors = true: con CORS el service worker puede guardar la copia y exportar luego sin conexión.
