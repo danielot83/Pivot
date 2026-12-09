@@ -192,6 +192,13 @@
   .an-table td, .an-table th { white-space: nowrap; }
   .an-sub { color: var(--muted); font-size: 12px; }
   .an-low td { color: var(--muted); }
+  .pmm-v { display: block; font-weight: 600; }
+  .pmm-pct { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .pmm-table td, .pmm-table th { text-align: center; }
+  .pmm-table .pmm-l { text-align: left; }
+  .pmm-table tr.pmm-sum td { border-top: 2px solid var(--line); font-weight: 700; background: var(--paper); }
+  .pmm-opts { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pmm-opts label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
   .an-compare th, .an-compare td { text-align: center; }
   .an-compare th:first-child, .an-compare td.an-metric { text-align: left; }
   .an-compare td.an-metric { font-weight: 600; color: var(--ink); }
@@ -525,6 +532,14 @@
         </table>
       </div>
       <div class="empty-state" id="player-table-empty" style="display:none;">No stats recorded for any player yet this season.</div>
+    </div>
+
+    <div class="team-bar-card" data-stab="players" id="pmm-card">
+      <h2>Player match by match</h2>
+      <p class="hint" style="margin:0 0 12px;">Pick a player to see every match they played, with their numbers and, under each one, the % it represents of the whole team in that match. For points the team total is the official final score (if the match has none, the sum recorded for the players); for the other stats it is the sum recorded for all players. In "Total" the % is over all those matches together; in "Average" it is the mean of the match percentages. A dash means that stat was not recorded in that match. Choose which stats appear with "Columns ▾" in Player averages.</p>
+      <div class="pill-choice-row" id="pmm-picker"></div>
+      <div class="pmm-opts"><label><input type="checkbox" id="pmm-show-pct" checked> <span>Show % of team</span></label><span class="hint" id="pmm-count" style="margin:0;font-weight:600;"></span></div>
+      <div id="pmm-area"></div>
     </div>
 
     <div class="team-bar-card" data-stab="players" id="attendance-pct-card">
@@ -1293,6 +1308,7 @@
     renderTrendSection(visibleMatches, visiblePlayerStats, visibleOpponentStats);
 
     lastPlayerRows = computePlayerAverages(visiblePlayerStats, playersByIdCache, allMatchAttendanceCache.filter((a) => visibleIds.has(a.match_id)));
+    pmmCtx = { matches: visibleMatches, stats: visiblePlayerStats, attended: allMatchAttendanceCache.filter((a) => visibleIds.has(a.match_id)) };
     renderPlayerSection();
     setupColumnsMenu("player-columns-btn", "player-columns-panel", `pivot_stats_player_cols_${currentOrgId}`, () => visiblePlayerStatKeys, (v) => { visiblePlayerStatKeys = v; }, renderPlayerSection);
 
@@ -1606,6 +1622,7 @@
     renderStatsModeToggle(els.playerStatsModeToggle);
     renderStatsModeToggle(els.leaderStatsModeToggle);
     renderPlayerTable();
+    renderPlayerMatches();
 
     const leaderDefs = allStatDefs().filter((d) => (visiblePlayerStatKeys || new Set(allStatDefs().map((d2) => d2.id))).has(d.id)
       && (!lastPlayerRows.length || lastPlayerRows.some((r) => r[playerStatField(d, playerStatsMode)] != null)));
@@ -1613,6 +1630,100 @@
     renderStatPickerRow(els.leaderStatPicker, leaderStatKey, (key) => { leaderStatKey = key; renderPlayerSection(); }, leaderDefs);
     renderPlayerBarChart(leaderDefs);
     renderPlayingTime();
+  }
+
+  // =========================================================================
+  // Jugador partido a partido (Dani, 2026-12-09: «ver los diferentes partidos por jugador, y % de lo que
+  // sea con respecto al equipo por jugador y partido»). Una fila por partido jugado por el jugador elegido;
+  // bajo cada número, el % que supone del total del equipo ese partido. Total de equipo: para los puntos,
+  // el marcador oficial (si el partido lo tiene; si no, la suma de lo apuntado a los jugadores); para el
+  // resto, la suma de lo apuntado a todos los jugadores. Sin dato medido en ese partido = «—».
+  // =========================================================================
+  let pmmPlayerId = null, pmmShowPct = null;
+  let pmmCtx = { matches: [], stats: [], attended: [] };
+  const PMM_PCT_FIELDS = ["points", "rebounds", "assists", "fouls", "minutes", "made_1", "made_2", "made_3"];
+
+  function pmmFmt(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1); }
+
+  function renderPlayerMatches() {
+    const area = document.getElementById("pmm-area"), picker = document.getElementById("pmm-picker");
+    if (!area || !picker) return;
+    const players = (lastPlayerRows || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const countEl = document.getElementById("pmm-count");
+    if (pmmShowPct === null) { try { pmmShowPct = localStorage.getItem(`pivot_stats_pmm_pct_${currentOrgId}`) !== "false"; } catch (e) { pmmShowPct = true; } }
+    const cb = document.getElementById("pmm-show-pct");
+    cb.checked = pmmShowPct;
+    cb.onchange = () => { pmmShowPct = cb.checked; try { localStorage.setItem(`pivot_stats_pmm_pct_${currentOrgId}`, String(pmmShowPct)); } catch (e) { /* no pasa nada */ } renderPlayerMatches(); };
+    if (!players.length) {
+      picker.innerHTML = ""; if (countEl) countEl.textContent = "";
+      area.innerHTML = `<p class="hint">${escapeHtml(_t("No stats recorded for any player yet this season."))}</p>`; return;
+    }
+    if (!players.some((r) => r.player_id === pmmPlayerId)) pmmPlayerId = players.slice().sort((a, b) => (b.points_avg ?? -1) - (a.points_avg ?? -1))[0].player_id;
+    const plabel = (r) => (r.jersey_number ? `#${r.jersey_number} ` : "") + r.name;
+    picker.innerHTML = players.map((r) => `<button type="button" class="pill-choice${r.player_id === pmmPlayerId ? " active" : ""}" data-pid="${escapeHtml(String(r.player_id))}">${escapeHtml(plabel(r))}</button>`).join("");
+    picker.querySelectorAll(".pill-choice").forEach((b) => b.addEventListener("click", () => {
+      const raw = players.find((r) => String(r.player_id) === b.dataset.pid);
+      if (raw) { pmmPlayerId = raw.player_id; renderPlayerMatches(); }
+    }));
+    const me = players.find((r) => r.player_id === pmmPlayerId);
+    
+    const { matches, stats, attended } = pmmCtx;
+    const measured = PPMeasured.measuredByMatch(stats);
+    const byMatch = {}, rowOf = {};
+    stats.forEach((r) => { (byMatch[r.match_id] = byMatch[r.match_id] || []).push(r); if (r.player_id === pmmPlayerId) rowOf[r.match_id] = r; });
+    const played = new Set();
+    stats.forEach((r) => { if (r.player_id === pmmPlayerId && hasRealPlayData(r)) played.add(r.match_id); });
+    (attended || []).forEach((a) => { if (a.player_id === pmmPlayerId) played.add(a.match_id); });
+    const ms = matches.filter((m) => played.has(m.id)).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    if (countEl) countEl.textContent = plabel(me) + " — " + _t("Played {n} of {total} matches", { n: ms.length, total: matches.length });
+    if (!ms.length) { area.innerHTML = `<p class="hint">${escapeHtml(_t("This player has not played any of the selected matches."))}</p>`; return; }
+
+    const defs = allStatDefs().filter((d) => (visiblePlayerStatKeys || new Set(allStatDefs().map((d2) => d2.id))).has(d.id))
+      .map((d) => ({ d, f: d.customKey ? "custom:" + d.customKey : d.id }));
+    const isGated = (f) => f.indexOf("custom:") === 0 || PPMeasured.MATCH_FIELDS.indexOf(f) >= 0;
+    const val = (m, f) => {
+      const r = rowOf[m.id];
+      let v = r ? PPMeasured.value(measured, r, f) : null;
+      if (v === null && isGated(f) && measured[m.id] && measured[m.id][f]) v = 0;   // jugó y no apuntó nada, pero ese dato sí se midió: es un 0 real
+      return v;
+    };
+    const team = (m, f) => {
+      if (f === "points" && m.team_score !== null && m.team_score !== undefined) return Number(m.team_score);
+      let sum = 0, any = false;
+      (byMatch[m.id] || []).forEach((r) => { const v = PPMeasured.value(measured, r, f); if (v !== null) { sum += v; any = true; } });
+      return any ? sum : null;
+    };
+    const hasPct = (f) => PMM_PCT_FIELDS.indexOf(f) >= 0 || f.indexOf("custom:") === 0;
+    const cols = defs.map((c) => {
+      const cells = ms.map((m) => { const v = val(m, c.f); const t = hasPct(c.f) ? team(m, c.f) : null; return { v, pct: v !== null && t !== null && t > 0 ? (v / t) * 100 : null, t }; });
+      return Object.assign({}, c, { cells });
+    }).filter((c) => c.cells.some((x) => x.v !== null));
+    if (!cols.length) { area.innerHTML = `<p class="hint">${escapeHtml(_t("No stats recorded for any player yet this season."))}</p>`; return; }
+
+    const showPct = pmmShowPct;
+    const cell = (v, pct) => `<td>${v === null ? "—" : `<span class="pmm-v">${pmmFmt(v)}</span>`}${showPct && v !== null && pct !== null ? `<span class="pmm-pct">${Math.round(pct)}%</span>` : ""}</td>`;
+    const letter = (r) => (r === "W" ? _t("W||win letter (record)") : r === "L" ? _t("L||loss letter (record)") : _t("D||draw letter (record)"));
+    const body = ms.map((m, i) => {
+      const r = matchResult(m);
+      const res = r ? `<span class="${r === "W" ? "an-pos" : r === "L" ? "an-neg" : ""}">${letter(r)} ${m.team_score}–${m.opponent_score}</span>` : "—";
+      const opp = `${m.home_away === "away" || m.location === "away" ? "@" : "vs"} ${m.opponent || "?"}`;
+      return `<tr><td class="pmm-l">${escapeHtml(formatDateDisplay(m.date))}</td><td class="pmm-l">${escapeHtml(opp)}</td><td class="pmm-l">${res}</td>${cols.map((c) => cell(c.cells[i].v, c.cells[i].pct)).join("")}</tr>`;
+    });
+    // Total: suma del jugador y % sobre la suma del equipo en esos mismos partidos. Media: media de los partidos con dato y media de sus %.
+    const totalCells = cols.map((c) => {
+      const used = c.cells.filter((x) => x.v !== null);
+      const sum = used.reduce((a, x) => a + x.v, 0);
+      const withTeam = c.cells.filter((x) => x.v !== null && x.t !== null && x.t > 0);
+      const tsum = withTeam.reduce((a, x) => a + x.t, 0), psum = withTeam.reduce((a, x) => a + x.v, 0);
+      return cell(used.length ? sum : null, tsum > 0 ? (psum / tsum) * 100 : null);
+    });
+    const avgCells = cols.map((c) => {
+      const used = c.cells.filter((x) => x.v !== null), pcts = c.cells.filter((x) => x.pct !== null);
+      return cell(used.length ? used.reduce((a, x) => a + x.v, 0) / used.length : null, pcts.length ? pcts.reduce((a, x) => a + x.pct, 0) / pcts.length : null);
+    });
+    const head = [_t("Date"), _t("Match"), _t("Result")].concat(cols.map((c) => c.d.short));
+    area.innerHTML = `<div class="table-scroll"><table class="an-table pmm-table"><thead><tr>${head.map((h, i) => `<th${i < 3 ? ' class="pmm-l"' : ""}>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+      <tbody>${body.join("")}<tr class="pmm-sum"><td colspan="3" class="pmm-l">${escapeHtml(_t("Total"))}</td>${totalCells.join("")}</tr><tr class="pmm-sum"><td colspan="3" class="pmm-l">${escapeHtml(_t("Average"))}</td>${avgCells.join("")}</tr></tbody></table></div>`;
   }
 
   // Reparto del tiempo de juego: periodos por partido (o minutos si no hay
