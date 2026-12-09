@@ -2833,6 +2833,21 @@
   // A petición de Dani: casilla "Include exercise sheets" -- si se marca, se añade al final una ficha de ejercicio (también recto/verso)
   // por cada ejercicio de la sesión, la misma que "Export PDF" de un ejercicio suelto.
   const PRINT_TIP = "Print tip: A4 landscape, double-sided, flip on the short edge.";
+  // Formulario «después de la sesión» del PDF: las mismas preguntas y opciones que "Post-session feedback" de la pantalla
+  // (FB_QUESTIONS, energía, minutos, incidencias, veredictos y motivos por ejercicio), ya traducidas, con lo contestado marcado.
+  function pdfFeedbackForm(answers) {
+    return {
+      answers: answers || {},
+      questions: FB_QUESTIONS().map((q) => ({ k: q.k, label: q.label, opts: q.opts })),
+      energyLabel: _t("Energy and attitude of the group"), minutesLabel: _t("Actual length (minutes)"),
+      incidentsLabel: _t("Incidents"), incidents: FB_INCIDENTS(),
+      exercisesLabel: _t("How did each exercise go?"),
+      verdicts: FB_VERDICTS().map((v) => [v[0], v[1].replace(/^\S+\s/, "")]),   // sin el símbolo (✓ ~ ✕): Helvetica no lo tiene
+      reasons: FB_REASONS(),
+    };
+  }
+  // Descripción del ejercicio (para el resumen en el programa del PDF) a partir de la librería ya cargada.
+  function descOf(se) { const full = se.exercise_id ? allExercises.find((ex) => ex.id === se.exercise_id) : null; return (full && full.description) || ""; }
   async function loadPdfSections(orgId) {
     try {
       const { data } = await supabaseClient.from("organizations").select("pdf_sections").eq("id", orgId).single();
@@ -2853,7 +2868,8 @@
       categories_summary: els.catSummary.value.split("\n").map((s) => s.trim()).filter(Boolean),
       material_summary: els.matSummary.value.split("\n").map((s) => s.trim()).filter(Boolean),
       objectives_summary: els.objSummary.value.split("\n").map((s) => s.trim()).filter(Boolean),
-      exercises: sessionExercises, teamPlayersList: teamPlayers, attendance: presentBoolMap(attendance),
+      exercises: sessionExercises.map((se) => Object.assign({}, se, { description: descOf(se) })), teamPlayersList: teamPlayers, attendance: presentBoolMap(attendance),
+      form: pdfFeedbackForm(sessionAnswers),
       rating: sessionRating, comments: els.comments.value, next_training_notes: els.nextNotes.value,
       team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender, season: currentSeason,
     };
@@ -2912,9 +2928,10 @@
       const { data: training } = await supabaseClient.from("trainings").select("*").eq("id", t.id).single();
       if (!training) continue;
       const { data: exRows } = await supabaseClient
-        .from("training_exercises").select("exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name)")
+        .from("training_exercises").select("exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name, description)")
         .eq("training_id", t.id).order("order_index");
       const exercises = (exRows || []).map((r) => ({
+        description: (r.exercises && r.exercises.description) || "",
         exercise_id: r.exercise_id, is_pause: !!r.is_pause, is_match: !!r.is_match, match_format: r.match_format || "5v5",
         is_freetext: !!r.is_freetext,
         name: r.is_pause ? "Pause" : r.is_match ? "Match" : r.is_freetext ? (r.notes || "") : ((r.exercises && r.exercises.name) || "(deleted exercise)"),
@@ -2924,7 +2941,24 @@
       const sessAttendance = {};
       (attRows || []).forEach((r) => (sessAttendance[r.player_id] = r.status === "present" || r.status === "coach" || r.status === "ot"));
 
+      // Respuestas de «después de la sesión» (si la base de datos las tiene): se imprimen marcadas en el formulario del verso.
+      let bookAnswers = {};
+      if (await probeFeedback()) {
+        const [qr, er] = await Promise.all([
+          supabaseClient.from("training_feedback").select("answers").eq("training_id", t.id).maybeSingle(),
+          supabaseClient.from("training_exercise_feedback").select("exercise_id, position, verdict, reasons, note").eq("training_id", t.id).order("position"),
+        ]);
+        if (qr && qr.data && qr.data.answers && typeof qr.data.answers === "object") bookAnswers = qr.data.answers;
+        const taken = new Set();
+        ((er && er.data) || []).forEach((r) => {
+          if (!r.exercise_id) return;
+          let idx = (exercises[r.position] && exercises[r.position].exercise_id === r.exercise_id && !taken.has(r.position)) ? r.position : exercises.findIndex((se, i) => se.exercise_id === r.exercise_id && !taken.has(i));
+          if (idx < 0) return;
+          taken.add(idx); exercises[idx].fb = { verdict: r.verdict, reasons: Array.isArray(r.reasons) ? r.reasons.slice() : [], note: r.note || "" };
+        });
+      }
       sessionsData.push({
+        form: pdfFeedbackForm(bookAnswers),
         date: training.date, number: training.number, title: training.title, category: training.category,
         planned_minutes: training.planned_minutes, players_count: training.players_count,
         coaches: training.coaches || [], categories_summary: training.categories_summary || [],

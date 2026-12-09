@@ -450,6 +450,8 @@
         i: i + 1, dur: d, from: t, to: t + d,
         name: se.is_pause ? tr(o, "Pause") : se.is_match ? tr(o, "Match") + " " + (se.match_format || "5v5") : String(se.name || ""),
         kp: list(se.key_points), vr: String(se.session_variants || "").trim(), free: !!se.is_freetext,
+        desc: (se.exercise_id && !se.is_pause && !se.is_match && !se.is_freetext) ? String(se.description || "").replace(/\s+/g, " ").trim() : "", fb: se.fb || null,
+        rated: !!(se.exercise_id && !se.is_pause && !se.is_match && !se.is_freetext),
       };
       t += d; return r;
     });
@@ -460,6 +462,10 @@
     var det = [];
     if (r.kp.length) wrapRich(doc, r.kp.join("  ·  "), wDet - 22, sz[1]).forEach(function (l, li) { det.push({ s: l.s, bullet: li === 0, grey: false }); });
     if (r.vr) wrapRich(doc, tr(o, "Variants") + ": " + r.vr, wDet - 14, sz[1]).forEach(function (l) { det.push({ s: l.s, bullet: false, grey: true }); });
+    if (!det.length && r.desc) { // sin puntos clave ni variantes: un resumen de la descripción del ejercicio (máx. 3 líneas)
+      var dl = wrapRich(doc, r.desc, wDet - 14, sz[1]);
+      dl.slice(0, 3).forEach(function (l, li) { det.push({ s: (li === 2 && dl.length > 3) ? fitText(doc, l.s + "…", wDet - 14) : l.s, bullet: false, grey: true }); });
+    }
     var h = Math.max(30, nl.length * sz[0] * 1.3, det.length * sz[1] * 1.3) + 11;
     return { h: h, nl: nl, det: det, wTime: wTime, wNum: wNum, wName: wName, wDet: wDet };
   }
@@ -469,10 +475,10 @@
     font(doc, 7.8, "normal", GREY); doc.text(r.from + "'–" + r.to + "'", x + 8, cy + 9);
     doc.setFillColor.apply(doc, ACCENT); doc.circle(x + g.wTime + g.wNum / 2, cy, 8, "F");
     font(doc, 8.5, "bold", [255, 255, 255]); doc.text(String(r.i), x + g.wTime + g.wNum / 2, cy + 3, { align: "center" });
-    var nx = x + g.wTime + g.wNum + 6, ny = y + 6 + sz[0] * 0.8;
+    var nx = x + g.wTime + g.wNum + 6, ny = cy - g.nl.length * sz[0] * 1.3 / 2 + sz[0] * 0.95;
     font(doc, sz[0], "bold");
     g.nl.forEach(function (l, i) { doc.text(l.s, nx, ny + i * sz[0] * 1.3); });
-    var dx = nx + g.wName - 6, dy = y + 6 + sz[1] * 0.8;
+    var dx = nx + g.wName - 6, dy = cy - g.det.length * sz[1] * 1.3 / 2 + sz[1] * 0.95;
     g.det.forEach(function (l, i) {
       font(doc, sz[1], "normal", l.grey ? GREY : DARK);
       if (l.bullet) { doc.setFillColor.apply(doc, ACCENT); doc.rect(dx, dy + i * sz[1] * 1.3 - sz[1] * 0.55, 3, 3, "F"); }
@@ -487,8 +493,88 @@
     doc.text(String(tr(o, "Time")).toUpperCase(), x + 8, y + 12.5);
     doc.text("N°", x + g.wTime + g.wNum / 2, y + 12.5, { align: "center" });
     doc.text(String(tr(o, "Exercise")).toUpperCase(), x + g.wTime + g.wNum + 6, y + 12.5);
-    doc.text(String(tr(o, "Key points and variants")).toUpperCase(), x + g.wTime + g.wNum + g.wName, y + 12.5);
+    doc.text(String(tr(o, "Description, key points and variants")).toUpperCase(), x + g.wTime + g.wNum + g.wName, y + 12.5);
     doc.setTextColor.apply(doc, DARK);
+  }
+
+  // ----- Formulario «después de la sesión»: las mismas preguntas que la app (training.html las pasa ya traducidas en s.form) -----
+  function cbox(doc, x, y, on, sz) { // casilla de sz pt con la esquina superior izquierda en (x, y); marcada = aspa naranja
+    doc.setDrawColor(90, 90, 96); doc.setLineWidth(0.7); doc.rect(x, y, sz, sz);
+    if (on) { doc.setDrawColor.apply(doc, ACCENT); doc.setLineWidth(1.3); doc.line(x + 1.5, y + 1.5, x + sz - 1.5, y + sz - 1.5); doc.line(x + 1.5, y + sz - 1.5, x + sz - 1.5, y + 1.5); }
+  }
+  // Opciones en línea con casilla; si no caben en lo que queda de línea pasan a la siguiente. Devuelve el nº de líneas.
+  function optFlow(doc, x0, xMax, y, opts, isOn, fs, lh, dry) {
+    var x = x0, line = 0, bs = fs - 0.6;
+    opts.forEach(function (op) {
+      font(doc, fs, "normal");
+      var w = bs + 4 + doc.getTextWidth(op[1]) + 10;
+      if (x > x0 && x + w - 10 > xMax) { x = x0; line++; }
+      if (!dry) { cbox(doc, x, y + line * lh, isOn(op[0]), bs); font(doc, fs, "normal"); doc.text(op[1], x + bs + 4, y + line * lh + bs - 0.8); }
+      x += w;
+    });
+    return line + 1;
+  }
+  // Preguntas rápidas + energía + minutos reales + incidencias. P = alto mínimo de fila. dry = solo medir.
+  function formQuestions(doc, o, f, x, y, w, P, dry) {
+    var fs = 8.6, lh = fs * 1.25, labW = w * 0.47, xMax = x + w, yy = y, ans = f.answers || {};
+    function row(label, draw) {
+      font(doc, fs, "normal");
+      var ls = wrapRich(doc, label, labW, fs, "normal"), x0 = x + labW + 6;
+      var lines = Math.max(ls.length, draw(x0, yy, true)), h = Math.max(P, lines * lh + 3);
+      if (!dry) {
+        font(doc, fs, "normal"); ls.forEach(function (l, i) { doc.text(l.s, x, yy + fs - 0.5 + i * lh); });
+        draw(x0, yy, false);
+        doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.35); doc.line(x, yy + h - 1, x + w, yy + h - 1);
+      }
+      yy += h;
+    }
+    (f.questions || []).forEach(function (q) {
+      row(q.label, function (xa, ya, d) { return optFlow(doc, xa, xMax, ya, q.opts, function (v) { return ans[q.k] === v; }, fs, lh, d); });
+    });
+    row(f.energyLabel, function (xa, ya, d) { return optFlow(doc, xa, xMax, ya, [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]], function (v) { return String(ans.energy) === v; }, fs, lh, d); });
+    row(f.minutesLabel, function (xa, ya, d) {
+      if (!d) {
+        font(doc, fs, "normal");
+        if (ans.minutes !== undefined && ans.minutes !== null) doc.text(String(ans.minutes), xa + 3, ya + fs - 0.8);
+        doc.setDrawColor(150, 150, 156); doc.setLineWidth(0.6); doc.line(xa, ya + fs + 0.4, xa + 44, ya + fs + 0.4);
+        doc.text("min", xa + 48, ya + fs - 0.8);
+      }
+      return 1;
+    });
+    row(f.incidentsLabel, function (xa, ya, d) { return optFlow(doc, xa, xMax, ya, f.incidents || [], function (v) { return (ans.incidents || []).indexOf(v) >= 0; }, fs, lh, d); });
+    return yy - y;
+  }
+  // «¿Cómo fue cada ejercicio?»: una fila por ejercicio con veredicto y, si hay que ajustarlo o quitarlo, los motivos numerados (leyenda arriba).
+  function formExercises(doc, o, f, x, y, w, P, exs, dry) {
+    var fs = 8.4, bs = fs - 0.6, yy = y, reasons = f.reasons || [], verdicts = f.verdicts || [];
+    font(doc, 8.2, "bold", GREY);
+    if (!dry) doc.text(String(f.exercisesLabel).toUpperCase(), x, yy + 8);
+    yy += 13;
+    var leg = tr(o, "If it needs adjusting or dropping, mark why:") + "  " + reasons.map(function (r, i) { return (i + 1) + " " + r[1]; }).join("  ·  ");
+    var ll = wrapRich(doc, leg, w, 7.4, "normal");
+    if (!dry) { font(doc, 7.4, "normal", GREY); ll.forEach(function (l, i) { doc.text(l.s, x, yy + 7 + i * 9.4); }); }
+    yy += ll.length * 9.4 + 4;
+    var vW = 0;
+    font(doc, fs, "normal");
+    verdicts.forEach(function (v) { vW += bs + 4 + doc.getTextWidth(v[1]) + 9; });
+    // el nombre cede ancho si los textos de los veredicto son largos (p. ej. en francés), para que quepan los 8 motivos
+    var nameW = Math.max(70, Math.min(150, w * 0.28, w - vW - 6 - reasons.length * (bs + 11)));
+    var xv = x + nameW, xr = xv + vW + 6, slot = Math.max(bs + 11, (x + w - xr) / Math.max(1, reasons.length));
+    exs.forEach(function (r) {
+      if (!dry) {
+        var fb = r.fb || {}, cyy = yy + (P - bs) / 2;
+        font(doc, fs, "bold"); doc.text(fitText(doc, r.i + ". " + r.name, nameW - 8), x, yy + P / 2 + fs * 0.33);
+        var vx = xv; font(doc, fs, "normal");
+        verdicts.forEach(function (v) { cbox(doc, vx, cyy, fb.verdict === v[0], bs); font(doc, fs, "normal"); doc.text(v[1], vx + bs + 4, yy + P / 2 + fs * 0.33); vx += bs + 4 + doc.getTextWidth(v[1]) + 9; });
+        reasons.forEach(function (rs, i) {
+          var rx = xr + i * slot; cbox(doc, rx, cyy, (fb.reasons || []).indexOf(rs[0]) >= 0, bs);
+          font(doc, 7.4, "normal", GREY); doc.text(String(i + 1), rx + bs + 2.5, yy + P / 2 + 2.6); doc.setTextColor.apply(doc, DARK);
+        });
+        doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.35); doc.line(x, yy + P - 0.5, x + w, yy + P - 0.5);
+      }
+      yy += P;
+    });
+    return yy - y;
   }
 
   function session(doc, s, o) {
@@ -637,20 +723,48 @@
       } else { doc.setDrawColor(190, 190, 194); doc.setLineWidth(0.6); doc.line(ax + 13, ayy + 10, ax + colA - 10, ayy + 10); }
     }
     if (!pl.length) { font(doc, 7.5, "normal", GREY); }
+    // formulario «después de la sesión» (las preguntas de la app) arriba a la derecha; comentarios e ideas ocupan lo que queda
+    var f = s.form || null, rated = f ? rows.filter(function (r) { return r.rated; }) : [], formH = 0, formP = 16, shownEx = rated, overEx = [], gapF = f ? gapC : 0;
+    if (f) {
+      var budget = vH - 2 * gapC - (2 * (HEAD + 12) + 5.2 * 13.5), FPS = [16, 15, 14, 13, 12], found = false, wIn = wr - 24;
+      function hFor(P, list) {
+        var h = HEAD + 4 + formQuestions(doc, o, f, 0, 0, wIn, P, true);
+        if (list.length) h += 8 + formExercises(doc, o, f, 0, 0, wIn, P, list, true);
+        return h + 6;
+      }
+      for (var fi = 0; fi < FPS.length && !found; fi++) { formP = FPS[fi]; if (hFor(formP, rated) <= budget) found = true; }
+      if (!found) { // muchos ejercicios: los que no caben pasan a una página de continuación
+        var kEx = rated.length;
+        while (kEx > 0 && hFor(formP, rated.slice(0, kEx)) > budget) kEx--;
+        shownEx = rated.slice(0, kEx); overEx = rated.slice(kEx);
+      }
+      formH = hFor(formP, shownEx);
+      var fy0 = card(doc, o, xr, vTop, wr, formH, "After the session") + 2;
+      var rating0 = parseInt(s.rating, 10) || 0;
+      for (var k0 = 0; k0 < 5; k0++) star(doc, xr + wr - 20 - (4 - k0) * 17, vTop + 15, 6.5, k0 < rating0, ACCENT);
+      var qh = formQuestions(doc, o, f, xr + 12, fy0, wIn, formP, false);
+      if (shownEx.length) formExercises(doc, o, f, xr + 12, fy0 + qh + 8, wIn, formP, shownEx, false);
+      if (overEx.length) { font(doc, 7.6, "normal", GREY); doc.text(tr(o, "Continues on the next sheet"), xr + wr - 14, vTop + formH - 5, { align: "right" }); doc.setTextColor.apply(doc, DARK); }
+    }
+    var hTop = vTop + formH + gapF, hArea = vH - formH - gapF;
     // comentarios + ideas, a mano: el texto impreso va sobre las líneas y debajo sigue habiendo líneas libres
     var cmt = wrapRich(doc, String(s.comments || "").trim(), wr - 28, 10.5), nxt = wrapRich(doc, String(s.next_training_notes || "").trim(), wr - 28, 10.5);
     var PITCH = [20, 18, 16, 14.5, 13.5], pitch = PITCH[PITCH.length - 1], rowsTot = 0, mf = 3;
-    for (var pk = 0; pk < PITCH.length; pk++) {
-      var rt = Math.floor((vH - gapC - 2 * (HEAD + 12)) / PITCH[pk]);
-      if (cmt.length + nxt.length + 2 * mf <= rt) { pitch = PITCH[pk]; rowsTot = rt; break; }
-      pitch = PITCH[pk]; rowsTot = rt;
+    for (var mfi = 0; mfi < 2; mfi++) { // primero con 3 líneas libres tras cada texto; si no cabe, con 1 antes de pasar a continuación
+      mf = mfi ? 1 : 3;
+      for (var pk = 0; pk < PITCH.length; pk++) {
+        var rt = Math.floor((hArea - gapC - 2 * (HEAD + 12)) / PITCH[pk]);
+        pitch = PITCH[pk]; rowsTot = rt;
+        if (cmt.length + nxt.length + 2 * mf <= rt) break;
+      }
+      if (cmt.length + nxt.length + 2 * mf <= rowsTot) break;
     }
     var cRows, nRows, over2 = { c: "", n: "" };
     if (cmt.length + nxt.length + 2 * mf <= rowsTot) {
       var spare = rowsTot - cmt.length - nxt.length, extraC = Math.round(spare * 0.55);
       cRows = cmt.length + extraC; nRows = rowsTot - cRows;
     } else { // incluso a la mínima separación no caben: se reparte según lo escrito y el resto continúa en páginas aparte
-      cRows = Math.max(mf, Math.round(rowsTot * cmt.length / Math.max(1, cmt.length + nxt.length))); nRows = Math.max(mf, rowsTot - cRows);
+      cRows = Math.min(Math.max(mf, rowsTot - mf), Math.max(mf, Math.round(rowsTot * cmt.length / Math.max(1, cmt.length + nxt.length)))); nRows = Math.max(1, rowsTot - cRows);
       if (cmt.length > cRows) over2.c = restText(cmt, cRows);
       if (nxt.length > nRows) over2.n = restText(nxt, nRows);
     }
@@ -667,11 +781,11 @@
       font(doc, Math.min(10.5, pitch - 3.5), "normal");
       for (var li = 0; li < shown; li++) if (!lines[li].blank) doc.text(lines[li].s, xr + 14, rowsY - 2 + (li + 1) * pitch - 4);
     }
-    handCard(vTop, cH, "After session: comments", cmt, cRows, true);
-    handCard(vTop + cH + gapC, nH, "Ideas for next session", nxt, nRows, false);
+    handCard(hTop, cH, f ? "Comments" : "After session: comments", cmt, cRows, !f);
+    handCard(hTop + cH + gapC, nH, "Ideas for next session", nxt, nRows, false);
 
     // ----- CONTINUACIÓN (si hace falta) -----
-    var extras = !!(restRows.length || overObjs.length || over2.c || over2.n);
+    var extras = !!(restRows.length || overEx.length || overObjs.length || over2.c || over2.n);
     if (extras) {
       var added = 0;
       if (restRows.length) {
@@ -687,6 +801,12 @@
           if (!k2) { drawRow(doc, o, remaining[0], gcs[0], MX + pad, yr, szc, true); k2 = 1; }
           remaining = remaining.slice(k2);
         }
+      }
+      if (overEx.length) {
+        newPage(doc, st); added++; strip(doc, stripO);
+        font(doc, 13, "bold"); doc.text(fitText(doc, head + " — " + tr(o, "continued"), W), MX, 76);
+        var hx = card(doc, o, MX, 90, W, CB - 90, "After the session") + 2;
+        formExercises(doc, o, f, MX + 14, hx, W - 28, Math.min(20, (CB - hx - 70) / Math.max(1, overEx.length)), overEx, false);
       }
       var blocks = [{ title: "Pedagogical objectives", bullets: overObjs }, { title: "After session: comments", text: over2.c }, { title: "Ideas for next session", text: over2.n }];
       flowPages(doc, o, st, head, blocks);
