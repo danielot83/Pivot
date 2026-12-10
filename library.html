@@ -49,6 +49,7 @@
   .chip { background:var(--card); border:1px solid var(--line); color:var(--ink); padding:6px 12px; border-radius:100px; font-size:13px; cursor:pointer; filter:none; width:auto; }
   .chip:hover { border-color:#c9c9cf; }
   .chip.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+  #lang-chips .chip { padding:6px 11px; font-weight:600; }
   .more-filters { margin-top:6px; }
   .more-filters > summary { cursor:pointer; font-size:13px; color:var(--muted); padding:6px 0; user-select:none; }
   .more-filters[open] > summary { margin-bottom:10px; }
@@ -389,13 +390,6 @@
     <h2>Search &amp; filters</h2>
     <div class="lib-top">
       <div class="field lib-search"><label for="search-input">Search</label><input id="search-input" type="text" placeholder="Name, tag, description…" /></div>
-      <div class="chip-row" id="lang-chips" role="group" aria-label="Language">
-        <span class="chip-label">Language</span>
-        <button type="button" class="chip chip-lang" data-lang="" aria-pressed="false">All</button>
-        <button type="button" class="chip chip-lang" data-lang="en" aria-pressed="false">English</button>
-        <button type="button" class="chip chip-lang" data-lang="fr" aria-pressed="false">Français</button>
-        <button type="button" class="chip chip-lang" data-lang="es" aria-pressed="false">Español</button>
-      </div>
       <div class="chip-row" id="quick-chips" role="group" aria-label="Quick filters">
         <button type="button" class="chip" data-chip="fav" aria-pressed="false">★ Favorites</button>
         <button type="button" class="chip" data-chip="mine" aria-pressed="false">👤 Created by me</button>
@@ -460,6 +454,13 @@
         </div>
       </div>
       <button class="btn btn-secondary" id="new-notebook-btn">+ New notebook</button>
+      <div class="chip-row" id="lang-chips" style="margin-left:auto; flex-wrap:nowrap; gap:4px;" role="group" aria-label="Language">
+        <span class="chip-label">Language</span>
+        <button type="button" class="chip chip-lang" data-lang="" aria-pressed="false">All</button>
+        <button type="button" class="chip chip-lang" data-lang="en" title="English" aria-pressed="false">EN</button>
+        <button type="button" class="chip chip-lang" data-lang="fr" title="Français" aria-pressed="false">FR</button>
+        <button type="button" class="chip chip-lang" data-lang="es" title="Español" aria-pressed="false">ES</button>
+      </div>
     </div>
     <!-- Barra de borrado en lote -- pensada para "quiero dejar solo los que
          he hecho yo": filtras (p.ej. Language = English), "Select all
