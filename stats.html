@@ -16,7 +16,7 @@
   connect-src 'self' https://eeucbnhqsnfitzwzghtg.supabase.co https://cdn.jsdelivr.net;
   object-src 'none'; base-uri 'none'; form-action 'none'" />
 <script src="./security-guard.js"></script>
-<title>PlayPivot | Match Stats</title>
+<title>PlayPivot | Statistics</title>
 <meta name="description" content="Season averages per team, per player and per opponent, built from the matches you've already logged in Match day." />
 <link rel="stylesheet" href="./pivot.css" />
 <style>
@@ -183,6 +183,7 @@
   .stab:hover { color: var(--ink); }
   .stab.active { color: var(--accent); border-bottom-color: var(--accent); }
   .stab-off { display: none !important; }
+  .menu-wrap.menu-up > .menu-panel { top: auto; bottom: 100%; margin: 0 0 6px; }
   .an-tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 4px; }
   .an-tile { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .an-tile-value { font-size: 21px; font-weight: 700; color: var(--ink); line-height: 1.2; }
@@ -375,7 +376,7 @@
       <a href="./season.html" class="sidebar-link"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M7 15h4M7 18h7"/></svg>Season plan</a>
       <div class="sidebar-group">Games</div>
       <a href="./match.html" class="sidebar-link"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="scale(0.375)"><polyline points="32 13.75 23.1 6.4 16.3 8.74 1.65 19.78 11.63 31.04 16.82 28.49 16.82 57.6 32 57.6"/><polyline points="4.88 23.43 16.82 14.33 16.82 28.49"/><line x1="16.82" y1="21.12" x2="8.47" y2="27.48"/><polyline points="23.1 57.6 23.1 6.4 40.9 6.4 40.9 57.6"/><line x1="29.38" y1="57.6" x2="29.38" y2="11.59"/><polyline points="32 13.75 40.9 6.4 47.7 8.74 62.35 19.78 52.37 31.04 47.18 28.49 47.18 57.6 32 57.6"/><polyline points="59.12 23.43 47.18 14.33 47.18 28.49"/><line x1="55.53" y1="27.48" x2="47.18" y2="21.12"/><line x1="34.62" y1="57.6" x2="34.62" y2="11.59"/></g></svg>Match day</a>
-      <a href="./stats.html" class="sidebar-link active"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="11" width="3" height="8"/><rect x="12" y="7" width="3" height="12"/><rect x="17" y="13" width="3" height="6"/></svg>Match stats</a>
+      <a href="./stats.html" class="sidebar-link active"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="11" width="3" height="8"/><rect x="12" y="7" width="3" height="12"/><rect x="17" y="13" width="3" height="6"/></svg>Statistics</a>
       <div class="sidebar-group">Training</div>
       <a href="./exercises.html" class="sidebar-link"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="scale(0.375)"><g><g><polyline points="36.13 6.64 41.79 6.64 41.79 12.61 22.21 12.61 22.21 6.64 27.87 6.64"/><path d="M27.87,6.64c0-2.28,1.85-4.13,4.13-4.13s4.13,1.85,4.13,4.13"/></g><polyline points="41.79 8.6 55.33 8.6 55.33 61.49 8.67 61.49 8.67 8.6 22.21 8.6"/></g><circle cx="19.08" cy="22.15" r="3.13"/><circle cx="46.01" cy="46.32" r="3.13"/><circle cx="36.13" cy="31.35" r="3.13"/><g><line x1="15.13" y1="38.18" x2="20.83" y2="43.97"/><line x1="20.83" y1="38.18" x2="15.13" y2="43.97"/></g><g><line x1="43.16" y1="19.02" x2="48.86" y2="24.81"/><line x1="48.86" y1="19.02" x2="43.16" y2="24.81"/></g><g><line x1="27.87" y1="50.15" x2="33.57" y2="55.93"/><line x1="33.57" y1="50.15" x2="27.87" y2="55.93"/></g><path d="M22.85,27.43s-.14,14.97,16.41,16.53"/><line x1="36.13" y1="24.21" x2="36.13" y2="16.58"/></g></svg>Exercise creator</a>
       <a href="./library.html" class="sidebar-link"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="scale(0.375)"><circle cx="32" cy="32" r="28.47"/><path d="M53.56,13.43c-.83-.12-1.68-.22-2.53-.29-4.71-.4-9.31.04-13.64,1.19-1.84.49-3.63,1.1-5.35,1.84-2.43,1.03-4.73,2.29-6.89,3.76-9.03,6.14-15.48,15.91-17.13,27.41"/><path d="M28.72,60.28c-3.75-10.02-.22-28.04-.24-31.84-.02-2.73-.81-6.11-3.33-8.51-1.46-1.39-3.51-2.45-6.32-2.87-7.42-1.11-14.12,7.82-14.51,8.37h0s-.02.03-.02.03"/><path d="M19.45,6.45c3.12,1.58,7.83,4.54,12.59,9.71,6.95,7.51,14.03,19.71,16.44,39.05"/><path d="M33.2,3.56c-.06,3.02.62,7.34,4.19,10.76.3.29.62.56.97.84,4.87,3.87,13.96,8.1,22.01,14.61"/></g></svg>Exercise library</a>
@@ -431,7 +432,7 @@
 <div class="wrap">
 
   <h1>
-    Match stats
+    Statistics
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <p class="sub" id="current-selection">Pick a team and season below.</p>
@@ -615,6 +616,13 @@
       <div class="empty-state" id="opponent-table-empty" style="display:none;">No matches with a final score yet this season.</div>
     </div>
 
+    <div class="export-bar" style="display:flex; justify-content:flex-end; margin:4px 0 0;">
+      <div class="menu-wrap menu-up"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
+        <div class="menu-panel" style="left:auto; right:0;">
+          <button class="btn btn-secondary menu-item" id="export-xlsx-btn">Excel</button>
+          <button class="btn btn-secondary menu-item" id="export-pdf-btn">PDF</button>
+        </div></div>
+    </div>
   </div>
 
   <div class="team-bar-card" id="no-team-card" style="display:none;">
@@ -642,6 +650,8 @@
 <script src="./stat-measured.js"></script>
 <script src="./sw-register.js"></script>
 <script src="./pivot-dialog.js"></script>
+<script src="./lazy-libs.js"></script>
+<script src="./menu-dropdown.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="org-switcher.js"></script>
 <script src="sidebar-widgets.js"></script>
@@ -2354,6 +2364,171 @@
     await supabaseClient.auth.signOut();
     window.location.href = "./login.html";
   });
+
+  // -----------------------------------------------------------------------
+  // Exportar (Excel y PDF) -- al final de la página. Sale de lo que ya está en
+  // pantalla para el equipo y los partidos elegidos: mismas tablas y cifras,
+  // ni más ni menos, de TODAS las pestañas (resumen, jugadores, asistencia,
+  // análisis, rivales). Los gráficos y «Jugador partido a partido» (que depende
+  // del jugador elegido) no se incluyen.
+  // -----------------------------------------------------------------------
+  function exTxt(el) { return (el.textContent || "").replace(/[▲▼]/g, "").replace(/\s+/g, " ").trim(); }
+  function exTable(table) {
+    const rows = Array.from(table.querySelectorAll("tr")).map((tr) => Array.from(tr.children).map(exTxt)).filter((r) => r.some((c) => c !== ""));
+    return rows.length >= 2 ? rows : null;
+  }
+  function teamFileLabel() { return [currentTeam, currentTeamCategory, currentTeamGender].filter(Boolean).join(" "); }
+
+  function collectExportBlocks() {
+    const blocks = [];
+    document.querySelectorAll("#stats-content .team-bar-card[data-stab]").forEach((card) => {
+      if (card.id === "pmm-card") return;
+      const h2 = card.querySelector("h2");
+      if (!h2) return;
+      const title = exTxt(h2).split(" — ")[0];
+      const parts = [];
+      let tiles = null;
+      card.querySelectorAll("table, .stat-tile, .an-tile, .record-badge").forEach((el) => {
+        if (el.tagName !== "TABLE" && el.closest("table")) return;
+        if (el.tagName === "TABLE") { tiles = null; const m = exTable(el); if (m) parts.push({ type: "table", rows: m }); return; }
+        if (el.classList.contains("record-badge")) { parts.push({ type: "tiles", items: [[_t("Record"), exTxt(el)]] }); tiles = null; return; }
+        const lab = el.querySelector(".stat-tile-label, .an-tile-label"), val = el.querySelector(".stat-tile-value, .an-tile-value");
+        if (!lab || !val) return;
+        if (!tiles) { tiles = { type: "tiles", items: [] }; parts.push(tiles); }
+        tiles.items.push([exTxt(lab), exTxt(val)]);
+      });
+      if (parts.length) blocks.push({ title, parts });
+    });
+    // Lista de partidos (fecha, rival, marcador, resultado) justo después del resumen
+    const ms = (lastVisibleMatches || []).slice().sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+    if (ms.length) {
+      const rows = [[_t("Date"), _t("Opponent"), _t("Home/Away"), _t("Score"), _t("Result")]].concat(ms.map((m) => {
+        const r = matchResult(m);
+        const away = m.home_away === "away" || m.location === "away";
+        return [formatDateDisplay(m.date), m.opponent || "—", away ? _t("Away") : _t("Home"),
+          (m.team_score != null && m.opponent_score != null) ? `${m.team_score} - ${m.opponent_score}` : "—",
+          r === "W" ? _t("W||win letter (record)") : r === "L" ? _t("L||loss letter (record)") : r === "D" ? _t("D||draw letter (record)") : "—"];
+      }));
+      blocks.splice(Math.min(1, blocks.length), 0, { title: _t("Matches"), parts: [{ type: "table", rows }] });
+    }
+    return blocks;
+  }
+
+  async function exportLogoDataUrl() {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png`);
+      if (!resp.ok) return null;
+      const blob = await resp.blob();
+      const raw = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => resolve(null); r.readAsDataURL(blob); });
+      if (!raw) return null;
+      return await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement("canvas"); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+            c.getContext("2d").drawImage(img, 0, 0);
+            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(c) : c.toDataURL("image/png"));
+          } catch (e2) { resolve(null); }
+        };
+        img.onerror = () => resolve(null);
+        img.src = raw;
+      });
+    } catch (e) { return null; }
+  }
+
+  function exportReady() {
+    if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return null; }
+    const blocks = collectExportBlocks();
+    if (!blocks.length) { showMessage("Nothing to export yet: no stats recorded for this team.", "error"); return null; }
+    return blocks;
+  }
+  function exportInfo() {
+    const club = els.orgName.textContent || "PlayPivot";
+    const teamTxt = currentTeam + (currentTeamCategory ? " (" + currentTeamCategory + ")" : "");
+    return { club, teamTxt, subtitle: _t("Statistics — {team} — {season}", { team: teamTxt, season: currentSeason }) };
+  }
+
+  async function exportToExcel() {
+    const blocks = exportReady(); if (!blocks) return;
+    if (!(await pivotLoadLib("xlsx"))) return;
+    const info = exportInfo();
+    const wb = XLSX.utils.book_new();
+    const used = new Set();
+    blocks.forEach((b) => {
+      const aoa = [[info.club], [_t("Team: {team} — Season: {season}", { team: info.teamTxt, season: currentSeason })], [_t("Generated {date}", { date: pivotToday() })], [], [b.title], []];
+      b.parts.forEach((p) => {
+        if (p.type === "table") aoa.push(...p.rows);
+        else p.items.forEach((it) => aoa.push(it));
+        aoa.push([]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const ncol = aoa.reduce((m, r) => Math.max(m, r.length), 0);
+      ws["!cols"] = Array.from({ length: ncol }, (_, c) => ({ wch: Math.min(34, Math.max(10, ...aoa.map((r) => String(r[c] ?? "").length + 2))) }));
+      let name = b.title.replace(/[\\/?*\[\]:]/g, " ").slice(0, 31).trim() || "Sheet";
+      let k = 2; while (used.has(name.toLowerCase())) name = name.slice(0, 28) + " " + (k++);
+      used.add(name.toLowerCase());
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    });
+    XLSX.writeFile(wb, `${teamFileLabel()}_${currentSeason}_${_t("statistics||file name word")}.xlsx`);
+  }
+
+  async function exportToPdf() {
+    const blocks = exportReady(); if (!blocks) return;
+    const logoDataUrl = await exportLogoDataUrl();
+    if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
+    const { ink, muted, line: lineGray, zebra, navy } = PivotPdf.COLORS;
+    const pageW = 842, pageH = 595, marginX = 36, contentW = pageW - marginX * 2, bottom = pageH - 34;
+    const info = exportInfo();
+    // Las «tiles» (cifras sueltas) se dibujan como una tabla de 2 filas: etiquetas y valores, en tandas de 8.
+    const tables = [];
+    blocks.forEach((b) => {
+      const ts = [];
+      b.parts.forEach((p) => {
+        if (p.type === "table") ts.push(p.rows);
+        else for (let i = 0; i < p.items.length; i += 8) { const ch = p.items.slice(i, i + 8); ts.push([ch.map((x) => x[0]), ch.map((x) => x[1])]); }
+      });
+      tables.push({ title: b.title, ts });
+    });
+    await PivotPdf.prepare(doc, [info.club, info.subtitle].concat(tables.flatMap((t) => [t.title].concat(t.ts.flat(2)))));
+    let y = PivotPdf.header(doc, { club: info.club, subtitle: info.subtitle, logo: logoDataUrl, pageW, marginX });
+    const ensure = (h) => { if (y + h > bottom) { doc.addPage(); y = 44; return true; } return false; };
+    const rowH = 14, fs = 8;
+    tables.forEach((t) => {
+      ensure(rowH * 4);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11.5); doc.setTextColor(...navy);
+      doc.text(PivotPdf.fit(doc, t.title, contentW), marginX, y);
+      y += 16;
+      t.ts.forEach((rows) => {
+        const headers = rows[0], body = rows.slice(1);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(fs);
+        const colW = PivotPdf.columnWidths(doc, headers, body, contentW, 10);
+        const colX = []; { let acc = marginX; colW.forEach((w) => { colX.push(acc); acc += w; }); }
+        const drawHead = () => {
+          doc.setFont("helvetica", "bold"); doc.setFontSize(fs); doc.setTextColor(...muted);
+          headers.forEach((h, i) => doc.text(PivotPdf.fit(doc, h, colW[i] - 6), colX[i], y));
+          doc.setDrawColor(...lineGray); doc.setLineWidth(0.5); doc.line(marginX, y + 4, pageW - marginX, y + 4);
+          y += rowH;
+        };
+        ensure(rowH * 3); drawHead();
+        doc.setFont("helvetica", "normal"); doc.setFontSize(fs);
+        body.forEach((r, i) => {
+          if (ensure(rowH)) { drawHead(); doc.setFont("helvetica", "normal"); doc.setFontSize(fs); }
+          if (i % 2 === 1) { doc.setFillColor(...zebra); doc.rect(marginX, y - rowH * 0.72, contentW, rowH, "F"); }
+          doc.setTextColor(...ink);
+          r.forEach((c, j) => doc.text(PivotPdf.fit(doc, c, colW[j] - 6), colX[j], y));
+          y += rowH;
+        });
+        y += 8;
+      });
+      y += 8;
+    });
+    PivotPdf.finish(doc, { pageW, pageH, marginX, left: _t("Generated by PlayPivot on {date}", { date: pivotToday() }) });
+    doc.save(`${teamFileLabel()}_${currentSeason}_${_t("statistics||file name word")}.pdf`);
+  }
+  document.getElementById("export-xlsx-btn").addEventListener("click", exportToExcel);
+  document.getElementById("export-pdf-btn").addEventListener("click", exportToPdf);
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();
