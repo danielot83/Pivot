@@ -389,6 +389,13 @@
     <h2>Search &amp; filters</h2>
     <div class="lib-top">
       <div class="field lib-search"><label for="search-input">Search</label><input id="search-input" type="text" placeholder="Name, tag, description…" /></div>
+      <div class="chip-row" id="lang-chips" role="group" aria-label="Language">
+        <span class="chip-label">Language</span>
+        <button type="button" class="chip chip-lang" data-lang="" aria-pressed="false">All</button>
+        <button type="button" class="chip chip-lang" data-lang="en" aria-pressed="false">English</button>
+        <button type="button" class="chip chip-lang" data-lang="fr" aria-pressed="false">Français</button>
+        <button type="button" class="chip chip-lang" data-lang="es" aria-pressed="false">Español</button>
+      </div>
       <div class="chip-row" id="quick-chips" role="group" aria-label="Quick filters">
         <button type="button" class="chip" data-chip="fav" aria-pressed="false">★ Favorites</button>
         <button type="button" class="chip" data-chip="mine" aria-pressed="false">👤 Created by me</button>
@@ -993,13 +1000,14 @@
   async function applyDefaultLanguageFilter() {
     let stored = null;
     try { stored = localStorage.getItem(libraryLangStorageKey()); } catch (e) { /* no pasa nada si el almacenamiento está bloqueado */ }
-    if (stored !== null) { els.languageFilter.value = stored; return; }
+    if (stored !== null) { els.languageFilter.value = stored; syncChips(); return; }
     let def = "en";
     try {
       const { data } = await supabaseClient.from("organizations").select("export_language").eq("id", currentOrgId).maybeSingle();
       if (data && data.export_language) def = data.export_language;
     } catch (e) { /* nos quedamos con "en" si algo falla */ }
     els.languageFilter.value = def;
+    syncChips();
   }
 
   // -----------------------------------------------------------------------
@@ -1123,7 +1131,10 @@
       allExercises.filter((e) => e.organization_id === currentOrgId && e.copied_from_id).map((e) => e.copied_from_id)
     );
 
-    const filtered = allExercises.filter((e) => {
+    // `withLang` = false: el mismo filtro pero SIN el de idioma; sirve para que cada fila
+    // agrupada enseñe los botones de TODOS los idiomas del ejercicio (EN/FR/ES) aunque el
+    // filtro de idioma esté puesto en uno solo.
+    const passes = (e, withLang) => {
       if (copiedFromIds.has(e.id)) return false;
       if (text) {
         const hay = [e.number, e.name, (e.categories || []).join(" "), (e.material || []).join(" "), (e.objectives || []).join(" "), e.description, e.variants, (e.tags || []).join(" ")].join(" ").toLowerCase();
@@ -1131,7 +1142,7 @@
       }
       if (favOnly && !myFavoriteIds.has(e.id)) return false;
       if (diff && String(e.difficulty) !== diff) return false;
-      if (lang && (e.language || "en") !== lang) return false;
+      if (withLang && lang && (e.language || "en") !== lang) return false;
       // "Source" -- de dónde viene el ejercicio: yo lo hice, alguien de mi
       // club lo hizo, o viene de otro club (compartido). Los tres son
       // excluyentes entre sí (cada ejercicio tiene exactamente un origen).
@@ -1146,7 +1157,9 @@
       if (ages.length && !ages.every((a) => (e.age || []).includes(a))) return false;
       if (unusedOnly && (usageCounts[e.id] || 0) > 0) return false;
       return true;
-    });
+    };
+    const filtered = allExercises.filter((e) => passes(e, true));
+    const filteredAnyLang = lang ? allExercises.filter((e) => passes(e, false)) : filtered;
 
     els.listCard.innerHTML = "";
 
@@ -1171,8 +1184,11 @@
       if (gid) {
         if (seenGroups.has(gid)) return;
         seenGroups.add(gid);
-        const groupInFiltered = filtered.filter((f) => f.translation_group_id === gid);
-        const shown = groupInFiltered.find((g) => g.id === selectedId) || groupInFiltered.find((g) => g.language === "en") || groupInFiltered[0];
+        // Botones de idioma: todos los idiomas del grupo (no solo el del filtro de idioma).
+        const groupInFiltered = filteredAnyLang.filter((f) => f.translation_group_id === gid);
+        const shown = groupInFiltered.find((g) => g.id === selectedId)
+          || (lang && groupInFiltered.find((g) => (g.language || "en") === lang))
+          || groupInFiltered.find((g) => g.language === "en") || groupInFiltered[0];
         displayList.push({ shown, groupInFiltered });
         return;
       }
@@ -1685,6 +1701,7 @@
     const src = els.sourceFilter.value;
     const on = { fav: els.favoritesFilter.checked, unused: els.unusedFilter.checked, mine: src === "mine", team: src === "team", community: src === "community" };
     document.querySelectorAll("#quick-chips .chip").forEach((c) => { const v = !!on[c.dataset.chip]; c.classList.toggle("on", v); c.setAttribute("aria-pressed", v ? "true" : "false"); });
+    document.querySelectorAll("#lang-chips .chip-lang").forEach((c) => { const v = c.dataset.lang === (els.languageFilter.value || ""); c.classList.toggle("on", v); c.setAttribute("aria-pressed", v ? "true" : "false"); });
     document.querySelectorAll("#sort-chips .chip-sort").forEach((c) => { const v = c.dataset.sort === librarySort; c.classList.toggle("on", v); c.setAttribute("aria-pressed", v ? "true" : "false"); });
     const n = (els.difficultyFilter.value ? 1 : 0) + (els.languageFilter.value ? 1 : 0)
       + (document.querySelectorAll("#category-filter input:checked").length ? 1 : 0) + (document.querySelectorAll("#age-filter input:checked").length ? 1 : 0);
@@ -1697,6 +1714,13 @@
     else if (k === "unused") els.unusedFilter.checked = !els.unusedFilter.checked;
     else els.sourceFilter.value = els.sourceFilter.value === k ? "" : k;
     refresh();
+  });
+  // Selector de idioma arriba de la biblioteca: es el mismo filtro "Language" de «More filters»
+  // (se recuerda por navegador), pero a la vista, para no ver los idiomas mezclados.
+  document.getElementById("lang-chips").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".chip-lang"); if (!b) return;
+    els.languageFilter.value = b.dataset.lang;
+    els.languageFilter.dispatchEvent(new Event("change"));
   });
   document.getElementById("sort-chips").addEventListener("click", (ev) => {
     const b = ev.target.closest(".chip-sort"); if (!b) return;
@@ -1718,6 +1742,16 @@
 
   els.languageFilter.addEventListener("change", () => {
     try { localStorage.setItem(libraryLangStorageKey(), els.languageFilter.value); } catch (e) { /* no pasa nada si el almacenamiento está bloqueado */ }
+    // Si hay un ejercicio abierto en otro idioma, se abre su versión en el idioma elegido
+    // (si existe) para que el detalle no se quede mezclado con el resto de la lista.
+    const lang = els.languageFilter.value;
+    const cur = lang && selectedId ? allExercises.find((x) => x.id === selectedId) : null;
+    if (cur && (cur.language || "en") !== lang && cur.translation_group_id) {
+      const twin = allExercises.find((x) => x.translation_group_id === cur.translation_group_id && (x.language || "en") === lang);
+      const open = document.getElementById("detail-overlay").classList.contains("open");
+      if (twin && open) selectExercise(twin.id);
+      else if (!open) selectedId = null;
+    }
   });
 
   [els.search, els.difficultyFilter, els.languageFilter, els.sourceFilter, els.favoritesFilter, els.unusedFilter].forEach((el) => {
