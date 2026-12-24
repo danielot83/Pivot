@@ -8,7 +8,7 @@ const { spawn } = require("child_process"), fs = require("fs"), path = require("
 const HERE = __dirname, LANGS = ["en", "fr", "es"], LIMIT = 150000;
 const args = process.argv.slice(2), only = args.filter((a) => LANGS.includes(a)), words = args.filter((a) => !LANGS.includes(a));
 // Estas ya recorren los tres idiomas (o ninguno) por su cuenta: se lanzan una sola vez.
-const ONCE = /attendance-export|match-template|sidebar|language-switch|writes-same|old-addresses|installed-app|smoke.(links|duplicates)\.test/;
+const ONCE = /attendance-export|match-template|sidebar|language-switch|writes-same|old-addresses|installed-app|secure-address|smoke.(links|duplicates)\.test/;
 const all = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== "archive") walk(f); } else if (/\.test\.js$/.test(e.name)) all.push(f); } })(HERE);
 const rel = (f) => path.relative(HERE, f).split(path.sep).join("/");

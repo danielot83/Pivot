@@ -102,7 +102,8 @@ function pivotInitTopbarWidgets() {
       .eq("association_id", associationId).eq("organization_id", organizationId);
     if (memberErr) { showMessage(memberErr.message, "error"); return; }
     if (decision === "approved") {
-      await supabaseClient.from("club_associations").update({ status: "approved", decided_at: new Date().toISOString(), decided_by: userId }).eq("id", associationId).eq("status", "pending");
+      const { error: assocErr } = await supabaseClient.from("club_associations").update({ status: "approved", decided_at: new Date().toISOString(), decided_by: userId }).eq("id", associationId).eq("status", "pending");
+      if (assocErr) { showMessage(assocErr.message, "error"); return; }
     }
     showMessage(decision === "approved" ? "Association request approved." : "Association request rejected.", "success");
     await loadPendingRequestsWidget();

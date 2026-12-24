@@ -358,7 +358,7 @@
   async function loadMatchFields() {
     const { data, error } = await supabaseClient
       .from("match_stat_fields").select("*").eq("organization_id", currentOrgId).eq("enabled", true).order("position");
-    if (error) { console.error("loadMatchFields error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadMatchFields error:", error); return; }
     matchFields = data || [];
     // Si todavía no hay preferencia guardada, recalculamos los valores por
     // defecto ahora que ya conocemos las columnas personalizadas del club
@@ -685,7 +685,7 @@
         .eq("active", true),
       currentTeamCategory
     ), currentTeamGender).order("last_name");
-    if (error) { console.error(error); teamPlayers = []; return; }
+    if (error) { showMessage(error.message, "error"); console.error(error); teamPlayers = []; return; }
     teamPlayers = data || [];
     document.getElementById("tsc-chip-players").textContent = teamPlayers.length;
   }
@@ -716,7 +716,7 @@
       .rpc("visible_matches")
       .select("id, date, opponent, location, comments, team_score, opponent_score, visibility, organization_id, season, team, team_category, team_gender")
       .order("date", { ascending: false });
-    if (error) { console.error(error); return; }
+    if (error) { showMessage(error.message, "error"); console.error(error); return; }
     const visible = pivotFilterVisibleRows(data || [], currentOrgId, myOrgIds);
     const mine = visible.filter((m) => m.organization_id === currentOrgId && m.season === currentSeason && m.team === currentTeam && (m.team_category || "") === (currentTeamCategory || "") && (m.team_gender || "") === (currentTeamGender || ""));
     const shared = visible.filter((m) => m.organization_id !== currentOrgId);
@@ -818,6 +818,15 @@
   async function openMatch(id) {
     const { data: match, error } = await supabaseClient.from("matches").select("*").eq("id", id).single();
     if (error) { showMessage(error.message, "error"); return; }
+    // Everything is read before anything changes on screen. A match shown empty because the
+    // connection failed would erase the real numbers when saved.
+    const [stats, att, opp] = await Promise.all([
+      supabaseClient.from("match_player_stats").select("*").eq("match_id", id),
+      supabaseClient.from("attendance").select("id, player_id, status").eq("match_id", id),
+      supabaseClient.from("match_opponent_stats").select("*").eq("match_id", id).order("created_at"),
+    ]);
+    if (stats.error || att.error || opp.error) { showMessage("Couldn't open this match completely. Nothing was changed — check your connection and try again.", "error"); return; }
+    const statRows = stats.data, attRows = att.data, oppRows = opp.data;
     currentMatchId = id;
     currentMatchOwned = match.organization_id === currentOrgId;
     els.matchDate.value = match.date;
@@ -834,7 +843,6 @@
     els.matchVisibility.value = match.visibility || "team";
     els.matchLanguage.value = match.language || "en"; currentTranslationGroupId = match.translation_group_id || null;
 
-    const { data: statRows } = await supabaseClient.from("match_player_stats").select("*").eq("match_id", id);
     statsByPlayer = {};
     teamPlayers.forEach((p) => (statsByPlayer[p.id] = { called_up: false, started: false, minutes: null, points: 0, rebounds: 0, assists: 0, fouls: 0, periods_played: null, periods_sub: null, made_1: 0, made_2: 0, made_3: 0, custom_stats: {} }));
     (statRows || []).forEach((s) => {
@@ -852,7 +860,8 @@
     matchGhostPlayers = [];
     const ghostIds = [...new Set((statRows || []).map((s) => s.player_id))].filter((pid) => !teamPlayers.some((p) => p.id === pid));
     if (ghostIds.length) {
-      const { data: ghostRows } = await supabaseClient.from("players").select("id, first_name, last_name, jersey_number").in("id", ghostIds);
+      const { data: ghostRows, error: ghostError } = await supabaseClient.from("players").select("id, first_name, last_name, jersey_number").in("id", ghostIds);
+      if (ghostError) showMessage(ghostError.message, "error");
       matchGhostPlayers = (ghostRows || []).map((p) => ({ ...p, __ghost: true })).sort((a, b) => `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`));
     }
 
@@ -860,11 +869,9 @@
     // las dos páginas leen/escriben la misma tabla "attendance", así que
     // un cambio en una se ve en la otra al instante (no hace falta ir a
     // Attendance para marcar quién vino a este partido).
-    const { data: attRows } = await supabaseClient.from("attendance").select("id, player_id, status").eq("match_id", id);
     attendanceByPlayer = {};
     (attRows || []).forEach((a) => { attendanceByPlayer[a.player_id] = { id: a.id, status: a.status }; });
 
-    const { data: oppRows } = await supabaseClient.from("match_opponent_stats").select("*").eq("match_id", id).order("created_at");
     opponentStats = oppRows || [];
 
     renderCallupTable();
@@ -1290,7 +1297,8 @@
           const { error } = await supabaseClient.from("attendance").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", recordId);
           if (error) throw error;
         } else {
-          const { data: existing } = await supabaseClient.from("attendance").select("id").eq("match_id", currentMatchId).eq("player_id", playerId).maybeSingle();
+          const { data: existing, error: readError } = await supabaseClient.from("attendance").select("id").eq("match_id", currentMatchId).eq("player_id", playerId).maybeSingle();
+          if (readError) throw readError;
           if (existing) {
             const { error } = await supabaseClient.from("attendance").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", existing.id);
             if (error) throw error;
@@ -2155,7 +2163,8 @@
   // archivo, esté o no ya convocado.
   async function applyPresentFromImport(matchId, presentPlayerIds) {
     try {
-      const { data: existing } = await supabaseClient.from("attendance").select("id, player_id, status").eq("match_id", matchId);
+      const { data: existing, error: readError } = await supabaseClient.from("attendance").select("id, player_id, status").eq("match_id", matchId);
+      if (readError) throw readError;
       const existingByPlayer = {};
       const staffIds = new Set(); // Coach / OT: están en otro rol, el import no los toca
       (existing || []).forEach((r) => { existingByPlayer[r.player_id] = r.id; if (r.status === "coach" || r.status === "ot") staffIds.add(r.player_id); });
@@ -2190,8 +2199,9 @@
     const matchId = await promptMatchTarget(allMatchesCache, playerRows.length + opponentRows.length);
     if (!matchId) return false;
     try {
-      const { data: existing } = await supabaseClient.from("match_player_stats").select("*").eq("match_id", matchId);
-      const { data: existingOpponent } = await supabaseClient.from("match_opponent_stats").select("*").eq("match_id", matchId);
+      const { data: existing, error: ownError } = await supabaseClient.from("match_player_stats").select("*").eq("match_id", matchId);
+      const { data: existingOpponent, error: rivalError } = await supabaseClient.from("match_opponent_stats").select("*").eq("match_id", matchId);
+      if (ownError || rivalError) throw ownError || rivalError; // without what was there, saving would erase it
       const byPlayer = {};
       (existing || []).forEach((s) => { const clean = { ...s }; delete clean.id; delete clean.match_id; byPlayer[s.player_id] = clean; });
       playerRows.forEach((r) => {
@@ -2849,7 +2859,9 @@
     if (!matchPhotoTesseractLoadPromise) {
       matchPhotoTesseractLoadPromise = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+        // The browser refuses the file if it is not exactly this one.
+        script.integrity = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"; script.crossOrigin = "anonymous";
         script.onload = () => resolve();
         script.onerror = () => reject(new Error("Couldn't load the text-reading library — check your internet connection and try again."));
         document.head.appendChild(script);
@@ -3318,7 +3330,8 @@
     if (ids.length === 0) { els.summaryEmpty.style.display = "block"; return; }
     els.summaryEmpty.style.display = "none";
 
-    const { data: stats } = await supabaseClient.from("match_player_stats").select("*").in("match_id", ids);
+    const { data: stats, error: statsError } = await supabaseClient.from("match_player_stats").select("*").in("match_id", ids);
+    if (statsError) { showMessage(statsError.message, "error"); return; }
     const byPlayer = {};
     (stats || []).forEach((s) => {
       byPlayer[s.player_id] = byPlayer[s.player_id] || { gp: 0, points: 0, rebounds: 0, assists: 0, fouls: 0, custom: {}, customGp: {} };

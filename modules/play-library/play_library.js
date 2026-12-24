@@ -78,7 +78,7 @@
   // -----------------------------------------------------------------------
   async function loadPlays() {
     const { data, error } = await supabaseClient.rpc("visible_plays").select("*").order("name");
-    if (error) { console.error("loadPlays error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadPlays error:", error); return; }
     allPlays = pivotFilterVisibleRows(data || [], currentOrgId, myOrgIds);
 
     // "Who made it" en cada fila -- mismo patrón que exercises.html /

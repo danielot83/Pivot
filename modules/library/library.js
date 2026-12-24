@@ -131,9 +131,10 @@
     // tiene exactamente la misma política de 4 círculos + atajo de
     // platform controller (step34_notebooks_and_training_fields.sql).
     const { data, error } = await supabaseClient.rpc("visible_notebooks").select("*").order("name");
-    if (error) { console.error("loadNotebooks error:", error); return; }
+    // Without the contents a notebook would look empty, and saving it would empty it for real.
+    const { data: links, error: linksError } = await supabaseClient.from("notebook_exercises").select("notebook_id, exercise_id").order("position");
+    if (error || linksError) { showMessage((error || linksError).message, "error"); return; }
     allNotebooks = pivotFilterVisibleRows(data || [], currentOrgId, myOrgIds);
-    const { data: links } = await supabaseClient.from("notebook_exercises").select("notebook_id, exercise_id").order("position");
     notebookExerciseIds = {};
     (links || []).forEach((l) => { (notebookExerciseIds[l.notebook_id] = notebookExerciseIds[l.notebook_id] || []).push(l.exercise_id); });
     renderNotebooksList();
@@ -374,7 +375,8 @@
         if (error) throw error;
         notebookId = data.id; currentNotebookId = notebookId;
       }
-      await supabaseClient.from("notebook_exercises").delete().eq("notebook_id", notebookId);
+      const { error: clearError } = await supabaseClient.from("notebook_exercises").delete().eq("notebook_id", notebookId);
+      if (clearError) throw clearError;
       if (notebookContents.length > 0) {
         const rows = notebookContents.map((exId, i) => ({ notebook_id: notebookId, exercise_id: exId, position: i }));
         const { error } = await supabaseClient.from("notebook_exercises").insert(rows);
@@ -469,7 +471,7 @@
       // esa fila, así que el favorito de otra persona se colaba en tu lista).
       supabaseClient.from("exercise_favorites").select("exercise_id").eq("user_id", currentUserId),
     ]);
-    if (error) { console.error(error); return; }
+    if (error) { showMessage(error.message, "error"); console.error(error); return; }
     allExercises = pivotFilterVisibleRows(data || [], currentOrgId, myOrgIds);
     buildTranslationGroups();
 
@@ -966,8 +968,9 @@
     // Los ejercicios se leen ANTES de dibujar nada: así se sabe si algún texto necesita la fuente con alfabeto completo.
     // 2026-09-30: visible_exercises() en vez de la tabla directa, mismo
     // motivo que loadExercises() más arriba -- por si acaso.
-    const { data: fullExercises } = await supabaseClient
+    const { data: fullExercises, error: readError } = await supabaseClient
       .rpc("visible_exercises").select("*").in("id", notebookContents);
+    if (readError) { showMessage(readError.message, "error"); return; }
     const byId = {};
     (fullExercises || []).forEach((ex) => (byId[ex.id] = ex));
     await PivotPdf.prepare(doc, PivotPdf.collectStrings(fullExercises).concat([clubName, notebookName]));

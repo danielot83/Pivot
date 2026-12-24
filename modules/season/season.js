@@ -136,7 +136,7 @@
       let from = 0;
       for (;;) {
         const { data, error } = await supabaseClient.from(table).select(select).in(col, chunk).range(from, from + 999);
-        if (error) { console.error("fetchIn " + table, error); return out; }
+        if (error) { showMessage(error.message, "error"); console.error("fetchIn " + table, error); return out; }
         out = out.concat(data || []);
         if (!data || data.length < 1000) break;
         from += 1000;

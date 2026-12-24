@@ -389,7 +389,9 @@
     if (!tesseractLoadPromise) {
       tesseractLoadPromise = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+        // The browser refuses the file if it is not exactly this one.
+        script.integrity = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"; script.crossOrigin = "anonymous";
         script.onload = () => resolve();
         script.onerror = () => reject(new Error("Couldn't load the text-reading library — check your internet connection and try again."));
         document.head.appendChild(script);
@@ -1083,7 +1085,7 @@
       supabaseClient.rpc("visible_exercises").select("*").order("number"),
       supabaseClient.from("exercise_favorites").select("exercise_id").eq("user_id", currentUserId),
     ]);
-    if (error) { console.error(error); return; }
+    if (error) { showMessage(error.message, "error"); console.error(error); return; }
     allExercises = pivotFilterVisibleRows(data || [], currentOrgId, myOrgIds);
     populateStartFromSelect();
 
@@ -1370,10 +1372,12 @@
       // resto de este cambio.
       const wasFav = myFavoriteIds.has(currentExId);
       const isFav = els.favorite.checked;
-      if (isFav && !wasFav) {
-        await supabaseClient.from("exercise_favorites").insert({ user_id: currentUserId, exercise_id: currentExId });
-      } else if (!isFav && wasFav) {
-        await supabaseClient.from("exercise_favorites").delete().eq("user_id", currentUserId).eq("exercise_id", currentExId);
+      if (isFav !== wasFav) {
+        const table = supabaseClient.from("exercise_favorites");
+        const { error: favError } = isFav
+          ? await table.insert({ user_id: currentUserId, exercise_id: currentExId })
+          : await table.delete().eq("user_id", currentUserId).eq("exercise_id", currentExId);
+        if (favError) throw favError;
       }
       showMessage("Exercise saved.", "success");
       saveLastExercisePrefs();

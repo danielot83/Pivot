@@ -154,7 +154,7 @@
         .eq("organization_id", currentOrgId).eq("season", currentSeason).eq("team", currentTeam),
       currentTeamCategory
     ), currentTeamGender).order("last_name");
-    if (error) { console.error("loadTeamPlayers error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadTeamPlayers error:", error); return; }
     allPlayers = (data || []).map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}`, team: p.team, season: p.season }));
     renderPlayerPicker();
   }
@@ -188,11 +188,11 @@
         .eq("organization_id", currentOrgId).eq("season", currentSeason).eq("team", currentTeam),
       currentTeamCategory
     ), currentTeamGender);
-    if (error) { console.error("loadTeamOverview error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadTeamOverview error:", error); return; }
     const trainingIds = (trainings || []).map((t) => t.id);
 
     let totalMinutes = 0;
-    const { data: exRows } = trainingIds.length
+    const { data: exRows, error: exError } = trainingIds.length
       ? await supabaseClient.from("training_exercises").select("training_id, duration_minutes").in("training_id", trainingIds)
       : { data: [] };
     (exRows || []).forEach((r) => { totalMinutes += r.duration_minutes || 0; });
@@ -208,9 +208,10 @@
     // que sí cuente, es una línea de cambiar (r.status === "present" ||
     // r.status === "late"). Coach / OT (presente con otro rol) SÍ cuentan como presente en entrenos.
     let presentCount = 0, totalAttRows = 0;
-    const { data: attRows } = trainingIds.length
+    const { data: attRows, error: attError } = trainingIds.length
       ? await supabaseClient.from("attendance").select("training_id, status").in("training_id", trainingIds)
       : { data: [] };
+    if (exError || attError) showMessage((exError || attError).message, "error");
     (attRows || []).forEach((r) => { totalAttRows++; if (r.status === "present" || r.status === "coach" || r.status === "ot") presentCount++; });
     const attendanceRate = totalAttRows > 0 ? Math.round((presentCount / totalAttRows) * 100) : null;
 

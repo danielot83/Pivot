@@ -1032,11 +1032,10 @@
   // sitio, no abre scripts externos nuevos).
   let cachedGifWorkerUrl = null;
   async function getGifWorkerUrl() {
-    // Un Worker ne peut pas être créé directement depuis un script d'un
-    // autre domaine (restriction de sécurité du navigateur) -- sans ça,
-    // gif.js échouait en silence et rien ne se téléchargeait jamais.
+    // The security rules of the page only allow workers made from a blob.
     if (cachedGifWorkerUrl) return cachedGifWorkerUrl;
-    const resp = await fetch("https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js");
+    const resp = await fetch("../../shared/vendor/gif.worker.js");
+    if (!resp.ok) throw new Error("gif.worker.js: " + resp.status);
     const text = await resp.text();
     const blob = new Blob([text], { type: "application/javascript" });
     cachedGifWorkerUrl = URL.createObjectURL(blob);
@@ -1635,7 +1634,7 @@
     const { data, error } = await supabaseClient
       .from("plays").select("id, name, season, team, category, visibility, organization_id, created_by").eq("organization_id", currentOrgId).order("name");
     els.playsTree.innerHTML = "";
-    if (error) { console.error("loadPlaysList error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadPlaysList error:", error); return; }
     // Dani (2026-10-20): "deberia de salir club, equipo, creado, categoria"
     // -- cada fila muestra ahora club · equipo · by <creador> · categoría
     // (mismo patrón que play_library.html: nombres desde profiles).

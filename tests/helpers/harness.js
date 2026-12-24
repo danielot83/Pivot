@@ -13,8 +13,9 @@ const SUPA_STUB = `
     const b={select(){return b},order(){return b},limit(){return b},or(){return b},ilike(){return b},not(){return b},gte(){return b},lte(){return b},
       eq(c,v){f.eq.push([c,v]);return b},neq(c,v){f.neq.push([c,v]);return b},is(c,v){f.is.push([c,v]);return b},in(c,v){f.in.push([c,v]);return b},range(a,z){range=[a,z];return b},
       maybeSingle(){single=true;return b}, single(){single=true;return b},
-      insert(p){(window.__WRITES=window.__WRITES||[]).push(["insert",table,JSON.parse(JSON.stringify(p===undefined?null:p))]);window.__N=(window.__N||0)+1;f.ins=(Array.isArray(p)?p:[p]).map((r,i)=>({id:"new"+window.__N+"_"+i,translation_group_id:"g"+window.__N,...r}));return b}, update(p){f.op="update";(window.__WRITES=window.__WRITES||[]).push(["update",table,JSON.parse(JSON.stringify(p)),f]);return b}, delete(){(window.__WRITES=window.__WRITES||[]).push(["delete",table,null,f]);return b}, upsert(p){(window.__WRITES=window.__WRITES||[]).push(["upsert",table,JSON.parse(JSON.stringify(p))]);return b},
-      then(res){ if(f.ins) return res({data: single ? f.ins[0] : f.ins, error:null}); const rows=(window.__DB[table]||[]).filter(r=>f.eq.every(([c,v])=>r[c]===v)&&f.is.every(([c,v])=>(r[c]??null)===v)&&f.in.every(([c,v])=>v.includes(r[c])));
+      insert(p){(window.__WRITES=window.__WRITES||[]).push(["insert",table,JSON.parse(JSON.stringify(p===undefined?null:p))]);window.__N=(window.__N||0)+1;f.ins=(Array.isArray(p)?p:[p]).map((r,i)=>({id:"new"+window.__N+"_"+i,translation_group_id:"g"+window.__N,...r}));return b}, update(p){f.op="update";(window.__WRITES=window.__WRITES||[]).push(["update",table,JSON.parse(JSON.stringify(p)),f]);return b}, delete(){f.del=1;(window.__WRITES=window.__WRITES||[]).push(["delete",table,null,f]);return b}, upsert(p){(window.__WRITES=window.__WRITES||[]).push(["upsert",table,JSON.parse(JSON.stringify(p))]);return b},
+      then(res){ if(window.__DOWN && new RegExp(window.__DOWN).test((f.op||(f.ins?"insert":f.del?"delete":"select"))+" "+table)) return res({data:null,count:null,error:{message:"Failed to fetch"}}); // __DOWN = "select match_player_stats": that query fails
+        if(f.ins) return res({data: single ? f.ins[0] : f.ins, error:null}); const rows=(window.__DB[table]||[]).filter(r=>f.eq.every(([c,v])=>r[c]===v)&&f.is.every(([c,v])=>(r[c]??null)===v)&&f.in.every(([c,v])=>v.includes(r[c])));
         const st=range?range[0]:0, cap=range?range[1]-range[0]+1:1000; const out=rows.slice(st,st+Math.min(cap,1000));
         return res({data: single ? (out[0]||null) : out, error:null}); } };
     return b; } }) };`;
@@ -41,10 +42,10 @@ async function open(pageName, lang, opts = {}) {
   if (pageName !== "login") await page.route("**/login.html*", (r) => (r.request().isNavigationRequest() ? r.abort() : r.continue()));
   // Librerías externas: nada sale a internet. jspdf y xlsx son las de node_modules (npm install); el resto, simuladas.
   // Supabase, analítica o cualquier otro servidor: cortado (las pruebas no deben tocar nada real).
-  await page.route((u) => u.hostname !== "localhost" && /^https?:$/.test(u.protocol), (route) => {
+  await page.route((u) => (u.hostname !== "localhost" || u.pathname.includes("/shared/vendor/")) && /^https?:$/.test(u.protocol), (route) => {
     const u = route.request().url();
     const js = (body) => route.fulfill({ contentType: "application/javascript", headers: { "Access-Control-Allow-Origin": "*" }, body });
-    if (!u.includes("cdn.jsdelivr.net")) return route.abort();
+    if (!u.includes("cdn.jsdelivr.net") && !u.includes("/shared/vendor/")) return route.abort();
     if (u.includes("supabase")) return js(SUPA_STUB);
     if (u.includes("jspdf")) return js(fs.readFileSync(needLib("jspdf/dist/jspdf.umd.min.js"), "utf8"));
     if (u.includes("xlsx") && opts.realXlsx) return js(fs.readFileSync(needLib("xlsx/dist/xlsx.full.min.js"), "utf8") + ";(function(){var w=XLSX.writeFile;XLSX.writeFile=function(wb,name){window.__xlsx=name;window.__xlsxData=wb;};})();");

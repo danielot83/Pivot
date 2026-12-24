@@ -27,6 +27,7 @@ The app is plain HTML, CSS and JavaScript, with no build step. Data is in Supaba
 | Connection, dates, messages, the user's club | `shared/core/page-common.js` |
 | Confirm and question windows | `shared/core/pivot-dialog.js` (never `alert` or `confirm`) |
 | PDF | `shared/pdf/` |
+| Library written by others | `shared/vendor/` (never loaded from another server) |
 | Court, exercise categories, assessment criteria | `shared/basketball/` |
 | Address of a page | `shared/core/routes.js`; link from code with `pivotUrl("page.html")` |
 | Translations | `shared/i18n/`, only with the tool of point 4 |
@@ -46,6 +47,7 @@ The repository root only holds `index.html`, `sw.js`, `manifest.json` and files 
 - Order in a page: shared files, `page-common.js`, `team-page.js`, and the code of the page last.
 - Text written by people always goes through `escapeHtml` before it becomes HTML.
 - Every Supabase query checks its `error` and tells the user with `showMessage(text, "error")`. Never say "saved" or "deleted" before knowing it.
+- Opening something to edit it: read all its parts first, and if one fails do not open it. Saving a half-read match or session would erase the rest.
 - Every query is limited to the active club (`organization_id`), and to the team with `filterByCategory` and `filterByGender`.
 - Dates are shown with `formatDateDisplay` (24.12.2026).
 - Notices are the answer to something the user did. Opening a page never shows one, except for an error, and never scrolls.

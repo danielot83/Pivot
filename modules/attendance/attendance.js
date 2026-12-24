@@ -419,7 +419,8 @@
           const { error } = await supabaseClient.from("attendance").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", recordId);
           if (error) throw error;
         } else {
-          const { data: existing } = await supabaseClient.from("attendance").select("id").eq(eventCol, eventId).eq("player_id", playerId).maybeSingle();
+          const { data: existing, error: readError } = await supabaseClient.from("attendance").select("id").eq(eventCol, eventId).eq("player_id", playerId).maybeSingle();
+          if (readError) throw readError;
           if (existing) {
             const { error } = await supabaseClient.from("attendance").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", existing.id);
             if (error) throw error;

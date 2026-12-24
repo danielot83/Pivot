@@ -402,7 +402,8 @@
 
     // ---- asistencia ----
     try {
-      const { data: att } = await supabaseClient.from("attendance").select("status, match_id, training_id, event_id").eq("player_id", p.id);
+      const { data: att, error: readError } = await supabaseClient.from("attendance").select("status, match_id, training_id, event_id").eq("player_id", p.id);
+      if (readError) throw readError;
       const rows = att || [];
       const by = { present: 0, late: 0, absent: 0, excused: 0, coach: 0, ot: 0 };
       rows.forEach((r) => { if (by[r.status] !== undefined) by[r.status]++; });
@@ -427,7 +428,8 @@
     // valor distinto de 0 (stat-measured.js). Las columnas que nunca se midieron
     // para este jugador no aparecen, y las medias solo usan partidos con dato.
     try {
-      const { data: st } = await supabaseClient.from("match_player_stats").select("match_id, minutes, points, rebounds, assists, fouls, made_1, made_2, made_3, periods_played, periods_sub, started, custom_stats").eq("player_id", p.id);
+      const { data: st, error: readError } = await supabaseClient.from("match_player_stats").select("match_id, minutes, points, rebounds, assists, fouls, made_1, made_2, made_3, periods_played, periods_sub, started, custom_stats").eq("player_id", p.id);
+      if (readError) throw readError;
       const stats = (st || []);
       let matchesById = {};
       let allRows = [];
@@ -440,11 +442,13 @@
       } catch (e) { attIds = []; }
       if (stats.length || attIds.length) {
         const ids = [...new Set(stats.map((r) => r.match_id).concat(attIds))];
-        const { data: ms } = await supabaseClient.from("matches").select("id, date, opponent").in("id", ids);
+        const { data: ms, error: readError } = await supabaseClient.from("matches").select("id, date, opponent").in("id", ids);
+        if (readError) throw readError;
         (ms || []).forEach((m) => { matchesById[m.id] = m; });
         // filas de TODOS los jugadores de esos partidos (para saber qué se midió)
         for (let i = 0; i < ids.length; i += 25) {
-          const { data: chunk } = await supabaseClient.from("match_player_stats").select("match_id, player_id, started, minutes, periods_played, points, rebounds, assists, fouls, made_1, made_2, made_3, custom_stats").in("match_id", ids.slice(i, i + 25));
+          const { data: chunk, error: readError } = await supabaseClient.from("match_player_stats").select("match_id, player_id, started, minutes, periods_played, points, rebounds, assists, fouls, made_1, made_2, made_3, custom_stats").in("match_id", ids.slice(i, i + 25));
+          if (readError) throw readError;
           allRows = allRows.concat(chunk || []);
         }
       }
@@ -528,7 +532,8 @@
 
     // ---- evaluaciones ----
     try {
-      const { data: as } = await supabaseClient.from("player_assessments").select("id, date, location, positive_points, negative_points, to_improve, ratings").eq("player_id", p.id).order("date", { ascending: false });
+      const { data: as, error: readError } = await supabaseClient.from("player_assessments").select("id, date, location, positive_points, negative_points, to_improve, ratings").eq("player_id", p.id).order("date", { ascending: false });
+      if (readError) throw readError;
       const list = (as || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
       const last = list[0];
       ov.querySelector("#pp-assess").innerHTML = `<h3>${ppEsc(_t("Assessments"))}</h3>` + (!last ? `<div class="pp-muted">${ppEsc(_t("No assessments yet for this player."))}</div>`

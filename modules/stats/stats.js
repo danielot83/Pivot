@@ -168,7 +168,7 @@
   async function loadMatchFields() {
     const { data, error } = await supabaseClient
       .from("match_stat_fields").select("*").eq("organization_id", currentOrgId).eq("enabled", true).order("position");
-    if (error) { console.error("loadMatchFields error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadMatchFields error:", error); return; }
     matchFields = data || [];
   }
 

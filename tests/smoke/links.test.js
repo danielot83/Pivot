@@ -8,6 +8,7 @@ const files = []; const known = new Set();
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
   if (d === ROOT && SKIP.has(e.name)) continue;
   const f = path.join(d, e.name);
+  if (f === path.join(ROOT, "shared", "vendor")) continue; // code written by others
   if (e.isDirectory()) walk(f); else if (/\.(html|js|css|json)$/.test(e.name) && !/^package(-lock)?\.json$/.test(e.name)) files.push(f);
 } })(ROOT);
 let n = 0, fails = 0;

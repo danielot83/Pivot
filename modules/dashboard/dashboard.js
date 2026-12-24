@@ -931,7 +931,8 @@
       // La première approbation rend l'association elle-même réelle
       // (si elle était encore "pending") -- les suivantes n'ont plus
       // besoin de retoucher club_associations.
-      await supabaseClient.from("club_associations").update({ status: "approved", decided_at: new Date().toISOString(), decided_by: userId }).eq("id", associationId).eq("status", "pending");
+      const { error: assocErr } = await supabaseClient.from("club_associations").update({ status: "approved", decided_at: new Date().toISOString(), decided_by: userId }).eq("id", associationId).eq("status", "pending");
+      if (assocErr) { showMessage(assocErr.message, "error"); return; }
     }
     showMessage(decision === "approved" ? "Association request approved." : "Association request rejected.", "success");
     await loadPendingRequestsWidget();

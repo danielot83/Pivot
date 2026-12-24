@@ -2,7 +2,7 @@
  * shared/core/security-guard.js
  *
  * Small browser protections, loaded first on every page: hides the site when another site shows it
- * inside a frame, deletes local drafts on log-out, and offers pivotToday() (today's date in local
+ * inside a frame, moves to the secure address (https), deletes local drafts on log-out, and offers pivotToday() (today's date in local
  * time).
  */
 // PlayPivot — pequeñas defensas del lado del navegador (se carga en <head>, antes que nada).
@@ -12,6 +12,8 @@
 // 2) Al cerrar sesión se borran los borradores locales (ejercicio sin guardar, contador en
 //    directo) para que en un ordenador compartido la siguiente persona no los vea.
 (function () {
+  // The server also answers on http://, where somebody on the same wifi could read or change the page.
+  if (location.protocol === "http:" && /(^|\.)playpivot\.app$/.test(location.hostname)) { location.replace("https:" + location.href.slice(5)); return; }
   try {
     if (window.top !== window.self) {
       document.documentElement.style.display = "none";

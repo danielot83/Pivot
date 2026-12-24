@@ -126,7 +126,8 @@ async function pivotLoadExampleTeam({ orgId, state, select, key, ask, after }) {
   if (!orgId) { showMessage("Join or create a club first.", "error"); return; }
   if (!await pivotConfirm(ask || _t("Add {n} example players ({team}, {season}) to your club?", { n, team: ex.team, season: ex.season }))) return;
   try {
-    await supabaseClient.from("players").delete().eq("organization_id", orgId).eq("season", ex.season).eq("team", ex.team);
+    const { error: clearError } = await supabaseClient.from("players").delete().eq("organization_id", orgId).eq("season", ex.season).eq("team", ex.team);
+    if (clearError) throw clearError; // otherwise the example players would be there twice
     const { data, error } = await supabaseClient.from("players").insert(ex.players.map((p) => ({ ...p, organization_id: orgId, season: ex.season, team: ex.team }))).select("id, last_name");
     if (error) throw error;
     const msg = (after && await after(data || [], ex)) || _t("{n} example players loaded.", { n });

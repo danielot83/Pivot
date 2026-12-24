@@ -158,7 +158,7 @@
   async function loadValidatorsSection() {
     const { data, error } = await supabaseClient
       .from("profiles").select("id, full_name, email").eq("is_association_validator", true);
-    if (error) { console.error("loadValidatorsSection error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadValidatorsSection error:", error); return; }
     const list = document.getElementById("validators-list");
     if (!data || data.length === 0) { list.innerHTML = '<p class="hint" style="margin:0;">Nobody else yet — just you.</p>'; return; }
     list.innerHTML = data.map((p) => `
@@ -224,7 +224,7 @@
 
   async function loadExportLanguage() {
     const { data, error } = await supabaseClient.from("organizations").select("export_language").eq("id", currentOrgId).single();
-    if (error) { console.error("loadExportLanguage error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadExportLanguage error:", error); return; }
     document.getElementById("export-language-select").value = data.export_language || "en";
   }
 
@@ -238,7 +238,7 @@
 
   async function loadPdfSections() {
     const { data, error } = await supabaseClient.from("organizations").select("pdf_sections").eq("id", currentOrgId).single();
-    if (error) { console.error("loadPdfSections error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadPdfSections error:", error); return; }
     const sections = data.pdf_sections || {};
     PDF_SECTION_KEYS.forEach((key) => {
       document.getElementById("pdf-section-" + key).checked = sections[key] !== false;
@@ -287,7 +287,7 @@
     for (const card of document.querySelectorAll(".sharing-bulk-card")) {
       const table = card.dataset.table;
       const { data, error } = await supabaseClient.from(table).select("id, visibility").eq("organization_id", currentOrgId);
-      if (error) { console.error(`loadSharingStatus(${table}) error:`, error); continue; }
+      if (error) { showMessage(error.message, "error"); console.error(`loadSharingStatus(${table}) error:`, error); continue; }
       const total = (data || []).length;
       const counts = { private: 0, team: 0, association: 0, community: 0 };
       (data || []).forEach((row) => { counts[row.visibility || "team"] = (counts[row.visibility || "team"] || 0) + 1; });
@@ -328,7 +328,7 @@
       .from("club_association_members")
       .select("status, club_associations(id, name, status)")
       .eq("organization_id", currentOrgId);
-    if (error) { console.error("loadAssociations error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadAssociations error:", error); return; }
     const list = document.getElementById("associations-list");
     if (!data || data.length === 0) { list.innerHTML = '<p class="hint" style="margin:0;">Your club isn\'t part of any association yet.</p>'; return; }
     list.innerHTML = data.map((row) => {
@@ -393,7 +393,7 @@
       .eq("organization_id", currentOrgId)
       .in("status", ["active", "blocked"])
       .order("status");
-    if (error) { console.error("loadMembers error:", error); return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadMembers error:", error); return; }
 
     // Dani, test funcional ronda 30 (hallazgo ALTO nº2): esta lista traía
     // TODAS las membresías del club, sin aplicar el filtro que la
@@ -554,7 +554,7 @@
       .select("user_id, role, team_season, team_name, team_category, team_gender, profiles(full_name)")
       .eq("organization_id", currentOrgId)
       .eq("status", "active");
-    if (error) { console.error("loadOrgChart error:", error); list.innerHTML = '<p class="hint" style="margin:0;">Couldn\'t load this right now.</p>'; return; }
+    if (error) { showMessage(error.message, "error"); console.error("loadOrgChart error:", error); list.innerHTML = '<p class="hint" style="margin:0;">Couldn\'t load this right now.</p>'; return; }
     // Si YO estoy acotado a un equipo (myTeamSeason), muestro solo la
     // gente de ESE equipo más quien dirige el club entero (team_season
     // vacío -- esas personas dirigen también mi equipo, aunque no
@@ -766,18 +766,21 @@ els.logoutBtn.addEventListener("click", async () => {
   let myUserId = null;
 
   async function loadDeleteAccountSection() {
-    const { data: mine } = await supabaseClient
+    const { data: mine, error: mineError } = await supabaseClient
       .from("memberships").select("id, organization_id, role, organizations(name)")
       .eq("user_id", myUserId).eq("status", "active");
     const container = document.getElementById("delete-account-memberships");
+    if (mineError) { container.innerHTML = ""; showMessage(mineError.message, "error"); return; }
     if (!mine || mine.length === 0) { container.innerHTML = '<p class="hint" style="margin:0;">You\'re not an active member of any club.</p>'; return; }
 
     container.innerHTML = "";
     for (const m of mine) {
-      const { count: otherAdmins } = m.role === "admin"
+      const { count: otherAdmins, error: countError } = m.role === "admin"
         ? await supabaseClient.from("memberships").select("id", { count: "exact", head: true })
             .eq("organization_id", m.organization_id).eq("role", "admin").eq("status", "active").neq("user_id", myUserId)
         : { count: null };
+      // Not knowing if there are more admins must never turn "leave" into "delete the club".
+      if (countError) { showMessage(countError.message, "error"); continue; }
       const isSoleAdmin = m.role === "admin" && (otherAdmins || 0) === 0;
       const row = document.createElement("div");
       row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px;";

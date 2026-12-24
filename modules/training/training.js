@@ -289,14 +289,21 @@
   }
   // Carga cuestionario y valoraciones de un entreno y las reparte sobre los ejercicios del plan: por ejercicio de la
   // biblioteca (la fila del plan cambia de id en cada guardado), prefiriendo la misma posición si el ejercicio se repite.
+  let feedbackUnreadId = null; // session whose answers could not be read: saving must not replace them
   async function loadFeedbackFor(trainingId) {
     sessionAnswers = {}; sessionExercises.forEach((se) => { se.fb = null; });
+    feedbackUnreadId = null;
     await probeFeedback();
     if (feedbackOk) {
       const [qr, er] = await Promise.all([
         supabaseClient.from("training_feedback").select("answers").eq("training_id", trainingId).maybeSingle(),
         supabaseClient.from("training_exercise_feedback").select("exercise_id, position, verdict, reasons, note").eq("training_id", trainingId).order("position"),
       ]);
+      if ((qr && qr.error) || (er && er.error)) {
+        feedbackUnreadId = trainingId;
+        showMessage("The answers after this session couldn't be loaded. They won't be changed when you save.", "error");
+        return;
+      }
       if (qr && qr.data && qr.data.answers && typeof qr.data.answers === "object") {
         const a = qr.data.answers;
         FB_QUESTIONS().forEach((q) => { if (q.opts.some((o) => o[0] === a[q.k])) sessionAnswers[q.k] = a[q.k]; });
@@ -652,9 +659,9 @@
     // 2026-09-30: mismo arreglo que library.html -- visible_notebooks() +
     // pivotFilterVisibleRows.
     const { data, error } = await supabaseClient.rpc("visible_notebooks").select("*").order("name");
-    if (error) { console.error("loadNotebooks error:", error); return; }
+    const { data: links, error: linksError } = await supabaseClient.from("notebook_exercises").select("notebook_id, exercise_id").order("position");
+    if (error || linksError) { showMessage((error || linksError).message, "error"); return; }
     allNotebooks = pivotFilterVisibleRows(data || [], currentOrgId, myOrgIds);
-    const { data: links } = await supabaseClient.from("notebook_exercises").select("notebook_id, exercise_id").order("position");
     notebookExerciseIds = {};
     (links || []).forEach((l) => { (notebookExerciseIds[l.notebook_id] = notebookExerciseIds[l.notebook_id] || []).push(l.exercise_id); });
     renderNotebookFilterOptions();
@@ -795,7 +802,7 @@
       .select("id, date, title, visibility, organization_id, season, team, number, team_category, team_gender")
       .order("date", { ascending: false });
     els.trainingsList.innerHTML = "";
-    if (error) { console.error(error); return; }
+    if (error) { showMessage(error.message, "error"); console.error(error); return; }
     const visible = pivotFilterVisibleRows(data || [], currentOrgId, myOrgIds);
     allTrainingsCache = visible;
     const mine = visible.filter((t) => t.organization_id === currentOrgId && t.season === currentSeason && t.team === currentTeam && (t.team_category || "") === (currentTeamCategory || "") && (t.team_gender || "") === (currentTeamGender || ""));
@@ -889,6 +896,14 @@
   async function openTraining(id) {
     const { data: training, error } = await supabaseClient.from("trainings").select("*").eq("id", id).single();
     if (error) { showMessage(error.message, "error"); return; }
+    // Everything is read before anything changes on screen. A session shown empty because the
+    // connection failed would erase its exercises when saved.
+    const [exercisesRead, attendanceRead] = await Promise.all([
+      supabaseClient.from("training_exercises").select("id, exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name)").eq("training_id", id).order("order_index"),
+      supabaseClient.from("attendance").select("id, player_id, status").eq("training_id", id),
+    ]);
+    if (exercisesRead.error || attendanceRead.error) { showMessage("Couldn't open this session completely. Nothing was changed — check your connection and try again.", "error"); return; }
+    const exRows = exercisesRead.data, attRows = attendanceRead.data;
     currentTrainingId = id;
     currentTrainingOwned = training.organization_id === currentOrgId;
     // Dani 2026-09-17 (ronda30): `training.planned_minutes || 90` trataba un
@@ -920,9 +935,6 @@
     document.getElementById("feedback-section").style.display = hasFeedback ? "block" : "none";
     document.getElementById("feedback-toggle-link").textContent = hasFeedback ? "▾ Post-session feedback (fill in after it happened)" : "▸ Post-session feedback (fill in after it happened)";
 
-    const { data: exRows } = await supabaseClient
-      .from("training_exercises").select("id, exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name)")
-      .eq("training_id", id).order("order_index");
     sessionExercises = (exRows || []).map((r) => ({
       id: r.id, exercise_id: r.exercise_id, is_pause: !!r.is_pause, is_match: !!r.is_match, match_format: r.match_format || "5v5",
       is_freetext: !!r.is_freetext,
@@ -932,7 +944,6 @@
 
     // Misma tabla "attendance" que usa Match day y el módulo Attendance --
     // sin relleno por defecto (una sesión sin marcar se queda sin marcar).
-    const { data: attRows } = await supabaseClient.from("attendance").select("id, player_id, status").eq("training_id", id);
     attendance = {};
     (attRows || []).forEach((r) => (attendance[r.player_id] = { id: r.id, status: r.status }));
 
@@ -1367,7 +1378,8 @@
           const { error } = await supabaseClient.from("attendance").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", recordId);
           if (error) throw error;
         } else {
-          const { data: existing } = await supabaseClient.from("attendance").select("id").eq("training_id", currentTrainingId).eq("player_id", playerId).maybeSingle();
+          const { data: existing, error: readError } = await supabaseClient.from("attendance").select("id").eq("training_id", currentTrainingId).eq("player_id", playerId).maybeSingle();
+          if (readError) throw readError;
           if (existing) {
             const { error } = await supabaseClient.from("attendance").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", existing.id);
             if (error) throw error;
@@ -1664,7 +1676,7 @@
 
       // Cuestionario + valoración por ejercicio (step97). Si falla, la sesión ya está guardada: se avisa aparte.
       let feedbackWarn = null;
-      if (feedbackOk) {
+      if (feedbackOk && feedbackUnreadId !== trainingId) {
         const fbData = collectFeedback();
         const { error: fbError } = await supabaseClient.rpc("replace_training_feedback", { p_training_id: trainingId, p_answers: fbData.answers, p_rows: fbData.rows });
         if (fbError) feedbackWarn = fbError.message || String(fbError);
@@ -1805,11 +1817,13 @@
     const sorted = [...mine].sort((a, b) => (a.number || 0) - (b.number || 0) || new Date(a.date) - new Date(b.date));
     const sessionsData = [];
     for (const t of sorted) {
-      const { data: training } = await supabaseClient.from("trainings").select("*").eq("id", t.id).single();
+      const { data: training, error: trainingError } = await supabaseClient.from("trainings").select("*").eq("id", t.id).single();
+      if (trainingError) { showMessage(trainingError.message, "error"); return; } // a book with missing sessions would go unnoticed
       if (!training) continue;
-      const { data: exRows } = await supabaseClient
+      const { data: exRows, error: exError } = await supabaseClient
         .from("training_exercises").select("exercise_id, order_index, duration_minutes, key_points, session_variants, is_pause, is_match, match_format, is_freetext, notes, exercises(name, description, summary)")
         .eq("training_id", t.id).order("order_index");
+      if (exError) { showMessage(exError.message, "error"); return; }
       const exercises = (exRows || []).map((r) => ({
         description: (r.exercises && r.exercises.description) || "", summary: (r.exercises && r.exercises.summary) || "",
         exercise_id: r.exercise_id, is_pause: !!r.is_pause, is_match: !!r.is_match, match_format: r.match_format || "5v5",
