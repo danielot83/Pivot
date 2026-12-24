@@ -15,7 +15,9 @@ for (const f of files) {
   const s = fs.readFileSync(f, "utf8"), seen = new Set();
   const add = (u) => { u = u.split(/[?#]/)[0]; if (u && !/^(https?:|data:|mailto:|tel:|blob:|javascript:|\/\/)/i.test(u) && !/[${}<>\s+]/.test(u)) seen.add(u); };
   if (f.endsWith(".html")) for (const m of s.matchAll(/<(?:script|link|img|a|source|iframe)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi)) add(m[1]);
-  for (const m of s.matchAll(/["'`(](\.{1,2}\/[\w@./-]+\.(?:html|js|css|png|jpe?g|svg|ico|json|woff2?))(?=["'`)?#])/g)) add(m[1]);
+  for (const m of s.matchAll(/(?<!HERE \+ )["'`(](\.{1,2}\/[\w@./-]+\.(?:html|js|css|png|jpe?g|svg|ico|json|woff2?))(?=["'`)?#])/g)) add(m[1]);
+  // Código que busca archivos en su propia carpeta: HERE + "archivo.js"
+  for (const m of s.matchAll(/HERE \+ ["']([\w@./-]+\.\w+)["']/g)) { n++; if (!fs.existsSync(path.join(path.dirname(f), m[1]))) { fails++; console.log("FAIL", path.relative(ROOT, f), "-> HERE +", m[1]); } }
   for (const u of seen) {
     n++;
     // En JS las rutas "./x" las resuelve el navegador desde la PÁGINA; hoy todas las páginas están en la raíz.

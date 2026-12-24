@@ -1,7 +1,8 @@
 // Registra el service worker (modo sin conexión) y muestra un aviso cuando no hay internet.
 (function () {
+  var HERE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, ""); // carpeta de este archivo (shared/core/); sw.js está en la raíz
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+    window.addEventListener("load", function () { navigator.serviceWorker.register(HERE + "../../sw.js").catch(function () {}); });
   }
   function bar() {
     var el = document.getElementById("offline-bar");

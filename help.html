@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <link rel="icon" type="image/x-icon" href="./favicon.ico" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="./shared/images/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./shared/images/favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
@@ -15,10 +15,10 @@
   img-src 'self' data: blob: https://eeucbnhqsnfitzwzghtg.supabase.co;
   connect-src 'self' https://eeucbnhqsnfitzwzghtg.supabase.co https://cdn.jsdelivr.net;
   object-src 'none'; base-uri 'none'; form-action 'none'" />
-<script src="./security-guard.js"></script>
+<script src="./shared/core/security-guard.js"></script>
 <title>PlayPivot | Help</title>
 <meta name="description" content="PlayPivot help centre: short step-by-step guides, search, glossary and fixes for common problems." />
-<link rel="stylesheet" href="./pivot.css" />
+<link rel="stylesheet" href="./shared/styles/pivot.css" />
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
@@ -141,7 +141,7 @@
   })();
 </script>
 <!-- End Matomo Code -->
-<link rel="stylesheet" href="./pivot-mobile.css" />
+<link rel="stylesheet" href="./shared/styles/pivot-mobile.css" />
 <link rel="stylesheet" href="./help.css" />
 <meta name="theme-color" content="#080026" />
 <link rel="manifest" href="./manifest.json" />
@@ -150,7 +150,7 @@
 
 <div class="mobile-topbar">
   <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
-  <img src="./playpivot-logo.png" alt="PlayPivot" />
+  <img src="./shared/images/playpivot-logo.png" alt="PlayPivot" />
 </div>
 
 <div class="app-shell">
@@ -159,7 +159,7 @@
 
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <a href="./dashboard.html" style="display:inline-flex; align-items:center;"><img src="./playpivot-logo-negativo.png" alt="PlayPivot" class="sidebar-logo-img" /></a>
+      <a href="./dashboard.html" style="display:inline-flex; align-items:center;"><img src="./shared/images/playpivot-logo-negativo.png" alt="PlayPivot" class="sidebar-logo-img" /></a>
       <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close menu">✕</button>
     </div>
 
@@ -248,13 +248,13 @@
   </main>
 </div><!-- /app-shell -->
 
-<script src="./i18n.js?v=2"></script>
-<script src="./sw-register.js"></script>
-<script src="./pivot-dialog.js"></script>
+<script src="./shared/i18n/i18n.js?v=2"></script>
+<script src="./shared/core/sw-register.js"></script>
+<script src="./shared/core/pivot-dialog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="org-switcher.js"></script>
-<script src="sidebar-widgets.js"></script>
-<script src="team-tree.js"></script>
+<script src="./shared/navigation/org-switcher.js"></script>
+<script src="./shared/navigation/sidebar-widgets.js"></script>
+<script src="./shared/navigation/team-tree.js"></script>
 <script src="./help.js"></script>
 <script>
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";

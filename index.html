@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://eeucbnhqsnfitzwzghtg.supabase.co; connect-src 'self' https://eeucbnhqsnfitzwzghtg.supabase.co https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
-<script src="./security-guard.js"></script>
+<script src="./shared/core/security-guard.js"></script>
 <meta name="description" content="PlayPivot — practice plans, a shared drill library, rosters, match sheets and player development tracking for basketball coaches. Free to use.">
 <meta name="theme-color" content="#080026">
 <meta property="og:type" content="website">
@@ -13,8 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- TODO once you have a public share image: <meta property="og:image" content="https://YOUR-DOMAIN/og-cover.png"> -->
 <link rel="icon" type="image/x-icon" href="./favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./shared/images/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./shared/images/favicon-180.png">
 <title>PlayPivot — Train smarter. Coach better.</title>
 <style>
   /* ===========================================================================
@@ -56,8 +56,8 @@
     --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
     /* Hero background photo. To use a real image file instead of the embedded
-       one, replace this single line with:  --hero-photo: url("./hero-court.jpg"); */
-    --hero-photo: url("./hero-court.jpg");
+       one, replace this single line with:  --hero-photo: url("./shared/images/hero-court.jpg"); */
+    --hero-photo: url("./shared/images/hero-court.jpg");
   }
 
   * { box-sizing: border-box; }
@@ -474,7 +474,7 @@
     <div class="hero-scrim" aria-hidden="true"></div>
 
     <div class="hero-topbar">
-      <img class="hero-logo" src="./playpivot-logo-negativo@2x.png" alt="PlayPivot">
+      <img class="hero-logo" src="./shared/images/playpivot-logo-negativo@2x.png" alt="PlayPivot">
       <a class="btn-header" href="./login.html">Log in</a>
     </div>
 
@@ -617,8 +617,8 @@
   </div>
 </footer>
 
-<script src="./i18n.js?v=2"></script>
-<script src="modules-grid.js"></script>
+<script src="./shared/i18n/i18n.js?v=2"></script>
+<script src="./shared/navigation/modules-grid.js"></script>
 <script>
   // Render the module grid from the shared module list, then reveal on scroll.
   (function () {

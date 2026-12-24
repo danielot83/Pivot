@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <link rel="icon" type="image/x-icon" href="./favicon.ico" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="./shared/images/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./shared/images/favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" />
 <link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta name="robots" content="noindex" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://eeucbnhqsnfitzwzghtg.supabase.co; connect-src 'self' https://eeucbnhqsnfitzwzghtg.supabase.co https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
-<script src="./security-guard.js"></script>
+<script src="./shared/core/security-guard.js"></script>
 <title>PlayPivot — Log in</title>
 <!--
   Login / signup. Self-contained: no build step, no npm — open it in a
@@ -62,8 +62,8 @@
     --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
     /* Same photo as the landing hero. To use a file instead of the embedded
-       copy, replace this line with:  --hero-photo: url("./hero-court.jpg"); */
-    --hero-photo: url("./hero-court.jpg");
+       copy, replace this line with:  --hero-photo: url("./shared/images/hero-court.jpg"); */
+    --hero-photo: url("./shared/images/hero-court.jpg");
   }
 
   * { box-sizing: border-box; }
@@ -225,7 +225,7 @@
 <main class="login-shell">
 
   <div class="login-head">
-    <a href="./index.html"><img src="./playpivot-logo-negativo@2x.png" alt="PlayPivot" /></a>
+    <a href="./index.html"><img src="./shared/images/playpivot-logo-negativo@2x.png" alt="PlayPivot" /></a>
     <p>Train smarter. Coach better.</p>
   </div>
 
@@ -324,15 +324,15 @@
 
 <!-- Official Supabase client, loaded from their CDN -- nothing to
      install for this first test. -->
-<script src="./i18n.js?v=2"></script>
+<script src="./shared/i18n/i18n.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="terms-version.js"></script>
+<script src="./shared/core/terms-version.js"></script>
 <!-- Reutiliza TEAM_CATEGORY_OPTIONS/TEAM_GENDER_OPTIONS/guessSeasonOptions()
      de team-tree.js para el desplegable de "+ Request a new team" de
      abajo, en vez de duplicar esas listas -- team-tree.js no hace nada
      por sí solo al cargarse (solo define funciones), seguro de incluir
      aquí aunque el resto del fichero no se use en esta página. -->
-<script src="team-tree.js"></script>
+<script src="./shared/navigation/team-tree.js"></script>
 <script>
   // -----------------------------------------------------------------------
   // Connection to YOUR real Supabase project (project ref: eeucbnhqsnfitzwzghtg)

@@ -24,6 +24,7 @@
  * ya cargado de la base de datos nunca pasa por el traductor).
  */
 (function () {
+  var HERE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, ""); // carpeta de este archivo: los diccionarios están al lado, sea cual sea la página
   var VERSION = 2;   // súbelo al cambiar un diccionario (evita la caché)
   var LANGS = ["en", "fr", "es"];
   var LOCALES = { en: undefined, fr: "fr-FR", es: "es-ES" };
@@ -370,6 +371,6 @@
   // scripts de la página (que van después de este <script>).
   if (lang === "en") { start(); }
   else {
-    document.write('<script src="./i18n-' + lang + '.js?v=' + VERSION + '"><\/script><script>pivotI18n.start()<\/script>');
+    document.write('<script src="' + HERE + 'i18n-' + lang + '.js?v=' + VERSION + '"><\/script><script>pivotI18n.start()<\/script>');
   }
 })();

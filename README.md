@@ -50,7 +50,6 @@ Pivot/
 ├── index.html          # public landing page
 ├── login.html          # sign up / log in, create or join a club
 ├── module.html          # public info page per module
-├── modules-grid.js       # shared module list, used across pages
 ├── dashboard.html        # home screen once logged in
 ├── settings.html          # club logo, members, exercise sharing
 │
@@ -59,24 +58,22 @@ Pivot/
 ├── play_design.html          # interactive play/set drawing
 ├── exercises.html              # exercise creator (5-step diagrams)
 ├── library.html                 # search/filter the exercise library
-├── court-diagram.js               # shared drawing engine — used by
-│                                    both play_design.html and exercises.html
 ├── match.html                   # match day: call-up, stats, season summary
 ├── training.html               # session builder, attendance
 ├── compare.html                # compare any players/seasons side by side
 │
-├── pivot.css, pivot-mobile.css, team-bar.css   # shared styles (colours, cards, tabs, dialogs)
-├── pivot-dialog.js, menu-dropdown.js, i18n*.js  # shared behaviour: dialogs, menus, EN/FR/ES
-├── sw.js, sw-register.js, manifest.json         # offline shell / installable app
+├── sw.js, manifest.json        # offline shell / installable app (must stay in the root)
 │
+├── shared/     # used by several modules: styles/, navigation/, i18n/, pdf/,
+│               #   basketball/ (court engine, categories), core/, images/
 ├── database/   # Supabase SQL: migrations/, diagnostics/, maintenance/
 ├── tests/      # smoke/, modules/<module>/, shared/ — run with `npm run smoke` or `npm test`
 ├── tools/      # help/ and i18n/ generators
 └── docs/       # project plan, releases/ (old LEEME notes), screenshots/
 ```
 
-The web app itself (HTML, JS, CSS, images) is still in the **repository root** —
-pages link to each other and to the shared files by plain filename.
+The pages are still in the **repository root** and load common files from
+`shared/`. Next step: one folder per module under `modules/`.
 `database/`, `tests/`, `tools/`, `docs/` and `package.json` are development
 material: the deploy workflow does not upload them to the web server.
 Each of those folders has its own README.

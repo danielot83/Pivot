@@ -6,7 +6,7 @@ const root = require("../../tests/helpers/paths").ROOT;
 const file = process.argv[2]; const showAll = process.argv.includes("--all");
 const norm = (s) => s.replace(/\s+/g, " ").trim();
 const ctx = { window: {} }; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, "i18n-fr.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "shared", "i18n", "i18n-fr.js"), "utf8"), ctx);
 const dict = ctx.window.PIVOT_I18N_DICT.fr;
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const tmpl = Object.keys(dict).filter((k) => /\{\w+\}/.test(k)).map((k) => new RegExp("^" + k.split(/(\{\w+\})/).map((p) => /^\{\w+\}$/.test(p) ? "(.+?)" : esc(p)).join("") + "$"));

@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    Antes el bloque :root estaba copiado en 18 páginas HTML: cambiar un color
    obligaba a tocar 18 ficheros. Ahora los colores y medidas viven AQUÍ, una sola
-   vez. Las páginas lo cargan con <link rel="stylesheet" href="./pivot.css">
+   vez. Las páginas lo cargan con una etiqueta link a shared/styles/pivot.css
    ANTES de su <style> propio, así que cualquier regla local sigue ganando.
 
    Contenido:
