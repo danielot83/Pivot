@@ -1,8 +1,38 @@
+/*
+ * modules/login/login.js
+ *
+ * Log in, create an account (with a new club, joining one, or without a club) and set a new password.
+ * Everything after logging in happens in the Dashboard.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection
+ *   2. Password-reset link
+ *   3. Address used in e-mails
+ *   4. Page elements and messages
+ *   5. Log in or sign up
+ *   6. Choosing a club and a team
+ *   7. Forgotten password
+ *   8. Create the account or log in
+ *   9. Already logged in
+ *  10. Enter key
+ */
   // -----------------------------------------------------------------------
   // Connection to YOUR real Supabase project (project ref: eeucbnhqsnfitzwzghtg)
   // -----------------------------------------------------------------------
+
+  // ============================================================================
+  // 1. CONNECTION
+  // Database connection. The key is the public one; the rules in the database decide what each
+  // person can read.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
+
+  // ============================================================================
+  // 2. PASSWORD-RESET LINK
+  // Must run before the client is created, because Supabase removes the "#..." part of the address.
+  // Remembers that the user came to choose a new password.
+  // ============================================================================
 
   // ¿Se llega por el enlace de «cambiar la contraseña»? Hay que mirarlo ANTES de crear el cliente: Supabase borra el #… de la dirección.
   // Ese enlace ya deja la sesión abierta, así que sin esto la página se iba al panel antes de poder escribir la contraseña nueva.
@@ -17,9 +47,20 @@
 
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  // ============================================================================
+  // 3. ADDRESS USED IN E-MAILS
+  // Confirmation and reset e-mails always point to /login.html, the address allowed in Supabase; the
+  // server forwards it here.
+  // ============================================================================
+
   // A dónde llevan los correos de Supabase (confirmar la cuenta, cambiar la contraseña). Es /login.html en la raíz A PROPÓSITO, aunque la
   // página viva en modules/login/: es la dirección autorizada en Supabase, y el servidor la reenvía aquí con su código (tools/deploy/old-addresses.js).
   const MAIL_LANDING = pivotUrl("") + "login.html";
+
+  // ============================================================================
+  // 4. PAGE ELEMENTS AND MESSAGES
+  // Shortcuts to the page elements and the message bar.
+  // ============================================================================
 
   let mode = "login"; // or "signup"
 
@@ -59,6 +100,11 @@
     els.msg.textContent = "";
   }
 
+  // ============================================================================
+  // 5. LOG IN OR SIGN UP
+  // Switches the same form between the two modes.
+  // ============================================================================
+
   function setMode(newMode) {
     document.getElementById("terms-version-inline").textContent = " " + _t("(version {v})", { v: TERMS_VERSION });
     mode = newMode;
@@ -86,6 +132,11 @@
       loadJoinableOrgs();
     }
   }
+
+  // ============================================================================
+  // 6. CHOOSING A CLUB AND A TEAM
+  // Fills the club and team lists for people who want to join, including "my team isn't listed".
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Choix "créer un club" / "rejoindre un club existant"
@@ -173,6 +224,11 @@
 
   els.toggleLink.addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
 
+  // ============================================================================
+  // 7. FORGOTTEN PASSWORD
+  // Sends the reset e-mail, shows the "new password" screen and saves the new password.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Recuperar contraseña -- pide el email, Supabase manda un enlace que
   // vuelve aquí mismo con una sesión de recuperación (ver más abajo,
@@ -229,6 +285,12 @@
       showResetMsg(err.message || "Couldn't update that right now.", "error");
     }
   });
+
+  // ============================================================================
+  // 8. CREATE THE ACCOUNT OR LOG IN
+  // Checks the form, creates the account or logs in. The club request is kept in this browser and
+  // the Dashboard completes it.
+  // ============================================================================
 
   // Lit le choix "créer" ou "rejoindre" du formulaire d'inscription, AVANT
   // d'avoir une session (donc avant de pouvoir écrire quoi que ce soit en
@@ -348,12 +410,23 @@
     }
   });
 
+  // ============================================================================
+  // 9. ALREADY LOGGED IN
+  // With an open session, goes straight to the Dashboard - unless a new password still has to be
+  // chosen.
+  // ============================================================================
+
   // If already logged in (session remembered by the browser), skip
   // straight to the "logged in" screen when the page loads.
   supabaseClient.auth.getSession().then(({ data }) => {
     if (!data.session) { recovery.end(); return; }   // enlace caducado o ya usado: queda la pantalla de entrar
     if (recovery.pending()) showResetScreen(); else showLoggedInState(data.session.user);
   });
+
+  // ============================================================================
+  // 10. ENTER KEY
+  // Pressing Enter in a field submits the screen being shown.
+  // ============================================================================
 
   // Convenience only, added on top of the logic above and touching none of it:
   // pressing Enter inside a field submits the screen you are on.

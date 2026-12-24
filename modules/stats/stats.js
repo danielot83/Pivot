@@ -1,3 +1,39 @@
+/*
+ * modules/stats/stats.js
+ *
+ * Stats: season numbers of a team, calculated from Match day and Attendance. Team, players and
+ * opponents, trends, analysis, and export to Excel and PDF. Read-only: nothing is saved here except
+ * view preferences in this browser.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, helpers and page elements
+ *   2. State
+ *   3. Club and extra stats
+ *   4. List of statistics
+ *   5. "Columns" menus and stat pickers
+ *   6. View switches
+ *   7. Team and season picker
+ *   8. Loading the data
+ *   9. Attendance percentages
+ *  10. Choosing the matches
+ *  11. Recalculating everything
+ *  12. Team summary
+ *  13. Players: averages and table
+ *  14. Leaders
+ *  15. One player, match by match
+ *  16. Playing time balance
+ *  17. Trends over the season
+ *  18. Opponents
+ *  19. Analysis: shared parts
+ *  20. Analysis: the five blocks
+ *  21. Export to Excel and PDF
+ *  22. Page start and tabs
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, HELPERS AND PAGE ELEMENTS
+  // Database connection, number and date formats and shortcuts to the page elements.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -62,6 +98,11 @@
   };
 
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
+
+  // ============================================================================
+  // 2. STATE
+  // Selected team, loaded data and how the user wants to see it.
+  // ============================================================================
 
   let currentOrgId = null;
   let myOrgIds = new Set();
@@ -130,6 +171,11 @@
   // ya usa roster.html.
   let logoRequestToken = 0;
 
+  // ============================================================================
+  // 3. CLUB AND EXTRA STATS
+  // Finds the club and loads the stat columns the club added.
+  // ============================================================================
+
   async function loadMyOrganization() {
     const { data: userData } = await supabaseClient.auth.getUser();
     currentUserId = userData.user.id;
@@ -162,6 +208,11 @@
     if (error) { console.error("loadMatchFields error:", error); return; }
     matchFields = data || [];
   }
+
+  // ============================================================================
+  // 4. LIST OF STATISTICS
+  // The single list behind every table, chart and menu. Add a new statistic here.
+  // ============================================================================
 
   // =========================================================================
   // Catálogo único de estadísticas -- de aquí salen las columnas de la
@@ -210,6 +261,11 @@
   }
 
   document.addEventListener("click", () => { document.querySelectorAll(".columns-panel.open").forEach((p) => p.classList.remove("open")); });
+
+  // ============================================================================
+  // 5. "COLUMNS" MENUS AND STAT PICKERS
+  // Which statistics are shown; remembered in this browser.
+  // ============================================================================
 
   function loadVisibleSet(storageKey, allIds) {
     try {
@@ -292,6 +348,11 @@
     }));
   }
 
+  // ============================================================================
+  // 6. VIEW SWITCHES
+  // Include the opponent, total or difference, averages or totals.
+  // ============================================================================
+
   // Un diferencial siempre necesita los dos lados -- mientras
   // trendViewMode === "diff" el checkbox de "Include opponent" se
   // deshabilita (queda sin efecto) en vez de escondido, para no mover el
@@ -329,6 +390,11 @@
       renderPlayerSection();
     }));
   }
+
+  // ============================================================================
+  // 7. TEAM AND SEASON PICKER
+  // Same selector as other pages, without editing: teams are managed in Roster.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Selector equipo/temporada -- mismos datos que Match day/Roster (players
@@ -412,6 +478,11 @@
     await loadAndRenderStats();
   }
 
+  // ============================================================================
+  // 8. LOADING THE DATA
+  // Reads everything once. Changing a filter later only recalculates.
+  // ============================================================================
+
   // =========================================================================
   // Carga de datos: partidos de la temporada/equipo elegido + sus stats.
   // Se pide todo una vez (allMatchesCache/allPlayerStatsCache/...) y de ahí
@@ -465,6 +536,11 @@
     applyFiltersAndRender();
     loadAttendanceStats();
   }
+
+  // ============================================================================
+  // 9. ATTENDANCE PERCENTAGES
+  // How often each player came to trainings and matches.
+  // ============================================================================
 
   // =========================================================================
   // Attendance % por jugador (Dani 2026-10-28): de todos los entrenos,
@@ -590,6 +666,11 @@
       + (skipped.length ? " " + _t("Not counted because no attendance was taken: {list}.", { list: skipped.map(([t, n]) => countLabel(t, n)).join(", ") }) : "");
   }
 
+  // ============================================================================
+  // 10. CHOOSING THE MATCHES
+  // All matches by default, or only the ticked ones.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Qué partidos entran en las cuentas de ahora en adelante -- "todos" por
   // defecto (Dani: "que sean todos los partidos, como es ahora, o solo
@@ -625,6 +706,11 @@
     document.getElementById("match-picker-select-all").onclick = () => { selectedMatchIds = null; renderMatchPicker(); applyFiltersAndRender(); };
     document.getElementById("match-picker-select-none").onclick = () => { selectedMatchIds = new Set(); renderMatchPicker(); applyFiltersAndRender(); };
   }
+
+  // ============================================================================
+  // 11. RECALCULATING EVERYTHING
+  // The one place that runs after any filter change.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Aplica el filtro de partidos a los 3 datasets en caché y vuelve a
@@ -668,6 +754,11 @@
 
     renderAnalysis(visibleMatches, visiblePlayerStats, allMatchAttendanceCache.filter((a) => visibleIds.has(a.match_id)));
   }
+
+  // ============================================================================
+  // 12. TEAM SUMMARY
+  // Wins, losses, points for and against, and team averages.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Resultado de un partido: mismo criterio que la insignia de Match day
@@ -775,6 +866,11 @@
     `;
     els.teamRecordArea.innerHTML = html;
   }
+
+  // ============================================================================
+  // 13. PLAYERS: AVERAGES AND TABLE
+  // Only counts matches in which the player really played, and only stats that were really recorded.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Jugador por jugador -- mismo criterio que la (oculta) "Season summary"
@@ -935,6 +1031,11 @@
     `).join("");
   }
 
+  // ============================================================================
+  // 14. LEADERS
+  // Bar chart of the best players in one statistic.
+  // ============================================================================
+
   // "Leaders": solo ofrece como opción las estadísticas que ya están
   // visibles en "Player averages" arriba (su propio "Columns ▾") -- se le
   // pasa la lista filtrada (defsForLeaders) en vez de allStatDefs().
@@ -982,6 +1083,11 @@
     renderPlayerBarChart(leaderDefs);
     renderPlayingTime();
   }
+
+  // ============================================================================
+  // 15. ONE PLAYER, MATCH BY MATCH
+  // Every match of the chosen player.
+  // ============================================================================
 
   // =========================================================================
   // Jugador partido a partido (Dani, 2026-12-09: «ver los diferentes partidos por jugador, y % de lo que
@@ -1077,6 +1183,11 @@
       <tbody>${body.join("")}<tr class="pmm-sum"><td colspan="3" class="pmm-l">${escapeHtml(_t("Total"))}</td>${totalCells.join("")}</tr><tr class="pmm-sum"><td colspan="3" class="pmm-l">${escapeHtml(_t("Average"))}</td>${avgCells.join("")}</tr></tbody></table></div>`;
   }
 
+  // ============================================================================
+  // 16. PLAYING TIME BALANCE
+  // Compares periods or minutes and marks players far below the team average.
+  // ============================================================================
+
   // Reparto del tiempo de juego: periodos por partido (o minutos si no hay
   // periodos) entre los jugadores con datos medidos. La bandera marca a quien
   // está por debajo de la mitad de la media del equipo -- es un aviso para
@@ -1107,6 +1218,11 @@
         <div class="bar-row-value">${fmtAvg(v)} · ${share}%${low ? ` <span title="${escapeHtml(_t("Below half the team average"))}">⚑</span>` : ""}</div></div>`;
     }).join("") + `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("Team average: {avg} per match. Share = percentage of all the {unit} recorded.", { avg: fmtAvg(mean), unit: isPer ? _t("periods") : _t("minutes") }))}${nodata ? " " + escapeHtml(_t(nodata === 1 ? "{n} player has played but has none recorded." : "{n} players have played but have none recorded.", { n: nodata })) : ""}</p>`;
   }
+
+  // ============================================================================
+  // 17. TRENDS OVER THE SEASON
+  // One small chart per chosen statistic, as totals or as difference with the opponent.
+  // ============================================================================
 
   // Redondea hacia arriba a un número "bonito" para los ticks del eje Y
   // (1/2/5 × una potencia de 10) -- evita ejes con "37.4" de máximo.
@@ -1335,6 +1451,11 @@
     els.trendChartArea.innerHTML = chartsHtml + `<p class="hint" style="margin-top:2px;">Hover (or tab to) a bar to see the exact match and value. Left = earliest, right = most recent.</p>`;
   }
 
+  // ============================================================================
+  // 18. OPPONENTS
+  // Results grouped by the opponent's name as it was typed.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Desglose por rival -- agrupado por el nombre tal cual se escribió en
   // cada partido (no hay un registro separado de "equipos rivales", así
@@ -1415,6 +1536,11 @@
       </tr>
     `).join("");
   }
+
+  // ============================================================================
+  // 19. ANALYSIS: SHARED PARTS
+  // Limits (what is a close game, minimum minutes) and small drawing helpers.
+  // ============================================================================
 
   // =========================================================================
   // Pestaña "Analysis" (2026-12-03): de dónde vienen los puntos, producción por
@@ -1498,6 +1624,12 @@
     return { shot, rate, ww, nTracked: tracked.length };
   }
   const anRateOf = (b, f) => (b && b.per[f] && b.per[f].min > 0 ? (b.per[f].sum / b.per[f].min) * anRateBase : null);
+
+  // ============================================================================
+  // 20. ANALYSIS: THE FIVE BLOCKS
+  // Compare players, where the points come from, close games, production per minute, and results
+  // with and without each player.
+  // ============================================================================
 
   function renderAnalysis(matches, playerStats, attendedRows) {
     lastAnalysis = { matches, playerStats, attendedRows, data: anCompute(matches, playerStats, attendedRows) };
@@ -1700,6 +1832,11 @@
     ) + `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("A player needs at least {n} matches played and {n} missed to be compared. Margin = average points scored minus points allowed. This is a comparison, not proof of cause: the opponent, who else played and a few matches can explain a lot. Use it as a conversation starter.", { n: AN_MIN_WITH_WITHOUT }))}</p>`;
   }
 
+  // ============================================================================
+  // 21. EXPORT TO EXCEL AND PDF
+  // Collects the blocks as they are on screen and writes the files.
+  // ============================================================================
+
 
   els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -1870,6 +2007,11 @@
   }
   document.getElementById("export-xlsx-btn").addEventListener("click", exportToExcel);
   document.getElementById("export-pdf-btn").addEventListener("click", exportToPdf);
+
+  // ============================================================================
+  // 22. PAGE START AND TABS
+  // Starts the page and shows one tab at a time: summary, players, opponents.
+  // ============================================================================
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();

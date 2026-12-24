@@ -1,3 +1,38 @@
+/*
+ * modules/roster/roster.js
+ *
+ * Roster: the players of each team. Create and edit teams, add players one by one, edit any cell in
+ * place, open a player's full profile, import and export Excel, print a PDF, and copy players from
+ * another season.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection and small helpers
+ *   2. Table columns
+ *   3. Page elements and current state
+ *   4. Checks and messages
+ *   5. "Columns" menu
+ *   6. Team and season picker
+ *   7. Edit or delete a team
+ *   8. Changing team
+ *   9. Club and permissions
+ *  10. Player table
+ *  11. Player profile window
+ *  12. Rows and in-place editing
+ *  13. "Add a player" panel
+ *  14. Delete a player
+ *  15. Export to PDF and Excel
+ *  16. Import from Excel
+ *  17. Import and export buttons
+ *  18. Example teams
+ *  19. Copy players from another season
+ *  20. Buttons, log out and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION AND SMALL HELPERS
+  // Connects to the database (Supabase). filterByCategory / filterByGender add the team's category
+  // and gender to a query; an empty value means "no category", not "any".
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
 
   // La categoría ahora separa de verdad a los jugadores (step59) -- un
@@ -12,6 +47,12 @@
   }
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // ============================================================================
+  // 2. TABLE COLUMNS
+  // Which columns the player table can show, which ones this browser shows, and in what order. The
+  // choice is remembered on this device only.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Colonnes possibles -- l'utilisateur choisit lesquelles voir (menu
@@ -65,6 +106,12 @@
     return columnOrder.map((k) => COLUMN_DEFS.find((c) => c.key === k)).filter((c) => c && visibleColumns.includes(c.key));
   }
 
+  // ============================================================================
+  // 3. PAGE ELEMENTS AND CURRENT STATE
+  // Shortcuts to the parts of the page, plus what is selected right now: club, season, team,
+  // category, gender and the user's role.
+  // ============================================================================
+
   const els = {
     orgName: document.getElementById("org-name-big"),
     orgLogo: document.getElementById("org-logo-big"),
@@ -97,6 +144,12 @@
   let lastTreeRows = [];
   let currentRosterPlayers = []; // último roster cargado (equipo/temporada/categoría/género actuales) -- para validar dorsales duplicados sin volver a preguntar a la base
 
+  // ============================================================================
+  // 4. CHECKS AND MESSAGES
+  // Validates the shirt number, builds the team name used in file names, and shows the success or
+  // error bar.
+  // ============================================================================
+
   // Dani, test funcional ronda 30 (hallazgo BAJO): no había ninguna
   // validación de dorsal -- aceptaba texto no numérico, vacío, o
   // repetido entre jugadores del MISMO equipo (dos jugadores con el
@@ -124,6 +177,11 @@
 
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
   function clearMessage() { els.msg.className = "msg"; els.msg.textContent = ""; }
+
+  // ============================================================================
+  // 5. "COLUMNS" MENU
+  // Tick or untick columns and drag them into another order; the table header follows.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Menu des colonnes
@@ -197,6 +255,12 @@
     });
     els.tableHead.appendChild(document.createElement("th"));
   }
+
+  // ============================================================================
+  // 6. TEAM AND SEASON PICKER
+  // Reads every season and team of the club, draws the selector bar and fills the card of the
+  // selected team (name, logo, number of players).
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Arbre saison / équipe
@@ -291,6 +355,12 @@
     teamImg.src = teamLogoUrl;
   }
 
+  // ============================================================================
+  // 7. EDIT OR DELETE A TEAM
+  // "Edit" opens the shared dialog (shared/navigation/edit-team.js). "Delete" removes the team's
+  // players after the user confirms.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Un solo botón "✎ Edit" -- nombre, categoría, género y logo, todo en
   // el mismo cuadro, en vez de tres botones aparte que se apretaban en
@@ -340,6 +410,11 @@
     if (!currentTeam) { els.body.innerHTML = ""; renderCurrentSelection(); }
   }
 
+  // ============================================================================
+  // 8. CHANGING TEAM
+  // Remembers the chosen team and reloads the table for it.
+  // ============================================================================
+
   function selectSeasonTeam(season, team) {
     currentSeason = season;
     currentTeam = team;
@@ -352,6 +427,11 @@
   function renderCurrentSelection() {
     els.currentSelection.textContent = currentTeam ? `${currentTeam} — ${currentSeason}` : "Pick a season/team above, or create a new one.";
   }
+
+  // ============================================================================
+  // 9. CLUB AND PERMISSIONS
+  // Finds the active club and the user's role, which decides what they may edit or delete.
+  // ============================================================================
 
 
 
@@ -383,6 +463,11 @@
     els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
     return currentOrgId;
   }
+
+  // ============================================================================
+  // 10. PLAYER TABLE
+  // Reads the players of the selected team and draws one row per player.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Joueurs : chargement + rendu, avec édition directe dans les cellules
@@ -419,6 +504,12 @@
   // Solo lee; para editar siguen las celdas de la tabla.
   // -----------------------------------------------------------------------
   function ppEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  // ============================================================================
+  // 11. PLAYER PROFILE WINDOW
+  // Opens when a name is clicked: personal data, attendance, matches, stats and assessments of that
+  // player in one place. Read-only.
+  // ============================================================================
 
   async function openPlayerProfile(p) {
     if (document.getElementById("pp-overlay")) return;
@@ -599,6 +690,11 @@
     } catch (e) { ov.querySelector("#pp-assess").innerHTML = `<h3>${ppEsc(_t("Assessments"))}</h3><div class="pp-muted">—</div>`; }
   }
 
+  // ============================================================================
+  // 12. ROWS AND IN-PLACE EDITING
+  // Draws one player row. Clicking a cell turns it into a field and saves only that value.
+  // ============================================================================
+
   function renderRow(p) {
     const tr = document.createElement("tr");
     if (!p.active) tr.className = "inactive-row";
@@ -691,6 +787,12 @@
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") input.blur(); });
   }
 
+  // ============================================================================
+  // 13. "ADD A PLAYER" PANEL
+  // Opens the form and saves a new player. The Save button is locked while saving, so a double click
+  // cannot create two players.
+  // ============================================================================
+
   // ---------------------------------------------------------------------
   // Fotos y documentos de licencia -- QUITADOS a propósito. Guardar una
   // foto de un menor, y sobre todo el escaneado de un documento de
@@ -752,6 +854,12 @@
     }
   }
 
+  // ============================================================================
+  // 14. DELETE A PLAYER
+  // Asks first. A player with matches, trainings or assessments cannot be deleted (that would break
+  // those records); the message says to untick "Active" instead.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Dani (2026-10-12): borrar un jugador que ya jugó partidos le hacía
   // desaparecer de esos partidos -- la causa real es que, en la base de
@@ -776,6 +884,12 @@
     }
     await loadPlayers();
   }
+
+  // ============================================================================
+  // 15. EXPORT TO PDF AND EXCEL
+  // Prepares the club logo and builds the two files. Both contain the columns that are ticked in
+  // "Columns": tick them all first to use the Excel file as a backup.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Excel : toutes les colonnes (pas juste celles affichées à l'écran),
@@ -953,6 +1067,12 @@
     XLSX.writeFile(wb, `${teamFileLabel()}_${currentSeason}.xlsx`);
   }
 
+  // ============================================================================
+  // 16. IMPORT FROM EXCEL
+  // Recognises column names in English, French and Spanish, cleans the values (gender, year of
+  // birth, yes/no) and adds the players to the team the user chooses.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Import flexible : reconnaît plusieurs jeux d'en-têtes (le nôtre, en
   // anglais, mais aussi les exports français typiques d'un club/fédération
@@ -972,7 +1092,7 @@
     birth_year: ["birth_year", "annee de naissance", "année de naissance", "birth year", "año de nacimiento", "ano de nacimiento", "año nacimiento"],
     birth_date: ["birth_date", "date de naissance", "naissance", "date of birth", "fecha de nacimiento", "nacimiento"],
     category: ["category", "categorie", "catégorie", "position", "poste", "categoria", "categoría", "posicion", "posición", "puesto"],
-    jersey_number: ["jersey_number", "jersey", "jersey number", "maillot", "n maillot", "numero maillot", "n° maillot", "dossard", "number", "numero", "numéro", "dorsal", "número", "n dorsal", "nº dorsal"],
+    jersey_number: ["jersey_number", "jersey", "jersey number", "maillot", "n maillot", "numero maillot", "n° maillot", "dossard", "number", "numero", "numéro", "dorsal", "número", "n dorsal", "nº dorsal", "n°", "nº", "n.º", "#"],
     gender: ["gender", "sexe", "genre", "genero", "género", "sexo"],
     license_number: ["license_number", "license", "licence", "n licence", "n° licence", "license #", "licencia", "n licencia", "nº licencia", "n.º licencia", "n° de licence"],
     has_license: ["has_license", "licencie", "licencié", "ready", "pret", "prêt", "prete", "listo", "lista", "licenciado"],
@@ -989,6 +1109,8 @@
     const map = {}; // en-tête original -> champ canonique
     headers.forEach((h) => {
       const norm = normalizeHeader(h);
+      const own = COLUMN_DEFS.find((c) => normalizeHeader(_t(c.label)) === norm); // la cabecera que pone nuestro propio «Exportar a Excel», en este idioma
+      if (own) { map[h] = own.key; return; }
       for (const field in HEADER_ALIASES) {
         if (HEADER_ALIASES[field].some((alias) => normalizeHeader(alias) === norm)) {
           map[h] = field;
@@ -1035,7 +1157,7 @@
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];
-      const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "", raw: false });
+      const rawRows = pivotPlayerRows(ws, buildFieldMap);
       if (rawRows.length === 0) { showMessage("That file doesn't have any rows.", "error"); return; }
 
       const fieldMap = buildFieldMap(Object.keys(rawRows[0]));
@@ -1120,6 +1242,11 @@
     }
   }
 
+  // ============================================================================
+  // 17. IMPORT AND EXPORT BUTTONS
+  // Connects the buttons to the functions above.
+  // ============================================================================
+
   document.getElementById("export-btn").addEventListener("click", exportToExcel);
   document.getElementById("export-pdf-btn").addEventListener("click", exportToPdf);
   document.getElementById("import-btn").addEventListener("click", () => document.getElementById("import-file-input").click());
@@ -1128,6 +1255,12 @@
     e.target.value = "";
     if (file) importFromExcel(file);
   });
+
+  // ============================================================================
+  // 18. EXAMPLE TEAMS
+  // Not used any more: no button on this page calls these functions (see docs/UNUSED.md). The same
+  // example teams can be loaded from Match day, Training, Assessment and Compare.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Trois saisons réelles des Bulls, choisies dans le menu déroulant --
@@ -1169,6 +1302,12 @@
     showMessage("Example data removed.", "success");
     await loadTree();
   }
+
+  // ============================================================================
+  // 19. COPY PLAYERS FROM ANOTHER SEASON
+  // Picks players from a previous season and copies them into the current team, skipping the ones
+  // that are already there.
+  // ============================================================================
 
   // El botón de "cargar datos de ejemplo" (Bulls) queda apagado por
   // ahora -- vuelve fácil, es solo esta línea de más abajo la que
@@ -1259,6 +1398,11 @@
     });
   }
   document.getElementById("copy-season-btn").addEventListener("click", openCopyFromSeason);
+
+  // ============================================================================
+  // 20. BUTTONS, LOG OUT AND PAGE START
+  // Connects the last buttons and starts the page: check the session, load the club, load the team.
+  // ============================================================================
 
   els.addBtn.addEventListener("click", openAdd);
   els.cancelBtn.addEventListener("click", closePanel);

@@ -1,3 +1,9 @@
+/*
+ * shared/pdf/lazy-libs.js
+ *
+ * Downloads the heavy Excel and PDF libraries only when somebody exports or imports. Use: if (!(await
+ * pivotLoadLib("xlsx"))) return;
+ */
 /* PlayPivot — carga las librerías pesadas (Excel y PDF) solo cuando hacen falta.
  *
  * Antes se descargaban (unos 420 KB comprimidos) en cuanto abrías Partido, Plantilla,

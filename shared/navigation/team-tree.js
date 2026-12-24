@@ -1,5 +1,26 @@
+/*
+ * shared/navigation/team-tree.js
+ *
+ * Everything about teams that several pages need: the season/team selector, the "new team" window,
+ * choosing the team for an import, and team logos.
+ *
+ * Contents of this file (search for the title):
+ *   1. Reading more than 1000 rows
+ *   2. List of teams
+ *   3. Season/team selector
+ *   4. Seasons, categories and genders
+ *   5. "Which team is this for?"
+ *   6. "New team" window
+ *   7. Team logos
+ */
 // i18n: en las páginas que no cargan i18n.js (login, landing...) _t devuelve el texto en inglés tal cual.
 var _t = window._t || function (k, v) { k = String(k); var c = k.indexOf("||"); if (c !== -1) k = k.slice(0, c); return v ? k.replace(/\{(\w+)\}/g, function (m, n) { return v[n] == null ? m : v[n]; }) : k; };
+
+// ============================================================================
+// 1. READING MORE THAN 1000 ROWS
+// Supabase returns at most 1000 rows per request without saying so; this asks until there are no
+// more.
+// ============================================================================
 
 // -----------------------------------------------------------------------------
 // pivotFetchAll -- pide TODAS las filas de una consulta, de 1000 en 1000.
@@ -49,6 +70,11 @@ if (typeof escapeHtml === "undefined") {
   }
 }
 
+// ============================================================================
+// 2. LIST OF TEAMS
+// Joins teams with players and teams created empty.
+// ============================================================================
+
 /**
  * Combina las filas de jugadores (season/team/team_category) con las del
  * registro de equipos (teams), sin duplicar -- así una temporada/equipo
@@ -65,6 +91,11 @@ function mergeTeamRows(playerRows, teamRows) {
   });
   return merged;
 }
+
+// ============================================================================
+// 3. SEASON/TEAM SELECTOR
+// Three versions of the same selector: tree, bar and folders.
+// ============================================================================
 
 /**
  * Dibuja el árbol dentro del contenedor dado.
@@ -322,6 +353,11 @@ function makeDeleteBtn(team, season, category, onDelete) {
   return delBtn;
 }
 
+// ============================================================================
+// 4. SEASONS, CATEGORIES AND GENDERS
+// Options offered in the forms and their pickers.
+// ============================================================================
+
 /**
  * Genera las temporadas típicas para elegir en un desplegable, sin
  * tener que escribirlas -- la actual (según la fecha de hoy, una
@@ -478,6 +514,20 @@ function renderSeasonPicker(containerId, seasons, currentSeason, onSelect, onNew
   }
 }
 
+// ============================================================================
+// 5. "WHICH TEAM IS THIS FOR?"
+// Finds the players inside an Excel sheet, and asks which team they belong to.
+// ============================================================================
+
+
+// Filas de una hoja de Excel de jugadores. La cabecera no siempre es la primera fila: los archivos que exporta PlayPivot llevan antes el
+// club, el equipo y la fecha. Se usa la primera fila (de las 15 primeras) que tenga una columna de nombre; si no hay ninguna, la primera.
+function pivotPlayerRows(ws, buildFieldMap) {
+  const top = ws["!ref"] ? XLSX.utils.decode_range(ws["!ref"]).s.r : 0;
+  const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false, blankrows: true }).slice(0, 15);
+  const at = grid.findIndex((r) => Object.values(buildFieldMap(r.map(String))).some((f) => /name/.test(f)));
+  return XLSX.utils.sheet_to_json(ws, { defval: "", raw: false, range: top + Math.max(0, at) });
+}
 
 /**
  * Popup que se muestra antes de importar un Excel -- pregunta a dónde
@@ -576,6 +626,11 @@ function promptImportTarget(rows, defaults, itemCount) {
     });
   });
 }
+
+// ============================================================================
+// 6. "NEW TEAM" WINDOW
+// Creates a team even without players.
+// ============================================================================
 
 /**
  * Flujo de "+ New season/team" -- un formulario de verdad (en una
@@ -699,6 +754,11 @@ function promptNewTeam(supabaseClient, organizationId, suggestedName) {
     });
   });
 }
+
+// ============================================================================
+// 7. TEAM LOGOS
+// Default ball logo, resizing, and removing a plain background.
+// ============================================================================
 
 /**
  * Sea cual sea la imagen que suba alguien (una foto de varios MB del

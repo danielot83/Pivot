@@ -1,0 +1,38 @@
+# Exercise creator
+
+Write an exercise and draw it on the court.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `exercises.css` | design |
+| `exercises.html` | content |
+| `exercises.js` | code |
+
+Each code file starts with a table of contents, and every block has a short explanation.
+
+Database tables and functions named in the code: `exercise_favorites`, `exercises`, `memberships`, `organizations`, `profiles`, `visible_exercises`.
+
+## What it does, and whether it works
+
+Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
+
+| Function | Status |
+|---|---|
+| Create, edit and delete an exercise; a double click saves once | ✅ Result checked |
+| Next number and version calculated automatically | ✅ Result checked |
+| Draw, move, undo, and copy a diagram to the next one | ✅ Result checked |
+| Automatic draft | ✅ Result checked |
+| Exercises of other clubs can be seen but not changed | ✅ Result checked |
+| Fill in with AI (copy the prompt, paste the answer) and start from an existing exercise | 🖱️ Clicked, no errors |
+| Fill in from a photo (reads the text inside the browser) | 🔌 Not checked |
+| PDF, and opening an exercise from a link (?id=) | ✅ Result checked |
+
+- ✅ An automatic test checks the result: what is saved, deleted, calculated or exported.
+- 🖱️ The button test (`tests/smoke/buttons.test.js`) uses it without errors, but nobody checks the final result.
+- 🔌 Depends on something outside the app (a real server or an online library): check it by hand.
+
+Tests: `node tests/run.js modules/exercises` and `node tests/smoke/buttons.test.js en`.
+
+Code that is not used any more: see `docs/UNUSED.md`.

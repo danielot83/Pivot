@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Dashboard: the first page after logging in.
+  Content only. Design: dashboard.css · Code: dashboard.js
+-->
 <head>
 <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="../../shared/images/favicon-32.png" />
@@ -31,6 +35,7 @@
 </head>
 <body>
 
+<!-- ===== WELCOME WINDOW ===== Explains the sharing levels, once. -->
 <div class="onboard-overlay" id="onboard-overlay" style="display:none;">
   <div class="onboard-card">
     <h2>Welcome to PlayPivot 👋</h2>
@@ -46,6 +51,7 @@
 </div>
 
 
+<!-- ===== TOP BAR ON PHONES ===== Menu button; hidden on large screens. -->
 <div class="mobile-topbar">
   <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
   <img src="../../shared/images/playpivot-logo.png" alt="PlayPivot" />
@@ -55,6 +61,7 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
+  <!-- ===== SIDE MENU ===== Same on every page. The club selector and the user name are filled in by shared/navigation/. -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <a href="./dashboard.html" style="display:inline-flex; align-items:center;"><img src="../../shared/images/playpivot-logo-negativo.png" alt="PlayPivot" class="sidebar-logo-img" /></a>
@@ -106,6 +113,7 @@
 
   <main class="main-content">
 
+<!-- ===== TOP BAR ===== Requests (bell), messages and club logo. -->
 <div class="topbar" style="align-items:center;">
     <div>
       <h1 style="display:flex; align-items:center; gap:8px;">
@@ -134,12 +142,15 @@
     </div>
   </div>
 
+  <!-- ===== "NEW REQUEST" NOTICE ===== Appears for a few seconds. -->
   <div id="pending-request-toast" class="pivot-toast" style="display:none;" role="status"></div>
 
   <div class="wrap">
 
+  <!-- ===== MESSAGES ===== Success and error messages appear here. -->
   <div class="msg" id="msg"></div>
 
+  <!-- ===== NO CLUB YET ===== Replaces the whole page until the user belongs to a club. -->
   <div id="no-club-gate" style="display:none; text-align:center; max-width:440px; margin:48px auto; padding:32px 28px; background:var(--card); border:1px solid var(--line); border-radius:14px;">
     <h2 id="no-club-gate-title" style="margin:0 0 8px;">You need a club to use PlayPivot</h2>
     <p id="no-club-gate-text" style="color:var(--muted); font-size:14px; margin:0 0 4px;">PlayPivot is built around coaching a real team — create your own club, or ask to join one you already coach for, to unlock the Dashboard and every tool.</p>
@@ -150,11 +161,13 @@
 
   <div id="normal-view-only">
 
+  <!-- ===== PEOPLE WHO WANT TO JOIN ===== Only for the club admin. -->
   <div id="pending-section" style="display:none">
     <p class="section-label">Pending requests to approve</p>
     <div class="pending-card" id="pending-requests"></div>
   </div>
 
+  <!-- ===== GETTING STARTED ===== Five first steps. -->
   <div class="panel-card" id="gs-card" style="display:none; margin:0 0 14px;">
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
       <h2 style="margin:0;">Getting started</h2>
@@ -164,6 +177,7 @@
     <div id="gs-steps"></div>
   </div>
 
+  <!-- ===== UP NEXT AND TO DO ===== The next 30 days and what is missing. -->
   <div class="upnext-row" id="upnext-row" style="display:none;">
     <div class="panel-card">
       <h2>Up next</h2>
@@ -175,12 +189,14 @@
     </div>
   </div>
 
+  <!-- ===== HEADS UP ===== Things that need attention. -->
   <div class="panel-card" id="alerts-card" style="display:none; margin:0 0 14px;">
     <h2>Heads up</h2>
     <p class="hint" style="margin:0 0 6px;">Things worth a look this season, worked out from your attendance and assessments.</p>
     <div id="alerts-list"></div>
   </div>
 
+  <!-- ===== WHAT'S NEW ===== Texts are in dashboard.js (NEWS). -->
   <details class="panel-card news-card" id="news-card" style="display:none; margin:0 0 14px;">
     <summary><span>What's new</span><span class="news-new" id="news-new-badge" style="display:none;">New</span></summary>
     <div id="news-list" style="margin-top:8px;"></div>
@@ -188,6 +204,7 @@
   <p class="hint" id="dm-restore" style="display:none;"><span id="dm-restore-text"></span> <button type="button" id="dm-restore-btn">Show them again</button></p>
 
   <p class="section-label">Your stats at a glance</p>
+  <!-- ===== NUMBERS OF THE CLUB ===== Players, teams, exercises and so on. -->
   <div class="stats-row">
     <div class="stat-card"><div class="stat-icon-circle"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3 2.5-5.3 5.5-5.3s5.5 2.3 5.5 5.3"/><circle cx="18" cy="8.5" r="2.4"/><path d="M15.8 14.3c2.6.2 4.7 2.3 4.7 5"/></svg></div><div><div class="num" id="stat-teams">—</div><div class="label">Teams</div></div></div>
     <div class="stat-card"><div class="stat-icon-circle"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="scale(0.375)"><g><g><polyline points="31.82 61.3 5.85 61.3 5.85 26.3 13.63 20.19 13.63 2.7 19.24 2.7 21.61 2.7"/><polyline points="31.82 61.3 58.15 61.3 58.15 26.3 50.36 20.19 50.36 2.7 44.41 2.7 42.04 2.7"/><path d="M19.24,2.7c1.3,4.82,6.44,8.43,12.59,8.43s11.29-3.61,12.59-8.43"/><path d="M21.61,2.7c2.36,2.57,6.06,4.21,10.21,4.21s7.85-1.64,10.21-4.21"/></g><g><rect x="20.21" y="28.23" width="10" height="18.75" rx="4.7" ry="4.7"/><polyline points="34.91 30.56 36.07 28.23 40.19 28.23 40.19 46.98"/><line x1="36.59" y1="46.98" x2="43.79" y2="46.98"/></g></g><polyline points="13.63 2.7 7.28 2.7 7.28 25.18"/><polyline points="50.37 2.7 56.72 2.7 56.72 25.18"/></g></svg></div><div><div class="num" id="stat-players">—</div><div class="label">Players</div></div></div>
@@ -200,6 +217,7 @@
     <div class="stat-card"><div class="stat-icon-circle"><svg viewBox="0 0 24 24" width="20" height="20"><g transform="scale(0.375)"><line x1="48.63" y1="12.63" x2="42.66" y2="12.63"/><path d="M53.13,12.63h2.54c2.92,0,5.29,2.37,5.29,5.29v31.5c0,2.91-2.37,5.28-5.29,5.28H8.33c-2.92,0-5.29-2.37-5.29-5.28v-31.5c0-2.92,2.37-5.29,5.29-5.29h2.54"/><line x1="38.16" y1="12.63" x2="25.84" y2="12.63"/><line x1="21.34" y1="12.63" x2="15.37" y2="12.63"/><line x1="32" y1="12.63" x2="32" y2="54.69"/><line x1="3.04" y1="25.15" x2="60.96" y2="25.15"/><g><g><rect x="10.87" y="9.3" width="4.5" height="9.59" rx="1.54" ry="1.54"/><rect x="21.34" y="9.3" width="4.5" height="9.59" rx="1.54" ry="1.54"/></g><g><rect x="38.16" y="9.3" width="4.5" height="9.59" rx="1.54" ry="1.54"/><rect x="48.63" y="9.3" width="4.5" height="9.59" rx="1.54" ry="1.54"/></g></g><polyline points="7.25 43.01 7.25 46.42 15.53 46.42 15.53 32.07 7.25 32.07 7.25 38.65"/><rect x="19.61" y="32.06" width="8.28" height="14.35"/><rect x="36.11" y="32.06" width="8.28" height="14.35"/><polyline points="56.75 32.07 48.47 32.07 48.47 38.65 48.47 46.42 56.75 46.42 56.75 38.65"/><line x1="7.25" y1="38.65" x2="15.53" y2="38.65"/><line x1="36.11" y1="39.24" x2="44.39" y2="39.24"/><line x1="48.47" y1="38.65" x2="56.75" y2="38.65"/></g></svg></div><div><div class="num" id="stat-losses">—</div><div class="label">Losses</div></div></div>
   </div>
 
+  <!-- ===== CALENDAR ===== Drawn by dashboard.js. -->
   <div class="dashboard-row-2">
   <div class="panel-card" style="margin:8px 0;">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
@@ -218,6 +236,7 @@
     <div class="cal-legend" id="cal-legend"></div>
   </div>
 
+  <!-- ===== RECENT ACTIVITY ===== Latest additions. -->
   <div class="panel-card" style="margin:8px 0;">
     <h2>Recent activity</h2>
     <div id="recent-activity-content"><p class="activity-empty">Loading…</p></div>
@@ -263,6 +282,7 @@
        dejamos de pintarlo aquí y de rellenar #modules-grid. -->
   <div style="display:none;">
     <p class="section-label">Tools</p>
+    <!-- ===== MODULE CARDS ===== From shared/navigation/modules-grid.js. -->
     <div class="grid" id="modules-grid"></div>
   </div>
 
@@ -274,6 +294,7 @@
   </div><!-- /app-gated-content -->
   </div><!-- /wrap -->
 
+  <!-- ===== FOOTER ===== -->
   <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted);">
     <span>© 2026 PlayPivot. All rights reserved.</span>
     <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
@@ -282,6 +303,7 @@
   </main>
 </div><!-- /app-shell -->
 
+<!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
 <script src="../../shared/i18n/i18n.js?v=2"></script>
 <script src="../../shared/core/sw-register.js"></script>
 <script src="../../shared/core/pivot-dialog.js"></script>

@@ -1,3 +1,9 @@
+/*
+ * shared/basketball/example-data.js
+ *
+ * Demo teams (Chicago Bulls in three seasons, Boston Celtics 2008). They live here once so that every
+ * page uses the same data, and they are never counted in the club's numbers.
+ */
 // =============================================================================
 // Datos de ejemplo (Chicago Bulls x3 temporadas + Boston Celtics '08) --
 // una sola fuente de verdad, incluida donde haga falta cargar/quitar el

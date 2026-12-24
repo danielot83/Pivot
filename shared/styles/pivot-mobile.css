@@ -1,3 +1,4 @@
+/* Adjustments for phones, loaded on every page after its own design. */
 /* =============================================================================
    Arreglos para móvil (2026-11-06, revisión global): ninguna página debe hacer scroll
    lateral. Se carga después del CSS de cada página.
@@ -29,6 +30,7 @@
 /* =============================================================================
    Menú lateral (2026-11-06): secciones y nombres largos sin cortar
    ============================================================================= */
+/* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
 .sidebar-link { display: flex !important; align-items: center; white-space: normal !important; line-height: 1.25; padding-top: 7px !important; padding-bottom: 7px !important; margin-bottom: 1px !important; }
 .sidebar-link svg { flex-shrink: 0; vertical-align: 0 !important; }
 .sidebar-group { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #8d89a0; padding: 10px 12px 3px; }

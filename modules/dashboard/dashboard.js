@@ -1,3 +1,51 @@
+/*
+ * modules/dashboard/dashboard.js
+ *
+ * Dashboard: the first screen after logging in. Calendar, what comes next, what is missing, alerts,
+ * recent activity, messages and requests. People without a club get the "you need a club" screen, and
+ * the platform admin gets a view of every club.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection and page elements
+ *   2. State and "new request" notice
+ *   3. Creating a club
+ *   4. Club gate, side menu and links
+ *   5. Club and type of view
+ *   6. Platform admin: all clubs
+ *   7. Platform admin: delete a team's data
+ *   8. Platform admin: members of a club
+ *   9. Club logo
+ *  10. Bell: requests
+ *  11. Organisation chart
+ *  12. Approve or reject an association
+ *  13. Messages
+ *  14. No club yet
+ *  15. "Join a club" window
+ *  16. Finishing the sign-up
+ *  17. New version of the terms
+ *  18. People who want to join my club
+ *  19. Numbers of the club
+ *  20. Calendar: teams and colours
+ *  21. Calendar: month view
+ *  22. Calendar: add or delete
+ *  23. Calendar: change month
+ *  24. Icons, colours and relative time
+ *  25. Hiding notices
+ *  26. Getting started
+ *  27. What's new
+ *  28. Up next and To do
+ *  29. Heads up
+ *  30. Recent activity
+ *  31. Platform numbers
+ *  32. Last seen
+ *  33. Example teams
+ *  34. Welcome window, log out and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION AND PAGE ELEMENTS
+  // Database connection and shortcuts to the page elements.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -31,6 +79,11 @@
     statLosses: document.getElementById("stat-losses"),
   };
 
+  // ============================================================================
+  // 2. STATE AND "NEW REQUEST" NOTICE
+  // Current club and user, and the small notice that appears when somebody asks to join.
+  // ============================================================================
+
   let currentOrgId = null;
   let currentUserId = null;
   let myTeamSeason = null;
@@ -59,6 +112,12 @@
   }
   let isPlatformController = false;
   let canValidateAssociations = false;
+
+  // ============================================================================
+  // 3. CREATING A CLUB
+  // Called from the club selector (shared/navigation/org-switcher.js), also from other pages through
+  // ?openClubAction=create or join.
+  // ============================================================================
 
   // Expuestas en window porque org-switcher.js (archivo compartido, sin
   // acceso directo a supabaseClient de esta página) las llama cuando
@@ -147,6 +206,11 @@
     }
   }
 
+  // ============================================================================
+  // 4. CLUB GATE, SIDE MENU AND LINKS
+  // Hides the app content until the user belongs to a club, and opens or closes the menu on phones.
+  // ============================================================================
+
   function applyClubGate(hasAccess) {
     document.getElementById("app-gated-content").style.display = hasAccess ? "flow-root" : "none";
     document.getElementById("no-club-gate").style.display = hasAccess ? "none" : "block";
@@ -184,6 +248,11 @@
   function linkForModule(m) {
     return pivotUrl(REAL_PAGES[m.key] || `module.html?m=${m.key}`);
   }
+
+  // ============================================================================
+  // 5. CLUB AND TYPE OF VIEW
+  // Decides what to show: no club, a normal club, or "all clubs" for the platform admin.
+  // ============================================================================
 
   async function loadMyOrganization(user) {
    try {
@@ -280,6 +349,11 @@
     return null;
    }
   }
+
+  // ============================================================================
+  // 6. PLATFORM ADMIN: ALL CLUBS
+  // Table with every club, its numbers and its actions.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Vista de Admin general: cada club activo de la plataforma, con sus
@@ -457,6 +531,12 @@
     });
   }
 
+  // ============================================================================
+  // 7. PLATFORM ADMIN: DELETE A TEAM'S DATA
+  // Deletes only the ticked kinds of data of one team and season. The team name has to be typed to
+  // confirm.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Popup de borrado selectivo -- a diferencia de "Remove whole club" (que
   // solo desactiva TODO el club), esto permite elegir un equipo/temporada
@@ -582,6 +662,11 @@
     });
   }
 
+  // ============================================================================
+  // 8. PLATFORM ADMIN: MEMBERS OF A CLUB
+  // Changes roles, removes people or writes to them without leaving the Dashboard.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Gestión de roles de un club concreto, desde la vista de Admin general
   // -- sin tener que entrar al club para ir a su Settings. Mismo patrón
@@ -680,6 +765,11 @@
     }
   }
 
+  // ============================================================================
+  // 9. CLUB LOGO
+  // Shows the logo, or nothing if the club has none.
+  // ============================================================================
+
   // Essaie de charger le logo du club -- si aucun n'a été mis en ligne,
   // l'image échoue silencieusement et reste cachée (pas d'erreur affichée).
   function loadOrgLogo(orgId, orgName) {
@@ -704,6 +794,11 @@
   function escapeHtml(str) {
     return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+
+  // ============================================================================
+  // 10. BELL: REQUESTS
+  // Association requests waiting for a decision.
+  // ============================================================================
 
   async function loadPendingRequestsWidget() {
     if (canValidateAssociations) {
@@ -754,6 +849,11 @@
       `).join("");
     }
   }
+
+  // ============================================================================
+  // 11. ORGANISATION CHART
+  // Who runs the club and each team. Loaded when it is opened.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Organigrama del equipo, también en el Dashboard (Dani, 2026-09-16:
@@ -834,6 +934,11 @@
     list.innerHTML = admins.map((p) => rowHtml(p, "Admin")).join("") + coaches.map((p) => rowHtml(p, "Coach")).join("");
   }
 
+  // ============================================================================
+  // 12. APPROVE OR REJECT AN ASSOCIATION
+  // Saves the decision and refreshes the bell.
+  // ============================================================================
+
   async function decideAssociationRequest(associationId, organizationId, decision) {
     const { data: userData } = await supabaseClient.auth.getUser();
     const userId = userData && userData.user && userData.user.id;
@@ -858,6 +963,12 @@
   document.addEventListener("click", (e) => {
     if (!e.composedPath().includes(els.assocWidget)) els.assocPanel.style.display = "none";
   });
+
+  // ============================================================================
+  // 13. MESSAGES
+  // List of conversations, one conversation, and the forms to write to a person or to PlayPivot
+  // support.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Messagerie directe -- une petite fenêtre, comme la cloche des
@@ -1132,6 +1243,12 @@
     if (!e.composedPath().includes(els.msgWidget)) els.msgPanel.style.display = "none";
   });
 
+  // ============================================================================
+  // 14. NO CLUB YET
+  // The screen for people without a club; if they already asked to join, it says who has to approve
+  // them.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Pas encore dans un club actif : proposer d'en rejoindre un directement
   // ici, plutôt que de laisser un message sans suite.
@@ -1204,6 +1321,11 @@
     textEl.textContent = `Your request to join ${orgName} is waiting for ${waitingFor} to approve it — you'll get access to the Dashboard as soon as they do.`;
     els.clubStatusText.textContent = `Waiting for approval to join ${orgName}`;
   }
+
+  // ============================================================================
+  // 15. "JOIN A CLUB" WINDOW
+  // Choose club and team, or ask for a new team. The request waits for the club admin.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Pedir unirse a un club — ventana emergente (mismo estilo que
@@ -1361,6 +1483,12 @@
   }
   window.pivotOpenJoinClubModal_ = openJoinClubModal;
 
+  // ============================================================================
+  // 16. FINISHING THE SIGN-UP
+  // Creates the club or sends the join request chosen on the login page, and records the accepted
+  // terms.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Terminer une création/demande de club restée en attente (voir login.html)
   // -----------------------------------------------------------------------
@@ -1426,6 +1554,11 @@
     } catch (e) { /* pas grave si ça rate -- pas bloquant pour le reste */ }
   }
 
+  // ============================================================================
+  // 17. NEW VERSION OF THE TERMS
+  // If the user has not accepted the current version, blocks the page until they accept or log out.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Re-aceptación de los términos (Dani 2026-11-18). El documento promete
   // "te pediremos aceptar la nueva versión antes de seguir usando tu cuenta",
@@ -1487,6 +1620,11 @@
     out.addEventListener("click", async () => { await supabaseClient.auth.signOut(); window.location.href = "../login/login.html"; });
     cb.focus();
   }
+
+  // ============================================================================
+  // 18. PEOPLE WHO WANT TO JOIN MY CLUB
+  // Approve gives access to the requested team; Reject only marks the request.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Demandes en attente pour les clubs que je dirige
@@ -1579,6 +1717,11 @@
     }
   }
 
+  // ============================================================================
+  // 19. NUMBERS OF THE CLUB
+  // Players, teams, assessments, exercises, plays and results. Example teams are not counted.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Statistiques simples -- seuls Roster et Suivi existent vraiment pour
   // l'instant, les autres modules restent à "—" tant qu'ils n'existent pas.
@@ -1640,6 +1783,11 @@
       els.statLosses.textContent = matchRows.filter((m) => m.team_score !== null && m.opponent_score !== null && m.team_score < m.opponent_score).length;
     }
   }
+
+  // ============================================================================
+  // 20. CALENDAR: TEAMS AND COLOURS
+  // One fixed colour per team, the team filter and the legend.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Calendario -- cada equipo/categoría/género tiene su propio color (de
@@ -1769,6 +1917,11 @@
       </div>`;
   }
 
+  // ============================================================================
+  // 21. CALENDAR: MONTH VIEW
+  // Reads the matches, trainings and events of the month and draws the grid.
+  // ============================================================================
+
   let calendarViewDate = new Date();
   let calendarEventsByDay = {};
   let calendarLastFirstDay = null, calendarLastLastDay = null;
@@ -1883,6 +2036,12 @@
       });
     });
   }
+
+  // ============================================================================
+  // 22. CALENDAR: ADD OR DELETE
+  // Window of one day: what is on it, and a form to add a match, training or event. A season starts
+  // in August.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Ventana única para añadir algo a un día: elige Match / Training /
@@ -2083,6 +2242,11 @@
     });
   }
 
+  // ============================================================================
+  // 23. CALENDAR: CHANGE MONTH
+  // Previous and next month.
+  // ============================================================================
+
   document.getElementById("cal-prev-btn").addEventListener("click", () => {
     calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
     loadCalendar();
@@ -2091,6 +2255,11 @@
     calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
     loadCalendar();
   });
+
+  // ============================================================================
+  // 24. ICONS, COLOURS AND RELATIVE TIME
+  // Look of the activity list and texts such as "3h ago".
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // "Recent activity" -- un petit flux fabriqué côté client, PAS une
@@ -2139,6 +2308,12 @@
     if (days < 7) return `${days}d ago`;
     return new Date(iso).toLocaleDateString("en-US");
   }
+
+  // ============================================================================
+  // 25. HIDING NOTICES
+  // The small x on a notice hides it on this device until its content changes; "Show again" brings
+  // all of them back.
+  // ============================================================================
 
 
   // -----------------------------------------------------------------------
@@ -2197,6 +2372,11 @@
     }
   });
 
+  // ============================================================================
+  // 26. GETTING STARTED
+  // The five first steps. Disappears when they are done or hidden.
+  // ============================================================================
+
   async function loadGettingStarted() {
     if (!currentOrgId) return;
     const card = document.getElementById("gs-card");
@@ -2220,6 +2400,11 @@
       card.style.display = "";
     } catch (err) { console.error("loadGettingStarted error:", err); card.style.display = "none"; }
   }
+
+  // ============================================================================
+  // 27. WHAT'S NEW
+  // Fixed list of news. Add new entries at the top; the first id decides the "New" badge.
+  // ============================================================================
 
   // Novedades: lista estática (más reciente primero). El id de la primera
   // entrada se guarda al abrir la tarjeta, y deja de salir "New".
@@ -2251,6 +2436,12 @@
     paint();
     card.ontoggle = () => { if (card.open) { seen = NEWS[0].id; try { localStorage.setItem(key, NEWS[0].id); } catch (e) {} document.getElementById("news-new-badge").style.display = "none"; } };
   }
+
+  // ============================================================================
+  // 28. UP NEXT AND TO DO
+  // Next 30 days, plus what is missing from the last 60: trainings without attendance, matches
+  // without score or stats.
+  // ============================================================================
 
   async function loadUpNext() {
     if (!currentOrgId) return;
@@ -2342,6 +2533,12 @@
     }
   }
 
+  // ============================================================================
+  // 29. HEADS UP
+  // Players who missed 3 or more trainings in a row, and players without an assessment in the last
+  // 60 days.
+  // ============================================================================
+
 
   // -----------------------------------------------------------------------
   // "Heads up" (alertas): solo la temporada actual -- (1) jugadores con 3 o
@@ -2419,6 +2616,11 @@
       card.style.display = "none";
     }
   }
+
+  // ============================================================================
+  // 30. RECENT ACTIVITY
+  // The five latest additions, taken from several tables, with a delete button.
+  // ============================================================================
 
   async function loadRecentActivity() {
     if (!currentOrgId) return;
@@ -2502,6 +2704,11 @@
     });
   }
 
+  // ============================================================================
+  // 31. PLATFORM NUMBERS
+  // Totals of all of PlayPivot, only for the platform admin.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Panel global -- visible UNIQUEMENT pour toi (is_platform_controller).
   // Chiffres sur TOUT PlayPivot, sans filtre de club -- juste pour regarder,
@@ -2565,6 +2772,11 @@
     document.getElementById("pstat-online").textContent = onlineCount ?? 0;
   }
 
+  // ============================================================================
+  // 32. LAST SEEN
+  // Tells the database, every minute, that this user is active.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Signe de vie -- une simple mise à jour de last_seen, pour pouvoir
   // estimer "qui est en ligne" sans avoir besoin de websockets/presence.
@@ -2576,6 +2788,11 @@
     try { await supabaseClient.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", currentUserId); }
     catch (e) { /* pas grave si ça rate une fois, on réessaie dans 60s */ }
   }
+
+  // ============================================================================
+  // 33. EXAMPLE TEAMS
+  // Not used any more: no button on this page calls these functions (see docs/UNUSED.md).
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // EXAMPLE_TEAMS/ALL_EXAMPLE_TEAMS/makeExampleRatings/etc. viennent de
@@ -2633,6 +2850,11 @@
       showMessage(err.message || "Couldn't remove that.", "error");
     }
   }
+
+  // ============================================================================
+  // 34. WELCOME WINDOW, LOG OUT AND PAGE START
+  // Closes the welcome text, logs out, and starts the page in order: session, club, terms, content.
+  // ============================================================================
 
   // La tarjeta de datos de ejemplo (Chicago Bulls) se quitó del Dashboard
   // por ahora, a petición de Dani -- sigue disponible en Roster/Assessment/

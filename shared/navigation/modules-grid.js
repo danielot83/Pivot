@@ -1,3 +1,9 @@
+/*
+ * shared/navigation/modules-grid.js
+ *
+ * The list of modules with title, text and icon, used by the home page, the module pages and the
+ * Dashboard. Change a module's name or icon here.
+ */
 // =============================================================================
 // Grille des modules -- une seule source de vérité pour cette liste.
 // Utilisée par index.html, module.html, et le tableau de bord.

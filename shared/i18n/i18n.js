@@ -1,3 +1,17 @@
+/*
+ * shared/i18n/i18n.js
+ *
+ * Translation engine (English, French, Spanish). English is the source language: every text is looked
+ * up in i18n-fr.js or i18n-es.js, and stays in English if it is missing.
+ *
+ * Contents of this file (search for the title):
+ *   1. Settings and language
+ *   2. Looking up a text
+ *   3. Translating the page
+ *   4. Language switch and styles
+ *   5. Texts that appear later
+ *   6. Start and public functions
+ */
 /* PlayPivot — i18n (EN / FR / ES)
  *
  * Idea: el inglés es el idioma "fuente". El HTML y el JS siguen escritos en
@@ -24,6 +38,11 @@
  * ya cargado de la base de datos nunca pasa por el traductor).
  */
 (function () {
+
+  // ============================================================================
+  // 1. SETTINGS AND LANGUAGE
+  // Finds the user's language and the dictionaries.
+  // ============================================================================
   var HERE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, ""); // carpeta de este archivo: los diccionarios están al lado, sea cual sea la página
   var VERSION = 2;   // súbelo al cambiar un diccionario (evita la caché)
   var LANGS = ["en", "fr", "es"];
@@ -44,6 +63,11 @@
   var dict = {};          // se rellena con window.PIVOT_I18N_DICT[lang]
   var missing = {};
   var debug = /[?&]i18n_debug=1/.test(location.search);
+
+  // ============================================================================
+  // 2. LOOKING UP A TEXT
+  // Exact text first, then patterns with gaps such as "{n} players".
+  // ============================================================================
 
   function norm(s) { return String(s).replace(/\s+/g, " ").trim(); }
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
@@ -145,6 +169,11 @@
     return v;
   }
 
+  // ============================================================================
+  // 3. TRANSLATING THE PAGE
+  // Text, tooltips and placeholders; elements marked data-i18n-skip are left alone.
+  // ============================================================================
+
   function fill(str, vars) {
     if (!vars) return str;
     return str.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] === undefined || vars[k] === null ? m : vars[k]; });
@@ -208,6 +237,11 @@
     translateTree(tpl.content);
     return tpl.innerHTML;
   }
+
+  // ============================================================================
+  // 4. LANGUAGE SWITCH AND STYLES
+  // The EN / FR / ES buttons.
+  // ============================================================================
 
   function setLang(l) {
     if (LANGS.indexOf(l) === -1 || l === lang) return;
@@ -274,6 +308,11 @@
     if (na !== norm(a)) { el.setAttribute(name, na); (el.__i18nAttr = el.__i18nAttr || {})[name] = na; }
   }
 
+  // ============================================================================
+  // 5. TEXTS THAT APPEAR LATER
+  // Watches the page and translates new content; also dialogs and dates.
+  // ============================================================================
+
   function observe() {
     if (lang === "en" || !window.MutationObserver) return;
     new MutationObserver(function (list) {
@@ -312,6 +351,11 @@
       Date.prototype[fn] = function (l, o) { return orig.call(this, (l === undefined || /^en(-|$)/.test(l)) ? loc : l, o); };
     });
   }
+
+  // ============================================================================
+  // 6. START AND PUBLIC FUNCTIONS
+  // What pages use: _t("text"), _tHtml and pivotI18n.
+  // ============================================================================
 
   // Se llama justo después de cargar el diccionario (ver más abajo).
   function start() {

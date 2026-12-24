@@ -1,3 +1,40 @@
+/*
+ * modules/play-design/play_design.js
+ *
+ * Play design: draw a play step by step, give it alternative options (branches), animate it, and
+ * export it as GIF, video or PDF.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, page elements and state
+ *   2. Branches and animation settings
+ *   3. Steps: finding the current one
+ *   4. Where everything ends up
+ *   5. Drawing on screen
+ *   6. Step tabs
+ *   7. Options (branches)
+ *   8. Step note and court type
+ *   9. Mouse and touch: finding elements
+ *  10. Mouse and touch: drawing
+ *  11. Toolbar, undo and clear
+ *  12. Animation and export: shared parts
+ *  13. Options in animations
+ *  14. Play the animation or save it as GIF
+ *  15. One GIF with every option
+ *  16. Save as video
+ *  17. Club and team picker
+ *  18. Saved plays
+ *  19. Reading older plays
+ *  20. New, open, duplicate, save and delete
+ *  21. Export to PDF: drawing the court
+ *  22. Export to PDF: pages
+ *  23. Buttons, log out and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, PAGE ELEMENTS AND STATE
+  // Database connection, the team, and the play being drawn: its steps, the current step and the
+  // selected element.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -71,6 +108,12 @@
   // referencia { item, kind: "point"|"action" } -- hace falta saber de
   // qué array (step.points o step.actions) borrarlo.
   let selectedElement = null;
+
+  // ============================================================================
+  // 2. BRANCHES AND ANIMATION SETTINGS
+  // A play is a list of steps; a step can split into options. branchPath says which option is on
+  // screen.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Jugadas con opciones (Dani, 2026-10-19): "cuando ocurren cosas en el
@@ -157,6 +200,11 @@
     return BRANCH_PALETTE[(existingCount - 1) % BRANCH_PALETTE.length];
   }
 
+  // ============================================================================
+  // 3. STEPS: FINDING THE CURRENT ONE
+  // Creates a step and finds the list of steps being edited, inside a branch or not.
+  // ============================================================================
+
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
 
   function newStep() { return { courtType: "half", note: "", points: [], actions: [], branches: null }; }
@@ -187,6 +235,12 @@
     return branch ? branch.color : null;
   }
   function currentStep() { return activeSequence()[currentStepIndex]; }
+
+  // ============================================================================
+  // 4. WHERE EVERYTHING ENDS UP
+  // A player who moves with the ball carries it. Works out the positions at the end of a step, used
+  // to start the next one.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Continuité logique : applique les mouvements (coupe/dribble) d'une
@@ -264,6 +318,11 @@
     return resolved;
   }
 
+  // ============================================================================
+  // 5. DRAWING ON SCREEN
+  // Paints the court, the elements and the selection outline.
+  // ============================================================================
+
   function toPx(x, y) { return [x * cssW, y * cssH]; }
 
   function render() {
@@ -325,6 +384,11 @@
     if (!step) return;
     resizeCanvasFor(step.courtType);
   }
+
+  // ============================================================================
+  // 6. STEP TABS
+  // One tab per step, with names that can be changed.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Onglets d'étapes -- nombre libre. "+ Add step" crée la suite logique.
@@ -409,6 +473,11 @@
     if (!gifBusy) downloadBtn.textContent = hasOptions ? "⬇ Download separate GIFs (one per option)" : "⬇ Download animation (GIF)";
     combinedBtn.style.display = hasOptions ? "inline-block" : "none";
   }
+
+  // ============================================================================
+  // 7. OPTIONS (BRANCHES)
+  // Shows, adds and deletes the alternatives of a step.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Breadcrumb ("⬅ volver") + pestañas de opciones -- se reconstruyen
@@ -550,6 +619,11 @@
     buildStepTabs(); resizeCanvasForStep(); syncControls(); render();
   }
 
+  // ============================================================================
+  // 8. STEP NOTE AND COURT TYPE
+  // Saves the text and the kind of court of the current step.
+  // ============================================================================
+
   function commitNoteField() {
     const step = currentStep();
     if (step) step.note = els.stepNote.value;
@@ -566,6 +640,11 @@
     step.courtType = els.stepCourtType.value;
     resizeCanvasForStep(); render();
   });
+
+  // ============================================================================
+  // 9. MOUSE AND TOUCH: FINDING ELEMENTS
+  // Which player, ball, line or zone is under the pointer, and deleting it.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Interaction souris/tactile -- gère les TROIS familles d'outils :
@@ -664,6 +743,11 @@
     dragging = null;
     render();
   }
+
+  // ============================================================================
+  // 10. MOUSE AND TOUCH: DRAWING
+  // Adds, moves and connects elements.
+  // ============================================================================
 
   els.canvas.addEventListener("mousedown", onPointerDown);
   els.canvas.addEventListener("touchstart", onPointerDown);
@@ -817,6 +901,11 @@
     }
   });
 
+  // ============================================================================
+  // 11. TOOLBAR, UNDO AND CLEAR
+  // The toolbar is shared with the Exercise creator.
+  // ============================================================================
+
   buildSharedToolbar(["tools-row1", "tools-row2", "tools-row3"], (key) => { activeTool = key; });
 
   document.getElementById("undo-btn").addEventListener("click", () => {
@@ -843,6 +932,11 @@
     e.preventDefault();
     deleteSelectedElement();
   });
+
+  // ============================================================================
+  // 12. ANIMATION AND EXPORT: SHARED PARTS
+  // Progress messages, waiting state, and the helper file needed to create GIFs.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Anime toute la séquence, étape par étape, à la vitesse choisie.
@@ -961,6 +1055,12 @@
     return cachedGifWorkerUrl;
   }
 
+  // ============================================================================
+  // 13. OPTIONS IN ANIMATIONS
+  // A GIF cannot branch, so each option becomes its own complete sequence, with its name printed on
+  // it.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Jugadas con opciones: un GIF no puede "bifurcarse" según lo que pase
   // en la cancha -- es una animación fija. Así que, igual que las
@@ -1048,6 +1148,11 @@
     if (bottomText) drawPill(bottomText, nextY, "rgba(20,20,20,0.75)");
     ctx2.restore();
   }
+
+  // ============================================================================
+  // 14. PLAY THE ANIMATION OR SAVE IT AS GIF
+  // Moves the players along their lines and, if asked, records every frame.
+  // ============================================================================
 
   async function runAnimation(recordGif) {
     if (animating || gifBusy || steps.length === 0) return;
@@ -1240,6 +1345,11 @@
     });
   }
 
+  // ============================================================================
+  // 15. ONE GIF WITH EVERY OPTION
+  // All the options one after another in a single file.
+  // ============================================================================
+
   // Dani (2026-10-19): "o descargar una al completo [...] en la que cada
   // vez que hay un cambio de variante te pone variante 1, variante 2,
   // variante 3". Un solo archivo con TODAS las opciones completas, una
@@ -1298,6 +1408,11 @@
     gif.render();
   }
   document.getElementById("download-gif-combined-btn").addEventListener("click", () => runCombinedGifExport());
+
+  // ============================================================================
+  // 16. SAVE AS VIDEO
+  // Records the animation in the format this browser supports.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Vídeo para el móvil (Dani, 2026-12-07): el GIF descargado "parece una imagen" en el móvil (galería, WhatsApp...).
@@ -1372,6 +1487,11 @@
     }
   }
   document.getElementById("download-video-btn").addEventListener("click", () => runVideoExport());
+
+  // ============================================================================
+  // 17. CLUB AND TEAM PICKER
+  // Finds the club, draws the selector bar, and edits or deletes the team.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Club + logo + saisons/équipes réelles du Roster
@@ -1567,6 +1687,11 @@
     await loadPlaysList();
   }
 
+  // ============================================================================
+  // 18. SAVED PLAYS
+  // List of saved plays and the "duplicate a saved play" list.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // "Your saved plays" (llamado "Your playbook" hasta 2026-09-18, renombrado
   // a petición de Dani para que "Playbook" solo signifique una cosa en toda
@@ -1711,6 +1836,11 @@
     });
   }
 
+  // ============================================================================
+  // 19. READING OLDER PLAYS
+  // Completes plays saved before some features existed, so that they still open.
+  // ============================================================================
+
   // Normaliza un step cargado de la base de datos (o de un play viejo
   // guardado antes de que existieran las opciones) a la forma que espera
   // el resto del código -- recorriendo también sus branches, si tiene,
@@ -1744,6 +1874,11 @@
       if (s.branches) s.branches.forEach((b) => walkAllSteps(b.steps, cb));
     });
   }
+
+  // ============================================================================
+  // 20. NEW, OPEN, DUPLICATE, SAVE AND DELETE
+  // A play belongs to the team it was made for. The Save button is locked while saving.
+  // ============================================================================
 
   // Dani (2026-10-19): "ahora le he puesto white y pone no team... debería
   // de guardarla con el nombre del equipo... Paransag y la temporada
@@ -1932,6 +2067,11 @@
     if (id === currentPlayId) newPlay();
     await loadPlaysList();
   }
+
+  // ============================================================================
+  // 21. EXPORT TO PDF: DRAWING THE COURT
+  // Draws the same court as on screen, with lines instead of a picture.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // PDF vectoriel : une page par étape, avec sa note en légende
@@ -2144,6 +2284,11 @@
     return top + courtH;
   }
 
+  // ============================================================================
+  // 22. EXPORT TO PDF: PAGES
+  // One page per step; steps shared by several options are printed once.
+  // ============================================================================
+
   // Recorre todo el árbol de steps/opciones UNA SOLA VEZ (a diferencia del
   // GIF, el PDF no necesita repetir los steps compartidos antes de la
   // bifurcación en cada opción -- el lector ya los vio en las páginas
@@ -2192,6 +2337,11 @@
 
     doc.save(`${(els.playName.value || _t("play||file name word")).replace(/\s+/g, "_")}.pdf`);
   }
+
+  // ============================================================================
+  // 23. BUTTONS, LOG OUT AND PAGE START
+  // Connects the buttons and starts the page (?openPlay=... opens that play).
+  // ============================================================================
 
   document.getElementById("save-play-btn").addEventListener("click", savePlay);
   document.getElementById("export-pdf-btn").addEventListener("click", exportToPdf);

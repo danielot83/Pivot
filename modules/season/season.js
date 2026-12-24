@@ -1,3 +1,35 @@
+/*
+ * modules/season/season.js
+ *
+ * Season plan: objectives per season and month, compared with what was really trained. Shows themes,
+ * monthly targets, session feedback, tips and a season report.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, helpers and page elements
+ *   2. State, club and team picker
+ *   3. Themes, periods and data in memory
+ *   4. Permissions
+ *   5. Objectives and season data
+ *   6. Calculations
+ *   7. Checking an objective
+ *   8. Season at a glance
+ *   9. Time calculator
+ *  10. List of objectives
+ *  11. Main theme and themes worked
+ *  12. Session feedback
+ *  13. Tips
+ *  14. Monthly plan
+ *  15. Period buttons and full redraw
+ *  16. Objective form
+ *  17. Changing team and log out
+ *  18. Season report
+ *  19. Page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, HELPERS AND PAGE ELEMENTS
+  // Database connection, number and date formats and shortcuts to the page elements.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -36,6 +68,11 @@
     chipGender: document.getElementById("tsc-chip-gender"),
   };
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
+
+  // ============================================================================
+  // 2. STATE, CLUB AND TEAM PICKER
+  // Selected team, club and role.
+  // ============================================================================
 
   let currentOrgId = null;
   let myOrgIds = new Set();
@@ -119,6 +156,11 @@
     if (currentSeason && currentTeam) await selectSeasonTeam(currentSeason, currentTeam, true);
   }
 
+  // ============================================================================
+  // 3. THEMES, PERIODS AND DATA IN MEMORY
+  // The training themes, the period on screen and everything already loaded.
+  // ============================================================================
+
   // =========================================================================
   // Season plan (organizador de temporada): una página por equipo+temporada.
   // Todo se calcula con datos que ya existen (entrenos, ejercicios, asistencia,
@@ -140,6 +182,11 @@
   let metrics = null;          // resultado de computeMetrics()
   let formState = null;        // {scope, id|null}
 
+  // ============================================================================
+  // 4. PERMISSIONS
+  // Who may change the objectives of this team.
+  // ============================================================================
+
   function canManageTeam() {
     return isPlatformController || (myRole === "admin" && (!myTeamScope || (myTeamScope.season === currentSeason && myTeamScope.team === currentTeam)));
   }
@@ -159,6 +206,12 @@
     }
     return out;
   }
+
+  // ============================================================================
+  // 5. OBJECTIVES AND SEASON DATA
+  // Reads objectives, sessions, exercises, attendance and matches. A month uses the season's
+  // objective unless it has its own.
+  // ============================================================================
 
   const sameTeamFilter = (q) => filterByGender(filterByCategory(q.eq("organization_id", currentOrgId).eq("season", currentSeason).eq("team", currentTeam), currentTeamCategory), currentTeamGender);
 
@@ -236,6 +289,11 @@
     } catch (e) { fbOk = false; }
     ctx = { trainings, matches, players, tex, exCats, exNames, att, mps, asm, fbOk, fbq, fbx };
   }
+
+  // ============================================================================
+  // 6. CALCULATIONS
+  // Minutes per theme, sessions, attendance and results of the period.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Cálculo de indicadores
@@ -322,6 +380,11 @@
     };
   }
 
+  // ============================================================================
+  // 7. CHECKING AN OBJECTIVE
+  // Compares target and reality: on track, close or off, with its text.
+  // ============================================================================
+
   // "Partido" es una temática más (fila propia): sus minutos/sesiones salen de los bloques de partido.
   const MATCH_THEME = "Match";
   // Evalúa un objetivo con los indicadores: devuelve estado + textos.
@@ -370,6 +433,11 @@
     const unit = (o.kind === "theme_time_pct" || o.kind === "attendance_pct") ? "%" : "";
     return `${ev.actual === null ? "—" : f1(ev.actual) + unit} / ${f1(Number(o.target))}${unit}`;
   }
+
+  // ============================================================================
+  // 8. SEASON AT A GLANCE
+  // The coloured summary at the top.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Pintado
@@ -434,6 +502,11 @@
       <div class="obj-chips">${chips}</div>${controls}</div>`;
   }
 
+  // ============================================================================
+  // 9. TIME CALCULATOR
+  // Turns percentages into minutes and warns if they add up to more than 100.
+  // ============================================================================
+
   // ---- Calculadora de % (suma de objetivos de tiempo + conversor % <-> minutos) ----
   let calcLen = null;
   const timeObjs = (excludeId) => objectives.filter((o) => o.active !== false && o.kind === "theme_time_pct" && o.id !== excludeId);
@@ -481,6 +554,11 @@
     });
   }
 
+  // ============================================================================
+  // 10. LIST OF OBJECTIVES
+  // Objectives of the period and their buttons.
+  // ============================================================================
+
   function renderObjectives() {
     const addBtn = document.getElementById("obj-add-btn");
     addBtn.style.display = (objectivesOk && canManageTeam()) ? "" : "none";
@@ -502,6 +580,11 @@
     addBtn.onclick = () => openForm("team", null);
     addBtn.textContent = period ? _t("+ Add objective for this month") : _t("+ Add objective");
   }
+
+  // ============================================================================
+  // 11. MAIN THEME AND THEMES WORKED
+  // The theme of each session, and minutes per theme including matches, pauses and undefined time.
+  // ============================================================================
 
   function undefinedBreakdown() {
     const u = metrics.undef || {}, out = [];
@@ -577,6 +660,11 @@
       h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     });
   }
+
+  // ============================================================================
+  // 12. SESSION FEEDBACK
+  // Summary of the answers given after each session in Training.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Feedback de las sesiones (Dani, 2026-12-07): las respuestas del cuestionario y la valoración por ejercicio que se
@@ -724,6 +812,11 @@
     area.querySelectorAll(".fbk-ex-toggle").forEach((b) => b.addEventListener("click", () => { const id = b.dataset.ex; if (fbkOpenEx.has(id)) fbkOpenEx.delete(id); else fbkOpenEx.add(id); renderFeedback(); }));
   }
 
+  // ============================================================================
+  // 13. TIPS
+  // Suggestions based on the time of the year and on what is missing.
+  // ============================================================================
+
   function seasonalTip() {
     const mo = new Date().getMonth(); // 0 = enero
     if (mo === 8 || mo === 9) return _t("Early season: prioritise fundamentals and shared team rules, and assess each player once so you have a starting point.");
@@ -765,6 +858,12 @@
     const tips = buildTips();
     document.getElementById("tips-list").innerHTML = tips.map((t) => `<div class="tip-row"><span class="tip-text"${t.raw ? " data-i18n-skip" : ""}>${t.href ? `<a href="${t.href}">${escapeHtml(t.text)}</a>` : escapeHtml(t.text)}</span><small class="hint tip-src">${escapeHtml(t.source)}</small></div>`).join("");
   }
+
+  // ============================================================================
+  // 14. MONTHLY PLAN
+  // Table of targets per month. Saving a month creates its own objective; reset goes back to the
+  // season's.
+  // ============================================================================
 
   // ---- Plan por meses: matriz objetivo × mes (lo que vale cada mes + lo conseguido) ----
   let mxEdit = null, mxRows = [];
@@ -862,6 +961,11 @@
       mxEdit = null; await loadObjectives(); renderAll(); mxMsg(_t("Objective saved."), "success");
     } catch (err) { mxMsg(err.message || _t("Couldn't update the objective."), "error"); }
   }
+
+  // ============================================================================
+  // 15. PERIOD BUTTONS AND FULL REDRAW
+  // Season or one month; renderAll() repaints every block.
+  // ============================================================================
   function renderPeriodBar() {
     const bar = document.getElementById("period-bar");
     const months = seasonMonths(), withData = new Set();
@@ -877,6 +981,11 @@
     renderPeriodBar(); renderGlance(); renderObjectives(); renderMatrix(); renderMain(); renderThemes(); renderFeedback(); renderTips();
     els.chipMatches.textContent = String(ctx.matches.length);
   }
+
+  // ============================================================================
+  // 16. OBJECTIVE FORM
+  // Create, change, pause or delete an objective.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Formulario y acciones sobre objetivos
@@ -980,6 +1089,11 @@
     } catch (err) { objMsg(err.message || _t("Couldn't update the objective."), "error"); }
   }
 
+  // ============================================================================
+  // 17. CHANGING TEAM AND LOG OUT
+  // Loads another team; an answer that arrives late from the previous one is ignored.
+  // ============================================================================
+
   // ---------------------------------------------------------------------
   // Selección equipo/temporada
   // ---------------------------------------------------------------------
@@ -1016,6 +1130,11 @@
   let loadToken = 0;
 
   els.logoutBtn.addEventListener("click", async () => { await supabaseClient.auth.signOut(); window.location.href = "../login/login.html"; });
+
+  // ============================================================================
+  // 18. SEASON REPORT
+  // Excel and PDF with the same numbers as the screen.
+  // ============================================================================
 
   // =========================================================================
   // Informe de temporada (PDF / Excel) -- en el idioma de la pantalla. Usa
@@ -1151,6 +1270,11 @@
     PivotPdf.finish(doc, { pageW: W, pageH: H, marginX: mx, left: _t("Generated by PlayPivot on {date}", { date: pivotToday() }) });
     doc.save(reportFileBase() + ".pdf");
   });
+
+  // ============================================================================
+  // 19. PAGE START
+  // Checks the session, loads the club and then the team.
+  // ============================================================================
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();

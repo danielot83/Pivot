@@ -1,3 +1,35 @@
+/*
+ * modules/exercises/exercises.js
+ *
+ * Exercise creator: write an exercise, draw up to five court diagrams, fill the form from an AI
+ * answer, a photo or an existing exercise, save it to the library and export it to PDF.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, lists and page elements
+ *   2. State of the editor
+ *   3. "Fill in with AI": understanding the text
+ *   4. "Fill in with AI": filling the form
+ *   5. Opening the helper cards
+ *   6. Fill in from a photo
+ *   7. Start from an existing exercise
+ *   8. Tick-lists
+ *   9. Drawing tools and diagram tabs
+ *  10. Drawing on screen
+ *  11. Mouse and touch
+ *  12. Undo, clear and copy a diagram
+ *  13. Club and exercise list
+ *  14. Form: defaults, reset and numbering
+ *  15. Automatic draft
+ *  16. Open, save and delete
+ *  17. Export to PDF and preview
+ *  18. Noticing changes and connecting buttons
+ *  19. Page start and folding sections
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, LISTS AND PAGE ELEMENTS
+  // Database connection, fixed lists (ages, material) and shortcuts to the page elements.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -39,6 +71,11 @@
     stepCourtType: document.getElementById("step-court-type"),
     copyStepBtn: document.getElementById("copy-step-btn"),
   };
+
+  // ============================================================================
+  // 2. STATE OF THE EDITOR
+  // The exercise being edited, the drawing tool in use, and the five diagrams.
+  // ============================================================================
   let ctx = els.canvas.getContext("2d");
   let cssW = 300, cssH = 280;
   // Dani (voz, 2026-10-04): antes el tipo de cada uno de los 5 diagramas
@@ -87,6 +124,12 @@
   let selectedElement = null;
 
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
+
+  // ============================================================================
+  // 3. "FILL IN WITH AI": UNDERSTANDING THE TEXT
+  // The app never calls an AI. The user copies a prompt, asks any AI, and pastes the answer; this
+  // part reads the labels (English, French, Spanish) and turns them into form values.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Bloque IA -- même format que l'app de bureau : un prompt fixe à
@@ -231,6 +274,11 @@
     return found;
   }
 
+  // ============================================================================
+  // 4. "FILL IN WITH AI": FILLING THE FORM
+  // Writes the values that were understood into the form and explains how to use this option.
+  // ============================================================================
+
   function applyParsedData(data) {
     // El número de ejercicio (campo "Number") NUNCA se toca aquí -- se
     // asigna solo, automáticamente, al entrar en la página (nextNumber(),
@@ -295,6 +343,11 @@
     try { localStorage.setItem(`pivot_ai_guide_seen_${currentOrgId || "x"}`, "1"); } catch (e) { /* no pasa nada si el almacenamiento está bloqueado */ }
   }
 
+  // ============================================================================
+  // 5. OPENING THE HELPER CARDS
+  // Only one of the three helper cards (AI, photo, existing exercise) is open at a time.
+  // ============================================================================
+
   // Los tres botones de arriba (IA / foto / existente) funcionan como un
   // acordeón: abrir uno cierra los otros dos, para que el formulario no se
   // llene de paneles abiertos a la vez. `toggleCreatorCard` centraliza esto.
@@ -323,6 +376,12 @@
     e.preventDefault();
     openAiGuideModal();
   });
+
+  // ============================================================================
+  // 6. FILL IN FROM A PHOTO
+  // Reads the text of a photo inside the browser (Tesseract). The photo is not sent to PlayPivot,
+  // and this is text recognition, not AI.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // "Fill in from a photo" -- lectura de texto (OCR) enteramente en el
@@ -466,6 +525,11 @@
     }
   });
 
+  // ============================================================================
+  // 7. START FROM AN EXISTING EXERCISE
+  // Copies an exercise, diagrams included, as a new one.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // "Start from an existing exercise" -- une liste déroulante juste en
   // dessous du bloc IA, pas un renvoi vers la Library. Copie tout, y
@@ -537,6 +601,11 @@
     showMessage(`Started from "${source.name}" — review everything, then save as your own.`, "success");
   });
 
+  // ============================================================================
+  // 8. TICK-LISTS
+  // Ages, categories and material, and the text on their buttons.
+  // ============================================================================
+
   function buildCheckboxGroup(containerId, options, prefix) {
     const el = document.getElementById(containerId);
     el.innerHTML = "";
@@ -585,6 +654,11 @@
   });
   updateGroupToggleLabels();
 
+  // ============================================================================
+  // 9. DRAWING TOOLS AND DIAGRAM TABS
+  // The toolbar is shared with Play design. Each tab is an independent court.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Barre d'outils du diagramme (17 outils, comme court_editor.py)
   // -----------------------------------------------------------------------
@@ -632,6 +706,11 @@
     diagramCourtTypes[currentStep] = els.stepCourtType.value;
     buildStepTabs(); resizeCanvasForStep(); render();
   });
+
+  // ============================================================================
+  // 10. DRAWING ON SCREEN
+  // Repaints the court, the elements and the selection outline.
+  // ============================================================================
 
   function resizeCanvasForStep() {
     [cssW, cssH] = CANVAS_SIZES[diagramCourtTypes[currentStep] || "half"];
@@ -713,6 +792,12 @@
     deleteSelectedElement();
   });
   document.getElementById("delete-element-btn").addEventListener("click", deleteSelectedElement);
+
+  // ============================================================================
+  // 11. MOUSE AND TOUCH
+  // Positions are stored as fractions of the court, so a drawing looks the same on any screen. Adds,
+  // moves, selects and writes text.
+  // ============================================================================
 
   function eventToFraction(e) {
     const rect = els.canvas.getBoundingClientRect();
@@ -867,6 +952,11 @@
     }
   });
 
+  // ============================================================================
+  // 12. UNDO, CLEAR AND COPY A DIAGRAM
+  // "Copy" starts the next diagram where the movements of the previous one ended.
+  // ============================================================================
+
   document.getElementById("undo-btn").addEventListener("click", () => { currentElements().pop(); render(); });
   document.getElementById("clear-btn").addEventListener("click", () => { diagram[currentStep] = []; render(); });
   // Dani, test funcional ronda 30 (hallazgo MEDIO nº6, mismo botón que
@@ -974,6 +1064,11 @@
     buildStepTabs(); resizeCanvasForStep(); syncCourtTypeSelect(); render();
   });
 
+  // ============================================================================
+  // 13. CLUB AND EXERCISE LIST
+  // Finds the club and role, and loads the exercises used for numbering and copying.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Club + logo
   // -----------------------------------------------------------------------
@@ -1041,6 +1136,11 @@
     updateNumberHint();
   }
 
+  // ============================================================================
+  // 14. FORM: DEFAULTS, RESET AND NUMBERING
+  // Remembers the last language and sharing level, empties the form and suggests the next number.
+  // ============================================================================
+
   function lastPrefsKey() { return `pivot_ex_last_prefs_${currentOrgId || ""}`; }
   function loadLastExercisePrefs() {
     try { return JSON.parse(localStorage.getItem(lastPrefsKey())) || {}; } catch (e) { return {}; }
@@ -1094,6 +1194,11 @@
     document.getElementById("pdf-preview-frame").style.display = "none";
     document.getElementById("pdf-preview-empty").style.display = "block";
   }
+
+  // ============================================================================
+  // 15. AUTOMATIC DRAFT
+  // Keeps unsaved work in this browser and offers it again after an accident.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Borrador automático (2026-11-07): mientras se escribe un ejercicio NUEVO
@@ -1155,6 +1260,11 @@
   document.getElementById("draft-restore-btn").addEventListener("click", applyDraft);
   document.getElementById("draft-discard-btn").addEventListener("click", clearDraft);
   window.addEventListener("beforeunload", () => { if (!currentExId) { try { const d = collectDraft(); if (draftHasContent(d)) localStorage.setItem(draftKey(), JSON.stringify(d)); } catch (e) {} } });
+
+  // ============================================================================
+  // 16. OPEN, SAVE AND DELETE
+  // Creates or updates the exercise. The Save button is locked while saving.
+  // ============================================================================
 
   function newExercise() {
     currentExId = null;
@@ -1321,6 +1431,11 @@
     await loadExercises();
   }
 
+  // ============================================================================
+  // 17. EXPORT TO PDF AND PREVIEW
+  // Two pages per exercise. The page design lives in shared/pdf/pdf-sheets.js.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Export PDF -- portada con toda la información, y una página por cada
   // paso del diagrama que tenga algo dibujado.
@@ -1434,6 +1549,11 @@
   }
   document.getElementById("update-pdf-btn").addEventListener("click", updatePdfPreview);
 
+  // ============================================================================
+  // 18. NOTICING CHANGES AND CONNECTING BUTTONS
+  // Marks the exercise as changed, saves the draft and connects the remaining buttons.
+  // ============================================================================
+
   // "＋ New exercise" (aparece tras guardar): limpia el formulario sin tener que refrescar la página.
   // Si después de guardar se tocó algo, pregunta antes de descartarlo.
   els.editorArea.addEventListener("input", () => { exerciseDirty = true; scheduleDraftSave(); });
@@ -1462,6 +1582,11 @@
     await supabaseClient.auth.signOut();
     window.location.href = "../login/login.html";
   });
+
+  // ============================================================================
+  // 19. PAGE START AND FOLDING SECTIONS
+  // Starts the page (?id=... opens that exercise) and lets the long sections be folded.
+  // ============================================================================
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();

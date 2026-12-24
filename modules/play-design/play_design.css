@@ -1,3 +1,4 @@
+/* Play design: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -5,6 +6,7 @@
   h1, h2, h3, .logotype { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   a { color: inherit; }
 
+  /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
   /* -------- app shell (identique à dashboard.html/roster.html) -------- */
   .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
   .sidebar {
@@ -58,6 +60,7 @@
     .sidebar-overlay.visible { opacity: 1; pointer-events: auto; }
   }
   .main-content { flex: 1; min-width: 0; }
+  /* ===== TOP BAR ===== Bell, messages and club logo. */
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {
@@ -92,6 +95,7 @@
      formulario largo). Ahora .msg flota fijo cerca de abajo de la
      pantalla -- se ve sin mover el scroll para nada, asi que
      showMessage() ya no necesita (ni hace) scrollIntoView. */
+  /* ===== MESSAGES ===== Success and error bar. */
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
@@ -99,9 +103,11 @@
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   .new-play-btn { font-size: 14px; color: var(--accent-deep); background: none; border: none; cursor: pointer; padding: 6px 8px; text-align: left; width: 100%; font-weight: 600; }
 
+  /* ===== TEAM AND SEASON PICKER ===== */
   /* -------- barras horizontales arriba (mismo patrón que Roster) -------- */
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; }
   #plays-tree { display: block; }
+  /* ===== SEASON AND TEAM TREE ===== */
   .tree-new, .tree-example {
     font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px;
     cursor: pointer; padding: 7px 14px; text-align: left;
@@ -147,6 +153,7 @@
   .team-pill-del { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: var(--muted); font-size: 12px; background: none; border: none; cursor: pointer; padding: 0; flex-shrink: 0; }
   .team-pill-del:hover { background: rgba(0,0,0,0.08); color: #991b1b; }
 
+  /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
   .btn { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
   .btn-primary { background: var(--accent); color: #fff; }
@@ -156,6 +163,7 @@
   .btn-danger { background: transparent; border: 1px solid #f3c6c6; color: #991b1b; }
   .btn-danger:hover { background: #fef2f2; }
   .spacer { flex: 1; }
+  /* ===== DRAWING TOOLS ===== */
   .tool-group { display: flex; flex-wrap: wrap; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px; margin-bottom: 6px; }
   .tool-btn { padding: 5px 9px; border: none; background: none; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--muted); white-space: nowrap; }
   .tool-btn:hover { background: var(--paper); }
@@ -163,12 +171,14 @@
   /* Pantallas táctiles (tablet): botones de herramienta de al menos 44px de alto */
   @media (pointer: coarse) { .tool-btn { padding: 11px 13px; font-size: 14px; min-height: 44px; } .step-tab { padding: 10px 14px; min-height: 44px; } }
 
+  /* ===== FORM FIELDS ===== */
   .field-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: end; flex-wrap: wrap; }
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .checkbox-field label { font-size: 13px; }
   .field input, .field select, .field textarea { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; font-family: inherit; }
 
+  /* ===== STEP AND DIAGRAM TABS ===== */
   .step-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; align-items: center; }
   .step-tab { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border: 1px solid var(--line); background: var(--card); border-radius: 6px; font-size: 13.5px; cursor: pointer; }
   .step-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
@@ -190,6 +200,7 @@
      note de un vistazo en qué rama estás, incluso mirando el diagrama
      suelto o un GIF exportado.
      --------------------------------------------------------------------- */
+  /* ===== OPTIONS OF A PLAY (BRANCHES) ===== */
   .branch-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
   .branch-crumb-btn { background: none; border: none; padding: 3px 6px; border-radius: 5px; font-size: 13px; color: var(--accent-deep); font-weight: 600; cursor: pointer; }
   .branch-crumb-btn:hover { background: var(--accent-tint); }
@@ -201,9 +212,11 @@
   .branch-tab .del-branch:hover { opacity: 1; }
   .branch-hint { font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
 
+  /* ===== COURT ===== */
   .court-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; text-align: center; }
   #court-canvas { display: block; margin: 0 auto; cursor: crosshair; touch-action: none; }
   .hint-text { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+  /* ===== HOW IT WORKS ===== */
   .step-note-display { font-size: 14.5px; color: var(--ink); background: var(--accent-tint); border-radius: 6px; padding: 8px 12px; margin-top: 10px; display: none; }
 
   /* ---------------------------------------------------------------------

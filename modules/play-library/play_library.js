@@ -1,3 +1,22 @@
+/*
+ * modules/play-library/play_library.js
+ *
+ * Playbook: the plays the user may see. Search, filter, read a play and open it in Play design. Plays
+ * are drawn and edited in modules/play-design, not here.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, labels and state
+ *   2. Club and permissions
+ *   3. Loading the plays
+ *   4. Filters and list
+ *   5. Play detail window
+ *   6. Actions, log out and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, LABELS AND STATE
+  // Connects to the database and keeps the loaded plays and the current selection.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -44,6 +63,11 @@
     return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
+  // ============================================================================
+  // 2. CLUB AND PERMISSIONS
+  // Finds the active club and the user's role.
+  // ============================================================================
+
   async function loadMyOrganization() {
     const { data: userData } = await supabaseClient.auth.getUser();
     currentUserId = userData.user.id;
@@ -75,6 +99,11 @@
     return currentOrgId;
   }
 
+  // ============================================================================
+  // 3. LOADING THE PLAYS
+  // Reads the plays and keeps only the ones this user should see (own club, or shared with them).
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // 2026-09-30 (Dani, Training builder: "en mi otro equipo... no los tengo
   // compartidos... no deberían de verse"): este comentario decía "RLS ya
@@ -103,6 +132,12 @@
     buildDynamicFilterOptions();
     refresh();
   }
+
+  // ============================================================================
+  // 4. FILTERS AND LIST
+  // Team and category options come from the plays that really exist. refresh() applies them and
+  // redraws the list.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // "Team" y "Category" (llamado "Playbook" hasta 2026-09-18 -- renombrado
@@ -186,6 +221,12 @@
     return filtered;
   }
 
+  // ============================================================================
+  // 5. PLAY DETAIL WINDOW
+  // Shows one play with a picture of its first step, drawn by the same court engine as the editor,
+  // and its actions.
+  // ============================================================================
+
   function selectPlay(id) {
     selectedId = id;
     refresh();
@@ -248,6 +289,11 @@
     (step.actions || []).forEach((a) => drawDiagramElement(ctx, toPx, canvas, a));
     (step.points || []).forEach((pt) => drawPointElement(ctx, toPx, pt));
   }
+
+  // ============================================================================
+  // 6. ACTIONS, LOG OUT AND PAGE START
+  // Delete, random play, reset filters, log out and start of the page.
+  // ============================================================================
 
   async function deletePlay(p) {
     if (!await pivotConfirm(_t('Delete "{name}"?', { name: p.name }))) return;

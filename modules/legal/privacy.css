@@ -1,3 +1,4 @@
+/* Terms and Privacy Policy: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
     @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -14,6 +15,7 @@
   h1 { font-size: 30px; margin: 0 0 6px; }
   .sub { color: var(--muted); margin: 0 0 32px; font-size: 14px; }
   h2 { font-size: 17px; margin: 34px 0 4px; }
+  /* ===== CONTENTS AND CLAUSES ===== */
   .clause-num { color: var(--accent-deep); margin-right: 6px; }
   h3 { font-size: 14.5px; margin: 18px 0 6px; color: var(--ink); }
   p { font-size: 14.5px; color: var(--ink); margin: 0 0 12px; }
@@ -30,6 +32,7 @@
      App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
      + main content column. Same shell as dashboard.html/roster.html.
      --------------------------------------------------------------------- */
+  /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
   .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
 
   .sidebar {
@@ -90,6 +93,7 @@
 
   .main-content { flex: 1; min-width: 0; }
 
+  /* ===== TOP BAR ===== Bell, messages and club logo. */
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {

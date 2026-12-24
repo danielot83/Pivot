@@ -1,3 +1,31 @@
+/*
+ * modules/attendance/attendance.js
+ *
+ * Attendance: a table of players against dates. Every training, match and event of the team is a
+ * column; a click changes the status. Includes a phone-friendly way to take attendance, filters, Excel
+ * import and Excel/PDF export.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, helpers and state
+ *   2. Club, team picker and team card
+ *   3. Edit, change or delete a team
+ *   4. Loading the table
+ *   5. Attendance table
+ *   6. "Take attendance" window
+ *   7. Marking one cell
+ *   8. Columns, views and compact mode
+ *   9. Moving along the table
+ *  10. Add a player
+ *  11. Import players from Excel
+ *  12. Export to Excel and PDF
+ *  13. Add a match, training or event
+ *  14. Page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, HELPERS AND STATE
+  // Database connection, team filters for queries, and the selected club and team.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -39,6 +67,11 @@
     orgLogo: document.getElementById("org-logo-big"),
     logoutBtn: document.getElementById("logout-btn"),
   };
+
+  // ============================================================================
+  // 2. CLUB, TEAM PICKER AND TEAM CARD
+  // Finds the club, draws the season/team bar and fills the card of the selected team.
+  // ============================================================================
 
   async function loadMyOrganization() {
     const { data: userData } = await supabaseClient.auth.getUser();
@@ -140,6 +173,11 @@
     teamImg.src = teamLogoUrl;
   }
 
+  // ============================================================================
+  // 3. EDIT, CHANGE OR DELETE A TEAM
+  // Opens the shared edit dialog, switches team, or deletes it after a confirmation.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Un solo botón "✎ Edit" -- nombre, categoría, género y logo, todo en
   // el mismo cuadro (igual que Roster).
@@ -194,6 +232,12 @@
     await loadTree();
     await loadAttendanceGrid();
   }
+
+  // ============================================================================
+  // 4. LOADING THE TABLE
+  // Builds the columns from the team's matches, trainings and events. Nothing has to be copied by
+  // hand: a new match appears by itself.
+  // ============================================================================
 
 
 
@@ -275,6 +319,12 @@
   }
   let lastGridData = null;
 
+  // ============================================================================
+  // 5. ATTENDANCE TABLE
+  // Meaning, label and colour of each status (present, late, excused, absent...) and drawing of the
+  // table.
+  // ============================================================================
+
   const STATUS_CYCLE = [null, "present", "absent", "excused", "late", "coach", "ot"];
   // Letras de las celdas según el idioma (EN P/A/E/L · FR P/A/E/R · ES P/A/J/T)
   const STATUS_LABEL = { present: _t("P||status letter: present"), absent: _t("A||status letter: absent"), excused: _t("E||status letter: excused"), late: _t("L||status letter: late"), coach: _t("C||status letter: coach"), ot: _t("OT||status letter: table official") };
@@ -325,6 +375,11 @@
       btn.addEventListener("click", () => cycleAttendance(btn));
     });
   }
+
+  // ============================================================================
+  // 6. "TAKE ATTENDANCE" WINDOW
+  // Marks a whole session with one row per player. Changes are kept aside and saved together.
+  // ============================================================================
 
 
   // -----------------------------------------------------------------------
@@ -462,6 +517,12 @@
   }
   document.getElementById("take-att-btn").addEventListener("click", openTakeAttendance);
 
+  // ============================================================================
+  // 7. MARKING ONE CELL
+  // Each click moves one player to the next status and saves it. The same data is used by Match day
+  // and Training.
+  // ============================================================================
+
   async function cycleAttendance(btn) {
     const eventType = btn.dataset.eventType;
     const eventId = btn.dataset.eventId;
@@ -533,6 +594,11 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
     window.location.href = "../login/login.html";
   });
+
+  // ============================================================================
+  // 8. COLUMNS, VIEWS AND COMPACT MODE
+  // Chooses which kinds of dates are shown and how wide the table is.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Columns ▾ -- acá no hay atributos de jugador que mostrar/ocultar (eso
@@ -617,6 +683,11 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
     applyColumnFilter();
   });
 
+  // ============================================================================
+  // 9. MOVING ALONG THE TABLE
+  // Scroll arrows, jump to the start, to the end or to today.
+  // ============================================================================
+
   // Flechas: se desplazan ~ 5 columnas; ⇤/⇥ van al principio/final; "Today"
   // centra la fecha más cercana a hoy.
   function attCard() { return document.getElementById("attendance-card"); }
@@ -661,6 +732,11 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
     if (!e.composedPath().includes(document.querySelector(".columns-menu"))) document.getElementById("columns-panel").style.display = "none";
   });
 
+  // ============================================================================
+  // 10. ADD A PLAYER
+  // Quick form with first and last name only; the rest is completed in Roster.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // + Add player -- igual que Roster (mismo jugador, misma tabla), pero
   // acá solo pedimos nombre y apellido, que es todo lo que Attendance
@@ -703,6 +779,11 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
     });
   });
 
+  // ============================================================================
+  // 11. IMPORT PLAYERS FROM EXCEL
+  // Recognises name columns in several languages and adds the missing players to the team.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Import from Excel -- mismo lector flexible de columnas que Roster
   // (reconoce inglés, francés, columna combinada "Apellido, Nombre"...),
@@ -735,7 +816,7 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];
-      const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "", raw: false });
+      const rawRows = pivotPlayerRows(ws, buildFieldMap);
       if (rawRows.length === 0) { showMessage("That file doesn't have any rows.", "error"); return; }
 
       const fieldMap = buildFieldMap(Object.keys(rawRows[0]));
@@ -798,6 +879,11 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
     e.target.value = "";
     if (file) importFromExcel(file);
   });
+
+  // ============================================================================
+  // 12. EXPORT TO EXCEL AND PDF
+  // Saves the visible table, with club information on top.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Export -- misma idea que Roster (info del club arriba, columnas
@@ -949,6 +1035,11 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
     } catch (e) { return null; }
   }
 
+  // ============================================================================
+  // 13. ADD A MATCH, TRAINING OR EVENT
+  // Same form as the Dashboard calendar, with the team already filled in.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // + Add match / training / event -- mismo formulario que el popup del
   // Calendario en el Dashboard, con el equipo ya fijo (el que tenés
@@ -1027,6 +1118,11 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
       }
     });
   });
+
+  // ============================================================================
+  // 14. PAGE START
+  // Checks the session, loads the club and then the team.
+  // ============================================================================
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();

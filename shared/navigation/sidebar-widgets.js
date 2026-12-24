@@ -1,3 +1,14 @@
+/*
+ * shared/navigation/sidebar-widgets.js
+ *
+ * Shared parts of the top bar and the side menu: requests bell, messages, phone menu, and the user's
+ * name and role.
+ *
+ * Contents of this file (search for the title):
+ *   1. Bell and messages
+ *   2. Side menu
+ *   3. User name and role
+ */
 // =============================================================================
 // PlayPivot — Widgets compartidos de la topbar: la campanita de
 // solicitudes pendientes y el sobre de mensajes directos.
@@ -16,6 +27,10 @@
 //     messages-*, sidebar-user-name, contact-support-btn (si existe)
 // =============================================================================
 
+// ============================================================================
+// 1. BELL AND MESSAGES
+// Requests, conversations, and writing to somebody or to support.
+// ============================================================================
 function pivotEscapeHtml(str) {
   return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -350,6 +365,11 @@ function pivotInitTopbarWidgets() {
   loadMessagesWidget();
 }
 
+// ============================================================================
+// 2. SIDE MENU
+// Opens and closes the menu on phones and marks the current page.
+// ============================================================================
+
 // -------------------------------------------------------------------
 // Sidebar: apertura/cierre en móvil, y el bloque de usuario abajo
 // (avatar con inicial, nombre, rol). Compartido igual que lo de arriba.
@@ -379,6 +399,11 @@ function pivotInitSidebarChrome() {
   // normal en todas las páginas, y closeSidebar() ya se dispara igual por el
   // listener genérico de ".sidebar-link" de la línea de arriba.
 }
+
+// ============================================================================
+// 3. USER NAME AND ROLE
+// Fills the bottom of the menu.
+// ============================================================================
 
 function pivotUpdateSidebarUser(name, role) {
   if (name) {

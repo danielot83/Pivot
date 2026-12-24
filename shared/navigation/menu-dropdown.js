@@ -1,3 +1,9 @@
+/*
+ * shared/navigation/menu-dropdown.js
+ *
+ * Simple drop-down menus: a button with data-menu-toggle opens the .menu-panel next to it. Closes on a
+ * choice, a click outside or Escape.
+ */
 // Menús desplegables sencillos (2026-11-07): <div class="menu-wrap"><button data-menu-toggle>…</button><div class="menu-panel">…</div></div>
 // Se abre/cierra con el botón, se cierra al elegir algo, al tocar fuera o con Esc.
 (function () {

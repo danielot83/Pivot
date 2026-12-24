@@ -1,3 +1,4 @@
+/* Compare players: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -24,6 +25,7 @@
      formulario largo). Ahora .msg flota fijo cerca de abajo de la
      pantalla -- se ve sin mover el scroll para nada, asi que
      showMessage() ya no necesita (ni hace) scrollIntoView. */
+  /* ===== MESSAGES ===== Success and error bar. */
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
 
@@ -32,15 +34,18 @@
   .card h2 .hint { text-transform: none; letter-spacing: 0; }
   .hint { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
 
+  /* ===== CHOOSING PLAYERS ===== */
   .picker-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
   .player-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 100px; font-size: 12.5px; cursor: pointer; user-select: none; }
   .player-chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
   .player-chip .swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
+  /* ===== FORM FIELDS ===== */
   .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
   .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; max-width: 400px; }
 
+  /* ===== ASSESSMENT FORM ===== */
   /* -------- graphique de comparaison par secteur -------- */
   .sector-chart { display: flex; gap: 30px; align-items: flex-end; height: 160px; padding: 0 10px; overflow-x: auto; }
   .sector-group { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 70px; }
@@ -53,9 +58,11 @@
   .legend-item { display: flex; align-items: center; gap: 6px; }
   .legend-item .swatch { width: 10px; height: 10px; border-radius: 50%; }
 
+  /* ===== TABLES ===== */
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
   th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  /* ===== "NOTHING HERE YET" TEXTS ===== */
   .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
   .stats-grid .stat-card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
@@ -76,6 +83,7 @@
   .layout > div:first-child { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
   @media (max-width: 900px) { .layout > div:first-child { position: static; max-height: none; } }
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  /* ===== SEASON AND TEAM TREE ===== */
   .tree-season { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
   .tree-season:first-child { margin-top: 0; }
   .tree-team { display: block; width: 100%; text-align: left; background: none; border: none; padding: 5px 8px; margin: 1px 0; border-radius: 6px; font-size: 13px; color: var(--ink); cursor: pointer; }
@@ -87,6 +95,7 @@
      App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
      + main content column. Same shell as dashboard.html/roster.html.
      --------------------------------------------------------------------- */
+  /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
   .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
 
   .sidebar {
@@ -147,6 +156,7 @@
 
   .main-content { flex: 1; min-width: 0; }
 
+  /* ===== TOP BAR ===== Bell, messages and club logo. */
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {

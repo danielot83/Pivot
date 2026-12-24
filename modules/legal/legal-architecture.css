@@ -1,3 +1,4 @@
+/* Legal reference: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   :root {
     --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
     --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;
@@ -19,6 +20,7 @@
   h1 { font-size: 28px; margin: 0 0 6px; }
   .sub { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
   h2 { font-size: 17px; margin: 34px 0 8px; }
+  /* ===== CONTENTS AND CLAUSES ===== */
   .clause-num { color: var(--accent-deep); margin-right: 6px; }
   h3 { font-size: 14px; margin: 16px 0 6px; color: var(--ink); }
   p { font-size: 14px; color: var(--ink); margin: 0 0 12px; }
@@ -31,6 +33,7 @@
   .toc a { color: var(--accent-deep); text-decoration: none; }
   .toc a:hover { text-decoration: underline; }
   .chain { text-align: center; font-weight: 600; font-size: 13.5px; color: var(--muted); margin: 16px 0; }
+  /* ===== TABLES ===== */
   table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 16px; }
   @media (max-width: 600px) { table { display: block; overflow-x: auto; } }  /* móvil: la tabla se desplaza dentro de su caja en vez de ensanchar la página */
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }

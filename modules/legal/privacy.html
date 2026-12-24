@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Terms of Use and Privacy Policy. If the content really changes, archive this version and update shared/core/terms-version.js.
+  Content only. Design: privacy.css · Code: privacy.js
+-->
 <head>
 <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="../../shared/images/favicon-32.png" />
@@ -21,6 +25,7 @@
 </head>
 <body>
 
+<!-- ===== TOP BAR ON PHONES ===== Menu button; hidden on large screens. -->
 <div class="mobile-topbar">
   <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
   <img src="../../shared/images/playpivot-logo.png" alt="PlayPivot" />
@@ -30,6 +35,7 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
+  <!-- ===== SIDE MENU ===== Same on every page. The club selector and the user name are filled in by shared/navigation/. -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <a href="../dashboard/dashboard.html" style="display:inline-flex; align-items:center;"><img src="../../shared/images/playpivot-logo-negativo.png" alt="PlayPivot" class="sidebar-logo-img" /></a>
@@ -80,6 +86,7 @@
 
   <main class="main-content">
 
+<!-- ===== TOP BAR ===== Requests (bell), messages and club logo. -->
 <div class="topbar" style="align-items:center;">
   <div></div>
   <div class="topbar-right">
@@ -93,8 +100,10 @@
   <h1>Terms of Use &amp; Privacy Policy</h1>
   <p class="sub">This is the actual agreement between you and PlayPivot — written to be read, not just clicked past. If anything is unclear, ask (see “Contact” at the bottom).</p>
 
+  <!-- ===== ACCEPTED VERSION ===== Filled in by privacy.js for logged-in users. -->
   <div class="card" id="acceptance-status-card" style="display:none;"></div>
 
+  <!-- ===== SUMMARY ===== Not legally binding. -->
   <div class="card summary">
       <strong>In plain words</strong>
       <ul style="margin-top:8px;">
@@ -106,6 +115,7 @@
       </ul>
     </div>
 
+  <!-- ===== CONTENTS ===== Links to each section. -->
   <div class="card toc">
       <strong>On this page:</strong>
       <p class="toc-part"><a href="#use">Part A — Terms of Use</a></p>
@@ -142,6 +152,7 @@
       </ul>
     </div>
 
+  <!-- ===== PART A ===== Terms of Use. -->
   <h2 class="part-title" id="use">Part A — Terms of Use</h2>
   <h2 id="who"><span class="clause-num">A1.</span>Who we are and what PlayPivot is</h2>
   <p data-i18n-html>PlayPivot is a web application for running a basketball team or club: rosters, attendance, player assessments, match statistics, season planning, training sessions, exercises and plays. It is operated by <span class="op-name"></span> (“PlayPivot”, “we”, “us”).</p>
@@ -211,6 +222,7 @@
   <p data-i18n-html>Every version is kept, word for word, and never overwritten (see “archived versions” at the bottom). Small clarifications don't need re-acceptance. If we change something that materially affects your rights or how data is handled, we will ask you to review and accept the new version before you carry on using your account, and the acceptance log (A2) records which version each person agreed to and when.</p>
   <h2 id="general"><span class="clause-num">A13.</span>General</h2>
   <p data-i18n-html>If a part of these terms is invalid, the rest stays valid. These terms, together with Part B, are the whole agreement about PlayPivot. Translations are provided for convenience; if they differ, the English version prevails, except where mandatory law says otherwise.</p>
+  <!-- ===== PART B ===== Privacy Policy. -->
   <h2 class="part-title" id="privacy">Part B — Privacy Policy</h2>
   <h2 id="roles"><span class="clause-num">P1.</span>Who is responsible for what</h2>
   <p data-i18n-html>The chain of responsibility is the same wherever you are:</p>
@@ -299,6 +311,7 @@
 </div>
 
 
+<!-- ===== FOOTER ===== -->
 <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="./privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
@@ -307,6 +320,7 @@
 </main>
 </div><!-- /app-shell -->
 
+<!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
 <script src="../../shared/i18n/i18n.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="../../shared/navigation/sidebar-widgets.js"></script>

@@ -1,3 +1,4 @@
+/* Player assessment: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -24,12 +25,14 @@
      formulario largo). Ahora .msg flota fijo cerca de abajo de la
      pantalla -- se ve sin mover el scroll para nada, asi que
      showMessage() ya no necesita (ni hace) scrollIntoView. */
+  /* ===== MESSAGES ===== Success and error bar. */
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
 
   /* -------- barre latérale : arbre + critères -------- */
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  /* ===== SEASON AND TEAM TREE ===== */
   .tree-season { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
   .tree-season:first-child { margin-top: 0; }
   .tree-team-row { display: flex; align-items: center; }
@@ -41,14 +44,18 @@
   .toggle-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--ink); }
   .toggle-row input { width: auto; margin-top: 2px; }
 
+  /* ===== COMPARE PLAYERS ===== */
   /* Pestaña Comparar: el aviso vacío solo se ve mientras la tarjeta está oculta. */
   #compare-card[style*="display: block"] ~ #cmp-empty { display: none; }
   /* Selector de jugador (la barra de acciones vive ahora en cada pestaña). */
   .player-bar .field select { min-width: 240px; max-width: 100%; }
+  /* ===== TRACKING ===== */
   /* tablas de comparar: números centrados bajo su cabecera */
   .tracking-table.cmp-center th, .tracking-table.cmp-center td, .bulk-table.cmp-center td.bulk-num { text-align: center; }
   .tracking-table.cmp-center th:first-child, .tracking-table.cmp-center td:first-child { text-align: left; }
+  /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 16px; }
+  /* ===== FORM FIELDS ===== */
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .field input, .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; min-width: 140px; }
@@ -59,6 +66,7 @@
   .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
   .btn-secondary:hover { border-color: var(--accent); }
 
+  /* ===== ASSESSMENT FORM ===== */
   .heights-row { display: flex; gap: 10px; margin-bottom: 14px; }
   .heights-row .field input { min-width: 100px; }
 
@@ -76,6 +84,7 @@
   .comments-card label:first-child { margin-top: 0; }
   .comments-card textarea { width: 100%; min-height: 50px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; font-family: inherit; resize: vertical; }
 
+  /* ===== PAST ASSESSMENTS AND RADAR ===== */
   .history-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 0; }
   .history-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 18px; font-size: 13px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .history-row:last-child { border-bottom: none; }
@@ -91,6 +100,7 @@
   .history-row .edit-hint { color: var(--muted); font-weight: 400; font-size: 11.5px; margin-left: 10px; }
   .assess-mode { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
   .assess-dup { margin: 0 0 12px; padding: 8px 12px; border: 1px solid #f0c78a; background: #fff7ea; border-radius: 8px; font-size: 13px; display: none; align-items: center; gap: 10px; flex-wrap: wrap; }
+  /* ===== "NOTHING HERE YET" TEXTS ===== */
   .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
 
 
@@ -98,6 +108,7 @@
      App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
      + main content column. Same shell as dashboard.html/roster.html.
      --------------------------------------------------------------------- */
+  /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
   .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
 
   .sidebar {
@@ -158,6 +169,7 @@
 
   .main-content { flex: 1; min-width: 0; }
 
+  /* ===== TOP BAR ===== Bell, messages and club logo. */
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {
@@ -178,6 +190,7 @@
      va a reorganizar más adelante, esto es para que ya quede
      interconectado con las otras páginas via localStorage).
      --------------------------------------------------------------------- */
+  /* ===== TEAM AND SEASON PICKER ===== */
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
   .team-bar-card .tree-new {
     font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px;

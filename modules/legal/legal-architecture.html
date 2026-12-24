@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Internal legal reference. Not a public promise; the published document is privacy.html.
+  Content only. Design: legal-architecture.css · Code: legal-architecture.js
+-->
 <head>
 <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="../../shared/images/favicon-32.png" />
@@ -33,6 +37,7 @@
     <strong>Goal:</strong> clearly define who's responsible for what data, what role PlayPivot plays, what role Infomaniak plays, and what documents and mechanisms need to exist to operate in Switzerland and open the service to clubs in other countries.
   </div>
 
+  <!-- ===== CONTENTS ===== Links to each section. -->
   <div class="card toc">
     <strong>On this page:</strong>
     <ul style="margin-top:8px; columns:2;">
@@ -248,6 +253,7 @@
     This document is a legal and product architecture to prepare PlayPivot. It does not replace individualized legal advice and is not itself the final contracts.
   </div>
 
+  <!-- ===== WHO ACCEPTED THE TERMS ===== Table filled in by legal-architecture.js. -->
   <h2 id="acceptances"><span class="clause-num">17.</span>Who has actually accepted, and when</h2>
   <p>Live record from <code>terms_acceptances</code> — every acceptance ever logged, across every club. Not just your own club's members.</p>
   <div class="card" style="padding:0; overflow:hidden;">
@@ -258,6 +264,7 @@
   </div>
 </div>
 
+<!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="./legal-architecture.js"></script>
 </body>

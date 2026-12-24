@@ -1,3 +1,9 @@
+/*
+ * modules/legal/privacy.js
+ *
+ * Terms of Use and Privacy Policy: fills in the version and the operator's details, and tells a
+ * logged-in user which version they accepted and when.
+ */
   document.getElementById("version-badge").textContent = _t("Version {v}", { v: TERMS_VERSION });
 
   // Quién opera PlayPivot / tribunales / región de la base de datos: se leen de

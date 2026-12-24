@@ -1,3 +1,30 @@
+/*
+ * modules/settings/settings.js
+ *
+ * Settings: club logo, members and their roles, organisation chart, export language and PDF sections,
+ * what is shared with whom, club associations, and account deletion. Only a club admin can change club
+ * settings; a coach sees them locked.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection and state
+ *   2. Club and logo
+ *   3. Association validators (platform admin only)
+ *   4. Locks for non-admins
+ *   5. Export options
+ *   6. Sharing
+ *   7. Club associations
+ *   8. Members
+ *   9. Organisation chart
+ *  10. Changing a member
+ *  11. Preparing and saving the logo
+ *  12. Log out and delete account
+ *  13. Page start and tabs
+ */
+
+  // ============================================================================
+  // 1. CONNECTION AND STATE
+  // Database connection, shortcuts to the page elements, and the user's club and role.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -22,6 +49,11 @@
   let pendingBlob = null;
 
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + _t(text); els.msg.className = "msg " + type; }
+
+  // ============================================================================
+  // 2. CLUB AND LOGO
+  // Finds the club, shows its logo and decides which sections this user may change.
+  // ============================================================================
 
   function logoUrl(orgId) {
     return `${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/logo.png`;
@@ -115,6 +147,11 @@
     }
   }
 
+  // ============================================================================
+  // 3. ASSOCIATION VALIDATORS (PLATFORM ADMIN ONLY)
+  // Names the people who may approve club associations. Nobody else sees this card.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Nommer/retirer un validateur d'associations -- visible UNIQUEMENT
   // pour toi (is_platform_controller), jamais pour un validateur
@@ -152,6 +189,11 @@
     await setValidator(data.id, true);
   });
 
+  // ============================================================================
+  // 4. LOCKS FOR NON-ADMINS
+  // A coach sees every section but cannot change the club ones; each lock explains why.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Verrouille les contrôles réservés à l'admin du club (ou au platform
   // admin) -- sans cacher les cartes elles-mêmes. Un coach/assistant/
@@ -178,6 +220,11 @@
       card.appendChild(note);
     });
   }
+
+  // ============================================================================
+  // 5. EXPORT OPTIONS
+  // Default language of new exercises and which sections an exercise PDF contains.
+  // ============================================================================
 
   async function loadExportLanguage() {
     const { data, error } = await supabaseClient.from("organizations").select("export_language").eq("id", currentOrgId).single();
@@ -211,6 +258,12 @@
       showMessage("Updated — new exercise PDFs will use this.", "success");
     });
   });
+
+  // ============================================================================
+  // 6. SHARING
+  // Shows how much is shared and changes the sharing level of all exercises, plays or notebooks at
+  // once.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Membres actifs du club : changer un rôle, ou retirer quelqu'un.
@@ -262,6 +315,11 @@
       await loadSharingStatus();
     });
   });
+
+  // ============================================================================
+  // 7. CLUB ASSOCIATIONS
+  // Asks to create an association or to join an existing one. A validator has to approve it.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Association de clubes (cercle "communauté") -- proposer une nouvelle
@@ -316,6 +374,11 @@
       showMessage(err.message || "Couldn't send that request.", "error");
     }
   });
+
+  // ============================================================================
+  // 8. MEMBERS
+  // Lists the people of the club with role, team and status, and draws the controls of each row.
+  // ============================================================================
 
   async function loadMembers() {
     const list = document.getElementById("members-list");
@@ -454,6 +517,11 @@
     });
   }
 
+  // ============================================================================
+  // 9. ORGANISATION CHART
+  // Draws who runs the club and each team. Loaded only when the card is opened.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Organigrama del equipo (Nico, coach, vía Dani, 2026-09-16): quién
   // dirige el equipo y con qué rol -- de solo lectura (para cambiar algo,
@@ -538,6 +606,12 @@
     };
     list.innerHTML = admins.map((p) => rowHtml(p, "Admin")).join("") + coaches.map((p) => rowHtml(p, "Coach")).join("");
   }
+
+  // ============================================================================
+  // 10. CHANGING A MEMBER
+  // Limits a person to one team, approves or blocks them, changes their role or removes them from
+  // the club.
+  // ============================================================================
 
   // Dani, test funcional ronda 30 (hallazgo ALTO nº2, verificado con la
   // RLS real de can_manage_membership_row/step54): un admin acotado a un
@@ -624,6 +698,11 @@
       showMessage(err.message || "Couldn't remove that member.", "error");
     }
   }
+
+  // ============================================================================
+  // 11. PREPARING AND SAVING THE LOGO
+  // Turns any picture into a PNG of at most 512 px, removes a plain background, and uploads it.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Convertit toujours l'image choisie en PNG (peu importe le format
@@ -735,6 +814,11 @@
     }
   });
 
+// ============================================================================
+// 12. LOG OUT AND DELETE ACCOUNT
+// Explains what will be deleted and sends the request to delete the login.
+// ============================================================================
+
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -815,6 +899,11 @@ els.logoutBtn.addEventListener("click", async () => {
       showMessage(err.message || "Couldn't send that request.", "error");
     }
   });
+
+  // ============================================================================
+  // 13. PAGE START AND TABS
+  // Starts the page and shows one tab at a time: club, sharing, export, account.
+  // ============================================================================
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();

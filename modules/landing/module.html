@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Public page of one module (module.html?m=roster). Texts are in module.js.
+  Content only. Design: module.css · Code: module.js
+-->
 <head>
 <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="../../shared/images/favicon-32.png" />
@@ -29,6 +33,7 @@
   <h1 id="mod-title">…</h1>
   <p class="tagline" id="mod-tagline"></p>
 
+  <!-- ===== THE IDEA ===== Text of the module. -->
   <div class="concept-card">
     <h2>The idea</h2>
     <p id="mod-concept-1"></p>
@@ -41,11 +46,14 @@
   </div>
 
   <p class="section-label">What's inside</p>
+  <!-- ===== OTHER MODULES ===== From shared/navigation/modules-grid.js. -->
   <div class="grid" id="modules-grid"></div>
+  <!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
   <script src="../../shared/navigation/modules-grid.js"></script>
   <script>renderModulesGrid("modules-grid");</script>
 </div>
 
+<!-- ===== FOOTER ===== -->
 <footer>
   PlayPivot is in continuous development.
   <br><br>

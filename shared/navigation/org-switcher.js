@@ -1,3 +1,17 @@
+/*
+ * shared/navigation/org-switcher.js
+ *
+ * For people who belong to several clubs: remembers the active club on this device and draws the
+ * selector at the top of the menu. The platform admin also gets "all clubs".
+ *
+ * Contents of this file (search for the title):
+ *   1. The remembered club
+ *   2. Memberships and team scope
+ *   3. Which club is active
+ *   4. Rows this user should see
+ *   5. The selector
+ *   6. Fixed team
+ */
 // =============================================================================
 // Pertenecer a más de un club a la vez -- una sola fuente de verdad,
 // incluida en cada página (como modules-grid.js), para no repetir la
@@ -18,6 +32,10 @@
 // mismo de forma más clara.
 // =============================================================================
 
+// ============================================================================
+// 1. THE REMEMBERED CLUB
+// Reads and stores the chosen club.
+// ============================================================================
 const PIVOT_ACTIVE_ORG_KEY = "pivot_active_org_id";
 const PIVOT_ADMIN_VIEW_VALUE = "__admin__";
 
@@ -41,6 +59,11 @@ function pivotGetStoredOrgId() {
 function pivotSetStoredOrgId(orgId) {
   try { localStorage.setItem(PIVOT_ACTIVE_ORG_KEY, orgId); } catch (e) { /* almacenamiento no disponible, no pasa nada grave */ }
 }
+
+// ============================================================================
+// 2. MEMBERSHIPS AND TEAM SCOPE
+// One entry per club, and the text that says which team a person is limited to.
+// ============================================================================
 
 /**
  * Dani 2026-09-29, captura del selector de club: el mismo club (p. ej.
@@ -113,6 +136,11 @@ function pivotScopeShown(label) {
   return String(label).replace(/\b(Male|Female|Mixed)\b/g, (g) => _t(g));
 }
 
+// ============================================================================
+// 3. WHICH CLUB IS ACTIVE
+// Every page asks here on start.
+// ============================================================================
+
 /**
  * A partir de la lista de membresías activas de la persona, decide qué
  * está activo ahora mismo -- lo guardado la última vez si todavía es
@@ -174,6 +202,11 @@ async function pivotResolveActiveOrg(memberships, options) {
   return chosen;
 }
 
+// ============================================================================
+// 4. ROWS THIS USER SHOULD SEE
+// Second filter on the page; the real protection is in the database.
+// ============================================================================
+
 /**
  * Dani, 2026-09-30 (Training builder: "en mi otro equipo, en Dell... esos
  * son los entrenamientos de Dell, se supone que no los tengo compartidos
@@ -228,6 +261,11 @@ function pivotFilterVisibleRows(rows, currentOrgId, myOrgIds) {
     return r.visibility === "association";
   });
 }
+
+// ============================================================================
+// 5. THE SELECTOR
+// Draws it and handles "create a club" and "join a club".
+// ============================================================================
 
 /**
  * Dibuja el selector: los propios clubes de la persona, más "⚡ Admin
@@ -309,6 +347,11 @@ function pivotRenderOrgSwitcher(containerId, memberships, activeOrgId, options) 
     window.location.reload();
   };
 }
+
+// ============================================================================
+// 6. FIXED TEAM
+// For somebody limited to one team.
+// ============================================================================
 
 /**
  * Equipo "fijado" de un entrenador de equipo (memberships.team_season/team_name, step55/85).

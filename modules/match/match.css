@@ -1,3 +1,4 @@
+/* Match day: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -5,6 +6,7 @@
   h1, h2, h3, .logotype { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   a { color: inherit; }
 
+  /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
   .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
   .sidebar {
     width: var(--sidebar-w); flex-shrink: 0; background: var(--navy); color: #fff;
@@ -57,6 +59,7 @@
     .sidebar-overlay.visible { opacity: 1; pointer-events: auto; }
   }
   .main-content { flex: 1; min-width: 0; }
+  /* ===== TOP BAR ===== Bell, messages and club logo. */
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {
@@ -86,6 +89,7 @@
      formulario largo). Ahora .msg flota fijo cerca de abajo de la
      pantalla -- se ve sin mover el scroll para nada, asi que
      showMessage() ya no necesita (ni hace) scrollIntoView. */
+  /* ===== MESSAGES ===== Success and error bar. */
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg { max-height: 60vh; overflow-y: auto; }
   .msg .msg-row { display: flex; align-items: flex-start; gap: 12px; }
@@ -96,6 +100,7 @@
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
 
+  /* ===== TEAM AND SEASON PICKER ===== */
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
 
   /* -------- selector nuevo: Teams & Seasons (igual que Roster/Attendance) -------- */
@@ -137,6 +142,7 @@
   .tsc-chip span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
   .tsc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   @media (max-width: 700px) { .tsc-cols { grid-template-columns: 1fr; } }
+  /* ===== SEASON AND TEAM TREE ===== */
   .tree-new, .tree-example { font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px; cursor: pointer; padding: 7px 14px; text-align: left; margin-bottom: 10px; }
 
   /* -------- árbol de carpetas (equipo > categoría > temporada), igual que Roster/Attendance -------- */
@@ -169,6 +175,7 @@
   .team-pill-del { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; color: var(--muted); font-size: 12px; background: none; border: none; cursor: pointer; padding: 0; flex-shrink: 0; }
   .team-pill-del:hover { background: rgba(0,0,0,0.08); color: #991b1b; }
 
+  /* ===== TABLES ===== */
   /* -------- módulo 2 (fecha): tabla de partidos, clic en una fila abre el módulo 3 (ficha) debajo -- mismo patrón que en training.html -------- */
   table.date-table tbody tr { cursor: pointer; }
   table.date-table tbody tr:hover td { background: var(--paper); }
@@ -182,8 +189,10 @@
   /* -------- módulo 5: ficha del partido, una sola columna (no todo el ancho) -------- */
   .match-detail-col { max-width: 820px; margin-bottom: 20px; }
 
+  /* ===== "COLUMNS" MENU ===== */
   /* -------- menu de columnas (tabla de convocatoria, igual que Roster) -------- */
   .columns-menu { position: relative; }
+  /* ===== PERIODS GRID ===== */
   /* Cuadrícula de periodos (2026-11-07) */
   .pg-overlay { position: fixed; inset: 0; background: rgba(8,0,38,.55); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .pg-modal { background: var(--card); border-radius: 14px; width: 100%; max-width: 640px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
@@ -204,6 +213,7 @@
   .pg-ok { color: #166534; } .pg-bad { color: #b91c1c; }
   .pg-foot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
   .pg-hint { font-size: 12px; color: var(--muted); padding: 8px 18px 0; }
+  /* ===== LIVE COUNTER ===== */
   /* Contador en directo */
   .lv-overlay { position: fixed; inset: 0; background: rgba(8,0,38,.55); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .lv-modal { background: var(--card); border-radius: 12px; width: 100%; max-width: 760px; max-height: 94vh; overflow: auto; padding: 16px; box-sizing: border-box; }
@@ -246,7 +256,9 @@
   .columns-panel.open { display: block; }
   .columns-panel label { display: flex; align-items: center; gap: 8px; font-size: 14.5px; padding: 4px 0; cursor: pointer; }
 
+  /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 14px; }
+  /* ===== FORM FIELDS ===== */
   .field { display: flex; flex-direction: column; gap: 4px; }
   /* Mismo tamaño que Roster (a petición de Dani -- las letras de Match day
      se veían más pequeñas que el resto de la app): label 13px, campo 14.5px. */
@@ -266,8 +278,10 @@
   td.editable { cursor: text; }
   td.editable:hover { background: var(--accent-tint); }
   td.editable input, td.editable select { width: 100%; padding: 3px 5px; border: 1px solid var(--accent); border-radius: 4px; font-size: 14px; }
+  /* ===== "NOTHING HERE YET" TEXTS ===== */
   .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 14px; }
   .section-label { font-size: 14.5px; font-weight: 600; margin: 22px 0 10px; }
+  /* ===== ATTENDANCE MARKS ===== One colour per status. */
   .present-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 700; }
   .present-yes { background: #dcfce7; color: #166534; }
   .present-no { background: #fef2f2; color: #991b1b; }

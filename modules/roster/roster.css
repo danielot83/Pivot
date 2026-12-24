@@ -1,3 +1,4 @@
+/* Roster: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -9,6 +10,7 @@
      App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
      + main content column. Same shell as dashboard.html, reused here.
      --------------------------------------------------------------------- */
+  /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
   .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
 
   .sidebar {
@@ -69,6 +71,7 @@
 
   .main-content { flex: 1; min-width: 0; }
 
+  /* ===== TOP BAR ===== Bell, messages and club logo. */
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {
@@ -103,10 +106,12 @@
      formulario largo). Ahora .msg flota fijo cerca de abajo de la
      pantalla -- se ve sin mover el scroll para nada, asi que
      showMessage() ya no necesita (ni hace) scrollIntoView. */
+  /* ===== MESSAGES ===== Success and error bar. */
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
 
+  /* ===== TEAM AND SEASON PICKER ===== */
   /* -------- barra horizontal de equipos/temporadas (arriba, no una segunda sidebar) -------- */
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
 
@@ -150,6 +155,7 @@
   .tsc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   @media (max-width: 700px) { .tsc-cols { grid-template-columns: 1fr; } }
   #tree { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  /* ===== SEASON AND TEAM TREE ===== */
   .team-pill {
     display: inline-flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line);
     border-radius: 100px; padding: 7px 8px 7px 14px; font-size: 14px; color: var(--ink); cursor: pointer;
@@ -201,6 +207,7 @@
   .example-data-card-bottom .tree-example { font-size: 12px; padding: 4px 9px; }
   .example-data-card-bottom select { font-size: 12px !important; padding: 5px 6px !important; }
 
+  /* ===== PLAYER PROFILE WINDOW ===== */
   /* Ficha del jugador (2026-11-07) */
   .pp-overlay { position: fixed; inset: 0; background: rgba(8,0,38,.55); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .pp-modal { background: var(--card); border-radius: 14px; width: 100%; max-width: 720px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
@@ -223,6 +230,7 @@
   .pp-muted { color: var(--muted); font-size: 13.5px; }
   .pp-note { font-size: 13.5px; margin: 4px 0; }
   @media (max-width: 520px) { .pp-overlay { padding: 0; } .pp-modal { max-width: none; max-height: none; height: 100%; border-radius: 0; } }
+  /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
   .btn { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
   .btn-primary { background: var(--accent); color: #fff; }
@@ -231,6 +239,7 @@
   .btn-secondary:hover { border-color: var(--accent); }
   .spacer { flex: 1; }
 
+  /* ===== "COLUMNS" MENU ===== */
   /* -------- menu de columnas -------- */
   .columns-menu { position: relative; }
   .columns-panel {
@@ -241,6 +250,7 @@
   .columns-panel.open { display: block; }
   .columns-panel label { display: flex; align-items: center; gap: 8px; font-size: 14.5px; padding: 4px 0; cursor: pointer; }
 
+  /* ===== TABLES ===== */
   table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   th { background: var(--paper); font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
@@ -249,6 +259,7 @@
   td.actions { white-space: nowrap; text-align: right; }
   td.actions button { background: none; border: none; cursor: pointer; font-size: 13.5px; color: var(--muted); padding: 3px 5px; }
   td.actions button:hover { color: var(--accent); }
+  /* ===== "NOTHING HERE YET" TEXTS ===== */
   .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 14.5px; }
 
   /* -------- cellules éditables directement -------- */
@@ -263,6 +274,7 @@
   .panel h2 { font-size: 15px; margin: 0 0 14px; }
   .panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   @media (max-width: 720px) { .panel-grid { grid-template-columns: repeat(2, 1fr); } }
+  /* ===== FORM FIELDS ===== */
   .field { display: flex; flex-direction: column; gap: 3px; }
   .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .field input, .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; }

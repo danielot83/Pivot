@@ -1,3 +1,4 @@
+/* Playbook: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
   @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -6,6 +7,7 @@
   a { color: inherit; }
 
   .layout { display: flex; flex-direction: column; gap: 20px; max-width: 1080px; margin: 0 auto; padding: 24px; }
+  /* ===== SEARCH AND FILTERS ===== */
   .filters-row { display: flex; flex-wrap: wrap; gap: 16px 22px; align-items: flex-end; }
   .filters-row .field { margin-bottom: 0; }
   .filters-row .reset-btn { width: auto; padding: 8px 16px; align-self: center; }
@@ -20,17 +22,20 @@
      formulario largo). Ahora .msg flota fijo cerca de abajo de la
      pantalla -- se ve sin mover el scroll para nada, asi que
      showMessage() ya no necesita (ni hace) scrollIntoView. */
+  /* ===== MESSAGES ===== Success and error bar. */
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
 
   .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  /* ===== FORM FIELDS ===== */
   .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
   .field label, .field-label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .field input, .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; width: 100%; }
   .reset-btn { width: 100%; padding: 7px; border-radius: 6px; border: 1px solid var(--line); background: none; font-size: 12.5px; cursor: pointer; color: var(--ink); }
   .reset-btn:hover { border-color: var(--accent); }
 
+  /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
   .btn { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
   .btn-primary { background: var(--accent); color: #fff; }
@@ -40,6 +45,7 @@
   .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
   .nav-btn:hover { border-color: var(--accent); }
 
+  /* ===== LISTS ===== */
   .list-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--line); }
   .list-row:last-child { border-bottom: none; }
@@ -49,8 +55,10 @@
   .list-row .meta { font-size: 11.5px; color: var(--muted); }
   .lang-pill-single { font-size: 10px; font-weight: 600; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 2px 7px; }
   .vis-pill { font-size: 11px; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 2px 8px; white-space: nowrap; }
+  /* ===== "NOTHING HERE YET" TEXTS ===== */
   .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
 
+  /* ===== DETAIL WINDOW ===== */
   .detail-overlay { position: fixed; inset: 0; background: rgba(20,20,22,0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
   .detail-overlay.open { display: flex; }
   .detail-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto; position: relative; }
@@ -66,6 +74,7 @@
      App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
      + main content column. Same shell as dashboard.html/roster.html.
      --------------------------------------------------------------------- */
+  /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
   .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
 
   .sidebar {
@@ -125,6 +134,7 @@
 
   .main-content { flex: 1; min-width: 0; }
 
+  /* ===== TOP BAR ===== Bell, messages and club logo. */
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {

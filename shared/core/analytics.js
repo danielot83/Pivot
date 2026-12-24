@@ -1,3 +1,8 @@
+/*
+ * shared/core/analytics.js
+ *
+ * Visit statistics (Matomo, on PlayPivot's own server, without cookies). One file for every page.
+ */
 // Estadísticas de visitas (Matomo, en el propio servidor de PlayPivot). Un solo archivo para todas las páginas.
 var _paq = window._paq = window._paq || [];
 /* tracker methods like "setCustomDimension" should be called before "trackPageView" */

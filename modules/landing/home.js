@@ -1,3 +1,9 @@
+/*
+ * modules/landing/home.js
+ *
+ * Public home page (index.html): draws the module cards and makes the sections appear while scrolling.
+ * It uses no data and needs no account.
+ */
   // Render the module grid from the shared module list, then reveal on scroll.
   (function () {
     if (typeof renderModulesGrid === 'function') renderModulesGrid('modules-grid', null, { asLink: false });

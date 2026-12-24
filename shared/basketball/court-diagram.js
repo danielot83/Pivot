@@ -1,3 +1,17 @@
+/*
+ * shared/basketball/court-diagram.js
+ *
+ * Court drawing engine shared by the Exercise creator, Play design, the Library and the Playbook. A
+ * change here changes all of them.
+ *
+ * Contents of this file (search for the title):
+ *   1. Names, sizes, colours and tools
+ *   2. Court background
+ *   3. Lines, screens and zones
+ *   4. Players, ball and objects
+ *   5. Free text
+ *   6. One element, and the toolbar
+ */
 // =============================================================================
 // Moteur de dessin de terrain partagé -- utilisé par play_design.html ET
 // exercises.html, pour être sûr que les deux utilisent exactement les
@@ -5,6 +19,10 @@
 // de terrain). Change quelque chose ici, ça change dans les deux à la fois.
 // =============================================================================
 
+// ============================================================================
+// 1. NAMES, SIZES, COLOURS AND TOOLS
+// Court types, canvas sizes, line types and the buttons of the toolbar.
+// ============================================================================
 const COURT_IDS = ["court_1", "court_2", "court_3", "court_4", "court_5"];
 // Nico (coach), vía Dani, 2026-09-16: "Step 1/2/3" confundía -- cada uno
 // es un DIAGRAMA de cancha independiente (no un paso obligatorio de una
@@ -25,6 +43,11 @@ const TOOLS_ROW2 = [["arrow","Movement (no ball)"],["dribble","Movement (dribble
 const TOOLS_ROW3 = [["shot","Shot/finish (double line)"],["fake_move","Fake move"],["fake_pass","Fake pass"],["fake_shot","Fake shot"]];
 // Texto libre sobre la pista (solo lo piden las pantallas que lo gestionan: buildSharedToolbar(..., { text: true })).
 const TOOL_TEXT = ["text","Free text"];
+
+// ============================================================================
+// 2. COURT BACKGROUND
+// Prepares a sharp canvas and draws the lines of each kind of court.
+// ============================================================================
 
 /** Dessine le fond de terrain (demi, vertical, ou complet horizontal) sur un canvas 2D context donné. */
 /** Configure un canvas pour un rendu net sur les écrans haute résolution
@@ -143,6 +166,11 @@ function drawCourtBackground(ctx, canvas, courtType, cssW, cssH) {
   }
 }
 
+// ============================================================================
+// 3. LINES, SCREENS AND ZONES
+// Movement, dribble, pass and shot lines, screens and highlighted areas.
+// ============================================================================
+
 /** Dessine un élément de type ligne (arrow/dribble/pass/shot/fake_*). `progress` (0-1) pour l'animation, 1 par défaut. */
 function drawLineElement(ctx, toPx, el, progress) {
   progress = progress === undefined ? 1 : progress;
@@ -236,6 +264,11 @@ function drawZoneElement(ctx, toPx, canvas, el) {
   ctx.strokeRect(x, y, w, h);
 }
 
+// ============================================================================
+// 4. PLAYERS, BALL AND OBJECTS
+// Circles, cones and the ball.
+// ============================================================================
+
 /** Dessine un élément "point" (player/defender/coach/cone/ball/post/handoff),
     avec une étiquette optionnelle (numéro ou initiales) pour player/defender. */
 function drawPointElement(ctx, toPx, el) {
@@ -265,6 +298,11 @@ function drawPointElement(ctx, toPx, el) {
 }
 
 const POINT_KINDS = ["player", "defender", "coach", "cone", "ball", "post", "handoff", "text"];
+
+// ============================================================================
+// 5. FREE TEXT
+// Wraps, measures and draws text boxes.
+// ============================================================================
 
 // ---- Texto libre: una anotación escrita sobre la pista (el.text, centrada en el.x/el.y).
 const TEXT_FONT = "600 12px Inter, -apple-system, 'Segoe UI', Roboto, sans-serif";
@@ -314,6 +352,11 @@ function drawTextElement(ctx, px, py, el, color) {
   b.lines.forEach((l, i) => ctx.fillText(l, cx, y0 + TEXT_PAD_Y + TEXT_LINE_H / 2 - 1 + i * TEXT_LINE_H));
   ctx.restore();
 }
+
+// ============================================================================
+// 6. ONE ELEMENT, AND THE TOOLBAR
+// Chooses the right function for each element, and builds the shared toolbar.
+// ============================================================================
 
 /** Dessine n'importe quel élément selon son type -- point, ligne, écran, ou zone. */
 function drawDiagramElement(ctx, toPx, canvas, el, progress) {

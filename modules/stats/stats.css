@@ -1,3 +1,4 @@
+/* Stats: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
     @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -5,6 +6,7 @@
   h1, h2, h3, .logotype { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   a { color: inherit; }
 
+  /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
   .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
   .sidebar {
     width: var(--sidebar-w); flex-shrink: 0; background: var(--navy); color: #fff;
@@ -57,6 +59,7 @@
     .sidebar-overlay.visible { opacity: 1; pointer-events: auto; }
   }
   .main-content { flex: 1; min-width: 0; }
+  /* ===== TOP BAR ===== Bell, messages and club logo. */
   .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {
@@ -77,10 +80,12 @@
 
   h1 { font-size: 23px; margin: 0 0 4px; display:flex; align-items:center; gap:10px; }
   p.sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  /* ===== MESSAGES ===== Success and error bar. */
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
 
+  /* ===== TEAM AND SEASON PICKER ===== */
   .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
   .card-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
   .card-head-row h2 { margin: 0; }
@@ -139,6 +144,7 @@
   .match-picker-row .mp-opp { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .match-picker-row .mp-score { color: var(--muted); font-size: 12.5px; flex-shrink: 0; }
 
+  /* ===== "COLUMNS" MENU ===== */
   /* -------- menú de columnas (qué stats se muestran) -------- */
   .columns-menu { position: relative; }
   .columns-panel {
@@ -149,12 +155,14 @@
   .columns-panel.open { display: block; }
   .columns-panel label { display: flex; align-items: center; gap: 8px; font-size: 14.5px; padding: 4px 0; cursor: pointer; white-space: nowrap; }
 
+  /* ===== TOOLBARS AND BUTTONS ===== */
   .btn { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:hover { background: var(--accent-deep); }
   .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
   .btn-secondary:hover { border-color: var(--accent); }
 
+  /* ===== TABS ===== */
   /* -------- selector de qué estadística se grafica/rankea -------- */
   .stab-bar { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 16px; border-bottom: 1px solid var(--line); }
   .stab { padding: 10px 18px; border: none; background: none; border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 600; font-size: 14.5px; color: var(--muted); cursor: pointer; }
@@ -162,6 +170,7 @@
   .stab.active { color: var(--accent); border-bottom-color: var(--accent); }
   .stab-off { display: none !important; }
   .menu-wrap.menu-up > .menu-panel { top: auto; bottom: 100%; margin: 0 0 6px; }
+  /* ===== ANALYSIS BLOCKS ===== */
   .an-tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 4px; }
   .an-tile { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .an-tile-value { font-size: 21px; font-weight: 700; color: var(--ink); line-height: 1.2; }
@@ -171,6 +180,7 @@
   .an-table td, .an-table th { white-space: nowrap; }
   .an-sub { color: var(--muted); font-size: 12px; }
   .an-low td { color: var(--muted); }
+  /* ===== ONE PLAYER, MATCH BY MATCH ===== */
   .pmm-v { display: block; font-weight: 600; }
   .pmm-pct { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
   .pmm-table td, .pmm-table th { text-align: center; }
@@ -202,19 +212,23 @@
   .pill-choice:hover { border-color: var(--accent); }
   .pill-choice.active { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); }
 
+  /* ===== TABLES ===== */
   table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; margin-bottom: 0; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th { background: var(--paper); font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; }
   tr:last-child td { border-bottom: none; }
+  /* ===== "NOTHING HERE YET" TEXTS ===== */
   .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 14px; }
   .section-label { font-size: 14.5px; font-weight: 600; margin: 22px 0 10px; }
   .section-label:first-child { margin-top: 0; }
+  /* ===== ATTENDANCE MARKS ===== One colour per status. */
   .present-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 700; }
   .present-yes { background: #dcfce7; color: #166534; }
   .present-no { background: #fef2f2; color: #991b1b; }
   .present-other { background: #fef9c3; color: #854d0e; }
   .present-unknown { background: var(--line); color: var(--muted); }
 
+  /* ===== ATTENDANCE TABLE ===== */
   .att-pct-cell { white-space: nowrap; }
   .att-pct-cell .att-pct-bar { display: inline-block; vertical-align: middle; width: 54px; height: 6px; border-radius: 3px; background: var(--line); margin-right: 8px; overflow: hidden; }
   .att-pct-cell .att-pct-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }

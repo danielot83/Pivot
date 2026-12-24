@@ -1,0 +1,44 @@
+// Un club de mentira completo (jugadoras, partidos, entrenos, ejercicios, jugadas…) para abrir cualquier página con datos. Se ejecuta DENTRO de la página.
+module.exports = (role) => {
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const now = new Date(), y = now.getMonth() + 1 >= 8 ? now.getFullYear() : now.getFullYear() - 1, admin = role === "admin", boss = role === "platform";
+  const T = { organization_id: "o1", season: `${y}-${y + 1}`, team: "Senior", team_category: "U16", team_gender: "Female" }, org = { name: "Club Test", is_active: true };
+  const P = (id, first_name, last_name, jersey_number, more) => ({ id, first_name, last_name, jersey_number, birth_year: 2010, category: "PG (Base)", gender: "Girl", license_number: "L" + id, has_license: true, active: true, dues_paid: true, guest: false, created_at: day(-40), ...T, ...more });
+  const DG = { court_1: [{ type: "player", x: 0.5, y: 0.5, label: "1", color: "#111" }, { type: "line", kind: "pass", x1: 0.3, y1: 0.3, x2: 0.6, y2: 0.6, color: "#111" }] };
+  const X = (id, number, name, more) => ({ id, number, name, categories: ["Passing"], material: ["Balls"], objectives: ["Pase"], description: "Texto", summary: "Resumen", variants: "Variante", difficulty: 2, version: 1, duration: 10, age: ["U12"], created_by: "u1", organization_id: "o1", visibility: "team", tags: ["t"], language: "en", translation_group_id: "g" + id, diagram: DG, court_types: {}, created_at: day(-20), ...more });
+  const PL = (id, name, more) => ({ id, name, organization_id: "o1", ...T, category: "Offense", visibility: "team", language: "en", translation_group_id: "gp" + id, created_by: "u1", created_at: day(-10), notes: "",
+    diagram: { steps: [{ courtType: "half", label: "Step 1", points: [{ id: "a", type: "player", x: 0.4, y: 0.5, label: "1", color: "#111" }, { id: "b", type: "player", x: 0.6, y: 0.5, label: "2", color: "#111" }], actions: [{ type: "move", from: "a", to: { x: 0.5, y: 0.3 } }] }, { courtType: "half", label: "Step 2", points: [{ id: "a", type: "player", x: 0.5, y: 0.3, label: "1", color: "#111" }], actions: [] }] }, ...more });
+  const M = (id, d, a, b, more) => ({ id, date: day(d), opponent: "Rival " + id, location: "Hall", comments: "", team_score: a, opponent_score: b, visibility: "team", home_away: "home", match_number: 1, coaches: ["Marc"], created_at: day(d), created_by: "u1", ...T, ...more });
+  const TR = (id, d, number) => ({ id, date: day(d), title: "Entreno " + id, number, visibility: "team", language: "en", translation_group_id: "gt" + id, main_objective: "Passing", planned_duration: 90, rating: 4, categories_summary: ["Passing"], created_by: "u1", created_at: day(d), ...T });
+  const TX = (id, training_id, exercise_id, order_index, more) => ({ id, training_id, exercise_id, order_index, duration_minutes: 12, key_points: ["Mirar"], session_variants: "", exercises: exercise_id ? { name: "Rondo", categories: ["Passing"], description: "", summary: "" } : null, ...more });
+  const S = (match_id, player_id, o) => ({ id: "s" + match_id + player_id, match_id, player_id, called_up: true, started: true, minutes: 20, points: 8, rebounds: 3, assists: 2, fouls: 1, periods_played: 4, periods_sub: 1, made_1: 1, made_2: 2, made_3: 1, custom_stats: { steals: 2 }, ...o });
+  const A = (id, player_id, status, more) => ({ id, organization_id: "o1", player_id, status, ...more });
+  const R = (v) => { const r = {}; for (const s of ["Technique", "Tactics"]) r[s] = v; return r; };
+  const pl = (id) => ({ first_name: id, last_name: "P" });
+  const db = {
+    profiles: [{ id: "u1", full_name: "Dani", email: "a@example.org", is_platform_controller: boss, is_association_validator: boss, onboarded_at: "x", last_seen_at: new Date().toISOString() }, { id: "u2", full_name: "Luc", email: "l@example.org" }],
+    terms_acceptances: [{ user_id: "u1", terms_version: "9999-01-01", accepted_at: day(-1), profiles: { full_name: "Dani" } }], data_notice_acks: [{ user_id: "u1", organization_id: "o1" }],
+    organizations: [{ id: "o1", name: "Club Test", is_active: true, export_language: "fr", pdf_sections: {} }, { id: "o2", name: "Otro club", is_active: true }],
+    memberships: [{ id: "me", user_id: "u1", organization_id: "o1", role: admin || boss ? "admin" : "coach", status: "active", team_season: null, team_name: null, created_at: day(-30), organizations: org, profiles: { full_name: "Dani", last_seen_at: new Date().toISOString() } },
+      { id: "m2", user_id: "u2", organization_id: "o1", role: "coach", status: "active", team_season: null, team_name: null, created_at: day(-30), organizations: org, profiles: { full_name: "Luc" } },
+      { id: "r1", user_id: "u5", organization_id: "o1", role: "coach", status: "pending", team_name: "Senior", team_season: T.season, join_message: "Hola", created_at: day(-1), organizations: org, profiles: { full_name: "Nico" } }],
+    players: [P("p1", "Ana", "Pérez", "7"), P("p2", "Luz", "Martin", "9"), P("p3", "Eva", "Ruiz", "11"), P("p4", "Mia", "Vieja", "4", { season: `${y - 1}-${y}` }), P("p5", "Zoe", "Joven", "5", { team: "Junior", team_category: "U12" })],
+    teams: [T, { ...T, team: "Junior", team_category: "U12" }, { ...T, season: `${y - 1}-${y}` }],
+    matches: [M("m1", -20, 70, 60), M("m2", -13, 50, 61), M("m3", -6, null, null), M("m4", 4, null, null)],
+    match_player_stats: [S("m1", "p1"), S("m1", "p2", { points: 4 }), S("m2", "p1", { points: 12 }), S("m2", "p3")], match_stat_fields: [{ id: "f1", organization_id: "o1", key: "steals", label: "Steals", enabled: true, position: 0 }],
+    match_opponent_stats: [{ id: "op1", match_id: "m1", organization_id: "o1", player_name: "Bob", jersey_number: "4", started: true, minutes: 12, points: 8, rebounds: 1, assists: 0, fouls: 2, periods_played: 3, made_1: 0, made_2: 4, made_3: 0, custom_stats: {} }],
+    trainings: [TR("t1", -3, 1), TR("t2", -5, 2), TR("t3", 2, 3)], training_exercises: [TX("tx1", "t1", "x1", 0), TX("tx2", "t1", null, 1, { is_pause: true }), TX("tx3", "t1", "x2", 2), TX("tx4", "t2", "x1", 0)],
+    training_feedback: [{ training_id: "t1", answers: {} }], training_exercise_feedback: [], events: [{ id: "e1", date: day(1), title: "Foto", created_at: day(-1), ...T }],
+    attendance: [A("a1", "p1", "present", { training_id: "t1" }), A("a2", "p2", "absent", { training_id: "t1" }), A("a3", "p1", "late", { training_id: "t2" }), A("a4", "p2", "absent", { training_id: "t2" }), A("a5", "p1", "present", { match_id: "m1" })],
+    player_assessments: [{ id: "as1", organization_id: "o1", player_id: "p1", date: day(-70), created_at: day(-70), ratings: R(3), visibility: "team", language: "en", positive_points: "Rápida", players: pl("Ana") }, { id: "as2", organization_id: "o1", player_id: "p1", date: day(-5), created_at: day(-5), ratings: R(4), visibility: "team", language: "en", players: pl("Ana") }],
+    player_tracking_entries: [{ id: "k1", player_id: "p1", organization_id: "o1", criterion: "Tiros", unit: "/15", date: day(-9), result: 7 }, { id: "k2", player_id: "p1", organization_id: "o1", criterion: "Tiros", unit: "/15", date: day(-2), result: 9 }],
+    exercises: [X("x1", 1, "Rondo"), X("x2", 2, "Tiro", { categories: ["Shooting"], language: "fr" }), X("x3", 3, "Ajeno", { organization_id: "o2", visibility: "community", created_by: "u9" })], exercise_favorites: [{ user_id: "u1", exercise_id: "x2" }],
+    plays: [PL("pl1", "Horns"), PL("pl2", "Flex", { language: "fr" })], notebooks: [{ id: "n1", name: "Lunes", organization_id: "o1", visibility: "team", created_by: "u1", created_at: day(-3) }], notebook_exercises: [{ notebook_id: "n1", exercise_id: "x1", position: 0 }, { notebook_id: "n1", exercise_id: "x2", position: 1 }],
+    season_objectives: [{ id: "ob1", scope: "team", kind: "theme_time_pct", theme: "Passing", target: 40, month: null, active: true, ...T }],
+    messages: [{ id: "ms1", sender_id: "u2", recipient_id: "u1", body: "Hola", created_at: new Date().toISOString(), read_at: null, sender: { full_name: "Luc" }, recipient: { full_name: "Dani" } }],
+    club_associations: [{ id: "ca1", name: "Liga", status: "approved" }, { id: "ca2", name: "Nueva", status: "pending", created_at: day(-1) }], club_association_members: [{ association_id: "ca1", organization_id: "o1", status: "approved", club_associations: { id: "ca1", name: "Liga", status: "approved" }, organizations: org }],
+    "rpc:get_platform_admin_contact": [{ id: "u9", full_name: "Admin" }],
+  };
+  for (const t of ["exercises", "matches", "notebooks", "plays", "trainings"]) db["rpc:visible_" + t] = db[t];
+  window.__DB = db; try { if (!localStorage.getItem("pivot_active_org_id")) localStorage.setItem("pivot_active_org_id", "o1"); } catch (e) {}
+};

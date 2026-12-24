@@ -1,6 +1,8 @@
+/* Help panel, used on every page: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
 /* PlayPivot — estilos de la ayuda (panel lateral, Centro de ayuda, «Llévame ahí», ⓘ).
    Todo con prefijo pvh- para no chocar con nada. Usa los colores de pivot.css. */
 
+/* ===== HELP CARDS AND SEARCH ===== */
 /* ---- piezas comunes ---- */
 .pvh-h1 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 26px; margin: 0 0 4px; }
 .pvh-h2 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 18px; margin: 18px 0 6px; line-height: 1.25; color: var(--ink, #1a1a1a); }
@@ -57,6 +59,7 @@
 .pvh-iconbtn { border: none; background: none; color: var(--muted, #6b6b70); font-size: 20px; line-height: 1; cursor: pointer; padding: 6px 9px; border-radius: 8px; text-decoration: none; font-family: inherit; }
 .pvh-iconbtn:hover { background: var(--accent-tint, #fdefe7); color: var(--ink, #1a1a1a); }
 
+/* ===== SIDE PANEL ===== */
 /* ---- panel lateral ---- */
 .pvh-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(430px, 100vw); background: var(--paper, #fafafa); color: var(--ink, #1a1a1a); z-index: 9000; box-shadow: -12px 0 40px rgba(0, 0, 0, .18); display: flex; flex-direction: column; transform: translateX(100%); transition: transform .18s ease; font-size: 14px; line-height: 1.45; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 .pvh-drawer[hidden] { display: none; }
@@ -74,6 +77,7 @@
 @media (max-width: 480px) { .pvh-drawer { width: 100vw; } }
 @media (prefers-reduced-motion: reduce) { .pvh-drawer { transition: none; } }
 
+/* ===== HELP PAGE ===== */
 /* ---- Centro de ayuda (help.html) ---- */
 .hc-wrap { max-width: 1080px; margin: 0 auto; padding: 8px 32px 24px; }
 @media (max-width: 640px) { .hc-wrap { padding: 8px 16px 24px; } }
@@ -102,6 +106,7 @@
 /* ---- «Llévame ahí» ---- */
 .pvh-ring { position: fixed; z-index: 9500; pointer-events: none; border-radius: 10px; box-shadow: 0 0 0 3px var(--accent, #ec6718), 0 0 0 9999px rgba(8, 0, 38, .38); transition: left .12s, top .12s, width .12s, height .12s; }
 .pvh-ring[hidden] { display: none; }
+/* ===== GUIDED TOUR ===== */
 .pvh-pop { position: fixed; z-index: 9600; width: min(340px, calc(100vw - 16px)); background: var(--card, #fff); color: var(--ink, #1a1a1a); border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); padding: 12px 14px 12px; font-size: 14px; line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; border: 1px solid var(--line, #e5e5e5); }
 .pvh-pop-dock { left: 50%; bottom: 16px; transform: translateX(-50%); }
 .pvh-pop-top { display: flex; align-items: center; justify-content: space-between; }

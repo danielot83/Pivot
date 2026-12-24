@@ -1,3 +1,4 @@
+/* Common design of every page: colours, titles, cards, tabs and dialogs. A change here affects the whole app. */
 /* ==========================================================================
    PlayPivot — pivot.css  (CSS común de la app)
    --------------------------------------------------------------------------
@@ -25,6 +26,7 @@
   --navy: #080026; --navy-hover: #191235; --sidebar-w: 244px;
 }
 
+/* ===== COMMON CARDS AND TITLES ===== */
 /* --- Tarjeta ------------------------------------------------------------- */
 .pv-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
 @media (max-width: 640px) { .pv-card { padding: 16px; } }
@@ -39,6 +41,7 @@
 .pv-card-head + .pv-card-help { margin-top: -4px; }
 .pv-card-title + .pv-card-help { margin-top: -8px; }
 
+/* ===== TEAM AND SEASON PICKER ===== */
 /* --- Título de tarjeta único para las tarjetas ya existentes (antes cada página lo repetía: 12 px o 13,5 px). --- */
 .team-bar-card h2, .side-card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
 
@@ -50,6 +53,7 @@
 .pv-section-title { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 13.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 24px 0 10px; }
 
+/* ===== TABS ===== */
 /* --- Pestañas (Ajustes, Estadísticas y Evaluación usan estas mismas clases). -- */
 .stab-bar { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 18px; border-bottom: 1px solid var(--line); }
 .stab { padding: 10px 16px; border: none; background: none; border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 600; font-size: 14.5px; color: var(--muted); cursor: pointer; font-family: inherit; }
@@ -57,6 +61,7 @@
 .stab.active { color: var(--accent); border-bottom-color: var(--accent); }
 .stab-off { display: none !important; }
 
+/* ===== DIALOGS ===== Used by shared/core/pivot-dialog.js. */
 /* --- Diálogos propios (pivot-dialog.js): confirmar / preguntar / avisar. --- */
 .pv-dialog-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(20,20,22,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .pv-dialog { background: var(--card); color: var(--ink); border-radius: 12px; width: 100%; max-width: 440px; padding: 22px 24px 18px; box-shadow: 0 18px 48px rgba(0,0,0,0.28); max-height: 90vh; overflow-y: auto; }
@@ -73,6 +78,7 @@
 .pv-dialog-ok.danger:hover { background: #912018; border-color: #912018; }
 @media (max-width: 480px) { .pv-dialog { padding: 18px 16px 14px; } .pv-dialog-actions { flex-direction: column-reverse; } .pv-dialog-btn { width: 100%; } }
 
+/* ===== TOP BAR ===== Bell, messages and club logo. */
 /* --- Topbar: sobre de mensajes y campanita (sidebar-widgets.js) y botón "Contact us". --- */
 .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .icon-btn { width: 58px; height: 58px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);

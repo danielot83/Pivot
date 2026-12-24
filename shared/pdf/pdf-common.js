@@ -1,3 +1,14 @@
+/*
+ * shared/pdf/pdf-common.js
+ *
+ * Common parts of the PDFs: colours, header, footer with page number, fonts for special letters, tick
+ * marks and column widths.
+ *
+ * Contents of this file (search for the title):
+ *   1. Colours and fonts
+ *   2. Header and footer
+ *   3. Sheets, tables and text
+ */
 /* PlayPivot — piezas comunes de los PDFs (colores, cabecera, pie con número de página, fuente, marca ✓, anchos de columna).
  *
  * Se carga bajo demanda, después de jsPDF:
@@ -9,6 +20,11 @@
  *     PivotPdf.finish(doc, { pageW, pageH, marginX, left: "Generado por PlayPivot el ..." });
  */
 (function () {
+
+  // ============================================================================
+  // 1. COLOURS AND FONTS
+  // The larger font is loaded only when a text needs it.
+  // ============================================================================
   var COLORS = {
     accent: [236, 103, 24],   // naranja de la marca (--accent)
     navy: [8, 0, 38],         // azul marino (--navy)
@@ -53,6 +69,11 @@
     return true;
   }
 
+  // ============================================================================
+  // 2. HEADER AND FOOTER
+  // Same look on every page.
+  // ============================================================================
+
   // Dibuja una imagen dentro de la caja (ancho máx. boxW × alto máx. boxH) sin deformarla; right = x del borde derecho.
   function logo(doc, dataUrl, right, y, boxW, boxH) {
     if (window.pivotDrawLogo) return window.pivotDrawLogo(doc, dataUrl, right, y, boxW, boxH, "right");
@@ -90,6 +111,11 @@
       doc.text(t("Page {n} of {total}", { n: p, total: n }), o.pageW - mx, by, { align: "right" });
     }
   }
+
+  // ============================================================================
+  // 3. SHEETS, TABLES AND TEXT
+  // Column widths and texts that fit.
+  // ============================================================================
 
   // Fichas con diseño propio (ejercicio 496,8×720, etc.): dibuja la ficha tal cual en una hoja A4, escalada sin deformar
   // y centrada, con un pequeño margen de seguridad para imprimir. Hay que llamar a sheetEnd(doc) al terminar la ficha.

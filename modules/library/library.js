@@ -1,3 +1,33 @@
+/*
+ * modules/library/library.js
+ *
+ * Library: every exercise the user may see. Search and filter, read one in full, mark favourites,
+ * duplicate, translate or delete, group exercises into notebooks, and export one exercise or a whole
+ * notebook to PDF.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, lists and state
+ *   2. Filter controls
+ *   3. Notebooks: list and state
+ *   4. Notebooks: editor
+ *   5. Notebooks: save and delete
+ *   6. Club, language and permissions
+ *   7. Loading the exercises
+ *   8. Translations and thumbnails
+ *   9. Exercise list
+ *  10. Selecting several exercises
+ *  11. Exercise detail window
+ *  12. Export to PDF
+ *  13. Actions on one exercise
+ *  14. Quick chips, sorting and reset
+ *  15. Log out and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, LISTS AND STATE
+  // Connects to the database, defines the fixed lists (material, ages) and keeps what is loaded and
+  // selected.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -40,6 +70,11 @@
   let bulkSelected = new Set(); // ids marcados para borrar en lote
   let creatorNames = {}; // user_id -> full_name, para mostrar "by <nombre>" en cada fila (a petición de Dani, no solo como filtro Source)
 
+  // ============================================================================
+  // 2. FILTER CONTROLS
+  // Builds the category and age tick-lists and keeps the text on their buttons up to date.
+  // ============================================================================
+
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
 
   function buildMultiselect(containerId, options) {
@@ -81,6 +116,12 @@
     document.getElementById("age-filter-btn").textContent = ageCount ? `Age (${ageCount}) ▾` : "Age ▾";
   }
 
+  // ============================================================================
+  // 3. NOTEBOOKS: LIST AND STATE
+  // A notebook is a named collection of exercises. Reads the notebooks and draws the list in the
+  // picker.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Notebooks -- movido aquí desde Training builder (ronda 22/23). Usa la
   // misma librería ya cargada por loadExercises() (allExercises,
@@ -119,6 +160,12 @@
       list.appendChild(row);
     });
   }
+
+  // ============================================================================
+  // 4. NOTEBOOKS: EDITOR
+  // The side drawer where a notebook is created or changed: exercises to choose from on one side,
+  // contents on the other, with its own filters.
+  // ============================================================================
 
   function buildNotebookMultiselect(containerId, options) {
     const el = document.getElementById(containerId);
@@ -307,6 +354,12 @@
     renderNotebooksList();
   });
 
+  // ============================================================================
+  // 5. NOTEBOOKS: SAVE AND DELETE
+  // Saves the name, sharing level and exercise order of the notebook, or deletes it. The exercises
+  // themselves are never deleted here.
+  // ============================================================================
+
   // Dani, test funcional ronda 30 (hallazgo ALTO nº4): dos clics rápidos
   // en "Save notebook" veían ambos `currentNotebookId` vacío y creaban
   // dos notebooks duplicados -- se deshabilita el botón de forma
@@ -353,6 +406,11 @@
     currentNotebookId = null;
     await loadNotebooks();
   });
+
+  // ============================================================================
+  // 6. CLUB, LANGUAGE AND PERMISSIONS
+  // Finds the active club and role, and starts the language filter in the user's own language.
+  // ============================================================================
 
   async function loadMyOrganization() {
     const { data: userData } = await supabaseClient.auth.getUser();
@@ -410,6 +468,12 @@
     syncChips();
   }
 
+  // ============================================================================
+  // 7. LOADING THE EXERCISES
+  // Reads the exercises the user may see and how many sessions use each one (for "never used" and
+  // the "Nx" badge).
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Charge les exercices et le nombre de séances où chacun a servi
   // (training_exercises), pour le filtre "jamais utilisé" et le badge
@@ -457,6 +521,12 @@
 
     refresh();
   }
+
+  // ============================================================================
+  // 8. TRANSLATIONS AND THUMBNAILS
+  // Links the same exercise in several languages, and draws the small court pictures only when a row
+  // scrolls into view.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Regroupe les traductions d'un même exercice (même translation_group_id)
@@ -510,6 +580,12 @@
     thumbEl.__draw = () => drawRowThumb(thumbEl, e);
     rowThumbObserver.observe(thumbEl);
   }
+
+  // ============================================================================
+  // 9. EXERCISE LIST
+  // Applies search, filters and sorting and redraws the list. Almost every control on the page ends
+  // up here.
+  // ============================================================================
 
   function refresh() {
     updateFilterDropdownLabels();
@@ -692,6 +768,11 @@
     return filtered;
   }
 
+  // ============================================================================
+  // 10. SELECTING SEVERAL EXERCISES
+  // "Select" mode: tick several exercises and delete them together.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Borrado en lote -- "Select multiple…". Solo se pueden marcar ejercicios
   // que ya se podrían borrar uno a uno (tu club, tu rol de admin/coach);
@@ -756,6 +837,11 @@
     renderDetail(null);
     showMessage(_t(ids.length === 1 ? "Deleted {n} exercise." : "Deleted {n} exercises.", { n: ids.length }), "success");
   });
+
+  // ============================================================================
+  // 11. EXERCISE DETAIL WINDOW
+  // Opens one exercise in full, with its diagrams and its action buttons.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Un ejercicio compartido puede venir de OTRO club -- su nombre,
@@ -866,6 +952,12 @@
       document.getElementById("copy-to-mine-btn").addEventListener("click", () => copyToMyLibrary(e));
     }
   }
+
+  // ============================================================================
+  // 12. EXPORT TO PDF
+  // One exercise, or a whole notebook with cover and index. The page design lives in
+  // shared/pdf/pdf-sheets.js.
+  // ============================================================================
 
   async function loadLogoDataUrl(orgId) {
     try {
@@ -985,6 +1077,12 @@
     }
   });
 
+  // ============================================================================
+  // 13. ACTIONS ON ONE EXERCISE
+  // Favourite, duplicate, copy into my library, duplicate as a translation, delete, and "surprise
+  // me" (random).
+  // ============================================================================
+
   async function toggleFavorite(e) {
     // Favorito personal (tabla exercise_favorites) -- no toca la fila del
     // ejercicio en sí, así que marcar/desmarcar un ejercicio compartido
@@ -1094,6 +1192,11 @@
     selectExercise(pick.id);
   });
 
+  // ============================================================================
+  // 14. QUICK CHIPS, SORTING AND RESET
+  // The one-tap filters above the list, the sort order and the reset buttons.
+  // ============================================================================
+
   // ---- Chips rápidos (Favoritos / Origen / Sin usar) y orden. Mandan sobre los mismos
   // controles de siempre (checkboxes y select "Source"), así que todo lo demás sigue igual.
   let librarySort = "az";
@@ -1158,6 +1261,11 @@
     el.addEventListener("input", refresh);
     el.addEventListener("change", refresh);
   });
+
+  // ============================================================================
+  // 15. LOG OUT AND PAGE START
+  // Log-out button and start of the page.
+  // ============================================================================
 
 
   els.logoutBtn.addEventListener("click", async () => {

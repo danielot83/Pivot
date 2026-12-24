@@ -1,3 +1,18 @@
+/*
+ * shared/pdf/pdf-sheets.js
+ *
+ * Design of the exercise and session sheets (A4 landscape, two pages to print on both sides). Used by
+ * the Exercise creator, the Library and Training.
+ *
+ * Contents of this file (search for the title):
+ *   1. Sizes, colours and text helpers
+ *   2. Page pieces
+ *   3. Court pictures
+ *   4. Exercise sheet
+ *   5. Session sheet: table and form
+ *   6. Session sheet: pages
+ *   7. Cover and index
+ */
 /* PlayPivot — fichas PDF en A4 apaisado (297×210 mm), pensadas para UNA hoja impresa a doble cara.
  *
  * Cada ficha son DOS páginas apaisadas (recto + verso) con el mismo diseño y la misma marca:
@@ -17,6 +32,11 @@
  */
 (function () {
   "use strict";
+
+  // ============================================================================
+  // 1. SIZES, COLOURS AND TEXT HELPERS
+  // Page measures and functions that make a text fit.
+  // ============================================================================
   var PW = 841.89, PH = 595.28, MX = 30, CW = PW - 2 * MX;
   var CT = 62, CB = PH - 34;   // zona de contenido (debajo de la franja de marca, encima del pie)
   var DARK = [30, 30, 30], GREY = [118, 118, 124], LINE = [208, 208, 212], ACCENT = [236, 103, 24], PALE = [253, 236, 224], BAND = [245, 245, 246];
@@ -86,6 +106,11 @@
     if (filled) { doc.setFillColor.apply(doc, color); doc.setDrawColor.apply(doc, color); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "FD", true); }
     else { doc.setDrawColor(190, 190, 194); doc.lines(segs, pts[0][0], pts[0][1], [1, 1], "S", true); }
   }
+
+  // ============================================================================
+  // 2. PAGE PIECES
+  // Logo, title strip, cards, badges and ruled lines.
+  // ============================================================================
   function logoLeft(doc, url, x, y, boxW, boxH) { // dibuja el logo pegado a la izquierda y devuelve el ancho que ocupa
     var w = boxH;
     try { var p = doc.getImageProperties(url); if (p && p.width && p.height) { w = Math.min(boxW, boxH * p.width / p.height); } } catch (e) {}
@@ -203,6 +228,11 @@
     ruledRows(doc, MX + 14, y0 - 4, CW - 28, Math.floor((CB - y0 - 14) / 24), 24);
   }
 
+  // ============================================================================
+  // 3. COURT PICTURES
+  // Draws the diagrams and arranges them on the page.
+  // ============================================================================
+
   // =====================================================================================================
   // FICHA DE EJERCICIO
   // =====================================================================================================
@@ -246,6 +276,11 @@
     });
     return { rects: rects, bottom: y - gap, width: maxW, score: best.score };
   }
+
+  // ============================================================================
+  // 4. EXERCISE SHEET
+  // Front: data and text. Back: large diagrams and notes.
+  // ============================================================================
 
   function exercise(doc, e, o) {
     o = o || {}; e = e || {};
@@ -440,6 +475,11 @@
     return { pages: st.pages, overflow: overflow };
   }
 
+  // ============================================================================
+  // 5. SESSION SHEET: TABLE AND FORM
+  // The plan, and the after-session form.
+  // ============================================================================
+
   // =====================================================================================================
   // FICHA DE SESIÓN
   // =====================================================================================================
@@ -580,6 +620,11 @@
     });
     return yy - y;
   }
+
+  // ============================================================================
+  // 6. SESSION SHEET: PAGES
+  // Puts the two pages together.
+  // ============================================================================
 
   function session(doc, s, o) {
     o = o || {}; s = s || {};
@@ -818,6 +863,11 @@
     }
     return { pages: st.pages, overflow: extras };
   }
+
+  // ============================================================================
+  // 7. COVER AND INDEX
+  // First page of a notebook or of the whole training book.
+  // ============================================================================
 
   // ---------- portada apaisada (cuadernos y libros) + índice en el reverso ----------
   // c = { title, subtitle, detail, items: [{ n, label }], itemsTitle }. Con items, el reverso de la portada es el índice

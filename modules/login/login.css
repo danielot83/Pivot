@@ -1,3 +1,4 @@
+/* Log in: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   /* Sora, self-hosted first — same stack as index.html. Drop
      sora-regular.woff / sora-bold.woff next to this file and it switches to
      the local copy with no external request. */
@@ -57,6 +58,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* ===== BACKGROUND AND LAYOUT ===== */
   /* Fixed so the photo stays put while a long signup form scrolls. */
   .bg-photo,
   .bg-scrim { position: fixed; inset: 0; z-index: 0; }
@@ -116,6 +118,7 @@
     box-shadow: 0 0 0 3px rgba(236, 103, 24, 0.14);
   }
 
+  /* ===== OPTIONS ===== */
   .radio-row { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
   .radio-option {
     display: flex;
@@ -154,6 +157,7 @@
 
   /* #msg has its className rewritten by the script ("msg " + type), so every
      rule here hangs off .msg / .msg.error / .msg.success and nothing else. */
+  /* ===== MESSAGES ===== Success and error bar. */
   .msg {
     margin-top: 16px;
     padding: 12px 14px;

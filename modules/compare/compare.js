@@ -1,3 +1,28 @@
+/*
+ * modules/compare/compare.js
+ *
+ * Compare players: puts several players of one team side by side (assessments, match stats,
+ * attendance) and shows the team overview. Read-only, except for the example teams.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection and helpers
+ *   2. Assessment criteria
+ *   3. Page elements and state
+ *   4. Club, team picker and example teams
+ *   5. Choosing the players
+ *   6. Team overview
+ *   7. Development over time
+ *   8. Selecting players and sector chart
+ *   9. Match stats
+ *  10. Training attendance
+ *  11. One specific criterion
+ *  12. Tabs, log out and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION AND HELPERS
+  // Database connection and team filters for queries.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -16,6 +41,11 @@
     column = column || "team_gender";
     return gender ? query.eq(column, gender) : query.is(column, null);
   }
+
+  // ============================================================================
+  // 2. ASSESSMENT CRITERIA
+  // The 36 criteria grouped by sector, and how the average of a sector is calculated.
+  // ============================================================================
 
   // Même liste de critères que assessment.html (juste le texte, pas besoin
   // du détail basic/avancé ici).
@@ -50,6 +80,11 @@
 
   const PLAYER_COLORS = ["#ec6718", "#1a1a1a", "#0f766e", "#a16207", "#4338ca", "#be185d"];
 
+  // ============================================================================
+  // 3. PAGE ELEMENTS AND STATE
+  // Shortcuts to the page elements, the team and the players being compared.
+  // ============================================================================
+
   const els = {
     orgName: document.getElementById("org-name-big"),
     orgLogo: document.getElementById("org-logo-big"),
@@ -77,6 +112,11 @@
   let latestAssessments = {}; // player_id -> { date, ratings }
 
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
+
+  // ============================================================================
+  // 4. CLUB, TEAM PICKER AND EXAMPLE TEAMS
+  // Finds the club, draws the season/team list and adds or removes the demo teams.
+  // ============================================================================
 
   async function loadMyOrganization() {
     const { data: userData } = await supabaseClient.auth.getUser();
@@ -177,6 +217,11 @@
 
   renderExampleDataCard("example-data-card", { onLoad: loadExampleTeam, onRemove: removeExampleTeam });
 
+  // ============================================================================
+  // 5. CHOOSING THE PLAYERS
+  // Loads the players of the team and draws the tick-list.
+  // ============================================================================
+
   async function selectSeasonTeam(season, team, category, gender) {
     currentSeason = season; currentTeam = team;
     currentTeamCategory = category || ""; currentTeamGender = gender || "";
@@ -216,6 +261,11 @@
       els.playerPicker.appendChild(chip);
     });
   }
+
+  // ============================================================================
+  // 6. TEAM OVERVIEW
+  // Trainings per month, categories worked and general numbers of the team.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // "Team overview" -- calculé à la volée à partir de Training builder :
@@ -315,6 +365,11 @@
     }).join("");
   }
 
+  // ============================================================================
+  // 7. DEVELOPMENT OVER TIME
+  // One line per player with the average of each assessment.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // "Development over time" -- pas juste la dernière évaluation : TOUT
   // l'historique de chaque joueur sélectionné, réduit à une moyenne
@@ -367,6 +422,11 @@
     svg += "</svg>";
     el.innerHTML = svg;
   }
+
+  // ============================================================================
+  // 8. SELECTING PLAYERS AND SECTOR CHART
+  // Every change of selection reloads the data. Bars compare the latest assessment sector by sector.
+  // ============================================================================
   async function toggleSelected(id) {
     if (selectedIds.includes(id)) selectedIds = selectedIds.filter((x) => x !== id);
     else selectedIds.push(id);
@@ -436,6 +496,11 @@
       els.sectorLegend.appendChild(item);
     });
   }
+
+  // ============================================================================
+  // 9. MATCH STATS
+  // Averages and totals per player, only for stats the club really records.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Moyennes de match (points/rebonds/passes par match, plus les
@@ -554,6 +619,11 @@
     });
   }
 
+  // ============================================================================
+  // 10. TRAINING ATTENDANCE
+  // How often each selected player came.
+  // ============================================================================
+
   async function loadAttendance() {
     // Auditoría de seguridad, ronda 28 (2026-09-16): mismo arreglo que
     // loadTeamOverview() más arriba -- "training_attendance" ya no se
@@ -596,6 +666,11 @@
     });
   }
 
+  // ============================================================================
+  // 11. ONE SPECIFIC CRITERION
+  // Compares the selected players on a single criterion.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Sélecteur de critère précis (même liste que assessment.html)
   // -----------------------------------------------------------------------
@@ -630,6 +705,11 @@
     });
   }
   els.criterionSelect.addEventListener("change", renderCriterionTable);
+
+  // ============================================================================
+  // 12. TABS, LOG OUT AND PAGE START
+  // Switches tabs and starts the page.
+  // ============================================================================
 
   document.getElementById("stats-tab-bar").addEventListener("click", (e) => {
     const btn = e.target.closest(".tab-btn");

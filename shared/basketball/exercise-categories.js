@@ -1,3 +1,9 @@
+/*
+ * shared/basketball/exercise-categories.js
+ *
+ * The exercise categories and their icons, used by the Exercise creator, the Library, Training and
+ * Season plan.
+ */
 // =============================================================================
 // Las categorías de ejercicio, y su icono (sobrio, sin color) -- una
 // sola fuente de verdad, para que "Warm-up" tenga siempre el mismo

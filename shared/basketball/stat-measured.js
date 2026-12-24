@@ -1,3 +1,9 @@
+/*
+ * shared/basketball/stat-measured.js
+ *
+ * Tells a real zero from "nobody wrote it down". The database stores 0 by default, so a statistic
+ * counts as recorded in a match only if at least one player has a value other than 0.
+ */
 /* PlayPivot -- "¿esta estadística se midió de verdad en este partido?"
  *
  * La base de datos guarda 0 por defecto en puntos/rebotes/asistencias/

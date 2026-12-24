@@ -1,7 +1,22 @@
+/*
+ * modules/landing/module.js
+ *
+ * Public page of one module (module.html?m=roster): title, idea and button of the module named in the
+ * address.
+ *
+ * Contents of this file (search for the title):
+ *   1. Texts of each module
+ *   2. Filling the page
+ */
   // -----------------------------------------------------------------------
   // Un seul endroit où décrire chaque module -- la même logique pour les
   // six, pour ne pas avoir six pages différentes à maintenir séparément.
   // -----------------------------------------------------------------------
+
+  // ============================================================================
+  // 1. TEXTS OF EACH MODULE
+  // One entry per module. An unknown name shows a general text.
+  // ============================================================================
   const MODULES = {
     roster: {
       title: "Roster",
@@ -55,6 +70,11 @@
       concept2: "Pick any players, from any season or team, and see their development over time — not just their latest assessment, but a real trend line across every one they've ever had. Line up match stats and training attendance side by side too, filtered by season if you only want part of the picture.",
     },
   };
+
+  // ============================================================================
+  // 2. FILLING THE PAGE
+  // Reads ?m=... from the address and fills title, text and button.
+  // ============================================================================
 
   const params = new URLSearchParams(window.location.search);
   const key = params.get("m");

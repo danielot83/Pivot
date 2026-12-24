@@ -1,3 +1,8 @@
+/*
+ * shared/core/sw-register.js
+ *
+ * Turns on offline support (sw.js) and shows a bar when there is no internet.
+ */
 // Registra el service worker (modo sin conexión) y muestra un aviso cuando no hay internet.
 (function () {
   var HERE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, ""); // carpeta de este archivo (shared/core/); sw.js está en la raíz

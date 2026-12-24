@@ -1,0 +1,33 @@
+# Log in
+
+Log in, sign up and new password.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `login.css` | design |
+| `login.html` | content |
+| `login.js` | code |
+
+Each code file starts with a table of contents, and every block has a short explanation.
+
+Database tables and functions named in the code: `organizations`, `teams`.
+
+## What it does, and whether it works
+
+Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
+
+| Function | Status |
+|---|---|
+| Log in, with a clear message when something is wrong | ✅ Result checked |
+| Sign up: new club, joining a team, asking for a new team, or without a club | ✅ Result checked |
+| The terms must be accepted | ✅ Result checked |
+| Forgotten password, from the e-mail link to the new password | ✅ Result checked |
+| Delivery of the e-mails (sent by Supabase) | 🔌 Not checked |
+
+- ✅ An automatic test checks the result: what is saved, deleted, calculated or exported.
+- 🖱️ The button test (`tests/smoke/buttons.test.js`) uses it without errors, but nobody checks the final result.
+- 🔌 Depends on something outside the app (a real server or an online library): check it by hand.
+
+Tests: `node tests/run.js modules/login` and `node tests/smoke/buttons.test.js en`.

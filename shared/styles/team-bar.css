@@ -1,3 +1,4 @@
+/* Season and team selector bar, used on every page with teams. */
 /* =============================================================================
    Barra compacta de Equipo · Temporada (2026-11-06, revisión global)
    La tarjeta de 3 pasos ocupaba ~370 px antes del contenido en cada módulo.
@@ -6,6 +7,7 @@
    la información del equipo en una sola línea. Se carga después del CSS de cada
    página. En navegadores sin :has() la tarjeta se ve como antes.
    ============================================================================= */
+/* ===== TEAM AND SEASON PICKER ===== */
 .team-bar-card:has(> .tsc-cols) {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px;
   padding: 14px 18px; margin-bottom: 16px;

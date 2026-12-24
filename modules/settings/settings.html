@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Settings page. Each card belongs to one tab (data-stab).
+  Content only. Design: settings.css · Code: settings.js
+-->
 <head>
 <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="../../shared/images/favicon-32.png" />
@@ -31,6 +35,7 @@
 </head>
 <body>
 
+<!-- ===== TOP BAR ON PHONES ===== Menu button; hidden on large screens. -->
 <div class="mobile-topbar">
   <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
   <img src="../../shared/images/playpivot-logo.png" alt="PlayPivot" />
@@ -40,6 +45,7 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
+  <!-- ===== SIDE MENU ===== Same on every page. The club selector and the user name are filled in by shared/navigation/. -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <a href="../dashboard/dashboard.html" style="display:inline-flex; align-items:center;"><img src="../../shared/images/playpivot-logo-negativo.png" alt="PlayPivot" class="sidebar-logo-img" /></a>
@@ -91,6 +97,7 @@
 
   <main class="main-content">
 
+<!-- ===== TOP BAR ===== Requests (bell), messages and club logo. -->
 <div class="topbar" style="align-items:center;">
   <div></div>
   <div class="topbar-right">
@@ -120,8 +127,10 @@
   </h1>
   <p class="sub">Only admins of a club can change these.</p>
 
+  <!-- ===== MESSAGES ===== Success and error messages appear here. -->
   <div class="msg" id="msg"></div>
 
+  <!-- ===== TABS ===== Club, sharing, export, account. -->
   <div class="stab-bar" id="stab-bar" role="tablist">
     <button type="button" class="stab active" data-tab="club" role="tab">Club</button>
     <button type="button" class="stab" data-tab="sharing" role="tab">Sharing</button>
@@ -129,6 +138,7 @@
     <button type="button" class="stab" data-tab="account" role="tab">Account &amp; legal</button>
   </div>
 
+  <!-- ===== CLUB LOGO ===== Admin only. -->
   <div class="card" id="logo-card" data-stab="club">
     <h2>Club logo <span style="font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase;">Admin only</span></h2>
     <p class="hint">Shown across PlayPivot wherever your club appears.</p>
@@ -156,6 +166,7 @@
     </ul>
   </div>
 
+  <!-- ===== MEMBERS ===== Admin only. -->
   <div class="card" id="members-card" data-stab="club" style="display:none">
     <h2>Members <span style="font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase;">Admin only</span></h2>
     <p class="hint">Change someone's role, block them (they keep their account but lose access to this club), or remove them for good. You can't demote, block, or remove the club's last admin. Someone asking to join for the first time shows up on the dashboard, not here.</p>
@@ -163,6 +174,7 @@
     <div id="members-list"></div>
   </div>
 
+  <!-- ===== ORGANISATION CHART ===== Who runs the club. -->
   <div class="card" id="org-chart-card" data-stab="club" style="display:none">
     <details id="org-chart-details">
       <summary style="cursor:pointer; font-size:17px; font-weight:700; color:var(--ink);">Team org chart</summary>
@@ -172,6 +184,7 @@
     </details>
   </div>
 
+  <!-- ===== DEFAULT EXERCISE LANGUAGE ===== For new exercises. -->
   <div class="card" id="export-language-card" data-stab="exports" style="display:none">
     <h2>Default exercise language</h2>
     <p class="hint">The exercise language the lists (Exercise library, Add from library) show first. PDFs and Excel files follow the language chosen at the top right (EN / FR / ES).</p>
@@ -182,6 +195,7 @@
     </select>
   </div>
 
+  <!-- ===== EXERCISE PDF ===== Which sections it includes. -->
   <div class="card" id="pdf-sections-card" data-stab="exports" style="display:none">
     <h2>Exercise PDF — what to include</h2>
     <p class="hint">Turn off anything you don't want printed on an exercise sheet.</p>
@@ -192,6 +206,7 @@
     <div class="checkbox-field" style="margin-bottom:8px;"><input type="checkbox" id="pdf-section-difficulty" /><label for="pdf-section-difficulty">Difficulty stars</label></div>
   </div>
 
+  <!-- ===== ASSOCIATION VALIDATORS ===== Platform admin only. -->
   <div class="card" id="validators-card" data-stab="club" style="display:none">
     <h2>Association validators <span style="font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase;">Platform admin only</span></h2>
     <p class="hint">People who can approve or reject club association requests — a smaller power than yours, they can't block accounts or clubs. You're the only one who can grant or remove this.</p>
@@ -202,6 +217,7 @@
     </div>
   </div>
 
+  <!-- ===== SHARING ===== Who sees exercises, plays and notebooks. -->
   <div class="card" id="sharing-card" data-stab="sharing">
     <h2>Sharing</h2>
     <p class="hint">Choose who can see everything of each kind in one go. You can still pick one item at a time inside each module.</p>
@@ -259,6 +275,7 @@
     </div>
   </div>
 
+  <!-- ===== CLUB ASSOCIATION ===== Create or join one. -->
   <div class="card" id="associations-card" data-stab="club" style="display:none">
     <h2>Club association</h2>
     <p class="hint">A middle circle between "just my club" and "everyone on PlayPivot" — a small group of clubs (e.g. a league) who agree to share content with each other. Needs approval from the PlayPivot platform controller before it becomes real.</p>
@@ -275,12 +292,14 @@
     <p class="hint" style="margin-top:10px;">Already know the name of an existing association? Ask its members, then request to join it the same way — matching names request to join the same association instead of creating a new one.</p>
   </div>
 
+  <!-- ===== LEGAL REFERENCE ===== Link to the internal document. -->
   <div class="card" id="legal-architecture-card" data-stab="account">
     <h2>Legal architecture</h2>
     <p class="hint">The full data-protection and legal-structure reference document — who's controller, who's processor, sub-processors, DPA contents, implementation plan. Open to everyone at your club, not just admins.</p>
     <a class="nav-btn" href="../legal/legal-architecture.html" style="display:inline-block; text-decoration:none; text-align:center;">Open document →</a>
   </div>
 
+  <!-- ===== DELETE MY ACCOUNT ===== Sends the request. -->
   <div class="card" id="delete-account-card" data-stab="account">
     <h2>Delete my account &amp; data</h2>
     <p class="hint">Choose what to remove. This isn't reversible, so we ask what exactly before doing anything.</p>
@@ -298,6 +317,7 @@
       </div>
     </div>
 
+<!-- ===== FOOTER ===== -->
 <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
@@ -306,6 +326,7 @@
 </main>
 </div><!-- /app-shell -->
 
+<!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
 <script src="../../shared/i18n/i18n.js?v=2"></script>
 <script src="../../shared/core/sw-register.js"></script>
 <script src="../../shared/core/pivot-dialog.js"></script>

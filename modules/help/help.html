@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Help page. Its texts come from tools/help/ and are drawn by help.js.
+  Content only. Design: help-page.css · Code: help.js
+-->
 <head>
 <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="../../shared/images/favicon-32.png" />
@@ -31,6 +35,7 @@
 </head>
 <body>
 
+<!-- ===== TOP BAR ON PHONES ===== Menu button; hidden on large screens. -->
 <div class="mobile-topbar">
   <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
   <img src="../../shared/images/playpivot-logo.png" alt="PlayPivot" />
@@ -40,6 +45,7 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
+  <!-- ===== SIDE MENU ===== Same on every page. The club selector and the user name are filled in by shared/navigation/. -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <a href="../dashboard/dashboard.html" style="display:inline-flex; align-items:center;"><img src="../../shared/images/playpivot-logo-negativo.png" alt="PlayPivot" class="sidebar-logo-img" /></a>
@@ -91,6 +97,7 @@
 
   <main class="main-content">
 
+<!-- ===== TOP BAR ===== Requests (bell), messages and club logo. -->
 <div class="topbar" style="align-items:center;">
   <div></div>
   <div class="topbar-right">
@@ -123,6 +130,7 @@
       </div>
     </div>
 
+<!-- ===== FOOTER ===== -->
 <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
@@ -131,6 +139,7 @@
   </main>
 </div><!-- /app-shell -->
 
+<!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
 <script src="../../shared/i18n/i18n.js?v=2"></script>
 <script src="../../shared/core/sw-register.js"></script>
 <script src="../../shared/core/pivot-dialog.js"></script>

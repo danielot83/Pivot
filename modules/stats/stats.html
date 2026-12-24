@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Stats page. The content of every card is drawn by stats.js.
+  Content only. Design: stats.css · Code: stats.js
+-->
 <head>
 <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="../../shared/images/favicon-32.png" />
@@ -32,6 +36,7 @@
 </head>
 <body>
 
+<!-- ===== TOP BAR ON PHONES ===== Menu button; hidden on large screens. -->
 <div class="mobile-topbar">
   <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
   <img src="../../shared/images/playpivot-logo.png" alt="PlayPivot" />
@@ -41,6 +46,7 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
+  <!-- ===== SIDE MENU ===== Same on every page. The club selector and the user name are filled in by shared/navigation/. -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <a href="../dashboard/dashboard.html" style="display:inline-flex; align-items:center;"><img src="../../shared/images/playpivot-logo-negativo.png" alt="PlayPivot" class="sidebar-logo-img" /></a>
@@ -92,6 +98,7 @@
 
   <main class="main-content">
 
+<!-- ===== TOP BAR ===== Requests (bell), messages and club logo. -->
 <div class="topbar" style="align-items:center;">
   <div></div>
   <div class="topbar-right">
@@ -121,9 +128,11 @@
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
   <p class="sub" id="current-selection">Pick a team and season below.</p>
+  <!-- ===== MESSAGES ===== Success and error messages appear here. -->
   <div class="msg" id="msg"></div>
 
   <div class="team-bar-card">
+    <!-- ===== TEAM AND SEASON PICKER ===== Same on several pages; drawn by shared/navigation/team-tree.js. -->
     <div class="tsc-header">
       <div class="tsc-header-icon"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
       <div>
@@ -156,6 +165,7 @@
       </div>
     </div>
 
+    <!-- ===== WHICH MATCHES COUNT ===== All, or only some of them. -->
     <div class="match-picker-summary-row" id="match-picker-area" style="display:none;">
       <details class="match-picker-toggle" id="match-picker-details" style="flex:1; min-width:100%;">
         <summary id="match-picker-summary">Matches included: all</summary>
@@ -169,6 +179,7 @@
   </div>
 
   <div id="stats-content" style="display:none;">
+    <!-- ===== TABS ===== Summary, players, opponents. -->
     <div class="stab-bar" id="stab-bar" role="tablist">
       <button type="button" class="stab active" data-tab="summary" role="tab">Summary</button>
       <button type="button" class="stab" data-tab="players" role="tab">Players</button>
@@ -177,6 +188,7 @@
     </div>
 
 
+    <!-- ===== TEAM SUMMARY ===== Record and team averages. -->
     <div class="team-bar-card" data-stab="summary">
       <div class="card-head-row">
         <h2>Team summary — <span id="summary-team-label"></span></h2>
@@ -188,6 +200,7 @@
       <div id="team-record-area"></div>
     </div>
 
+    <!-- ===== TRENDS ===== Charts match by match. -->
     <div class="team-bar-card" data-stab="summary">
       <h2>Trends over the season</h2>
       <p class="hint" style="margin:0 0 10px;">Pick one or more stats to see them match by match — each gets its own mini-chart below, since they don't share a scale. "Points" uses the official score; the others are the sum of what was logged per player (and per opponent player, if any was logged).</p>
@@ -199,6 +212,7 @@
       <div id="trend-chart-area"></div>
     </div>
 
+    <!-- ===== PLAYER AVERAGES ===== Table of players. -->
     <div class="team-bar-card" data-stab="players">
       <div class="card-head-row">
         <h2>Player averages — <span id="player-team-label"></span></h2>
@@ -220,6 +234,7 @@
       <div class="empty-state" id="player-table-empty" style="display:none;">No stats recorded for any player yet this season.</div>
     </div>
 
+    <!-- ===== ONE PLAYER, MATCH BY MATCH ===== Every match of a player. -->
     <div class="team-bar-card" data-stab="players" id="pmm-card">
       <h2>Player match by match</h2>
       <p class="hint" style="margin:0 0 12px;">Pick a player to see every match they played, with their numbers and, under each one, the % it represents of the whole team in that match. For points the team total is the official final score (if the match has none, the sum recorded for the players); for the other stats it is the sum recorded for all players. In "Total" the % is over all those matches together; in "Average" it is the mean of the match percentages. A dash means that stat was not recorded in that match. Choose which stats appear with "Columns ▾" in Player averages.</p>
@@ -228,6 +243,7 @@
       <div id="pmm-area"></div>
     </div>
 
+    <!-- ===== ATTENDANCE ===== Percentages per player. -->
     <div class="team-bar-card" data-stab="players" id="attendance-pct-card">
       <div class="card-head-row">
         <h2>Attendance — <span id="att-team-label"></span></h2>
@@ -242,12 +258,14 @@
       <div class="empty-state" id="att-table-empty" style="display:none;">No attendance recorded yet this season — fill it in under Attendance.</div>
     </div>
 
+    <!-- ===== PLAYING TIME BALANCE ===== Who plays more and less. -->
     <div class="team-bar-card" data-stab="players" id="playtime-card">
       <h2>Playing time balance</h2>
       <p class="hint" style="margin:0 0 12px;" id="playtime-hint"></p>
       <div id="playtime-area"></div>
     </div>
 
+    <!-- ===== LEADERS ===== Best players in one statistic. -->
     <div class="team-bar-card" data-stab="players">
       <div class="card-head-row">
         <h2 id="leaders-heading">Leaders</h2>
@@ -258,12 +276,14 @@
       <div id="player-bar-chart-area"></div>
     </div>
 
+    <!-- ===== COMPARE PLAYERS ===== Players side by side. -->
     <div class="team-bar-card" data-stab="analysis">
       <h2>Compare players</h2>
       <p class="hint" style="margin:0 0 12px;">Pick the players you want to see side by side. It uses the same numbers as the tables below and the Players tab.</p>
       <div id="an-compare-area"></div>
     </div>
 
+    <!-- ===== WHERE THE POINTS COME FROM ===== One, two and three pointers. -->
     <div class="team-bar-card" data-stab="analysis">
       <h2>Where the points come from</h2>
       <div id="an-points-area"></div>
@@ -323,6 +343,7 @@
       </div>
     </div>
 
+<!-- ===== FOOTER ===== -->
 <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
@@ -331,6 +352,7 @@
   </main>
 </div>
 
+<!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
 <script src="../../shared/i18n/i18n.js?v=2"></script>
 <script src="../../shared/basketball/stat-measured.js"></script>
 <script src="../../shared/core/sw-register.js"></script>

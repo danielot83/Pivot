@@ -1,3 +1,4 @@
+/* Public page of one module: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   /* Même feuille de style que index.html -- une seule logique de design
      partagée entre la page d'accueil et chaque fiche de module. */
   :root {
@@ -79,6 +80,7 @@
   .concept-card p { font-size: 15px; color: var(--ink); margin: 0 0 12px; }
   .concept-card p:last-child { margin-bottom: 0; }
   .cta-row { margin-top: 32px; text-align: center; }
+  /* ===== TOOLBARS AND BUTTONS ===== */
   .btn-primary {
     display: inline-block;
     padding: 12px 26px;
@@ -107,6 +109,7 @@
   @media (max-width: 640px) {
     .grid { grid-template-columns: 1fr; }
   }
+  /* ===== MODULE CARDS ===== */
   .module-card {
     display: block;
     background: var(--card);

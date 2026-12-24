@@ -1,3 +1,44 @@
+/*
+ * modules/assessment/assessment.js
+ *
+ * Player assessment: score a player on 36 criteria, see the history and a radar chart, follow free
+ * measurements over time (tracking), import them for the whole team, compare players, and export to
+ * PDF and Excel.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection and helpers
+ *   2. Assessment criteria
+ *   3. Page elements and state
+ *   4. Team and season picker
+ *   5. Club and player list
+ *   6. Example teams
+ *   7. Assessment form
+ *   8. Radar and history
+ *   9. Which assessment is being edited
+ *  10. Tabs, new and existing assessment
+ *  11. Export to Excel and PDF
+ *  12. Save and delete
+ *  13. Tracking: free measurements
+ *  14. Tracking: add, change and delete
+ *  15. Tracking for the whole team: reading a table
+ *  16. Tracking for the whole team: matching names
+ *  17. Tracking for the whole team: review and save
+ *  18. Tracking for the whole team: Excel template and AI prompt
+ *  19. Tracking for the whole team: buttons
+ *  20. Compare players: state and players offered
+ *  21. Compare players: opening and modes
+ *  22. Compare players: tracking table
+ *  23. Compare players: radar
+ *  24. Compare players: evolution
+ *  25. Compare players: buttons
+ *  26. "Fill in with AI" for one assessment
+ *  27. Buttons, log out and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION AND HELPERS
+  // Database connection and team filters for queries.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -10,6 +51,11 @@
   function filterByGender(query, gender) {
     return gender ? query.eq("team_gender", gender) : query.is("team_gender", null);
   }
+
+  // ============================================================================
+  // 2. ASSESSMENT CRITERIA
+  // The 36 criteria by sector. "basic" marks the ones a beginner coach sees first.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Les 36 critères. "basic": true = suffisamment simple à juger pour un
@@ -104,6 +150,11 @@
     return count > 0 ? sum / count : null;
   }
 
+  // ============================================================================
+  // 3. PAGE ELEMENTS AND STATE
+  // Shortcuts to the page elements and what is selected.
+  // ============================================================================
+
   const els = {
     orgName: document.getElementById("org-name-big"),
     orgLogo: document.getElementById("org-logo-big"),
@@ -150,6 +201,11 @@
 
   function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
   function clearMessage() { els.msg.className = "msg"; els.msg.textContent = ""; }
+
+  // ============================================================================
+  // 4. TEAM AND SEASON PICKER
+  // Selector bar, team card, and edit or delete the team.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Arbre saison / équipe (même logique que roster.html/training.html)
@@ -282,6 +338,11 @@
     await loadPlayersIntoSelect();
   }
 
+  // ============================================================================
+  // 5. CLUB AND PLAYER LIST
+  // Finds the club and fills the list of players.
+  // ============================================================================
+
   // ---------------------------------------------------------------------
   // Club + logo
   // ---------------------------------------------------------------------
@@ -381,6 +442,11 @@
     loadTracking();
   }
 
+  // ============================================================================
+  // 6. EXAMPLE TEAMS
+  // Adds or removes demo teams with sample assessments.
+  // ============================================================================
+
   // ---------------------------------------------------------------------
   // EXAMPLE_TEAMS/makeExampleRatings/DEFAULT_PATTERN vienen de
   // example-data.js (mismos Bulls/Celtics que el resto de páginas).
@@ -433,6 +499,12 @@
   }
 
   renderExampleDataCard("example-data-card", { onLoad: loadExampleTeam, onRemove: removeExampleTeam });
+
+  // ============================================================================
+  // 7. ASSESSMENT FORM
+  // Draws the 1-5 scores, the average per sector and the bar chart, and hides the advanced criteria
+  // on request.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Formulaire des critères
@@ -526,6 +598,11 @@
   }
   els.advancedToggle.addEventListener("change", applyAdvancedVisibility);
 
+  // ============================================================================
+  // 8. RADAR AND HISTORY
+  // Radar of the latest assessment against the previous one, and the list of past assessments.
+  // ============================================================================
+
   // ---------------------------------------------------------------------
   // Historique / sauvegarde
   // ---------------------------------------------------------------------
@@ -618,6 +695,12 @@
     });
   }
 
+  // ============================================================================
+  // 9. WHICH ASSESSMENT IS BEING EDITED
+  // Says whether the user is writing a new one or changing an existing one; remembers language and
+  // sharing level.
+  // ============================================================================
+
   // Aviso de modo + evaluación ya existente en esa fecha (Dani, 2026-12-02).
   function updateAssessMode() {
     const mode = document.getElementById("assess-mode"), dup = document.getElementById("assess-dup");
@@ -647,6 +730,11 @@
   els.visibility.addEventListener("change", () => { try { if (els.visibility.value === "private" || els.visibility.value === "team") localStorage.setItem(assessVisKey(), els.visibility.value); else localStorage.removeItem(assessVisKey()); } catch (e) {} });
   function rememberAssessLang() { try { localStorage.setItem(assessLangKey(), els.language.value); } catch (e) {} }
   els.language.addEventListener("change", rememberAssessLang);
+
+  // ============================================================================
+  // 10. TABS, NEW AND EXISTING ASSESSMENT
+  // Switches between assessment, tracking and comparison, and opens the form.
+  // ============================================================================
 
   // ---- Pestañas de Evaluación (informe director técnico, paquete B): Assessments · Tracking · Compare ----
   let assessTab = "eval";
@@ -703,6 +791,11 @@
     updateAssessMode();
     els.formArea.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  // ============================================================================
+  // 11. EXPORT TO EXCEL AND PDF
+  // The player's history in Excel, or the assessment on screen in PDF, even before it is saved.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // PDF vectoriel de l'évaluation en cours à l'écran (même si elle n'est
@@ -890,6 +983,11 @@
     doc.save(`${playerName.replace(/\s+/g, "_")}_${els.date.value || _t("assessment||file name word")}.pdf`);
   }
 
+  // ============================================================================
+  // 12. SAVE AND DELETE
+  // The Save button is locked while saving, so a double click cannot save twice.
+  // ============================================================================
+
   // Dani, test funcional ronda 30 (hallazgo ALTO nº4): dos clics rápidos
   // en "Save" disparaban dos guardados antes de que el primero
   // terminara -- como `editingId` solo pasa a valer algo DESPUÉS del
@@ -943,6 +1041,12 @@
     els.formArea.style.display = "none";
     await loadHistory();
   }
+
+  // ============================================================================
+  // 13. TRACKING: FREE MEASUREMENTS
+  // Things the coach defines, such as "Sprint 20 m". Groups them and draws a small line per
+  // criterion.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Seguimiento (tracking) -- nuevo a petición de Dani: distinto de la
@@ -1059,6 +1163,11 @@
     });
   }
 
+  // ============================================================================
+  // 14. TRACKING: ADD, CHANGE AND DELETE
+  // Adds one measurement or edits a line in place.
+  // ============================================================================
+
   // Dani, 2026-12-02: "si hay una se pueda simplemente modificar". La fila de una medida se convierte en
   // campos editables (fecha, resultado, nota); criterio y unidad no cambian (son lo que agrupa la medida).
   function editTrackingEntry(id) {
@@ -1166,6 +1275,11 @@
     await loadTracking();
   }
 
+  // ============================================================================
+  // 15. TRACKING FOR THE WHOLE TEAM: READING A TABLE
+  // Understands a table pasted from Excel or written by an AI: headers, units and numbers.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Rellenar el Tracking de todo el equipo pegando una tabla (Dani,
   // 2026-11-30: "que en el módulo de evaluación se pudiera auto rellenar con
@@ -1232,6 +1346,11 @@
     return "bad";
   }
 
+  // ============================================================================
+  // 16. TRACKING FOR THE WHOLE TEAM: MATCHING NAMES
+  // A similar name is accepted only when a single player clearly fits.
+  // ============================================================================
+
   // ---- emparejar el nombre de la tabla con un jugador del equipo -------
   function bulkTokens(n) { return bulkNorm(n).split(" ").filter((t) => t.length >= 2 && !BULK_PARTICLES.has(t)); }
   function bulkEdit1(a, b) {
@@ -1282,6 +1401,11 @@
       if (x.top[0].sc === best && claims[pid].filter((c) => c.top[0].sc === best).length === 1) x.row.playerId = pid;
     });
   }
+
+  // ============================================================================
+  // 17. TRACKING FOR THE WHOLE TEAM: REVIEW AND SAVE
+  // Shows what will be saved, warns about doubts and existing values, and saves everything together.
+  // ============================================================================
 
   function bulkReset() {
     bulk = null; bulkExisting = []; bulkExistingOk = false; bulkExistingToken++; bulkCritCache = null;
@@ -1512,6 +1636,11 @@
     }
   }
 
+  // ============================================================================
+  // 18. TRACKING FOR THE WHOLE TEAM: EXCEL TEMPLATE AND AI PROMPT
+  // Prepares a file or a text with the team's players and criteria.
+  // ============================================================================
+
   // ---- Ayuda para rellenar (Dani, 2026-12-02): "que nos ayude la IA ... con el nombre de los jugadores en un modelo de
   // tabla y que se pueda hacer load excel (igual que en los partidos)". Plantilla .xlsx con los jugadores, cargar un
   // .xlsx (se convierte en el mismo texto que se pegaría y pasa por el mismo lector) y prompt para una IA.
@@ -1603,6 +1732,11 @@
     return L.join("\n");
   }
 
+  // ============================================================================
+  // 19. TRACKING FOR THE WHOLE TEAM: BUTTONS
+  // Connects the import, paste and AI buttons.
+  // ============================================================================
+
   // Lo que devuelve una IA a veces es una tabla markdown con "|" o va dentro de un bloque ```: se pasa a texto con tabuladores.
   function bulkNormalizeText(text) {
     const lines = text.split(/\r?\n/).filter((l) => !/^\s*```/.test(l));
@@ -1679,6 +1813,11 @@
   document.getElementById("bulk-note").addEventListener("input", () => { bulkUpdateSummary(); });
   document.getElementById("bulk-update").addEventListener("change", () => { bulkUpdateSummary(); });
 
+  // ============================================================================
+  // 20. COMPARE PLAYERS: STATE AND PLAYERS OFFERED
+  // Up to three players, of this team or of another group of the club.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Comparar jugadores dentro de Evaluación (Dani, 2026-12-02: "que se puedan
   // comparar entre jugadores" -- las medidas del Suivi y las evaluaciones 1-5;
@@ -1753,6 +1892,11 @@
     sel.value = cmpScope;
   }
 
+  // ============================================================================
+  // 21. COMPARE PLAYERS: OPENING AND MODES
+  // Three views: tracking table, radar and evolution.
+  // ============================================================================
+
   function cmpClose() {
     cmpToken++; document.getElementById("compare-card").style.display = "none";
     cmpTrack = null; cmpAssess = {}; cmpOrg = null; cmpScope = "this";
@@ -1779,6 +1923,11 @@
     else if (cmpMode === "radar") cmpBuildRadarControls();
     else await cmpBuildEvo();
   }
+
+  // ============================================================================
+  // 22. COMPARE PLAYERS: TRACKING TABLE
+  // Latest results of everyone, sortable, with Excel export.
+  // ============================================================================
 
   // Tabla genérica: primera columna a la izquierda, el resto centrado.
   function cmpTable(headers, rows) {
@@ -1921,6 +2070,11 @@
     XLSX.writeFile(wb, `${String(currentTeam).replace(/\s+/g, "_")}_${_t("tracking||file name word")}.xlsx`);
   }
 
+  // ============================================================================
+  // 23. COMPARE PLAYERS: RADAR
+  // Sector averages of two or three players on one chart.
+  // ============================================================================
+
   // ---- radar 1-5 (dibujo común a «Radar» y «Evolución») -------------------
   // entries: [{ i (0..2 = color/trazo), name, legend, vals:[media por sector o null] }]
   function cmpDrawRadar(out, entries, firstHeader) {
@@ -2026,6 +2180,11 @@
     if (missing.length) out.appendChild(cmpHint(_t("Without scores yet: {names}", { names: missing.map((m) => m.name).join(", ") }), "font-size:12.5px;"));
   }
 
+  // ============================================================================
+  // 24. COMPARE PLAYERS: EVOLUTION
+  // One player across seasons.
+  // ============================================================================
+
   // ---- evolución de un jugador entre temporadas --------------------------
   async function cmpBuildEvo() {
     const sel = document.getElementById("cmp-evo-player");
@@ -2102,6 +2261,11 @@
     out.appendChild(cmpHint(_t("Seasons are linked by the player's name (as when copying players from another season); if a name changed, the link is lost."), "font-size:12px; margin:8px 0 0;"));
   }
 
+  // ============================================================================
+  // 25. COMPARE PLAYERS: BUTTONS
+  // Connects tabs, filters and export.
+  // ============================================================================
+
   document.getElementById("cmp-tab-track").addEventListener("click", () => cmpSetMode("track"));
   document.getElementById("cmp-tab-radar").addEventListener("click", () => cmpSetMode("radar"));
   document.getElementById("cmp-tab-evo").addEventListener("click", () => cmpSetMode("evo"));
@@ -2109,6 +2273,11 @@
   document.getElementById("cmp-scope").addEventListener("change", () => { cmpScope = document.getElementById("cmp-scope").value; cmpLoadTrack(); });
   document.getElementById("cmp-evo-player").addEventListener("change", cmpRenderEvo);
   document.getElementById("cmp-export-btn").addEventListener("click", cmpExportExcel);
+
+  // ============================================================================
+  // 26. "FILL IN WITH AI" FOR ONE ASSESSMENT
+  // Copy a prompt, ask any AI, paste the answer. The app does not call an AI.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Aide IA : on ne peut pas appeler une IA directement depuis cette page,
@@ -2195,6 +2364,11 @@
     applyAdvancedVisibility();
     showMessage(_t("Filled in {n} criteria from the AI reply — review before saving.", { n: count }), "success");
   });
+
+  // ============================================================================
+  // 27. BUTTONS, LOG OUT AND PAGE START
+  // Connects the main buttons and starts the page.
+  // ============================================================================
 
   els.newBtn.addEventListener("click", openNew);
   els.cancelBtn.addEventListener("click", () => { els.formArea.style.display = "none"; });

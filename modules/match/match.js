@@ -1,3 +1,50 @@
+/*
+ * modules/match/match.js
+ *
+ * Match day: create a match, choose who is called up, enter stats by hand, live, or from Excel, an AI
+ * answer or a photo, record the opponent, and print the match sheet.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, helpers and page elements
+ *   2. State
+ *   3. Columns of our own table
+ *   4. Columns of the opponent's table
+ *   5. Messages
+ *   6. Edit or delete a team
+ *   7. Club, permissions and extra stats
+ *   8. "Columns" menus and table headers
+ *   9. Team and season picker
+ *  10. Example teams and changing team
+ *  11. List of matches
+ *  12. New match and opening a match
+ *  13. Our table: one cell
+ *  14. Periods grid
+ *  15. Live counter
+ *  16. Our table: rows and totals
+ *  17. Attendance from the match
+ *  18. Opponent's table
+ *  19. Add one of our players by hand
+ *  20. Import: choosing the match
+ *  21. Import: understanding the columns
+ *  22. Import: recognising our players
+ *  23. Import: the opponent's rows
+ *  24. Import: which table is whose
+ *  25. Import: general information
+ *  26. Import: writing it into the match
+ *  27. Excel: button, template and file
+ *  28. "Fill in with AI"
+ *  29. From a photo
+ *  30. Editing a cell
+ *  31. Save and delete
+ *  32. Season summary
+ *  33. Export to PDF
+ *  34. Buttons, log out and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, HELPERS AND PAGE ELEMENTS
+  // Database connection, date format and shortcuts to the page elements.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
 
   function filterByCategory(query, category) {
@@ -60,6 +107,11 @@
     msg: document.getElementById("msg"),
   };
 
+  // ============================================================================
+  // 2. STATE
+  // Selected club, team and match, and the stats being edited before they are saved.
+  // ============================================================================
+
   let currentOrgId = null;
   let myOrgIds = new Set(); // 2026-09-30: todos mis clubes activos, ver pivotFilterVisibleRows en org-switcher.js
   let currentUserId = null;
@@ -108,6 +160,11 @@
   let matchFields = []; // colonnes de stats personnalisées de ce club, en plus des basiques
   let lastTreeRows = [];
   let allMatchesCache = []; // tous les matchs de l'équipe sélectionnée, pour le popup d'import
+
+  // ============================================================================
+  // 3. COLUMNS OF OUR OWN TABLE
+  // Which columns exist, which are shown and in what order. Remembered in this browser.
+  // ============================================================================
 
   // ---------------------------------------------------------------------
   // Menu "Columns ▾" de la table de convocatoria -- fusionne l'ancienne
@@ -181,6 +238,11 @@
     return callupColumnOrder.map((k) => defs.find((c) => c.key === k)).filter((c) => c && visibleCallupColumns.includes(c.key));
   }
 
+  // ============================================================================
+  // 4. COLUMNS OF THE OPPONENT'S TABLE
+  // The same system for the other team, without "called up" and "present".
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Dani (voz, ronda 35): "hay que meter el numero de los oponentes...
   // hay que hacer el mismo analisis que el nuestro salvo called up y
@@ -243,6 +305,11 @@
     return opponentColumnOrder.map((k) => defs.find((c) => c.key === k)).filter((c) => c && visibleOpponentColumns.includes(c.key));
   }
 
+  // ============================================================================
+  // 5. MESSAGES
+  // The success or error bar; Escape closes it.
+  // ============================================================================
+
   // Dani 2026-11-18: "la pantalla verde no puedo cerrarlo" -- el aviso fijo
   // no tenía forma de cerrarse (solo lo reemplazaba otro aviso) y, si era
   // largo (import con avisos), se salía de la pantalla. Ahora tiene botón ×
@@ -263,6 +330,11 @@
     if (type !== "error" && full.length <= 160) msgTimer = setTimeout(hideMessage, 8000);
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (els.msg.classList.contains("success") || els.msg.classList.contains("error"))) hideMessage(); });
+
+  // ============================================================================
+  // 6. EDIT OR DELETE A TEAM
+  // Deletes a team after confirming, or opens the shared edit dialog.
+  // ============================================================================
 
   async function deleteTeam(season, team, category) {
     const gender = currentTeamGender;
@@ -307,6 +379,11 @@
       },
     });
   }
+
+  // ============================================================================
+  // 7. CLUB, PERMISSIONS AND EXTRA STATS
+  // Finds the club and role, and loads the stat columns the club added to the basic ones.
+  // ============================================================================
 
   async function loadMyOrganization() {
     const { data: userData } = await supabaseClient.auth.getUser();
@@ -360,6 +437,11 @@
     renderCallupColumnsMenu();
     renderOpponentColumnsMenu();
   }
+
+  // ============================================================================
+  // 8. "COLUMNS" MENUS AND TABLE HEADERS
+  // Show, hide, reorder, add or remove columns. Unsaved numbers are kept when a column changes.
+  // ============================================================================
 
   // Tras añadir o quitar una columna propia: se redibuja con lo que hay en pantalla. NO se vuelve a leer el partido de la
   // base, porque se perdería todo lo que aún no se ha guardado.
@@ -609,6 +691,11 @@
     `;
   }
 
+  // ============================================================================
+  // 9. TEAM AND SEASON PICKER
+  // Selector bar and card of the selected team.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Arbre saison / équipe (même logique que roster.html / assessment.html)
   // -----------------------------------------------------------------------
@@ -687,6 +774,11 @@
   document.getElementById("tsc-edit-btn").addEventListener("click", openEditTeamDialog);
   document.getElementById("tsc-delete-btn").addEventListener("click", () => deleteTeam(currentSeason, currentTeam, currentTeamCategory));
 
+  // ============================================================================
+  // 10. EXAMPLE TEAMS AND CHANGING TEAM
+  // Demo data, and loading everything for another team.
+  // ============================================================================
+
   async function loadExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
@@ -697,7 +789,8 @@
       const rows2 = ex.players.map((p) => ({ ...p, organization_id: currentOrgId, season: ex.season, team: ex.team }));
       const { error } = await supabaseClient.from("players").insert(rows2);
       if (error) throw error;
-      selectSeasonTeam(ex.season, ex.team);
+      currentTeamCategory = ""; currentTeamGender = ""; // el ejemplo no lleva categoría: si se quedaba la del equipo anterior, no salía nadie
+      await selectSeasonTeam(ex.season, ex.team);
       showMessage(`${ex.players.length} example players loaded.`, "success");
     } catch (err) {
       showMessage(err.message || "Couldn't load the example data.", "error");
@@ -711,7 +804,7 @@
     const { error } = await supabaseClient.from("players").delete()
       .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
     if (error) { showMessage(error.message, "error"); return; }
-    if (currentSeason === ex.season && currentTeam === ex.team) { currentSeason = null; currentTeam = null; }
+    if (currentSeason === ex.season && currentTeam === ex.team) { currentSeason = null; currentTeam = null; currentTeamCategory = ""; currentTeamGender = ""; }
     showMessage("Example data removed.", "success");
     await loadTree();
   }
@@ -742,6 +835,11 @@
     if (error) { console.error(error); teamPlayers = []; return; }
     teamPlayers = data || [];
   }
+
+  // ============================================================================
+  // 11. LIST OF MATCHES
+  // One row per match with date, opponent and result.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Liste des matchs de l'équipe sélectionnée
@@ -806,6 +904,11 @@
       shared.forEach((m) => els.matchesCard.appendChild(buildRow(m, true)));
     }
   }
+
+  // ============================================================================
+  // 12. NEW MATCH AND OPENING A MATCH
+  // Empties the form for a new match, or loads one with its stats, attendance and opponent.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Ouvre/ferme le détail d'un match, module 3 fixe juste en-dessous de la
@@ -923,6 +1026,11 @@
     await loadMatchesList();
   }
 
+  // ============================================================================
+  // 13. OUR TABLE: ONE CELL
+  // Draws the right control for each column, and ticks the whole team as called up.
+  // ============================================================================
+
   const ATTENDANCE_BADGE = {
     present: { label: _t("P||status letter: present"), cls: "present-yes" },
     absent: { label: _t("A||status letter: absent"), cls: "present-no" },
@@ -976,6 +1084,12 @@
     allPlayers.forEach((p) => { if (statsByPlayer[p.id]) statsByPlayer[p.id].called_up = next; });
     renderCallupTable();
   }
+
+  // ============================================================================
+  // 14. PERIODS GRID
+  // One tap marks who plays each period; it warns when a period does not have the chosen number of
+  // players on court (4 by default).
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Cuadrícula de periodos (2026-11-07): jugadores × periodos. Un toque
@@ -1060,6 +1174,12 @@
     render();
   }
   document.getElementById("periods-grid-btn").addEventListener("click", openPeriodsGrid);
+
+  // ============================================================================
+  // 15. LIVE COUNTER
+  // Large buttons for use during the game: points, rebounds, fouls, players on court and a clock
+  // that counts minutes. A draft is kept in the browser.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Contador en directo: eliges jugador y pulsas +1/+2/+3, rebote, asistencia
@@ -1208,6 +1328,11 @@
   }
   document.getElementById("live-btn").addEventListener("click", openLiveCounter);
 
+  // ============================================================================
+  // 16. OUR TABLE: ROWS AND TOTALS
+  // Draws all the players and the total row.
+  // ============================================================================
+
 
   function renderCallupTable() {
     els.callupBody.innerHTML = "";
@@ -1278,6 +1403,11 @@
     els.opponentTotalRow.innerHTML = buildTotalRowCells(cols, opponentStats) + "<td></td>";
   }
 
+  // ============================================================================
+  // 17. ATTENDANCE FROM THE MATCH
+  // Writes to the same attendance data as the Attendance module.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Marcar presencia desde Match day escribe directamente en la misma
   // tabla "attendance" que usa la página Attendance -- mismo ciclo de
@@ -1331,6 +1461,11 @@
       btn.disabled = false;
     }
   }
+
+  // ============================================================================
+  // 18. OPPONENT'S TABLE
+  // Free text for number and name, plus their stats.
+  // ============================================================================
 
   // Dani (voz, ronda 35): "mismo analisis que el nuestro salvo called up y
   // present" -- mismo esquema que callupCellHtml, por columna (ver
@@ -1429,6 +1564,11 @@
     renderOpponentStats();
   });
 
+  // ============================================================================
+  // 19. ADD ONE OF OUR PLAYERS BY HAND
+  // Creates a real player in the roster and adds them to the match.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Dani (voz, 2026-10-12): "¿puedes poner un botón en Match day para
   // añadir jugador a la mano? Como en el oponente" -- a diferencia del
@@ -1469,6 +1609,11 @@
     showMessage(_t("{first} {last} added for this match.", { first: first_name, last: last_name }), "success");
   });
 
+  // ============================================================================
+  // 20. IMPORT: CHOOSING THE MATCH
+  // Asks which match the imported numbers belong to.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Import stats from Excel -- un popup chiquito para elegir A QUÉ
   // PARTIDO va, con el mismo espíritu que el de "¿dónde va esto?" de
@@ -1501,6 +1646,11 @@
       });
     });
   }
+
+  // ============================================================================
+  // 21. IMPORT: UNDERSTANDING THE COLUMNS
+  // Recognises column names in several languages and turns each row into stats.
+  // ============================================================================
 
   function normalizeMatchHeader(h) {
     return String(h || "").toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -1655,6 +1805,12 @@
     return rows;
   }
 
+  // ============================================================================
+  // 22. IMPORT: RECOGNISING OUR PLAYERS
+  // Three attempts: exact name, then shirt number, then a similar name. An ambiguous case is never
+  // guessed.
+  // ============================================================================
+
   function stripRawMatchFields(row) {
     const { raw_name, jersey_number, ...rest } = row;
     return rest;
@@ -1793,6 +1949,11 @@
     return { matchedRows, stillUnmatched, notes };
   }
 
+  // ============================================================================
+  // 23. IMPORT: THE OPPONENT'S ROWS
+  // Everyone who is not ours; two players with the same name are told apart by number.
+  // ============================================================================
+
   // Dani (voz, ronda 35): "hay que meter el numero de los oponentes" --
   // a diferencia de matchRowsByName/matchUnmatchedByJerseyNumber (donde el
   // dorsal del propio equipo se descarta tras usarse como respaldo de
@@ -1839,6 +2000,12 @@
       return r.jersey_number ? `${r.raw_name} (#${r.jersey_number})` : `${r.raw_name} (${seen[key]})`;
     });
   }
+
+  // ============================================================================
+  // 24. IMPORT: WHICH TABLE IS WHOSE
+  // Splits the sheet into tables and decides which one is our team by how many players it
+  // recognises.
+  // ============================================================================
 
   // Dani, ronda 32: antes se asumía que la fila 1 SIEMPRE era la cabecera
   // de la única tabla de la hoja -- una hoja con una fila de título o de
@@ -2011,6 +2178,11 @@
     return { playerRows, opponentRows, unmatchedCount, blankMatchedCount, unmatchedOwn, fuzzyNotes, numberNotes, ownBlockPosition: ownBlockCount === 1 ? ownBlockPosition : null };
   }
 
+  // ============================================================================
+  // 25. IMPORT: GENERAL INFORMATION
+  // Date, competition, place, referee and score written above the tables.
+  // ============================================================================
+
   // Dani, ronda 32: a petición tuya -- la hoja que generó ChatGPT trae,
   // ANTES de las tablas de jugadores, un bloque de "información general"
   // del partido (Compétition, Date, Heure, Lieu, Équipe A/B, Arbitre,
@@ -2080,6 +2252,12 @@
       opponent_score: scorePair ? (ownIsA ? scorePair[1] : scorePair[0]) : null,
     };
   }
+
+  // ============================================================================
+  // 26. IMPORT: WRITING IT INTO THE MATCH
+  // Saves information, attendance and stats. It never overwrites a new match that has not been
+  // saved.
+  // ============================================================================
 
   // Dani, ronda 31: este guardado ya pasa por la misma RPC atómica
   // (replace_match_details, step83/step84) que usa el guardado manual --
@@ -2274,6 +2452,11 @@
       if (currentMatchId) showMessage("Match saved. Now click the import button again.", "success");
     });
   }
+
+  // ============================================================================
+  // 27. EXCEL: BUTTON, TEMPLATE AND FILE
+  // Downloads a template with the team's real players and columns, and reads the filled file.
+  // ============================================================================
 
   document.getElementById("import-stats-btn").addEventListener("click", () => {
     if (!currentTeam) { showMessage("Pick a team first.", "error"); return; }
@@ -2495,6 +2678,11 @@
 
     await importParsedStatsIntoMatch(parsed.playerRows, parsed.opponentRows, parsed.generalInfo, parsed.unmatchedOwn, parsed.fuzzyNotes, parsed.numberNotes);
   });
+
+  // ============================================================================
+  // 28. "FILL IN WITH AI"
+  // Text to copy into any AI, and reading of the table it answers. The app does not call an AI.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // "Fill in with AI" -- Dani (voz, ronda 35): "para las fotos asi...
@@ -2796,6 +2984,12 @@
     e.preventDefault();
     openAiMatchGuideModal();
   });
+
+  // ============================================================================
+  // 29. FROM A PHOTO
+  // Reads a photo of a score sheet in the browser, rebuilds the table and lets the user correct it
+  // before importing.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // "Import from a photo" -- hoja de partido manuscrita o de un formato
@@ -3103,6 +3297,11 @@
     }
   });
 
+  // ============================================================================
+  // 30. EDITING A CELL
+  // Turns a cell into a field and keeps the value until the match is saved.
+  // ============================================================================
+
   function makeCellEditable(td) {
     if (td.querySelector("input")) return;
     // Del dato, no del texto en pantalla (ver makeOpponentCellEditable).
@@ -3145,6 +3344,12 @@
     input.addEventListener("blur", commit);
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") input.blur(); });
   }
+
+  // ============================================================================
+  // 31. SAVE AND DELETE
+  // Saves the match, its stats and the opponent in one database step, so it cannot be left half
+  // saved.
+  // ============================================================================
 
   // Dani, test funcional ronda 30 (hallazgo ALTO nº4, y el mismo patrón
   // que el nº5 de training.html, encontrado aquí también al arreglarlo):
@@ -3253,6 +3458,11 @@
     await loadSeasonSummary();
   }
 
+  // ============================================================================
+  // 32. SEASON SUMMARY
+  // Adds up the stats of the season per player. The block is hidden on the page for now.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Résumé de saison : agrège match_player_stats pour l'équipe sélectionnée
   // -----------------------------------------------------------------------
@@ -3301,6 +3511,11 @@
       els.summaryBody.appendChild(tr);
     });
   }
+
+  // ============================================================================
+  // 33. EXPORT TO PDF
+  // One engine for both PDFs: the filled sheet and the blank one to print before the game.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // PDF vectoriel de la feuille de match
@@ -3623,6 +3838,11 @@
     if (!doc) return;
     doc.save(`${teamFileLabel()}_${_t("blank_match_sheet||file name word")}.pdf`);
   }
+
+  // ============================================================================
+  // 34. BUTTONS, LOG OUT AND PAGE START
+  // Connects the buttons and starts the page.
+  // ============================================================================
 
   document.getElementById("new-match-btn").addEventListener("click", newMatch);
   document.getElementById("save-match-btn").addEventListener("click", saveMatch);

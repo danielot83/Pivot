@@ -1,3 +1,15 @@
+/*
+ * shared/core/pivot-dialog.js
+ *
+ * PlayPivot's own dialogs instead of the browser's: pivotConfirm, pivotPrompt and pivotAlert. They
+ * wait for the answer (use await), are translated, and paint dangerous actions in red.
+ *
+ * Contents of this file (search for the title):
+ *   1. Preparation
+ *   2. Showing one dialog
+ *   3. Queue and public functions
+ *   4. Notices that close by themselves
+ */
 // PlayPivot — diálogos propios (paquete E del informe de director técnico, 2026-12-02).
 // Sustituyen a confirm() / prompt() / alert() del navegador, que se ven distinto en cada móvil, salen con el título
 // del navegador y en FR/ES no se traducen. Son ASÍNCRONOS (devuelven una promesa):
@@ -13,6 +25,11 @@
   // Pruebas automáticas antiguas: window.__PIVOT_NATIVE_DIALOGS = true -> se usan los nativos y los tests siguen igual.
   if (window.__PIVOT_NATIVE_DIALOGS) return;
 
+  // ============================================================================
+  // 1. PREPARATION
+  // Finds out if the action is dangerous and keeps a queue, so that two dialogs never overlap.
+  // ============================================================================
+
   var tr = function (s) { try { return typeof window._t === "function" ? window._t(s) : s; } catch (e) { return s; } };
   var DANGER = /^\s*[¿¡]?\s*(delete|remove|really sure|are you sure you want to delete|permanently|supprimer|retirer|effacer|vraiment|eliminar|borrar|quitar|seguro|¿seguro)/i;
   var REMOVE = /^\s*[¿¡]?\s*(remove|retirer|quitar)/i;
@@ -21,6 +38,11 @@
   var seq = 0;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // ============================================================================
+  // 2. SHOWING ONE DIALOG
+  // Builds the window, handles Escape, Enter and Tab, and returns the answer.
+  // ============================================================================
 
   function run(job) {
     var id = ++seq;
@@ -97,6 +119,11 @@
     });
   }
 
+  // ============================================================================
+  // 3. QUEUE AND PUBLIC FUNCTIONS
+  // What the rest of the app calls.
+  // ============================================================================
+
   function pump() {
     if (busy) return;
     var job = queue.shift();
@@ -111,4 +138,31 @@
   window.pivotConfirm = function (message, opts) { return enqueue("confirm", message, null, opts); };
   window.pivotPrompt = function (message, def, opts) { return enqueue("prompt", message, def, opts); };
   window.pivotAlert = function (message, opts) { return enqueue("alert", message, null, opts); };
+})();
+
+// ============================================================================
+// 4. NOTICES THAT CLOSE BY THEMSELVES
+// The floating notice at the bottom of a page (#msg) used to stay forever and cover buttons on a
+// phone. Short good news close after 8 seconds; errors and long texts stay until the user taps the
+// notice or presses Esc. Match day has its own version (with .msg-row) and is left alone.
+// ============================================================================
+(function () {
+  function start() {
+    var el = document.getElementById("msg"), timer = null;
+    if (!el) return;
+    function mine() { return /\b(success|error)\b/.test(el.className) && !el.querySelector(".msg-row") && getComputedStyle(el).position === "fixed"; }
+    function hide() { if (!mine()) return; clearTimeout(timer); el.className = "msg"; el.textContent = ""; }
+    var css = document.createElement("style");
+    css.textContent = "#msg[data-closable]{cursor:pointer;padding-right:38px}#msg[data-closable]::after{content:'\\00d7';position:absolute;top:6px;right:12px;font-size:20px;line-height:1;opacity:.6}";
+    document.head.appendChild(css);
+    new MutationObserver(function () {
+      clearTimeout(timer);
+      if (!mine()) { el.removeAttribute("data-closable"); return; }
+      el.setAttribute("data-closable", "");
+      if (el.classList.contains("success") && el.textContent.length <= 160) timer = setTimeout(hide, 8000);
+    }).observe(el, { attributes: true, attributeFilter: ["class"], childList: true });
+    el.addEventListener("click", hide);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

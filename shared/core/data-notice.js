@@ -1,3 +1,10 @@
+/*
+ * shared/core/data-notice.js
+ *
+ * Notice about minors' data. Shown the first time somebody saves real players: the club must have the
+ * right to store them. The acceptance is recorded in the database; a technical failure never blocks
+ * the work.
+ */
 // =============================================================================
 // Aviso de datos de menores (Dani 2026-11-20).
 // La primera vez que una persona va a GUARDAR jugadores reales (añadir uno,

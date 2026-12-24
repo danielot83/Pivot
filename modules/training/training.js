@@ -1,3 +1,41 @@
+/*
+ * modules/training/training.js
+ *
+ * Training builder: plan a session from library exercises, pauses and free text, take attendance, use
+ * court mode in the gym, record how it went, and export one session or the whole book to PDF.
+ *
+ * Contents of this file (search for the title):
+ *   1. Connection, helpers and page elements
+ *   2. Lists and state
+ *   3. Session objective and rating
+ *   4. Post-session feedback
+ *   5. Club and permissions
+ *   6. Session ideas
+ *   7. Add from library: loading and filters
+ *   8. Add from library: notebooks and tick-lists
+ *   9. Team and season picker
+ *  10. Example teams
+ *  11. Changing team
+ *  12. List of sessions
+ *  13. New session and opening a session
+ *  14. Session summary
+ *  15. Session plan table
+ *  16. Adding pauses, matches and text
+ *  17. Attendance of the session
+ *  18. Planned and real duration
+ *  19. Exercise preview and adding it
+ *  20. Duplicate a session
+ *  21. Court mode
+ *  22. Save and delete
+ *  23. Export to PDF
+ *  24. Buttons and log out
+ *  25. Starting language and page start
+ */
+
+  // ============================================================================
+  // 1. CONNECTION, HELPERS AND PAGE ELEMENTS
+  // Database connection, date format, icons and shortcuts to the page elements.
+  // ============================================================================
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
 
   function filterByCategory(query, category) {
@@ -62,6 +100,11 @@
     msg: document.getElementById("msg"),
   };
 
+  // ============================================================================
+  // 2. LISTS AND STATE
+  // Fixed lists, the selected club and team, and the session being edited.
+  // ============================================================================
+
   const SESSION_CATEGORIES = ["U6", "U8", "U10", "U12", "U14", "U16", "U18", "U20", "Seniors", "Adults"];
   // CATEGORIES/CATEGORY_ICONS vienen de exercise-categories.js (compartido).
   const MATERIALS = ["Balls","Cones","Marker cones","Rings","Coordination ladder","Bibs","Sticks","Chairs","Resistance bands","Benches","Mats","Ropes","Other"];
@@ -98,6 +141,11 @@
   let usageCounts = {};
   let sessionRating = 0;
   let expandedRowIdx = null; // quelle ligne du plan a son éditeur time/points/variants ouvert
+
+  // ============================================================================
+  // 3. SESSION OBJECTIVE AND RATING
+  // Message bar, main-objective list and the 0-5 stars of the session.
+  // ============================================================================
 
   // A petición de Dani (2026-09): añadir un ejercicio desde "Add from
   // library" no debería saltar arriba del todo a enseñar el mensaje --
@@ -162,6 +210,12 @@
     section.style.display = open ? "none" : "block";
     e.target.textContent = open ? "▸ Post-session feedback (fill in after it happened)" : "▾ Post-session feedback (fill in after it happened)";
   });
+
+  // ============================================================================
+  // 4. POST-SESSION FEEDBACK
+  // Short questions and a verdict per exercise. If the database does not have these tables yet, the
+  // block stays hidden.
+  // ============================================================================
 
   // =======================================================================
   // Feedback cuantificable (step97): cuestionario de sesión (respuestas de un
@@ -306,6 +360,11 @@
     if (hasNewFeedback()) setFeedbackOpen(true);
   }
 
+  // ============================================================================
+  // 5. CLUB AND PERMISSIONS
+  // Finds the club and the user's role.
+  // ============================================================================
+
   async function loadMyOrganization() {
     const { data: userData } = await supabaseClient.auth.getUser();
     currentUserId = userData.user.id;
@@ -337,6 +396,11 @@
     els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
     return currentOrgId;
   }
+
+  // ============================================================================
+  // 6. SESSION IDEAS
+  // Adds a ready-made idea or activity to the plan.
+  // ============================================================================
 
   // ---------------------------------------------------------------------------
   // «Ideas para el siguiente entreno» con un pequeño menú (Dani, 2026-12-07): en vez de escribirlo todo, un pop-up
@@ -443,6 +507,12 @@
     (chipsT.firstChild || search).focus();
   }
   document.getElementById("add-idea-btn").addEventListener("click", openIdeaDialog);
+
+  // ============================================================================
+  // 7. ADD FROM LIBRARY: LOADING AND FILTERS
+  // Reads the exercises the user may see and filters them by text, category, age, language, author
+  // or notebook.
+  // ============================================================================
 
   async function loadExerciseOptions() {
     // 2026-09-30: mismo arreglo que exercises.html/library.html -- visible_exercises()
@@ -637,6 +707,11 @@
     document.getElementById("add-exercise-age-filter-btn").textContent = ageCount ? `Age (${ageCount}) ▾` : "Age ▾";
   }
 
+  // ============================================================================
+  // 8. ADD FROM LIBRARY: NOTEBOOKS AND TICK-LISTS
+  // Limits the list to one notebook, and builds the shared tick-lists.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // Notebooks -- des listes toutes prêtes d'exercices, groupées par thème
   // (pas par saison/équipe). La gestión (crear/editar/borrar/exportar) vive
@@ -686,6 +761,11 @@
   function checkedValues(containerId) {
     return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map((cb) => cb.value);
   }
+
+  // ============================================================================
+  // 9. TEAM AND SEASON PICKER
+  // Selector bar, team card, and edit or delete the team.
+  // ============================================================================
 
   async function loadTree() {
     const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
@@ -809,6 +889,11 @@
     await loadTree();
   }
 
+  // ============================================================================
+  // 10. EXAMPLE TEAMS
+  // Adds or removes demo teams.
+  // ============================================================================
+
   async function loadExampleTeam(key) {
     const ex = EXAMPLE_TEAMS[key];
     if (!currentOrgId) { showMessage("Pick a season/team above first.", "error"); return; }
@@ -834,7 +919,7 @@
       .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
     if (error) { showMessage(error.message, "error"); return; }
     if (currentSeason === ex.season && currentTeam === ex.team) {
-      currentSeason = null; currentTeam = null;
+      currentSeason = null; currentTeam = null; currentTeamCategory = ""; currentTeamGender = "";
       els.trainingArea.style.display = "none";
       els.currentSelection.textContent = "Pick a season/team above.";
     }
@@ -843,6 +928,11 @@
   }
 
   renderExampleDataCard("example-data-card", { onLoad: loadExampleTeam, onRemove: removeExampleTeam });
+
+  // ============================================================================
+  // 11. CHANGING TEAM
+  // Loads the players and the sessions of another team.
+  // ============================================================================
 
   async function selectSeasonTeam(season, team) {
     currentSeason = season; currentTeam = team;
@@ -867,6 +957,11 @@
     const playersChip = document.getElementById("tsc-chip-players");
     if (playersChip) playersChip.textContent = teamPlayers.length;
   }
+
+  // ============================================================================
+  // 12. LIST OF SESSIONS
+  // Draws the sessions and suggests the next number.
+  // ============================================================================
 
   let allTrainingsCache = [];
 
@@ -935,6 +1030,11 @@
     const mine = allTrainingsCache.filter((t) => t.organization_id === currentOrgId && t.season === currentSeason && t.team === currentTeam && (t.team_category || "") === (currentTeamCategory || "") && (t.team_gender || "") === (currentTeamGender || ""));
     return mine.reduce((max, t) => Math.max(max, t.number || 0), 0) + 1;
   }
+
+  // ============================================================================
+  // 13. NEW SESSION AND OPENING A SESSION
+  // Empties the form, or loads a session with its plan, attendance and feedback.
+  // ============================================================================
 
   // Paquete F: «¿Quién lo ve?» recuerda lo último que elegiste (solo 🔒 Solo yo o 👥 Todo el club; una opción más amplia nunca se vuelve el valor por defecto).
   const trainingVisKey = () => `pivot_training_last_vis_${currentOrgId || ""}`;
@@ -1037,6 +1137,12 @@
     if (!owned) showMessage("This session belongs to another club — you can look, but not edit or save changes.", "success");
     await loadTrainingsList();
   }
+
+  // ============================================================================
+  // 14. SESSION SUMMARY
+  // Categories, material and objectives are collected from the chosen exercises; the coach can
+  // untick or add some.
+  // ============================================================================
 
   // Dani 2026-09-29: "en vez de hacerlo automáticamente, que el entrenador
   // decida qué se puede hacer y qué no" -- Categories worked/Material/
@@ -1178,6 +1284,11 @@
     if (btn) btn.addEventListener("click", () => addManualSummaryItem(type));
     if (input) input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addManualSummaryItem(type); } });
   });
+
+  // ============================================================================
+  // 15. SESSION PLAN TABLE
+  // The ordered plan: exercises, pauses, matches and free text, with minutes and drag to reorder.
+  // ============================================================================
 
   // Suma los "N min" que haya escritos en un texto libre. Reconoce min, mins,
   // minute(s), minuto(s), mn y el apóstrofo (10'). Devuelve null si no hay ninguno.
@@ -1355,6 +1466,11 @@
     renderFeedbackExercises();
   }
 
+  // ============================================================================
+  // 16. ADDING PAUSES, MATCHES AND TEXT
+  // Rows that do not come from the library.
+  // ============================================================================
+
   document.getElementById("add-pause-btn").addEventListener("click", () => {
     sessionExercises.push({ is_pause: true, name: "Pause", duration_minutes: 5 });
     renderSessionTable(); updateDurationBanner();
@@ -1373,6 +1489,11 @@
     const last = inputs[inputs.length - 1];
     if (last) last.focus();
   });
+
+  // ============================================================================
+  // 17. ATTENDANCE OF THE SESSION
+  // Saved straight away, in the same data as the Attendance module.
+  // ============================================================================
 
   const ATTENDANCE_BADGE = {
     present: { label: _t("P||status letter: present"), cls: "present-yes" },
@@ -1459,6 +1580,11 @@
     }
   }
 
+  // ============================================================================
+  // 18. PLANNED AND REAL DURATION
+  // Compares the sum of the minutes with the planned time.
+  // ============================================================================
+
   function updateDurationBanner() {
     const total = sessionExercises.reduce((sum, se) => sum + (se.duration_minutes || 0), 0);
     const planned = parseInt(els.planned.value, 10) || 0;
@@ -1467,6 +1593,11 @@
     els.durationBanner.innerHTML = `<strong>${total} min</strong> ${_t("planned so far, out of")} <strong>${planned} min</strong> ${_t("total")}${over ? " " + _t("— over the planned length") : ""}.`;
   }
   els.planned.addEventListener("input", updateDurationBanner);
+
+  // ============================================================================
+  // 19. EXERCISE PREVIEW AND ADDING IT
+  // Shows an exercise before adding it to the plan.
+  // ============================================================================
 
   // A petición de Dani: clic en la fila de "Add from library" abre un
   // popup con el detalle del ejercicio (nombre, categorías, objetivos,
@@ -1533,6 +1664,11 @@
     showMessage(`Added "${ex.name}" to the session.`, "success", { scroll: false });
   }
 
+  // ============================================================================
+  // 20. DUPLICATE A SESSION
+  // Copies the session on screen as a new one.
+  // ============================================================================
+
   // Dani, test funcional ronda 30 (hallazgos ALTO nº4 y nº5):
   // -- nº4: dos clics rápidos en "Save" veían ambos `currentTrainingId`
   //    vacío (solo se rellena DESPUÉS del insert) y creaban dos sesiones
@@ -1574,6 +1710,11 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   document.getElementById("duplicate-training-btn").addEventListener("click", duplicateTraining);
+
+  // ============================================================================
+  // 21. COURT MODE
+  // Large screen for the gym: current exercise, diagram and timer. Read-only.
+  // ============================================================================
 
   // -----------------------------------------------------------------------
   // Modo pista (2026-11-07): pantalla grande para el pabellón. Ejercicio
@@ -1649,6 +1790,11 @@
   }
   function ppEscape(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   document.getElementById("court-mode-btn").addEventListener("click", openCourtMode);
+
+  // ============================================================================
+  // 22. SAVE AND DELETE
+  // Saves the session and its plan. The Save button is locked while saving.
+  // ============================================================================
 
   async function saveTraining() {
     const saveBtn = document.getElementById("save-training-btn");
@@ -1731,6 +1877,12 @@
     els.trainingArea.style.display = "none"; currentTrainingId = null;
     await loadTrainingsList();
   }
+
+  // ============================================================================
+  // 23. EXPORT TO PDF
+  // One session, or the whole book with cover and index. The page design lives in
+  // shared/pdf/pdf-sheets.js.
+  // ============================================================================
 
   async function loadLogoDataUrl(orgId) {
     try {
@@ -1937,6 +2089,11 @@
     showMessage(PRINT_TIP, "success");
   }
 
+  // ============================================================================
+  // 24. BUTTONS AND LOG OUT
+  // Connects the main buttons.
+  // ============================================================================
+
   // -----------------------------------------------------------------------
   // El editor de Notebooks (y su exportación "Export whole notebook") se
   // movió a Library, ronda 24 -- ver el comentario junto a
@@ -1984,6 +2141,11 @@
     await supabaseClient.auth.signOut();
     window.location.href = "../login/login.html";
   });
+
+  // ============================================================================
+  // 25. STARTING LANGUAGE AND PAGE START
+  // Starts the exercise filter in the user's language and starts the page.
+  // ============================================================================
 
   // Igual que en Library (mismo problema: ejercicios con el mismo nombre en
   // varios idiomas, creados por separado, se ven todos a la vez si el

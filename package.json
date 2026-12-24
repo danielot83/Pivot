@@ -4,7 +4,8 @@
   "description": "Solo para desarrollo: pruebas y herramientas. La web no necesita npm y nada de esto se publica.",
   "scripts": {
     "smoke": "node tests/run.js smoke",
-    "test": "node tests/run.js"
+    "test": "node tests/run.js",
+    "buttons": "node tests/run.js smoke/buttons"
   },
   "devDependencies": {
     "acorn": "*",

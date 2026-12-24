@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Public home page of playpivot.app. It must stay in the root folder; its design and code are in modules/landing/.
+  Content only. Design: modules/landing/home.css · Code: modules/landing/home.js
+-->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -46,6 +50,7 @@
 </div>
 
 <!-- ============================ What it is ============================== -->
+<!-- ===== WHAT PLAYPIVOT IS AND HOW IT WORKS ===== Short introduction and the steps of a season. -->
 <section class="intro-band" id="about">
   <div class="wrap intro">
     <span class="eyebrow eyebrow-deep">What it is</span>
@@ -103,6 +108,7 @@
        texto que ya usa settings.html para no inventar terminología nueva. -->
   <div class="wrap org-head">
     <span class="eyebrow eyebrow-deep">How it's organized</span>
+    <!-- ===== CLUB, TEAM AND ASSOCIATION ===== The three levels of organisation. -->
     <h2>Clubs, teams, and the leagues between them.</h2>
     <p>
       PlayPivot isn't one shared space — it's built around clubs. Sign up and you
@@ -152,6 +158,7 @@
 </section>
 
 <!-- ============================= Modules ================================ -->
+<!-- ===== MODULE CARDS ===== Filled in by shared/navigation/modules-grid.js. -->
 <section class="modules" id="modules">
   <div class="wrap section-head">
     <span class="eyebrow eyebrow-deep">What's inside</span>
@@ -163,6 +170,7 @@
 </section>
 
 <!-- ============================= Footer ================================= -->
+<!-- ===== FOOTER ===== -->
 <footer>
   <div class="wrap">
     PlayPivot is in continuous development —
@@ -173,6 +181,7 @@
   </div>
 </footer>
 
+<!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
 <script src="./shared/i18n/i18n.js?v=2"></script>
 <script src="./shared/navigation/modules-grid.js"></script>
 <script src="./modules/landing/home.js"></script>

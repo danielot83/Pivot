@@ -12,7 +12,8 @@ const ONCE = /attendance-export|match-template|sidebar|language-switch|writes-sa
 const all = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== "archive") walk(f); } else if (/\.test\.js$/.test(e.name)) all.push(f); } })(HERE);
 const rel = (f) => path.relative(HERE, f).split(path.sep).join("/");
-const pick = all.filter((f) => !words.length || words.some((w) => rel(f).includes(w)));
+const SLOW = /buttons\.test/; // el robot que pulsa todos los botones: de 4 a 6 minutos por idioma, solo si se pide («npm run buttons»)
+const pick = all.filter((f) => (words.length ? words.some((w) => rel(f).includes(w)) && (!SLOW.test(f) || words.some((w) => w.includes("buttons"))) : !SLOW.test(f)));
 const jobs = [];
 for (const f of pick) for (const l of ONCE.test(f) ? [only[0] || "en"] : only.length ? only : LANGS) jobs.push({ name: rel(f) + (ONCE.test(f) ? "" : " " + l), cmd: process.execPath, args: [f, l] });
 if (!words.length || words.includes("smoke")) jobs.push({ name: "smoke/check_static.py", cmd: process.env.PYTHON || (process.platform === "win32" ? "python" : "python3"), args: [path.join(HERE, "smoke", "check_static.py")] });
@@ -22,7 +23,7 @@ const logs = fs.mkdtempSync(path.join(os.tmpdir(), "pivot-tests-")), bad = [], t
 function run(j) {
   return new Promise((res) => {
     let out = "", late = false; const p = spawn(j.cmd, j.args);
-    const timer = setTimeout(() => { late = true; p.kill("SIGKILL"); }, LIMIT);
+    const timer = setTimeout(() => { late = true; p.kill("SIGKILL"); }, SLOW.test(j.name) ? 900000 : LIMIT);
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d)); p.on("error", (e) => (out += "\nFAIL " + e.message));
     p.on("close", (code) => {
       clearTimeout(timer);

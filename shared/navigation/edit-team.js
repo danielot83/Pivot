@@ -1,3 +1,15 @@
+/*
+ * shared/navigation/edit-team.js
+ *
+ * "Edit team" dialog (name, category, gender, logo), the only copy for every module. A team has no id
+ * of its own: its name is stored in many tables, so a change must reach ALL of them. If a new table
+ * stores a team, add it here.
+ *
+ * Contents of this file (search for the title):
+ *   1. Safety checks
+ *   2. Changing the team everywhere
+ *   3. The dialog
+ */
 // PlayPivot — «Editar equipo»: nombre, categoría, género y logo. ÚNICA copia para todos los módulos.
 // Necesita team-tree.js (opciones, logo) y pivot-dialog/i18n como el resto de la página.
 //
@@ -10,6 +22,11 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const by = (q, col, v) => (v ? q.eq(col, v) : q.is(col, null));
   const keyOf = (season, team, cat, gen) => JSON.stringify([season, team, cat || "", gen || ""]);
+
+  // ============================================================================
+  // 1. SAFETY CHECKS
+  // Refuses a change that would mix two teams, because they could not be separated again.
+  // ============================================================================
 
   // ¿Se mezclaría con otro equipo que ya existe? Una vez mezclados no hay forma de separarlos.
   async function wouldMerge(client, orgId, from, to) {
@@ -38,6 +55,11 @@
   }
   async function plain(client, table, patch, where) { const { error } = await where(client.from(table).update(patch)); if (error) throw error; }
 
+  // ============================================================================
+  // 2. CHANGING THE TEAM EVERYWHERE
+  // Updates every table and reports what could not be changed.
+  // ============================================================================
+
   // Primero lo que puede ser rechazado por permisos; jugadores y equipo, al final.
   async function updateTeam(client, orgId, from, to) {
     if (to.category !== from.category || to.gender !== from.gender) { // solo esta temporada y este equipo
@@ -55,6 +77,11 @@
       for (const table of ["matches", "trainings", "events", "plays", "players", "teams"]) await plain(client, table, { team: to.team }, all);
     }
   }
+
+  // ============================================================================
+  // 3. THE DIALOG
+  // Shows the form and saves.
+  // ============================================================================
 
   window.pivotOpenEditTeamDialog = function ({ client, orgId, team: current, onSaved }) {
     const from = { season: current.season, team: current.team, category: current.category || "", gender: current.gender || "" };

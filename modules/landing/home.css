@@ -1,3 +1,4 @@
+/* Public home page (index.html): design only (colours, sizes, positions). What several pages share is in shared/styles/. */
   /* ===========================================================================
      PlayPivot — landing page
      Design tokens are the same ones used across the app (roster, library,
@@ -70,6 +71,7 @@
   }
   .eyebrow-deep { color: var(--accent-deep); }
 
+  /* ===== TOOLBARS AND BUTTONS ===== */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -91,6 +93,7 @@
   /* ---------- Hero -------------------------------------------------------- */
   /* .hero-shell paints the colour that shows through the angled cut, so the
      diagonal meets the section below with no seam. */
+  /* ===== HERO ===== First screen of the home page. */
   .hero-shell { background: var(--card); }
 
   .hero {
@@ -187,6 +190,7 @@
     color: #c9c6db;
   }
 
+  /* ===== HOW IT WORKS ===== */
   /* ---------- What it is -------------------------------------------------- */
   .intro-band { background: var(--card); padding: 46px 0 78px; }
   .intro { max-width: 700px; margin: 0 auto; text-align: center; }
@@ -246,6 +250,7 @@
   .step h3 { font-size: 15px; font-weight: 700; margin-bottom: 5px; text-align: center; }
   .step p { font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
 
+  /* ===== CLUB, TEAM, ASSOCIATION ===== */
   /* ---------- Org / roles ("How it's organized") -------------------------- */
   .org-head { max-width: 620px; margin: 64px auto 0; text-align: center; }
   .org-head h2 {
@@ -300,6 +305,7 @@
   .org-note strong { color: var(--ink); }
   .js .org-tier.reveal { transition: opacity 0.55s ease, transform 0.55s ease; }
 
+  /* ===== MODULE CARDS ===== */
   /* ---------- Modules ----------------------------------------------------- */
   .modules { background: var(--paper); border-top: 1px solid var(--line); padding: 78px 0 88px; }
   .section-head { max-width: 660px; margin: 0 auto; text-align: center; }

@@ -1,3 +1,9 @@
+/*
+ * shared/core/terms-version.js
+ *
+ * Current version of the Terms and Privacy Policy, and the operator's details. Changing TERMS_VERSION
+ * makes every user accept the document again.
+ */
 // =============================================================================
 // La versión vigente de los Términos de Uso + Política de privacidad -- una
 // sola fuente de verdad, para que login.html, privacy.html y dashboard.html

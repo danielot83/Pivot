@@ -15,3 +15,34 @@ Reglas para no romper rutas:
   `./` se resuelve desde la página, no desde el script.
 - Si añades un archivo que deba funcionar sin conexión, ponlo en la lista `CORE` de `sw.js` y sube el número de `CACHE`.
 - Después, `npm run smoke`.
+
+## In English: what each file does, and whether it works
+
+Code used by several modules: a change here affects all of them. Checked on 2026-12-24 (the meaning of the marks is explained in every module's README).
+
+| File | What it does | Status |
+|---|---|---|
+| `basketball/court-diagram.js` | Draws the court, players and movements for exercises and plays | ✅ Result checked |
+| `basketball/exercise-categories.js` | Exercise categories and their icons | ✅ Result checked |
+| `basketball/example-data.js` | Example teams (Bulls, Celtics) | ✅ Result checked |
+| `basketball/stat-measured.js` | Tells a real zero from "nobody wrote it down" | ✅ Result checked |
+| `core/pivot-dialog.js` | Confirm, ask and warn windows; notices that close by themselves | ✅ Result checked |
+| `core/routes.js` | Which folder each page lives in; keeps the old addresses working | ✅ Result checked |
+| `core/sw-register.js, sw.js (root)` | Works without internet | ✅ Result checked |
+| `core/data-notice.js` | Notice about minors' data before saving real players | 🖱️ Used, no errors |
+| `core/terms-version.js` | Current version of the terms | ✅ Result checked |
+| `core/security-guard.js` | Protection against being shown inside another site; clears drafts on log-out; today's date | 🖱️ Used, no errors |
+| `core/analytics.js` | Visit statistics (Matomo) | 🔌 Not checked (needs the real server) |
+| `i18n/` | Translation to French and Spanish | ✅ Result checked |
+| `navigation/sidebar-widgets.js` | Top bar, side menu, phone menu, requests bell and messages | ✅ Result checked |
+| `navigation/org-switcher.js` | Change club, for people in several clubs | ✅ Result checked |
+| `navigation/team-tree.js` | Season and team picker, new team, team logos, reading players from Excel | ✅ Result checked |
+| `navigation/edit-team.js` | Edit a team in every table where its name is stored | ✅ Result checked |
+| `navigation/menu-dropdown.js` | Drop-down menus | ✅ Result checked |
+| `navigation/modules-grid.js` | List of modules on the public pages and the Dashboard | 🖱️ Used, no errors |
+| `pdf/` | Excel and PDF on demand, common PDF parts, exercise and session sheets | ✅ Result checked |
+| `styles/` | Colours, cards, phone layout | 🖱️ Used, no errors |
+
+Fixed on 2026-12-24: the notice at the bottom of the page never went away and covered buttons on the phone; an Excel file exported by PlayPivot could not be imported again.
+
+Code that is not used any more: see `docs/UNUSED.md`.

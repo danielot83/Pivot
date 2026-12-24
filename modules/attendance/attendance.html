@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en">
+<!--
+  Attendance page: players against dates.
+  Content only. Design: attendance.css · Code: attendance.js
+-->
 <head>
 <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="../../shared/images/favicon-32.png" />
@@ -32,6 +36,7 @@
 </head>
 <body>
 
+<!-- ===== TOP BAR ON PHONES ===== Menu button; hidden on large screens. -->
 <div class="mobile-topbar">
   <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">☰</button>
   <img src="../../shared/images/playpivot-logo.png" alt="PlayPivot" />
@@ -41,6 +46,7 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
+  <!-- ===== SIDE MENU ===== Same on every page. The club selector and the user name are filled in by shared/navigation/. -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <a href="../dashboard/dashboard.html" style="display:inline-flex; align-items:center;"><img src="../../shared/images/playpivot-logo-negativo.png" alt="PlayPivot" class="sidebar-logo-img" /></a>
@@ -92,6 +98,7 @@
 
   <main class="main-content">
 
+<!-- ===== TOP BAR ===== Requests (bell), messages and club logo. -->
 <div class="topbar" style="align-items:center;">
   <div></div>
   <div class="topbar-right">
@@ -120,9 +127,11 @@
     Attendance
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
+  <!-- ===== MESSAGES ===== Success and error messages appear here. -->
   <div class="msg" id="msg"></div>
 
   <div class="team-bar-card">
+    <!-- ===== TEAM AND SEASON PICKER ===== Same on several pages; drawn by shared/navigation/team-tree.js. -->
     <div class="tsc-header">
       <div class="tsc-header-icon"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
       <div>
@@ -165,6 +174,7 @@
     </div>
   </div>
 
+  <!-- ===== NO TEAM SELECTED YET ===== Shown until a team is chosen. -->
   <div id="attendance-empty" class="team-bar-card" style="text-align:center; color:var(--muted); padding:40px 20px;">
     Pick a team above to see its attendance grid.
   </div>
@@ -191,6 +201,7 @@
       <input type="file" id="import-file-input" accept=".xlsx,.xls" style="display:none" />
     </div>
 
+    <!-- ===== VIEW BUTTONS ===== Filters, compact mode and moving along the table. -->
     <div class="att-viewbar" id="att-viewbar">
       <div class="att-seg" id="att-seg" role="group" aria-label="Show"></div>
       <div class="att-nav">
@@ -202,6 +213,7 @@
         <button type="button" id="att-scroll-today" class="att-nav-txt" title="Jump to today">Today</button>
       </div>
     </div>
+    <!-- ===== ATTENDANCE TABLE ===== Drawn by attendance.js. -->
     <div class="attendance-card" id="attendance-card">
       <table class="attendance-table" id="attendance-table"></table>
     </div>
@@ -224,6 +236,7 @@
 
 </div><!-- /wrap -->
 
+<!-- ===== FOOTER ===== -->
 <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
@@ -232,6 +245,7 @@
 </main>
 </div><!-- /app-shell -->
 
+<!-- ===== SCRIPTS ===== Shared parts first, then the code of this page. The order matters. -->
 <script src="../../shared/i18n/i18n.js?v=2"></script>
 <script src="../../shared/core/data-notice.js"></script>
 <script src="../../shared/core/sw-register.js"></script>

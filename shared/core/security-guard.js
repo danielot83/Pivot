@@ -1,3 +1,10 @@
+/*
+ * shared/core/security-guard.js
+ *
+ * Small browser protections, loaded first on every page: hides the site when another site shows it
+ * inside a frame, deletes local drafts on log-out, and offers pivotToday() (today's date in local
+ * time).
+ */
 // PlayPivot — pequeñas defensas del lado del navegador (se carga en <head>, antes que nada).
 // 1) Anti-clickjacking: si alguien mete la web dentro de un <iframe> en otro sitio, se oculta.
 //    (La defensa completa es la cabecera HTTP frame-ancestors / X-Frame-Options del servidor;

@@ -1,3 +1,10 @@
+/*
+ * shared/core/routes.js
+ *
+ * The map of the site: which folder each page lives in. From JavaScript always link with
+ * pivotUrl("roster.html?x=1"). The deployment also reads this list to keep the old addresses working,
+ * so never remove an entry.
+ */
 // PlayPivot — dónde está cada página. ÚNICO sitio donde se apunta la carpeta de un módulo.
 // En JavaScript, para enlazar a una página: pivotUrl("roster.html?x=1#y") (vale desde cualquier carpeta).
 // En el HTML, rutas relativas normales: las corrige tools/move-page.js al mover un módulo.
