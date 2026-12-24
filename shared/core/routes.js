@@ -5,6 +5,15 @@
   var ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/shared\/core\/routes\.js.*$/, "");
   // Páginas que ya viven en su módulo. Las que no salen aquí siguen en la raíz.
   var PAGES = {
+    "stats.html": "modules/stats/stats.html",
+    "module.html": "modules/landing/module.html",
+    "privacy.html": "modules/legal/privacy.html",
+    "legal-architecture.html": "modules/legal/legal-architecture.html",
+    "privacy-v2026-09-17-final.html": "modules/legal/privacy-v2026-09-17-final.html",
+    "privacy-v2026-09-17.html": "modules/legal/privacy-v2026-09-17.html",
+    "privacy-v2026-08-15.html": "modules/legal/privacy-v2026-08-15.html",
+    "privacy-archive.html": "modules/legal/privacy-archive.html",
+    "help.html": "modules/help/help.html",
     "training.html": "modules/training/training.html",
     "season.html": "modules/season/season.html",
     "assessment.html": "modules/assessment/assessment.html",

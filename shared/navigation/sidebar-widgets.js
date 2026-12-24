@@ -375,7 +375,7 @@ function pivotInitSidebarChrome() {
   // "ahora es una navegación normal a help.html"), pero esta función
   // compartida seguía interceptando el click en las páginas que sí la llaman
   // (settings.html, etc.), así que el link se comportaba distinto según la
-  // página. Se quita la intercepción: el <a href="./help.html"> navega
+  // página. Se quita la intercepción: el enlace a help.html navega
   // normal en todas las páginas, y closeSidebar() ya se dispara igual por el
   // listener genérico de ".sidebar-link" de la línea de arriba.
 }

@@ -12,10 +12,11 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m);
   for (const [, from, to] of moved) {
     await h.page.goto(base + from + "?a=1#b", { waitUntil: "domcontentloaded" }).catch(() => {}); await h.page.waitForURL("**/" + to + "*", { timeout: 4000 }).catch(() => {});
     ok(h.page.url() === base + to + "?a=1#b", `${from} -> ${h.page.url().replace(base, "/")}`);
-    const css = await h.page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim());
+    const css = await h.page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent-deep").trim());
     ok(css !== "", `${to} carga sus estilos`);
   }
   ok(!h.missing.filter((m) => !/sora-/.test(m)).length, "sin archivos que falten: " + h.missing.join(" "));
+  for (const f of ["help.js", "help.css", "help-index.js", "help-es.js"]) ok((await fetch(base + f)).status === 200, "copia temporal para páginas antiguas en caché: /" + f);
   // desde la raíz, la ayuda lleva a la carpeta del módulo
   await h.page.goto(base + "help.html", { waitUntil: "load" });
   const urls = await h.page.evaluate(() => ["compare.html?help=x", "./roster.html#y"].map((p) => pivotUrl(p)));

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera los ficheros de ayuda de PlayPivot a partir de tools/help/src/*.txt
 
-Salida (en la carpeta de la app):
+Salida (en modules/help/):
   help-index.js   estructura neutra (ids, módulos, páginas, selectores, relaciones)
   help-en.js / help-fr.js / help-es.js   textos por idioma (se carga solo el del idioma activo)
 
@@ -287,7 +287,7 @@ def build():
         "checklist": [{"id": k[0], "table": k[1], "card": k[2], "page": k[3]} for k in CHECKLIST],
         "popular": POPULAR,
     }
-    write(os.path.join(APP, "help-index.js"),
+    write(os.path.join(APP, "modules", "help", "help-index.js"),
           "/* Generado desde tools/help/src — no editar a mano. Estructura de la ayuda (sin textos). */\n"
           "window.PIVOT_HELP_INDEX = " + json.dumps(index, ensure_ascii=False, separators=(",", ":")) + ";\n")
     for i, l in enumerate(LANGS):
@@ -300,7 +300,7 @@ def build():
             "cards": {c["id"]: {"t": c["txt"][l]["t"], "s": c["txt"][l]["s"], "st": c["txt"][l]["st"], "k": c["txt"][l]["k"]} for c in cards},
             "terms": {t["id"]: {"t": t["txt"][l]["t"], "d": t["txt"][l]["d"], "k": t["txt"][l]["k"]} for t in terms},
         }
-        write(os.path.join(APP, f"help-{l}.js"),
+        write(os.path.join(APP, "modules", "help", f"help-{l}.js"),
               "/* Generado desde tools/help/src — no editar a mano. Textos de la ayuda (" + l + "). */\n"
               "window.PIVOT_HELP_TXT = window.PIVOT_HELP_TXT || {};\nwindow.PIVOT_HELP_TXT[\"" + l + "\"] = "
               + json.dumps(txt, ensure_ascii=False, separators=(",", ":")) + ";\n")

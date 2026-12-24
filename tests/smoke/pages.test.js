@@ -4,7 +4,7 @@ const { open } = require("../helpers/harness");
 const { KNOWN_MISSING } = require("../helpers/known-issues");
 const lang = process.argv[2] || "en";
 const PAGES = ("index login module dashboard roster attendance assessment season training exercises library match stats compare " +
-  "play_design play_library settings help privacy privacy-archive legal-architecture").split(" ");
+  "play_design play_library settings help privacy privacy-archive privacy-v2026-08-15 privacy-v2026-09-17 privacy-v2026-09-17-final legal-architecture").split(" ");
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 (async () => {

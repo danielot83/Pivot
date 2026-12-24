@@ -16,7 +16,7 @@ const waitDrawer = (p) => p.waitForSelector("#pvh-drawer:not([hidden]) .pvh-row,
 
 (async () => {
   // 0. Datos generados coherentes (3 idiomas, mismas fichas)
-  const load = (f) => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, f), "utf8"))(w); return w; };
+  const load = (f) => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "modules/help", f), "utf8"))(w); return w; };
   const idx = load("help-index.js").PIVOT_HELP_INDEX;
   const ids = idx.cards.map((c) => c.id);
   ok(ids.length >= 100 && new Set(ids).size === ids.length, `índice: ${ids.length} fichas únicas`);

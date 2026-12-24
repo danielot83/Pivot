@@ -17,4 +17,6 @@ for (const [, from, to] of pages) {
 let copies = 0;
 if (COPIES) for (const d of fs.readdirSync(path.join(ROOT, "shared"), { withFileTypes: true })) if (d.isDirectory())
   for (const f of fs.readdirSync(path.join(ROOT, "shared", d.name))) { const t = path.join(ROOT, f); if (f !== "routes.js" && !fs.existsSync(t)) { fs.copyFileSync(path.join(ROOT, "shared", d.name, f), t); copies++; } }
+// La ayuda también estaba en la raíz (help.js carga sus textos de su propia carpeta).
+if (COPIES) for (const f of fs.readdirSync(path.join(ROOT, "modules/help"))) if (/^help[\w-]*\.(js|css)$/.test(f) && !fs.existsSync(path.join(ROOT, f))) { fs.copyFileSync(path.join(ROOT, "modules/help", f), path.join(ROOT, f)); copies++; }
 console.log(`${pages.length} redirecciones y ${copies} copias temporales`);

@@ -20,6 +20,7 @@ for (const f of files) {
   for (const m of s.matchAll(/HERE \+ ["']([\w@./-]+\.\w+)["']/g)) { n++; if (!fs.existsSync(path.join(path.dirname(f), m[1]))) { fails++; console.log("FAIL", path.relative(ROOT, f), "-> HERE +", m[1]); } }
   if (/[\\/]?help\.js$|shared/.test(path.relative(ROOT, f)) && f.endsWith(".js") && !/i18n-|[\\/]?i18n\.js/.test(f))
     for (const m of s.matchAll(/^(?!\s*(?:\/\/|\*|\/\*)).*?["'`]\.\/[\w-]+\.html/gm)) if (!/window\.pivotUrl/.test(m[0])) { fails++; console.log("FAIL", path.relative(ROOT, f), "-> usa pivotUrl():", m[0].trim().slice(-90)); }
+  if (/i18n-\w+\.js$/.test(f)) seen.forEach((u) => { if (u.endsWith(".html")) seen.delete(u); }); // enlaces dentro de textos traducidos: son relativos a la página que los muestra (tests/shared/legal-links.test.js)
   for (const u of seen) {
     n++;
     // En JS las rutas "./x" las resuelve el navegador desde la PÁGINA, que puede estar en cualquier carpeta: solo valen como

@@ -47,9 +47,8 @@ clicked through it yourself at least once.
 
 ```
 Pivot/
-├── index.html          # public landing page
+├── index.html          # public landing page (must stay in the root)
 ├── login.html          # sign up / log in, create or join a club
-├── module.html          # public info page per module
 ├── dashboard.html        # home screen once logged in
 │
 ├── match.html                   # match day: call-up, stats, season summary

@@ -1,7 +1,7 @@
 # tools/ — herramientas de desarrollo (no se publican)
 
 - `help/` — genera la ayuda. Se editan los textos de `help/src/*.txt` y se ejecuta `python3 tools/help/gen_help.py`,
-  que escribe `help-index.js` y `help-en|fr|es.js`. No edites esos cuatro a mano: se perdería al regenerar.
+  que escribe en `modules/help/` los archivos `help-index.js` y `help-en|fr|es.js`. No edites esos cuatro a mano: se perdería al regenerar.
 - `i18n/` — traducciones. Se añade una línea `English ||| Français ||| Español` a un archivo de `i18n/sources/` y se ejecuta
   `python3 tools/i18n/add_i18n.py . tools/i18n/sources/<archivo>.txt`.
   - `untranslated.js`, `jsscan.js`, `msgscan.js`, `domgap.js`, `tplhits.js`, `dump_nodes*.js`: buscan textos sin traducir.

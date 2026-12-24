@@ -6,14 +6,18 @@
 | `attendance/` | aquí |
 | `compare/` | aquí |
 | `exercises/` | aquí |
+| `help/` | aquí, con su código (`help.js`, `help.css`) y sus textos (`help-es.js`…, que escribe `tools/help/`) |
+| `landing/` | la ficha pública de cada módulo (`module.html`); la portada, `index.html`, tiene que quedarse en la raíz |
+| `legal/` | aquí: privacidad y condiciones, sus versiones antiguas y `legal-architecture.html` |
 | `library/` | aquí |
 | `play-design/` | aquí |
 | `play-library/` | aquí |
 | `roster/` | aquí |
 | `season/` | aquí |
 | `settings/` | aquí |
+| `stats/` | aquí |
 | `training/` | aquí |
-| los demás | todavía en la raíz |
+| `dashboard`, `login`, `match` | todavía en la raíz |
 
 Para mover otro:
 1. Escribe primero pruebas que comprueben sus resultados (`tests/modules/<módulo>/`) y pásalas.
