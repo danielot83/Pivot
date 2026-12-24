@@ -5,6 +5,7 @@
 | `assessment/` | aquí |
 | `attendance/` | aquí |
 | `compare/` | aquí |
+| `dashboard/` | aquí. La app instalada se abre por `/dashboard.html`: no cambies el `id` de `manifest.json`, es la identidad de la app |
 | `exercises/` | aquí |
 | `help/` | aquí, con su código (`help.js`, `help.css`) y sus textos (`help-es.js`…, que escribe `tools/help/`) |
 | `landing/` | la ficha pública de cada módulo (`module.html`); la portada, `index.html`, tiene que quedarse en la raíz |
@@ -18,7 +19,7 @@
 | `settings/` | aquí |
 | `stats/` | aquí |
 | `training/` | aquí |
-| `dashboard`, `login` | todavía en la raíz |
+| `login` | todavía en la raíz |
 
 Para mover otro:
 1. Escribe primero pruebas que comprueben sus resultados (`tests/modules/<módulo>/`) y pásalas.

@@ -539,7 +539,7 @@
       const { error } = await supabaseClient.auth.updateUser({ password: p1 });
       if (error) throw error;
       showResetMsg("Password updated — taking you in…", "success");
-      setTimeout(() => { window.location.href = "./dashboard.html"; }, 1200);
+      setTimeout(() => { window.location.href = "./modules/dashboard/dashboard.html"; }, 1200);
     } catch (err) {
       showResetMsg(err.message || "Couldn't update that right now.", "error");
     }
@@ -589,7 +589,7 @@
   // les statistiques) vit dans dashboard.html -- pas ici. login.html ne
   // s'occupe que de la connexion elle-même.
   function showLoggedInState() {
-    window.location.href = "./dashboard.html";
+    window.location.href = "./modules/dashboard/dashboard.html";
   }
 
   els.submitBtn.addEventListener("click", async () => {

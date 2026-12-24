@@ -49,8 +49,6 @@ clicked through it yourself at least once.
 Pivot/
 ├── index.html          # public landing page (must stay in the root)
 ├── login.html          # sign up / log in, create or join a club
-├── dashboard.html        # home screen once logged in
-│
 ├── sw.js, manifest.json        # offline shell / installable app (must stay in the root)
 │
 ├── modules/    # one folder per module (moving in one by one; see its README for the list)
