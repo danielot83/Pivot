@@ -5,7 +5,7 @@ const pages = process.argv.slice(2);
 const FUNCS = "showMessage|alert|confirm|prompt|_t|setStatus|showToast|setMsg|flash|notify|toast|showError|showSuccess";
 (async () => {
   for (const pg of pages) {
-    const src = fs.readFileSync(path.join(require("../../tests/helpers/paths").ROOT, require("../../tests/helpers/paths").pagePath(pg)), "utf8");
+    const src = require("../../tests/helpers/paths").pageSource(pg);
     const found = new Map();
     const re = new RegExp("\\b(?:" + FUNCS + ")\\(\\s*(?:\\()?\\s*([\"'`])((?:\\\\.|(?!\\1)[\\s\\S])*?)\\1", "g");
     let m; while ((m = re.exec(src))) {

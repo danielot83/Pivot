@@ -25,7 +25,8 @@ for (const f of files) {
     n++;
     // En JS las rutas "./x" las resuelve el navegador desde la PÁGINA, que puede estar en cualquier carpeta: solo valen como
     // reserva para páginas antiguas en caché (… : "./x") y en los diccionarios. Lo normal es pivotUrl("x.html") o HERE + "x.js".
-    const base = f.endsWith(".js") ? ROOT : path.dirname(f);
+    // El .js de una página (x.js junto a x.html, tools/split-page.js) sí sabe dónde está: en la carpeta de su página.
+    const base = f.endsWith(".js") && !fs.existsSync(f.replace(/js$/, "html")) ? ROOT : path.dirname(f);
     const t = u.startsWith("/") ? path.join(ROOT, u) : path.join(base, u);
     if (!fs.existsSync(t) && KNOWN_MISSING.has(path.basename(t))) { known.add(path.basename(t)); continue; }
     if (!fs.existsSync(t)) { fails++; console.log("FAIL", path.relative(ROOT, f), "->", u); }

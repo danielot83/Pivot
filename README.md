@@ -50,7 +50,7 @@ Pivot/
 ├── index.html          # public landing page (must stay in the root)
 ├── sw.js, manifest.json        # offline shell / installable app (must stay in the root)
 │
-├── modules/    # one folder per module (see its README for the list)
+├── modules/    # one folder per module (see its README for the list): x.html content, x.css design, x.js code
 ├── shared/     # used by several modules: styles/, navigation/, i18n/, pdf/,
 │               #   basketball/ (court engine, categories), core/, images/
 ├── database/   # Supabase SQL: migrations/, diagnostics/, maintenance/

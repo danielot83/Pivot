@@ -13,4 +13,9 @@ function pagePath(name, root = ROOT) {
   const m = fs.existsSync(r) && fs.readFileSync(r, "utf8").match(new RegExp(`^\\s*"${f.replace(/\./g, "\\.")}": "([^"]+)"`, "m"));
   return m ? m[1] : f;
 }
-module.exports = { ROOT, needLib, pagePath };
+// Todo el código fuente de una página: su .html y, si ya está separada (tools/split-page.js), su .js.
+function pageSource(name, root = ROOT) {
+  const f = path.join(root, pagePath(name, root)), js = f.replace(/html$/, "js");
+  return fs.readFileSync(f, "utf8") + (fs.existsSync(js) ? "\n" + fs.readFileSync(js, "utf8") : "");
+}
+module.exports = { ROOT, needLib, pagePath, pageSource };

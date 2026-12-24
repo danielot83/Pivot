@@ -24,7 +24,9 @@ async function open(pageName, lang, opts = {}) {
     const f = path.join(root, q.url.split("?")[0]);
     fs.readFile(f, (e, d) => {
       if (e) { r.writeHead(404); r.end(); return; }
-      if (f.endsWith(".html") && !opts.keepInit) d = Buffer.from(d.toString().replace(/\n\s*init\(\);\s*\n/, "\n"));
+      // Las pruebas arrancan la página a mano: se quita su init(), esté dentro del .html o en el .js de la página (tools/split-page.js)
+      const own = f.endsWith(".js") && f.startsWith(path.join(root, "modules")) && fs.existsSync(f.replace(/js$/, "html"));
+      if ((f.endsWith(".html") || own) && !opts.keepInit) d = Buffer.from(d.toString().replace(/\n\s*init\(\);\s*\n/, "\n"));
       r.writeHead(200, { "Content-Type": mime(f) }); r.end(d);
     });
   }).listen(0);

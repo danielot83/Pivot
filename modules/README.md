@@ -28,3 +28,13 @@ Todas las páginas están ya en su módulo; en la raíz solo queda `index.html`.
 
 La dirección antigua (`/pagina.html`) sigue funcionando: el despliegue crea la redirección a partir de `shared/core/routes.js`.
 En JavaScript, enlaza a otras páginas con `pivotUrl("pagina.html")`.
+
+## Contenido, diseño y código por separado
+
+| Archivo | Qué hay |
+|---|---|
+| `x.html` | contenido: los textos y las piezas de la página |
+| `x.css` | diseño: colores, tamaños y posiciones propios de esa página (lo común está en `shared/styles/`) |
+| `x.js` | código: lo que hace la página (lo común está en `shared/`) |
+
+Ya separados: `compare`. Para separar otra página: `node tools/split-page.js modules/<módulo>/<página>.html`, sube `CACHE` en `sw.js` y ejecuta `npm test`.
