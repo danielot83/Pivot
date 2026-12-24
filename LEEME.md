@@ -28,3 +28,5 @@ La carpeta `database/` del repositorio **no tiene los scripts de varias columnas
 y `record_data_notice` (step98), `matches.match_number`, `matches.referee`, `match_player_stats.periods_sub` (y la versión de `replace_match_details`
 que la guarda), además de step92 y step94. En tu Supabase real existen (por eso la app funciona), pero **si algún día hay que reconstruir la base
 desde el repositorio, la app no arrancaría entera**. Copia a `database/` los scripts originales que ya tienes en tus zips anteriores.
+
+Prueba de conexión Claude–GitHub
