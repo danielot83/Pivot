@@ -1109,6 +1109,13 @@
     renderOpponentColumnsMenu();
   }
 
+  // Tras añadir o quitar una columna propia: se redibuja con lo que hay en pantalla. NO se vuelve a leer el partido de la
+  // base, porque se perdería todo lo que aún no se ha guardado.
+  async function redrawAfterFieldsChange() {
+    renderCallupTable(); renderOpponentStats();
+    await loadSeasonSummary(); // sus columnas también dependen de las del club
+  }
+
   document.getElementById("callup-columns-btn").addEventListener("click", () => {
     document.getElementById("callup-columns-panel").classList.toggle("open");
   });
@@ -1179,7 +1186,7 @@
           saveVisibleCallupColumns(visibleCallupColumns);
           saveCallupColumnOrder(callupColumnOrder);
           await loadMatchFields();
-          if (currentMatchId) await openMatch(currentMatchId); else renderCallupTable();
+          await redrawAfterFieldsChange();
         });
         row.appendChild(delBtn);
       }
@@ -1210,7 +1217,7 @@
           if (!visibleCallupColumns.includes(newKey)) visibleCallupColumns.push(newKey);
           saveVisibleCallupColumns(visibleCallupColumns);
           await loadMatchFields();
-          if (currentMatchId) await openMatch(currentMatchId); else renderCallupTable();
+          await redrawAfterFieldsChange();
         } catch (err) {
           showMessage(err.message || "Couldn't add that column.", "error");
         }
@@ -1290,7 +1297,7 @@
           saveVisibleOpponentColumns(visibleOpponentColumns);
           saveOpponentColumnOrder(opponentColumnOrder);
           await loadMatchFields();
-          if (currentMatchId) await openMatch(currentMatchId); else { renderCallupTable(); renderOpponentStats(); }
+          await redrawAfterFieldsChange();
         });
         row.appendChild(delBtn);
       }
@@ -1321,7 +1328,7 @@
           if (!visibleOpponentColumns.includes(newKey)) visibleOpponentColumns.push(newKey);
           saveVisibleOpponentColumns(visibleOpponentColumns);
           await loadMatchFields();
-          if (currentMatchId) await openMatch(currentMatchId); else renderOpponentStats();
+          await redrawAfterFieldsChange();
         } catch (err) {
           showMessage(err.message || "Couldn't add that column.", "error");
         }
@@ -1569,6 +1576,7 @@
   function newMatch() {
     if (!currentTeam) { showMessage("Pick a season/team above first.", "error"); return; }
     currentMatchId = null;
+    delete periodGridStore.new; // la cuadrícula del partido nuevo anterior no es de este
     currentMatchOwned = true;
     els.matchDate.value = pivotToday();
     els.matchOpponent.value = "";
@@ -1956,7 +1964,7 @@
     // partido pero ya no están en el roster) -- ver el comentario de
     // matchGhostPlayers más arriba.
     teamPlayers.concat(matchGhostPlayers).forEach((p) => {
-      const s = statsByPlayer[p.id];
+      const s = statsByPlayer[p.id] || {}; // sin partido abierto todavía no hay estadísticas
       const attRec = attendanceByPlayer[p.id];
       const badge = attRec && attRec.status ? ATTENDANCE_BADGE[attRec.status] : null;
       const tr = document.createElement("tr");
@@ -3926,6 +3934,9 @@
         if (error) throw error;
         matchId = data.id;
         currentMatchId = matchId;
+        // La cuadrícula y el borrador del contador en directo eran «del partido nuevo»: ahora son de este.
+        if (periodGridStore.new) { periodGridStore[matchId] = periodGridStore.new; delete periodGridStore.new; }
+        try { const k = "pivot-live-" + currentOrgId + "-", draft = localStorage.getItem(k + "new"); if (draft) { localStorage.setItem(k + matchId, draft); localStorage.removeItem(k + "new"); } } catch (e) { /* sin almacenamiento: no pasa nada */ }
         currentTranslationGroupId = data.translation_group_id;
         document.getElementById("delete-match-btn").style.display = canDelete() ? "inline-block" : "none";
       }

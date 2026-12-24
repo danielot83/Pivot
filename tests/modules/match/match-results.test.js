@@ -86,9 +86,25 @@ const { open } = require("../../helpers/harness"), { ok, same, writes, commonChe
   ok(/Desconocida/.test(await page.evaluate(() => document.getElementById("msg").textContent)), "avisa de quien no está en la plantilla");
   await click("new-match-btn"); await click("import-stats-btn"); ok(await page.evaluate(() => !!document.getElementById("save-first-confirm")), "con un partido sin guardar, pide guardarlo antes"); await click("save-first-cancel");
 
-  // Columna propia, partido ajeno, borrar
-  await page.evaluate(() => { document.getElementById("callup-add-field-input").value = "Pérdidas de balón"; document.getElementById("callup-add-field-btn").click(); }); await wait();
-  same(await writes(page), [["insert", "match_stat_fields", { organization_id: "o1", key: "perdidas_de_balon", label: "Pérdidas de balón", position: 1 }]], "añadir una columna propia");
+  // Añadir o quitar una columna propia con cosas sin guardar: no se pierde nada (antes se volvía a leer el partido)
+  const addCol = async (who, label) => { await page.evaluate(([w, l]) => { document.getElementById(w + "-add-field-input").value = l; document.getElementById(w + "-add-field-btn").click(); }, [who, label]); await wait(); return writes(page); };
+  const typed = () => page.evaluate(() => [els.matchReferee.value, els.matchTeamScore.value, statsByPlayer.p2.points, opponentStats[0].points, document.querySelector('#match-area td[data-player="p2"][data-field="points"]').textContent, document.querySelector('#match-area td[data-opp="0"][data-field="points"]').textContent, document.getElementById("msg").className.includes("error")]);
+  await openM("m1"); await page.evaluate(() => { els.matchReferee.value = "Sin guardar"; els.matchTeamScore.value = "88"; }); await cell(own("p2", "points"), "9"); await cell(rival(0, "points"), "33");
+  const T9 = ["Sin guardar", "88", 9, 33, "9", "33", false];
+  same([await addCol("callup", "Pérdidas de balón"), await typed()], [[["insert", "match_stat_fields", { organization_id: "o1", key: "perdidas_de_balon", label: "Pérdidas de balón", position: 1 }]], T9], "añadir una columna propia no borra lo que aún no se ha guardado");
+  same([(await addCol("opponent", "Tapones")).length, await typed()], [1, T9], "tampoco desde la tabla del rival");
+  for (const who of ["callup", "opponent"]) { await page.evaluate((w) => [...document.querySelectorAll(`#${w}-columns-panel button`)].find((b) => b.textContent === "✕").click(), who); await wait(); same([await writes(page), await typed()], [[["delete", "match_stat_fields", null, { id: "f1" }]], T9], "ni al quitar una columna (" + who + ")"); }
+  await page.evaluate(() => { els.matchArea.classList.remove("open"); currentMatchId = null; statsByPlayer = {}; opponentStats = []; hideMessage(); }); same([(await addCol("callup", "Otra")).length, await page.evaluate(() => document.getElementById("msg").className.includes("error"))], [1, false], "sin ningún partido abierto también se puede añadir, sin aviso de error");
+  ok(await page.evaluate(() => els.summaryHead.querySelectorAll("th").length === els.summaryBody.firstElementChild.children.length), "el resumen de temporada tiene tantas celdas como columnas");
+
+  // Cada partido nuevo, su cuadrícula y su borrador del contador
+  const grid = async (tap) => { await click("periods-grid-btn"); const v = await page.evaluate((tap) => { const c = () => document.querySelector('#pg-table tr[data-pid="p1"] .pg-cell'); if (tap) c().click(); const t = c().textContent; document.getElementById(tap ? "pg-apply" : "pg-cancel").click(); return t; }, tap); await wait(50); return v; };
+  await click("new-match-btn"); const g1 = await grid(true); await click("new-match-btn"); const g2 = await grid(false);
+  await grid(true); await click("live-btn"); await page.evaluate(() => { document.querySelector('#lv-overlay .lv-p[data-pid="p1"]').click(); document.querySelector('#lv-overlay [data-act="made_2"]').click(); }); await page.keyboard.press("Escape"); await save(); const g3 = await grid(false);
+  const keys = await page.evaluate(() => [localStorage.getItem("pivot-live-o1-new"), !!localStorage.getItem("pivot-live-o1-" + currentMatchId)]); await click("new-match-btn");
+  same([g1, g2, g3, await grid(false), keys], ["X", "", "X", "", [null, true]], "un partido nuevo empieza con la cuadrícula vacía; al guardarlo conserva la suya y su borrador, y no pasan al siguiente");
+
+  // Partido ajeno, borrar
   await openM("m8"); same(await page.evaluate(() => [document.getElementById("save-match-btn").style.display, document.getElementById("delete-match-btn").style.display, els.matchOpponent.disabled, document.querySelector("button.present-badge[data-player]").disabled]), ["none", "none", true, true], "un partido de otro club se ve pero no se puede tocar");
   await openM("m2"); answer = false; await click("delete-match-btn"); same(await writes(page), [], "borrar pide confirmación"); answer = true; await click("delete-match-btn"); same(await writes(page), [["delete", "matches", null, { id: "m2" }]], "y borra solo ese partido");
 
