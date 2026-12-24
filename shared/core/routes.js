@@ -5,6 +5,9 @@
   var ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/shared\/core\/routes\.js.*$/, "");
   // Páginas que ya viven en su módulo. Las que no salen aquí siguen en la raíz.
   var PAGES = {
+    "settings.html": "modules/settings/settings.html",
+    "attendance.html": "modules/attendance/attendance.html",
+    "play_library.html": "modules/play-library/play_library.html",
     "compare.html": "modules/compare/compare.html",
   };
   window.pivotUrl = function (page) {

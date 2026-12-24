@@ -51,7 +51,6 @@ Pivot/
 ├── login.html          # sign up / log in, create or join a club
 ├── module.html          # public info page per module
 ├── dashboard.html        # home screen once logged in
-├── settings.html          # club logo, members, exercise sharing
 │
 ├── roster.html             # players by season/team
 ├── assessment.html          # player assessment (Suivi)
@@ -63,7 +62,7 @@ Pivot/
 │
 ├── sw.js, manifest.json        # offline shell / installable app (must stay in the root)
 │
-├── modules/    # one folder per module (moving in one by one; compare/ is there)
+├── modules/    # one folder per module (moving in one by one; see its README for the list)
 ├── shared/     # used by several modules: styles/, navigation/, i18n/, pdf/,
 │               #   basketball/ (court engine, categories), core/, images/
 ├── database/   # Supabase SQL: migrations/, diagnostics/, maintenance/

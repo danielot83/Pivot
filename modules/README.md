@@ -2,7 +2,10 @@
 
 | Módulo | Estado |
 |---|---|
+| `attendance/` | aquí |
 | `compare/` | aquí |
+| `play-library/` | aquí |
+| `settings/` | aquí |
 | los demás | todavía en la raíz |
 
 Para mover otro:
