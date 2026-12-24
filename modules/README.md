@@ -4,6 +4,9 @@
 |---|---|
 | `attendance/` | aquí |
 | `compare/` | aquí |
+| `exercises/` | aquí |
+| `library/` | aquí |
+| `play-design/` | aquí |
 | `play-library/` | aquí |
 | `settings/` | aquí |
 | los demás | todavía en la raíz |

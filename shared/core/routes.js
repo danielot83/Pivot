@@ -5,6 +5,9 @@
   var ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/shared\/core\/routes\.js.*$/, "");
   // Páginas que ya viven en su módulo. Las que no salen aquí siguen en la raíz.
   var PAGES = {
+    "play_design.html": "modules/play-design/play_design.html",
+    "exercises.html": "modules/exercises/exercises.html",
+    "library.html": "modules/library/library.html",
     "settings.html": "modules/settings/settings.html",
     "attendance.html": "modules/attendance/attendance.html",
     "play_library.html": "modules/play-library/play_library.html",

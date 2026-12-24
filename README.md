@@ -54,9 +54,6 @@ Pivot/
 │
 ├── roster.html             # players by season/team
 ├── assessment.html          # player assessment (Suivi)
-├── play_design.html          # interactive play/set drawing
-├── exercises.html              # exercise creator (5-step diagrams)
-├── library.html                 # search/filter the exercise library
 ├── match.html                   # match day: call-up, stats, season summary
 ├── training.html               # session builder, attendance
 │
