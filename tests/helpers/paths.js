@@ -7,4 +7,10 @@ const ROOT = process.env.PIVOT_ROOT || path.join(__dirname, "..", "..");
 function needLib(spec) {
   try { return require.resolve(spec); } catch (e) { throw new Error(`Falta la librería ${spec}: ejecuta "npm install" en la raíz del repositorio.`); }
 }
-module.exports = { ROOT, needLib };
+// Ruta (desde la raíz) de una página por su nombre, según shared/core/routes.js; si no está en el mapa, en la raíz.
+function pagePath(name, root = ROOT) {
+  const f = name.endsWith(".html") ? name : name + ".html", r = path.join(root, "shared", "core", "routes.js");
+  const m = fs.existsSync(r) && fs.readFileSync(r, "utf8").match(new RegExp(`^\\s*"${f.replace(/\./g, "\\.")}": "([^"]+)"`, "m"));
+  return m ? m[1] : f;
+}
+module.exports = { ROOT, needLib, pagePath };

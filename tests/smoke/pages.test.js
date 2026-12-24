@@ -13,11 +13,17 @@ const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console
     try {
       h = await open(p, lang);
       await h.page.waitForTimeout(300);
+      const dead = await h.page.evaluate(async () => { // enlaces a páginas propias (menús incluidos, también los que crea el JavaScript)
+        const l = [...new Set([...document.querySelectorAll("a[href]")].map((a) => a.href.split("#")[0]).filter((u) => u.startsWith(location.origin)))];
+        return (await Promise.all(l.map(async (u) => ((await fetch(u).catch(() => ({}))).ok ? null : new URL(u).pathname)))).filter(Boolean);
+      });
+      if (dead.length) h.deadLinks = dead;
       const r = await h.page.evaluate(() => ({ lang: document.documentElement.lang, i18n: !!window.pivotI18n, text: document.body.innerText.trim().length, title: document.title }));
       const bad = [];
       if (h.errors.length) bad.push("errores JS: " + h.errors.join("; "));
       const lost = h.missing.filter((m) => !KNOWN_MISSING.has(m.split("/").pop()));
       if (lost.length) bad.push("no existen: " + lost.join(", "));
+      if (h.deadLinks) bad.push("enlaces rotos: " + h.deadLinks.join(", "));
       if (r.i18n && r.lang !== lang) bad.push(`idioma ${r.lang} en vez de ${lang}`);
       if (r.text < 40) bad.push("página casi vacía");
       ok(!bad.length, `${p.padEnd(20)} ${bad.join(" | ") || r.title}`);

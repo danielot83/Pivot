@@ -284,7 +284,7 @@ function pivotRenderOrgSwitcher(containerId, memberships, activeOrgId, options) 
         const name = await pivotPrompt("Name of your new club:");
         if (name && name.trim()) window.pivotCreateClub_(name.trim());
       } else {
-        window.location.href = "./dashboard.html?openClubAction=create";
+        window.location.href = window.pivotUrl ? pivotUrl("dashboard.html?openClubAction=create") : "./dashboard.html?openClubAction=create";
       }
       return;
     }
@@ -301,7 +301,7 @@ function pivotRenderOrgSwitcher(containerId, memberships, activeOrgId, options) 
       if (window.pivotOpenJoinClubModal_) {
         window.pivotOpenJoinClubModal_();
       } else {
-        window.location.href = "./dashboard.html?openClubAction=join";
+        window.location.href = window.pivotUrl ? pivotUrl("dashboard.html?openClubAction=join") : "./dashboard.html?openClubAction=join";
       }
       return;
     }

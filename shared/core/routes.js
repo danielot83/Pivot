@@ -1,0 +1,14 @@
+// PlayPivot — dónde está cada página. ÚNICO sitio donde se apunta la carpeta de un módulo.
+// En JavaScript, para enlazar a una página: pivotUrl("roster.html?x=1#y") (vale desde cualquier carpeta).
+// En el HTML, rutas relativas normales: las corrige tools/move-page.js al mover un módulo.
+(function () {
+  var ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/shared\/core\/routes\.js.*$/, "");
+  // Páginas que ya viven en su módulo. Las que no salen aquí siguen en la raíz.
+  var PAGES = {
+    "compare.html": "modules/compare/compare.html",
+  };
+  window.pivotUrl = function (page) {
+    var m = /^(?:\.\/)?([^?#]*)(.*)$/.exec(String(page));
+    return ROOT + (Object.prototype.hasOwnProperty.call(PAGES, m[1]) ? PAGES[m[1]] : m[1]) + m[2];
+  };
+})();

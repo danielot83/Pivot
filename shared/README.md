@@ -7,7 +7,7 @@
 | `i18n/` | `i18n.js` y los diccionarios francés y español (se añaden textos con `tools/i18n/add_i18n.py`) |
 | `pdf/` | `lazy-libs.js` (carga Excel y PDF bajo demanda), piezas comunes, fichas A4 y fuente |
 | `basketball/` | Pista y diagramas, categorías de ejercicios, estadísticas medidas, datos de ejemplo |
-| `core/` | Seguridad, diálogos, aviso de datos personales, versión de los términos, modo sin conexión |
+| `core/` | Seguridad, diálogos, direcciones de las páginas (`routes.js`), aviso de datos personales, versión de los términos, modo sin conexión |
 | `images/` | Logos, iconos y foto de portada |
 
 Reglas para no romper rutas:

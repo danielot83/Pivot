@@ -16,6 +16,7 @@
   connect-src 'self' https://eeucbnhqsnfitzwzghtg.supabase.co https://cdn.jsdelivr.net;
   object-src 'none'; base-uri 'none'; form-action 'none'" />
 <script src="./shared/core/security-guard.js"></script>
+<script src="./shared/core/routes.js"></script>
 <title>PlayPivot | Basketball Coaching Dashboard</title>
 <meta name="description" content="Everything basketball coaches need in one place. Manage rosters, training, plays, matches and player development with PlayPivot." />
 <link rel="stylesheet" href="./shared/styles/pivot.css" />
@@ -763,7 +764,7 @@
   // -----------------------------------------------------------------------
   const REAL_PAGES = { roster: "roster.html", assessment: "assessment.html", plays: "play_design.html", match: "match.html", exercises: "exercises.html", library: "library.html", training: "training.html", stats: "compare.html" };
   function linkForModule(m) {
-    return REAL_PAGES[m.key] || `module.html?m=${m.key}`;
+    return pivotUrl(REAL_PAGES[m.key] || `module.html?m=${m.key}`);
   }
 
   async function loadMyOrganization(user) {

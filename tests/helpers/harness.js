@@ -1,7 +1,7 @@
 // Carga una página en un idioma (sin Supabase real) y devuelve el navegador/página.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
-const { ROOT: defRoot, needLib } = require("./paths");
+const { ROOT: defRoot, needLib, pagePath } = require("./paths");
 const mime = (f) => f.endsWith(".css") ? "text/css" : f.endsWith(".js") ? "application/javascript" : f.endsWith(".html") ? "text/html" : f.endsWith(".png") ? "image/png" : "application/octet-stream";
 const SUPA_STUB = `
  window.__DB = window.__DB || {};
@@ -35,7 +35,7 @@ async function open(pageName, lang, opts = {}) {
   await page.addInitScript((l) => { try { localStorage.setItem("pivot_lang", l); } catch (e) {} }, lang);
   if (!opts.customDialogs) await page.addInitScript(() => { window.__PIVOT_NATIVE_DIALOGS = true; }); // las pruebas antiguas usan los diálogos nativos (page.on("dialog"))
   if (pageName === "login" || opts.noSession) await page.addInitScript(() => { window.__NOSESSION = true; });
-  if (pageName !== "login") await page.route("**/login.html*", (r) => r.abort());
+  if (pageName !== "login") await page.route("**/login.html*", (r) => (r.request().isNavigationRequest() ? r.abort() : r.continue()));
   // Librerías externas: nada sale a internet. jspdf y xlsx son las de node_modules (npm install); el resto, simuladas.
   // Supabase, analítica o cualquier otro servidor: cortado (las pruebas no deben tocar nada real).
   await page.route((u) => u.hostname !== "localhost" && /^https?:$/.test(u.protocol), (route) => {
@@ -52,7 +52,7 @@ async function open(pageName, lang, opts = {}) {
   const missing = []; // archivos propios que no existen (404): ruta mal escrita o archivo movido
   page.on("response", (r) => { if (r.status() === 404 && r.url().startsWith(`http://localhost:${port}/`)) missing.push(new URL(r.url()).pathname); });
   page.on("pageerror", (e) => errors.push(e.message.slice(0, 200)));
-  await page.goto(`http://localhost:${port}/${pageName}.html${opts.query || ""}`, { waitUntil: "domcontentloaded" });
+  await page.goto(`http://localhost:${port}/${pagePath(pageName, root)}${opts.query || ""}`, { waitUntil: "domcontentloaded" });
   return { page, errors, missing, close: async () => { await browser.close(); srv.close(); } };
 }
 module.exports = { open };

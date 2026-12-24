@@ -14,11 +14,9 @@ jobs:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
 
-      # TEMPORAL (24.12.2026): los archivos comunes se han movido a shared/. Un navegador puede tener guardada
-      # unos dias la pagina antigua, que los pide en la raiz: se publica tambien una copia alli.
-      # Quitar este paso a partir de febrero de 2027; el despliegue borrara entonces las copias del servidor.
-      - name: Copias temporales en las direcciones antiguas
-        run: cp -n shared/*/* .
+      # Redirecciones de las paginas movidas a modules/ y copias temporales de shared/ (ver el propio script)
+      - name: Mantener vivas las direcciones antiguas
+        run: node tools/deploy/old-addresses.js
 
       - name: Subir todo por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

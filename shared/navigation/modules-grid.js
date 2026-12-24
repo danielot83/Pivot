@@ -70,7 +70,7 @@ const PIVOT_MODULES = [
  *   (module.html, dashboard.html), que no pasan este tercer argumento.
  */
 function renderModulesGrid(containerId, linkFor, opts) {
-  linkFor = linkFor || ((m) => `module.html?m=${m.key}`);
+  linkFor = linkFor || ((m) => (window.pivotUrl ? pivotUrl(`module.html?m=${m.key}`) : `module.html?m=${m.key}`));
   opts = opts || {};
   const asLink = opts.asLink !== false;
   const container = document.getElementById(containerId);

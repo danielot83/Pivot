@@ -12,15 +12,18 @@ const files = []; const known = new Set();
 } })(ROOT);
 let n = 0, fails = 0;
 for (const f of files) {
-  const s = fs.readFileSync(f, "utf8"), seen = new Set();
+  let s = fs.readFileSync(f, "utf8"); const seen = new Set();
   const add = (u) => { u = u.split(/[?#]/)[0]; if (u && !/^(https?:|data:|mailto:|tel:|blob:|javascript:|\/\/)/i.test(u) && !/[${}<>\s+]/.test(u)) seen.add(u); };
   if (f.endsWith(".html")) for (const m of s.matchAll(/<(?:script|link|img|a|source|iframe)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi)) add(m[1]);
   for (const m of s.matchAll(/(?<!HERE \+ )["'`(](\.{1,2}\/[\w@./-]+\.(?:html|js|css|png|jpe?g|svg|ico|json|woff2?))(?=["'`)?#])/g)) add(m[1]);
   // Código que busca archivos en su propia carpeta: HERE + "archivo.js"
   for (const m of s.matchAll(/HERE \+ ["']([\w@./-]+\.\w+)["']/g)) { n++; if (!fs.existsSync(path.join(path.dirname(f), m[1]))) { fails++; console.log("FAIL", path.relative(ROOT, f), "-> HERE +", m[1]); } }
+  if (/[\\/]?help\.js$|shared/.test(path.relative(ROOT, f)) && f.endsWith(".js") && !/i18n-|[\\/]?i18n\.js/.test(f))
+    for (const m of s.matchAll(/^(?!\s*(?:\/\/|\*|\/\*)).*?["'`]\.\/[\w-]+\.html/gm)) if (!/window\.pivotUrl/.test(m[0])) { fails++; console.log("FAIL", path.relative(ROOT, f), "-> usa pivotUrl():", m[0].trim().slice(-90)); }
   for (const u of seen) {
     n++;
-    // En JS las rutas "./x" las resuelve el navegador desde la PÁGINA; hoy todas las páginas están en la raíz.
+    // En JS las rutas "./x" las resuelve el navegador desde la PÁGINA, que puede estar en cualquier carpeta: solo valen como
+    // reserva para páginas antiguas en caché (… : "./x") y en los diccionarios. Lo normal es pivotUrl("x.html") o HERE + "x.js".
     const base = f.endsWith(".js") ? ROOT : path.dirname(f);
     const t = u.startsWith("/") ? path.join(ROOT, u) : path.join(base, u);
     if (!fs.existsSync(t) && KNOWN_MISSING.has(path.basename(t))) { known.add(path.basename(t)); continue; }
@@ -28,5 +31,9 @@ for (const f of files) {
   }
 }
 for (const k of known) console.log("aviso: falta", k, "(ya conocido, ver tests/helpers/known-issues.js)");
+// Mapa de páginas: cada una existe en su carpeta y ya no está en la raíz.
+for (const m of fs.readFileSync(path.join(ROOT, "shared/core/routes.js"), "utf8").matchAll(/^\s*"([\w-]+\.html)": "([^"]+)"/gm)) {
+  n++; if (!fs.existsSync(path.join(ROOT, m[2])) || fs.existsSync(path.join(ROOT, m[1]))) { fails++; console.log("FAIL routes.js:", m[1], "->", m[2]); }
+}
 if (!fails) console.log("ok  ", `${n} enlaces propios comprobados en ${files.length} archivos`);
 process.exit(fails ? 1 : 0);

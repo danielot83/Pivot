@@ -60,10 +60,10 @@ Pivot/
 ├── library.html                 # search/filter the exercise library
 ├── match.html                   # match day: call-up, stats, season summary
 ├── training.html               # session builder, attendance
-├── compare.html                # compare any players/seasons side by side
 │
 ├── sw.js, manifest.json        # offline shell / installable app (must stay in the root)
 │
+├── modules/    # one folder per module (moving in one by one; compare/ is there)
 ├── shared/     # used by several modules: styles/, navigation/, i18n/, pdf/,
 │               #   basketball/ (court engine, categories), core/, images/
 ├── database/   # Supabase SQL: migrations/, diagnostics/, maintenance/
@@ -72,8 +72,8 @@ Pivot/
 └── docs/       # project plan, releases/ (old LEEME notes), screenshots/
 ```
 
-The pages are still in the **repository root** and load common files from
-`shared/`. Next step: one folder per module under `modules/`.
+Pages are moving one by one from the **repository root** to `modules/<module>/`
+(see `modules/README.md`); common files are in `shared/`.
 `database/`, `tests/`, `tools/`, `docs/` and `package.json` are development
 material: the deploy workflow does not upload them to the web server.
 Each of those folders has its own README.

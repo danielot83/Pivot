@@ -46,7 +46,7 @@ function pivotEnsureDataNotice(client) {
        "PlayPivot does not check this and is not responsible for it. Your club is.",
        "Only enter what you need. Do not write health or injury details, phone numbers, addresses, photos or ID numbers anywhere, including comments."
       ].forEach((t) => { const li = document.createElement("li"); li.style.marginBottom = "6px"; li.textContent = T(t); ul.appendChild(li); });
-      const link = document.createElement("a"); link.href = "./privacy.html#club"; link.target = "_blank"; link.rel = "noopener noreferrer";
+      const link = document.createElement("a"); link.href = window.pivotUrl ? pivotUrl("privacy.html#club") : "./privacy.html#club"; link.target = "_blank"; link.rel = "noopener noreferrer";
       link.style.cssText = "color:var(--accent-deep,#b85012);font-size:14px;font-weight:600;"; link.textContent = T("Read the details");
       const lp = document.createElement("p"); lp.style.margin = "0 0 14px"; lp.appendChild(link);
       const lab = document.createElement("label"); lab.style.cssText = "display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:0 0 6px;cursor:pointer;";

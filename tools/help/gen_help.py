@@ -258,7 +258,7 @@ def build():
     html_cache = {}
     def html_of(pg):
         if pg not in html_cache:
-            p = os.path.join(APP, pg)
+            p = next(iter([os.path.join(APP, pg)] if os.path.exists(os.path.join(APP, pg)) else glob.glob(os.path.join(APP, "modules", "*", pg))), os.path.join(APP, pg))  # raíz o carpeta del módulo
             html_cache[pg] = open(p, encoding="utf8").read() if os.path.exists(p) else None
         return html_cache[pg]
     for c in out_cards:

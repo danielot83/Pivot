@@ -21,6 +21,8 @@
 
   var VERSION = "1";           // súbelo al regenerar los ficheros help-*.js (evita la caché)
   var LANGS = ["en", "fr", "es"];
+  var HERE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, ""); // carpeta de este archivo: sus textos están al lado
+  var url = window.pivotUrl || function (p) { return "./" + p; }; // dirección de una página (shared/core/routes.js)
   var pageFile = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   var isHelpPage = pageFile === "help.html";
 
@@ -60,7 +62,7 @@
   function loadIndex(cb) {
     if (IDX) return cb(null);
     if (window.PIVOT_HELP_INDEX) { setIndex(); return cb(null); }
-    loadScript("./help-index.js?v=" + VERSION, function (err) { if (err) return cb(err); setIndex(); cb(null); });
+    loadScript(HERE + "help-index.js?v=" + VERSION, function (err) { if (err) return cb(err); setIndex(); cb(null); });
   }
   function setIndex() {
     IDX = window.PIVOT_HELP_INDEX;
@@ -78,7 +80,7 @@
       if (err) return done(err);
       var have = window.PIVOT_HELP_TXT && window.PIVOT_HELP_TXT[lang];
       if (have) { TXT = have; buildSearch(); return done(null); }
-      loadScript("./help-" + lang + ".js?v=" + VERSION, function (err2) {
+      loadScript(HERE + "help-" + lang + ".js?v=" + VERSION, function (err2) {
         if (err2) return done(err2);
         TXT = window.PIVOT_HELP_TXT && window.PIVOT_HELP_TXT[lang];
         if (!TXT) return done(new Error("help-" + lang + ".js vacío"));
@@ -234,7 +236,7 @@
       }
       h += '<h3 class="pvh-h">' + esc(T("browse")) + "</h3>" + areaTiles();
       h += '<button type="button" class="pvh-tile pvh-tile-wide" data-nav="gloss"><span class="pvh-tile-ic" aria-hidden="true">🔤</span><span class="pvh-tile-t">' + esc(T("glossary")) + '</span><span class="pvh-tile-s">' + esc(T("glossaryDesc")) + "</span></button>";
-      h += '<p class="pvh-foot"><a href="./help.html" class="pvh-link">' + esc(T("openPage")) + ' ›</a><br><span class="pvh-hint">' + esc(T("shortcut")) + "</span></p>";
+      h += '<p class="pvh-foot"><a href="' + url("help.html") + '" class="pvh-link">' + esc(T("openPage")) + ' ›</a><br><span class="pvh-hint">' + esc(T("shortcut")) + "</span></p>";
       return h;
     }
     // modo página (Centro de ayuda)
@@ -285,7 +287,7 @@
     }).join("") + "</ol></article>";
     h += relChips(c.rel || []);
     if (ui.mode === "page") h += '<p class="pvh-foot"><button type="button" class="pvh-link" data-nav="card/trouble-contact">' + esc(T("contact")) + " ›</button></p>";
-    else h += '<p class="pvh-foot"><a class="pvh-link" href="./help.html#/card/' + esc(id) + '">' + esc(T("openPage")) + " ›</a></p>";
+    else h += '<p class="pvh-foot"><a class="pvh-link" href="' + url("help.html#/card/") + esc(id) + '">' + esc(T("openPage")) + " ›</a></p>";
     return h;
   }
   function viewTerm(ui, id) {
@@ -327,7 +329,7 @@
     if (this.mode === "drawer") {
       head = '<div class="pvh-head"><button type="button" class="pvh-iconbtn" data-act="back" aria-label="' + esc(T("back")) + '" title="' + esc(T("back")) + '">‹</button>' +
         '<div class="pvh-title" id="pvh-title">' + esc(T("title")) + '</div>' +
-        '<a class="pvh-iconbtn" href="./help.html" aria-label="' + esc(T("openPage")) + '" title="' + esc(T("openPage")) + '">⤢</a>' +
+        '<a class="pvh-iconbtn" href="' + url("help.html") + '" aria-label="' + esc(T("openPage")) + '" title="' + esc(T("openPage")) + '">⤢</a>' +
         '<button type="button" class="pvh-iconbtn" data-act="close" aria-label="' + esc(T("close")) + '" title="' + esc(T("close")) + '">✕</button></div>';
     } else {
       head = '<div class="pvh-hero"><h1 class="pvh-h1">' + esc(T("home")) + '</h1><p class="pvh-lead">' + esc(T("intro")) + "</p></div>";
@@ -512,7 +514,7 @@
       step = step || 0;
       var target = (c.page || "").toLowerCase();
       if (target && target !== pageFile) {
-        location.href = "./" + c.page + "?help=" + encodeURIComponent(id) + (step ? "&hs=" + step : "");
+        location.href = url(c.page) + "?help=" + encodeURIComponent(id) + (step ? "&hs=" + step : "");
         return;
       }
       closeDrawer();

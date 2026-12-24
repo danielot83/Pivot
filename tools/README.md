@@ -6,4 +6,6 @@
   `python3 tools/i18n/add_i18n.py . tools/i18n/sources/<archivo>.txt`.
   - `untranslated.js`, `jsscan.js`, `msgscan.js`, `domgap.js`, `tplhits.js`, `dump_nodes*.js`: buscan textos sin traducir.
   - `notes/`: material histórico. `build_i18n.py` y `gen_from_gap.py` son del flujo antiguo y no funcionan (falta `i18n_src/`).
+- `move-page.js` — mueve una página a la carpeta de su módulo y corrige todas las rutas (ver `modules/README.md`).
+- `deploy/old-addresses.js` — lo ejecuta el despliegue: redirecciones de las direcciones antiguas.
 - `screenshot.js` — captura de una página: `node tools/screenshot.js roster es 1280 salida.png`.
