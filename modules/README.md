@@ -37,4 +37,7 @@ En JavaScript, enlaza a otras páginas con `pivotUrl("pagina.html")`.
 | `x.css` | diseño: colores, tamaños y posiciones propios de esa página (lo común está en `shared/styles/`) |
 | `x.js` | código: lo que hace la página (lo común está en `shared/`) |
 
-Ya separados: `compare`. Para separar otra página: `node tools/split-page.js modules/<módulo>/<página>.html`, sube `CACHE` en `sw.js` y ejecuta `npm test`.
+Todas las páginas están así. Dos casos especiales: la página de la Ayuda usa `help-page.css` y `help-page.js` (`help.js` es el panel de ayuda que cargan
+todos los módulos), y la portada (`index.html`, en la raíz) usa `landing/home.css` y `landing/home.js`. Las versiones antiguas de la privacidad no se tocan: son un archivo.
+
+Si añades una página de un solo archivo, sepárala con `node tools/split-page.js modules/<módulo>/<página>.html`. Al cambiar cualquier archivo, sube `CACHE` en `sw.js` y ejecuta `npm test`.

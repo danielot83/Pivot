@@ -1,0 +1,451 @@
+  .menu-wrap.menu-up > .menu-panel { top: auto; bottom: 100%; margin: 0 0 6px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
+    @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Sora"; src: url("../../sora-bold.woff") format("woff"); font-weight: 600 800; font-display: swap; }
+  h1, h2, h3, .logotype { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+
+  .logotype { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .logotype-img { height: 28px; width: auto; display: block; }
+  .nav-right { display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--muted); }
+  .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
+  .nav-btn:hover { border-color: var(--accent); }
+  .back-link { display: inline-block; font-size: 13.5px; color: var(--muted); text-decoration: none; }
+  .back-link:hover { color: var(--ink); }
+
+  .layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; max-width: 1080px; margin: 0 auto; padding: 24px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .layout > div:first-child { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+  @media (max-width: 900px) { .layout > div:first-child { position: static; max-height: none; } }
+
+  h1 { font-size: 23px; margin: 8px 0 4px; display:flex; align-items:center; justify-content:space-between; }
+  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  /* Mismo arreglo que en exercises.html (misma ronda): ".hint" se usaba
+     aquí también sin tener nunca un tamaño de letra propio -- la mayoría
+     de sitios ya le ponían uno a mano, pero no todos (p.ej. el contador
+     "(N of M)" de "Add from library"), así que quedaban inconsistentes
+     entre sí. Esto es solo una base -- donde ya había un font-size puesto
+     a mano, ese sigue mandando (más específico que la clase). */
+  .hint { font-size: 14px; color: var(--muted); }
+  /* Dani (voz, 2026-10-04): "cuando des a salvar, que te vuelve para
+     arriba" -- antes .msg vivia arriba del todo de la pagina y
+     showMessage() hacia scrollIntoView, asi que CUALQUIER mensaje (hasta
+     "Guardado correctamente") arrastraba el scroll entero hacia arriba,
+     lejos de donde estabas (p.ej. el boton Save, al final de un
+     formulario largo). Ahora .msg flota fijo cerca de abajo de la
+     pantalla -- se ve sin mover el scroll para nada, asi que
+     showMessage() ya no necesita (ni hace) scrollIntoView. */
+  .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+  .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
+  .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
+
+  .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  .tree-season { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+  .tree-season:first-child { margin-top: 0; }
+  .tree-team { display: block; width: 100%; text-align: left; background: none; border: none; padding: 5px 8px; margin: 1px 0; border-radius: 6px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .tree-team:hover { background: var(--paper); }
+  .tree-team.active { background: var(--accent-tint); color: var(--accent-deep); font-weight: 600; }
+  .tree-new, .tree-example { font-size: 12.5px; color: var(--accent-deep); background: none; border: none; cursor: pointer; padding: 6px 8px; text-align: left; width: 100%; }
+  .category-icon { font-size: 13px; filter: grayscale(1) contrast(0.9) brightness(0.75); opacity: 0.75; }
+
+  /* -------- árbol de carpetas (temporada > equipo > categoría), igual que Roster -------- */
+  details.tree-folder { margin-bottom: 2px; }
+  details.tree-folder > summary {
+    cursor: pointer; list-style: none; padding: 6px 8px; border-radius: 6px; font-weight: 600; color: var(--ink); font-size: 13px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  details.tree-folder > summary::-webkit-details-marker { display: none; }
+  details.tree-folder > summary::before { content: "▸"; color: var(--muted); font-size: 11px; transition: transform 0.15s; }
+  details.tree-folder[open] > summary::before { transform: rotate(90deg); }
+  details.tree-folder > summary:hover { background: var(--paper); }
+  details.tree-folder-team { margin: 2px 0 2px 16px; }
+  details.tree-folder-team > summary { font-size: 12.5px; font-weight: 500; }
+  .tree-folder-leaf-row { display: flex; align-items: center; gap: 4px; margin: 1px 0 1px 32px; }
+  details.tree-folder-season > .tree-folder-leaf-row { margin-left: 16px; }
+  .tree-folder-leaf {
+    flex: 1; text-align: left; background: none; border: none; padding: 5px 8px; border-radius: 6px;
+    font-size: 12.5px; color: var(--ink); cursor: pointer;
+  }
+  .tree-folder-leaf:hover { background: var(--paper); }
+  .tree-folder-leaf.active { background: var(--accent-tint); color: var(--accent-deep); font-weight: 600; }
+  .team-pill-del { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: var(--muted); font-size: 11px; background: none; border: none; cursor: pointer; padding: 0; flex-shrink: 0; }
+  .team-pill-del:hover { background: rgba(0,0,0,0.08); color: #991b1b; }
+  .item-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px; border-radius: 6px; font-size: 12.5px; cursor: pointer; }
+  .item-row:hover { background: var(--paper); }
+  .item-row.active { background: var(--accent-tint); color: var(--accent-deep); font-weight: 600; }
+
+  /* "Add from library" -- tabla de ejercicios filtrable en vez del viejo
+     desplegable "Pick an exercise…" (a petición de Dani: "casi habría que
+     hacer como si fuera la librería"). Mismas clases/aspecto que la lista
+     de Library, para que se sienta como el mismo componente. */
+  .list-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--line); }
+  .list-row:last-child { border-bottom: none; }
+  .list-row:hover { background: var(--paper); }
+  .list-row .name { font-weight: 600; }
+  .list-row .meta { font-size: 11.5px; color: var(--muted); }
+  .list-row .stars { color: var(--accent); font-size: 11px; white-space: nowrap; }
+  .list-row .usage { font-size: 10.5px; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 1px 8px; white-space: nowrap; }
+  .list-row .add-plus { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-tint); color: var(--accent-deep); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .list-row:hover .add-plus { background: var(--accent); color: #fff; }
+  .category-icon { font-size: 15px; margin-right: 4px; filter: grayscale(1) contrast(0.9) brightness(0.75); opacity: 0.75; }
+  .lang-badge-slot { flex: 0 0 auto; display: flex; gap: 3px; }
+  /* Popup de vista previa al clicar un ejercicio en "Add from library" (a
+     petición de Dani) -- mismo patrón visual que el popup de detalle de
+     library.html, pero escapado bajo #exercise-preview-card para no chocar
+     con .section-label (ya usada arriba con otro estilo) ni con ninguna
+     otra clase genérica de esta página. */
+  #exercise-preview-card .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+  #exercise-preview-card .section:first-of-type .section-label { margin-top: 0; }
+  #exercise-preview-card .section p { font-size: 13px; margin: 0; white-space: pre-line; }
+  #exercise-preview-card .meta-row { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  #exercise-preview-card .tag-chip { display: inline-block; background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 2px 9px; font-size: 11.5px; margin: 2px 3px 2px 0; }
+  #exercise-preview-card .diagram-thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
+  #exercise-preview-card .diagram-thumb { text-align: center; }
+  #exercise-preview-card .diagram-thumb canvas { border: 1px solid var(--line); border-radius: 6px; display: block; }
+  #exercise-preview-card .diagram-thumb span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .lang-pill-single { font-size: 10px; font-weight: 600; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 2px 7px; }
+  .new-btn { font-size: 12.5px; color: var(--accent-deep); background: none; border: none; cursor: pointer; padding: 6px 8px; text-align: left; width: 100%; font-weight: 600; }
+
+  /* A petición de Dani: la tabla "Attendance" de aquí ya no lleva su
+     propia casilla de sí/no -- usa el mismo botón P/A/E/L, que lee y
+     escribe la misma tabla "attendance" compartida con Match day y con
+     el propio módulo Attendance (mismas clases CSS, copiadas tal cual de
+     match.html, para que se vea y se comporte exactamente igual). */
+  .present-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .present-yes { background: #dcfce7; color: #166534; }
+  .present-no { background: #fef2f2; color: #991b1b; }
+  .present-other { background: #fef9c3; color: #854d0e; }
+  .present-coach { background: #dbeafe; color: #1e40af; }
+  .present-ot { background: #ede9fe; color: #5b21b6; font-size: 10px; }
+  .present-unknown { background: var(--line); color: var(--muted); }
+
+  /* Pop-up «Añadir una idea» (feedback de la sesión) */
+  .idea-overlay { position: fixed; inset: 0; background: rgba(20,20,22,0.55); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+  .idea-box { background: var(--card); border-radius: 14px; max-width: 520px; width: 100%; max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .idea-box h3 { margin: 0 0 4px; font-size: 17px; }
+  .idea-box .idea-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+  .idea-q { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+  .idea-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .idea-chip { padding: 6px 11px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .idea-chip:hover { border-color: var(--accent); }
+  .idea-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .idea-box input[type=text], .idea-box select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; font-family: inherit; background: var(--card); color: var(--ink); }
+  .idea-box select { margin-top: 6px; }
+  .idea-err { display: none; margin: 10px 0 0; font-size: 12.5px; color: #991b1b; }
+  .idea-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+  .idea-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+
+  /* Modo pista (2026-11-07) */
+  .cm-overlay { position: fixed; inset: 0; background: #080026; color: #fff; z-index: 400; display: flex; flex-direction: column; overflow-y: auto; }
+  .cm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; }
+  .cm-top .btn { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+  .cm-prog { font-size: 14px; opacity: .8; }
+  .cm-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; padding: 6px 22px 12px; align-items: start; }
+  .cm-name { font-size: clamp(24px, 4.5vw, 44px); font-weight: 800; line-height: 1.1; margin: 4px 0 12px; }
+  .cm-timer { font-size: clamp(64px, 14vw, 140px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; margin: 6px 0 14px; }
+  .cm-timer.over { color: #fca5a5; }
+  .cm-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cm-controls .btn { font-size: 17px; padding: 12px 22px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.3); filter: none; }
+  .cm-points { font-size: clamp(16px, 2.4vw, 22px); line-height: 1.5; padding-left: 20px; margin: 6px 0; }
+  .cm-variants { opacity: .85; font-size: 15px; margin-top: 8px; white-space: pre-wrap; }
+  .cm-diagram { background: #fff; border-radius: 12px; padding: 10px; display: flex; align-items: center; justify-content: center; }
+  .cm-diagram canvas { max-width: 100%; height: auto !important; }
+  .cm-bottom { display: flex; justify-content: space-between; gap: 10px; padding: 10px 18px 18px; }
+  .cm-bottom .btn { font-size: 18px; padding: 14px 26px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  .cm-bottom .btn.primary { background: var(--accent); border-color: var(--accent); }
+  @media (max-width: 800px) { .cm-main { grid-template-columns: minmax(0, 1fr); } }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 14px; }
+  /* Controles de los detalles de la sesión con la misma altura, para que las etiquetas queden alineadas en la fila. */
+  .session-fields .field > input:not([type=checkbox]), .session-fields .field > select, .session-fields .filter-dropdown-btn { height: 36px; box-sizing: border-box; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .checkbox-field label { font-size: 13px; }
+  .field input, .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; }
+  .spacer { flex: 1; }
+  .btn { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-deep); }
+  .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .fb-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .fb-row:last-child { border-bottom:none; }
+  .fb-q { flex:1 1 230px; font-size:13px; color:var(--ink); font-weight:500; overflow-wrap:anywhere; }
+  .fb-pills { display:flex; flex-wrap:wrap; gap:5px; }
+  .fb-pill { padding:5px 11px; border-radius:100px; border:1px solid var(--line); background:var(--card); font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer; font-family:inherit; }
+  .fb-pill:hover:not(:disabled) { border-color:var(--accent); }
+  .fb-pill:disabled { cursor:default; opacity:.6; }
+  .fb-pill.active { background:var(--accent-tint); border-color:var(--accent); color:var(--accent-deep); }
+  .fb-pill.v-worked.active { background:#e8f4ec; border-color:#2e7d4f; color:#1f6b40; }
+  .fb-pill.v-adjust.active { background:#fbf3df; border-color:#c58a00; color:#7a5700; }
+  .fb-pill.v-drop.active { background:#f8e7e0; border-color:#c0522b; color:#8f3a1b; }
+  .fb-ex { padding:8px 0; border-bottom:1px solid var(--line); }
+  .fb-ex:last-child { border-bottom:none; }
+  .fb-ex-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+  .fb-ex-name { flex:1 1 200px; font-size:13px; font-weight:600; overflow-wrap:anywhere; }
+  .fb-ex-more { margin-top:6px; display:flex; flex-direction:column; gap:6px; }
+  .fb-ex-more input[type=text] { width:100%; padding:6px 9px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-family:inherit; }
+  .fb-min { width:80px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-family:inherit; }
+
+  .duration-banner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; margin-bottom: 14px; }
+  .duration-banner.over { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .duration-banner strong { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; margin-bottom: 16px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { background: var(--paper); font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+  tr:last-child td { border-bottom: none; }
+  td button { background: none; border: none; cursor: pointer; font-size: 12px; color: var(--muted); }
+  td button:hover { color: var(--accent); }
+  td input[type="number"] { width: 60px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; }
+
+  /* -------- módulo 2 (fecha): tabla de sesiones, clic en una fila abre el módulo 3 debajo -------- */
+  table.date-table tbody tr { cursor: pointer; }
+  table.date-table tbody tr:hover td { background: var(--paper); }
+  table.date-table tbody tr.row-selected td { background: var(--accent-tint); }
+  table.date-table tbody tr.row-group-header { cursor: default; }
+  table.date-table tbody tr.row-group-header td { background: var(--paper); font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: none; }
+  table.date-table tbody tr.row-group-header:hover td { background: var(--paper); }
+
+  .section-label { font-size: 13px; font-weight: 600; margin: 20px 0 10px; }
+  .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }  .checkbox-field { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .field-label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+  /* Category/Age de "Add from library" -- a petición de Dani ("exactamente
+     el mismo módulo de filtro que en library"): desplegable cerrado por
+     defecto (como "Columns ▾"), en vez de la caja siempre visible de
+     antes, mismo patrón que Library desde la ronda de sus propios
+     filtros. */
+  .filter-dropdown { position: relative; }
+  .filter-dropdown-btn { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  button.filter-dropdown-btn { font-weight: 400; background: var(--card); filter: none; padding: 7px 9px; }
+  .multiselect {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 4px; z-index: 5; width: 220px;
+    max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    background: var(--card); box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+  .multiselect.open { display: block; }
+  .multiselect label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 3px 0; }
+  .multiselect label input { width: auto; }
+  .reset-btn { width: 100%; padding: 7px; border-radius: 6px; border: 1px solid var(--line); background: none; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+  .reset-btn:hover { border-color: var(--accent); }
+  /* Fila de filtros de "Add from library" -- mismo grid de 4 columnas que
+     Library, para que quepan en dos filas parejas (Notebook/Search/
+     Difficulty/Language, luego Category/Age/Favorites/Reset). */
+  .filters-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 22px; align-items: end; }
+  .filters-row .field { margin-bottom: 0; }
+  .filters-row .multiselect { margin-bottom: 0; }
+  .filters-row .checkbox-field { margin-bottom: 0; }
+  .filters-row .reset-btn { width: auto; padding: 8px 16px; align-self: center; }
+  @media (max-width: 700px) { .filters-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filters-row .field > input, .filters-row .field > select { min-width: 0; max-width: 100%; box-sizing: border-box; } }
+  /* "Add from library" | "In this session" en dos columnas, a petición de
+     Dani -- mismo patrón de grid ya usado en la tarjeta de Team & Season
+     (.tsc-cols) más arriba en esta misma página. */
+  /* Dani, 2026-09-29 (segunda vuelta, "que tengan el mismo tamaño hacia
+     abajo"): con align-items:start cada tarjeta medía solo lo que su
+     propio contenido ocupaba -- "In this session" casi siempre acababa
+     más alta que "Add from library" porque, a diferencia de ella, tiene
+     un resumen de minutos debajo de la lista. align-items:stretch (el
+     valor por defecto de grid, así que basta con quitar el "start") hace
+     que las dos tarjetas midan siempre lo mismo -- la más baja se estira
+     hasta igualar a la más alta -- y .scroll-area (más abajo) reparte ese
+     estirón en la propia lista con scroll, en vez de dejar un hueco en
+     blanco al final de la tarjeta. */
+  .add-exercise-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 700px) { .add-exercise-cols { grid-template-columns: 1fr; } }
+  .add-exercise-cols .side-card { display: flex; flex-direction: column; }
+  .add-exercise-cols .scroll-area { flex: 1; min-height: 0; max-height: 420px; overflow-y: auto; }
+
+  /* Dani, 2026-09-29 (tercera vuelta, "que ocupe todo el espacio"): los
+     campos de "Session details" (título, fecha, categoría, objetivo
+     principal...) no tenían ancho propio -- cada .field medía solo lo que
+     necesitaba su contenido (la anchura por defecto de un <input>, o el
+     ancho en línea de los campos numéricos/nombres cortos), así que en un
+     cuadro ancho se quedaban agrupados a la izquierda con un hueco vacío a
+     la derecha. Scoped a .session-fields (solo las dos filas de "Session
+     details") para no tocar el resto de .toolbar de la página, que son
+     filas de botones y sí deben medir solo lo que ocupan sus botones.
+     Cada .field reparte el ancho sobrante del cuadro (flex-grow); su
+     input/select ya se estira solo al 100% del field porque .field es un
+     flex column con align-items:stretch (por defecto) -- no hace falta
+     tocar el input. Los campos con un ancho en línea fijo a propósito
+     (Session #, Planned length, Players expected, Coach 1-3: números o
+     nombres cortos que no necesitan más sitio) llevan la clase
+     .field-fixed y no crecen, para no dejarlos con un hueco vacío al lado
+     de un input que sigue siendo estrecho. */
+  .session-fields .field { flex: 1 1 160px; }
+  .session-fields .field.field-fixed { flex: 0 0 auto; }
+
+  /* Dani 2026-09-29 ("está todo por debajo como mezclado, deberíamos de
+     poner cuadraditos"): las secciones de la sesión (Add from
+     library/In this session, Summary, Attendance, Post-session feedback)
+     pasan a ser tarjetas separadas (.side-card, ya existía y se usaba en
+     "Post-session feedback") en vez de bloques seguidos sin separación
+     visual. */
+
+  /* Dani 2026-09-29 ("en vez de hacerlo automáticamente, que el
+     entrenador decida qué se puede hacer y qué no"): Categories
+     worked/Material/Objectives dejan de ser texto libre que se
+     regeneraba entero (y perdía ediciones) cada vez que cambiaba un
+     ejercicio -- ahora cada elemento detectado en los ejercicios de la
+     sesión es un chip con checkbox que el entrenador marca/desmarca, más
+     un campo para añadir algo que no venga de ningún ejercicio. El
+     textarea original (tr-cat-summary/tr-mat-summary/tr-obj-summary)
+     sigue existiendo oculto como fuente de verdad -- guardado, PDF y
+     carga de sesión no cambian, solo la forma de editarlo. */
+  .summary-checklist { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 8px; min-height: 26px; }
+  .summary-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 4px 9px 4px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; user-select: none; }
+  .summary-chip input[type="checkbox"] { cursor: pointer; margin: 0; }
+  .summary-chip.unchecked { opacity: 0.55; }
+  .summary-add-row { display: flex; gap: 6px; }
+  .summary-add-row input { flex: 1; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px; font-family: inherit; }
+  .summary-add-row button { white-space: nowrap; padding: 5px 10px; }
+  .summary-empty-hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+
+  /* Dani 2026-09-29 ("eso debería de ser un desplegable, ocupa mucho"): con
+     muchos ejercicios añadidos, la lista de chips (sobre todo Objectives)
+     podía crecer a 10-15 elementos y ocupar media pantalla. Mismo patrón
+     que el desplegable de Category/Age de "Add from library"
+     (.filter-dropdown/.multiselect) pero con su propia clase -- ese chip
+     list necesita quedarse en flex/flex-wrap una vez abierto, y
+     `.multiselect.open{display:block}` (más específico que
+     `.summary-checklist{display:flex}`) se lo habría pisado si reusara
+     esas mismas clases. Colapsado por defecto: un botón con cuántos hay
+     marcados, más una vista previa en texto debajo para no tener que
+     abrirlo para ver qué hay. */
+  .summary-dropdown { position: relative; }
+  .summary-dropdown-btn { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 400; background: var(--card); filter: none; padding: 7px 9px; }
+  .summary-dropdown-panel { display: none; position: absolute; top: 100%; left: 0; margin-top: 4px; z-index: 5; width: min(360px, 80vw); max-height: 280px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--card); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+  .summary-dropdown-panel.open { display: block; }
+  .summary-preview { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+  /* ---------------------------------------------------------------------
+     App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
+     + main content column. Same shell as dashboard.html/roster.html.
+     --------------------------------------------------------------------- */
+  .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
+
+  .sidebar {
+    width: var(--sidebar-w); flex-shrink: 0; background: var(--navy); color: #fff;
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+    overflow-y: auto; z-index: 100;
+  }
+  .sidebar-header { padding: 22px 20px 18px; display: flex; align-items: center; justify-content: space-between; background: transparent; }
+  .sidebar-logo-img { height: 24px; width: auto; display: block; }
+  .sidebar-close-btn { display: none; background: none; border: none; color: #b5b2be; font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; }
+
+  .sidebar-nav { display: block; padding: 4px 12px; background: transparent; }
+  .sidebar-section-gap { height: 14px; }
+  .sidebar-link {
+    display: block; padding: 9px 12px; border-radius: 8px; background: transparent;
+    color: #dad9de; text-decoration: none; font-size: 15px; font-weight: 500;
+    white-space: nowrap; margin-bottom: 2px;
+  }
+  .sidebar-link svg { width: 17px; height: 17px; vertical-align: -4px; margin-right: 10px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+  .sidebar-link:hover { background: var(--navy-hover); color: #fff; }
+  .sidebar-link.active { background: var(--accent); color: #fff; }
+  .sidebar-divider { height: 1px; background: #211a3c; margin: 10px 20px; }
+
+  .sidebar-footer { margin-top: auto; padding: 8px 12px 16px; background: transparent; }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 10px; margin-top: 6px; border-radius: 10px; background: #140d31; }
+  .sidebar-user-avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14.5px;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .sidebar-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .sidebar-user-info { flex: 1; min-width: 0; }
+  .sidebar-user-name { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-user-role { font-size: 14px; color: #848092; }
+  .sidebar-logout-btn { background: none; border: none; color: #848092; cursor: pointer; padding: 5px; flex-shrink: 0; border-radius: 6px; }
+  .sidebar-logout-btn:hover { color: #fff; background: #191235; }
+  .sidebar-logout-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; display: block; }
+
+  .mobile-topbar { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 767px) {
+    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-close-btn { display: block; }
+    .mobile-topbar {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card);
+      border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40;
+    }
+    .mobile-topbar img { height: 22px; }
+    .hamburger-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--ink); padding: 4px; line-height: 1; }
+    .sidebar-overlay {
+      display: block; position: fixed; inset: 0; background: rgba(8,0,38,0.5); z-index: 90;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .sidebar-overlay.visible { opacity: 1; pointer-events: auto; }
+  }
+
+  .main-content { flex: 1; min-width: 0; }
+
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .icon-btn {
+    width: 58px; height: 58px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); position: relative;
+  }
+  .icon-btn:hover { border-color: var(--accent); }
+  .icon-btn svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .icon-badge {
+    position: absolute; top: -4px; right: -4px; background: var(--accent); color: #fff; font-size: 10px;
+    font-weight: 700; border-radius: 100px; min-width: 16px; height: 16px; display: flex; align-items: center;
+    justify-content: center; padding: 0 3px;
+  }
+
+  /* ---------------------------------------------------------------------
+     Teams & Seasons -- misma tarjeta que en Roster/Attendance/Match day.
+     Ahora es el módulo 1 de la página (arriba del todo): equipo -> fecha
+     (tabla de sesiones, abajo) -> ficha de la sesión (se abre debajo de
+     la tabla), igual patrón que en match.html.
+     --------------------------------------------------------------------- */
+  .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
+  .team-bar-card .tree-new {
+    font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px;
+    cursor: pointer; padding: 7px 14px; text-align: left; width: auto;
+  }
+  .tsc-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .tsc-header-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-tint); color: var(--accent-deep); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .tsc-header-title { font-size: 16px; font-weight: 700; margin: 0; }
+  .tsc-header-sub { font-size: 13px; color: var(--muted); margin: 1px 0 0; }
+  .tsc-step-label { font-size: 14.5px; font-weight: 700; color: var(--ink); margin: 0 0 10px; }
+  .cascade-option {
+    display: block; width: 100%; text-align: left; background: none; border: none; padding: 9px 14px;
+    font-size: 14px; color: var(--ink); cursor: pointer; border-bottom: 1px solid var(--line);
+  }
+  .cascade-option:last-child { border-bottom: none; }
+  .cascade-option:hover { background: var(--paper); }
+  .cascade-back { background: none; border: none; color: var(--accent-deep); font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 0; }
+  .season-pill {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; cursor: pointer;
+    text-align: left; min-width: 110px;
+  }
+  .season-pill strong { display: block; font-size: 14px; }
+  .season-pill span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .season-pill.active { background: var(--accent-tint); border-color: var(--accent); }
+  .season-pill.active span { color: var(--accent-deep); font-weight: 600; }
+  .season-pill-new { color: var(--accent-deep); font-weight: 600; border-style: dashed; display: flex; align-items: center; justify-content: center; }
+  .tsc-selected-card {
+    background: var(--accent-tint); border-radius: 10px; padding: 14px 18px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .tsc-selected-card > .icon { width: 96px; height: 96px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; overflow: hidden; background: var(--card); }
+  .tsc-selected-card > .icon img, .tsc-selected-card > .icon svg { width: 100%; height: 100%; object-fit: contain; }
+  .tsc-selected-name { font-weight: 700; font-size: 16px; color: var(--ink); }
+  .tsc-selected-sub { font-size: 13px; color: var(--accent-deep); margin-top: 2px; margin-bottom: 10px; }
+  .tsc-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 16px; }
+  .tsc-chip { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+  .tsc-chip .icon { color: var(--accent-deep); flex-shrink: 0; }
+  .tsc-chip strong { display: block; font-size: 14.5px; }
+  .tsc-chip span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .tsc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 700px) { .tsc-cols { grid-template-columns: 1fr; } }
+  .tree-folder-leaf-action {
+    display: inline-flex; align-items: center; gap: 4px; background: none; border: none; color: var(--accent-deep);
+    font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 5px 8px; border-radius: 6px; flex-shrink: 0;
+  }
+  .tree-folder-leaf-action:hover { background: rgba(0,0,0,0.06); }

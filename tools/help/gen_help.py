@@ -260,7 +260,8 @@ def build():
         if pg not in html_cache:
             p = next(iter([os.path.join(APP, pg)] if os.path.exists(os.path.join(APP, pg)) else glob.glob(os.path.join(APP, "modules", "*", pg))), os.path.join(APP, pg))  # raíz o carpeta del módulo
             html_cache[pg] = open(p, encoding="utf8").read() if os.path.exists(p) else None
-            if html_cache[pg] and os.path.exists(p[:-4] + "js"): html_cache[pg] += open(p[:-4] + "js", encoding="utf8").read()  # página separada en .html/.css/.js
+            for js in re.findall(r'<script src="\./([\w-]+\.js)"', html_cache[pg] or ""):  # página separada en .html/.css/.js
+                html_cache[pg] += open(os.path.join(os.path.dirname(p), js), encoding="utf8").read()
         return html_cache[pg]
     for c in out_cards:
         h = html_of(c["page"])

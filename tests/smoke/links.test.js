@@ -25,8 +25,8 @@ for (const f of files) {
     n++;
     // En JS las rutas "./x" las resuelve el navegador desde la PÁGINA, que puede estar en cualquier carpeta: solo valen como
     // reserva para páginas antiguas en caché (… : "./x") y en los diccionarios. Lo normal es pivotUrl("x.html") o HERE + "x.js".
-    // El .js de una página (x.js junto a x.html, tools/split-page.js) sí sabe dónde está: en la carpeta de su página.
-    const base = f.endsWith(".js") && !fs.existsSync(f.replace(/js$/, "html")) ? ROOT : path.dirname(f);
+    // El .js de una página (tools/split-page.js) sí sabe dónde está: en la carpeta de su página.
+    const base = f.endsWith(".js") && !path.relative(ROOT, f).startsWith("modules") ? ROOT : path.dirname(f);
     const t = u.startsWith("/") ? path.join(ROOT, u) : path.join(base, u);
     if (!fs.existsSync(t) && KNOWN_MISSING.has(path.basename(t))) { known.add(path.basename(t)); continue; }
     if (!fs.existsSync(t)) { fails++; console.log("FAIL", path.relative(ROOT, f), "->", u); }
@@ -36,6 +36,11 @@ for (const k of known) console.log("aviso: falta", k, "(ya conocido, ver tests/h
 // Mapa de páginas: cada una existe en su carpeta y ya no está en la raíz.
 for (const m of fs.readFileSync(path.join(ROOT, "shared/core/routes.js"), "utf8").matchAll(/^\s*"([\w-]+\.html)": "([^"]+)"/gm)) {
   n++; if (!fs.existsSync(path.join(ROOT, m[2])) || fs.existsSync(path.join(ROOT, m[1]))) { fails++; console.log("FAIL routes.js:", m[1], "->", m[2]); }
+}
+// Sin conexión: de cada página guardada en sw.js, su código y su diseño también están guardados.
+const core = new Set([...fs.readFileSync(path.join(ROOT, "sw.js"), "utf8").match(/const CORE = \[([\s\S]*?)\];/)[1].matchAll(/"\.\/([^"]+)"/g)].map((m) => m[1]));
+for (const pg of core) if (pg.endsWith(".html")) for (const m of fs.readFileSync(path.join(ROOT, pg), "utf8").matchAll(/<(?:script src|link rel="stylesheet" href)="(\.[^"?]+)/g)) {
+  n++; const t = path.posix.join(path.posix.dirname(pg), m[1]); if (!core.has(t)) { fails++; console.log("FAIL sw.js: falta en CORE", t, "(lo usa " + pg + ")"); }
 }
 if (!fails) console.log("ok  ", `${n} enlaces propios comprobados en ${files.length} archivos`);
 process.exit(fails ? 1 : 0);

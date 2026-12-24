@@ -15,7 +15,7 @@ function pagePath(name, root = ROOT) {
 }
 // Todo el código fuente de una página: su .html y, si ya está separada (tools/split-page.js), su .js.
 function pageSource(name, root = ROOT) {
-  const f = path.join(root, pagePath(name, root)), js = f.replace(/html$/, "js");
-  return fs.readFileSync(f, "utf8") + (fs.existsSync(js) ? "\n" + fs.readFileSync(js, "utf8") : "");
+  const f = path.join(root, pagePath(name, root)), html = fs.readFileSync(f, "utf8");
+  return [html, ...[...html.matchAll(/<script src="(\.\/[\w./-]+\.js)"/g)].map((m) => m[1]).filter((u) => !u.startsWith("./shared/")).map((u) => fs.readFileSync(path.join(path.dirname(f), u), "utf8"))].join("\n");
 }
 module.exports = { ROOT, needLib, pagePath, pageSource };

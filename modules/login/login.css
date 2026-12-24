@@ -1,0 +1,177 @@
+  /* Sora, self-hosted first — same stack as index.html. Drop
+     sora-regular.woff / sora-bold.woff next to this file and it switches to
+     the local copy with no external request. */
+  @font-face {
+    font-family: "SoraLocal";
+    src: url("../../sora-regular.woff") format("woff");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "SoraLocal";
+    src: url("../../sora-bold.woff") format("woff");
+    font-weight: 600 800;
+    font-display: swap;
+  }
+
+  /* Same tokens as the rest of the app. The signup terms box in the markup
+     below already referenced --paper / --line / --muted / --ink /
+     --accent-deep, but this page never defined them, so that box was
+     rendering without its background and borders. They exist now. */
+  :root {
+    --ink: #1a1a1a;
+    --muted: #6b6b70;
+    --line: #e5e5e5;
+    --paper: #fafafa;
+    --card: #ffffff;
+    --accent: #ec6718;
+    --accent-deep: #b85012;
+    --accent-tint: #fdefe7;
+    --navy: #080026;
+
+    /* legacy names kept so nothing that referenced them breaks */
+    --border: #e5e5e5;
+    --text: #1a1a1a;
+    --text-muted: #6b6b70;
+    --accent-hover: #b85012;
+    --bg: #fafafa;
+
+    --font-display: 'SoraLocal', 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+    /* Same photo as the landing hero. To use a file instead of the embedded
+       copy, replace this line with:  --hero-photo: url("../../shared/images/hero-court.jpg"); */
+    --hero-photo: url("../../shared/images/hero-court.jpg");
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    padding: 44px 20px;
+    background: var(--navy);
+    font-family: var(--font-body);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Fixed so the photo stays put while a long signup form scrolls. */
+  .bg-photo,
+  .bg-scrim { position: fixed; inset: 0; z-index: 0; }
+  .bg-photo {
+    background-image: var(--hero-photo);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+  }
+  .bg-scrim { background: linear-gradient(160deg, rgba(8,0,38,0.87), rgba(8,0,38,0.96)); }
+
+  .login-shell { position: relative; z-index: 1; margin: auto; width: 100%; max-width: 440px; }
+
+  .login-head { text-align: center; margin-bottom: 22px; }
+  .login-head img { height: 28px; width: auto; margin: 0 auto 12px; }
+  .login-head p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #c9c6db;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 30px 28px 32px;
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.34);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0 0 5px;
+  }
+  p.sub { color: var(--muted); font-size: 13.5px; margin: 0 0 22px; }
+
+  label { display: block; font-size: 13px; font-weight: 600; margin: 15px 0 6px; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input::placeholder { color: #a9a9b0; }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(236, 103, 24, 0.14);
+  }
+
+  .radio-row { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
+  .radio-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+  .radio-option input { width: auto; margin-top: 2px; accent-color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); margin: 7px 0 0; }
+
+  button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  button:hover { background: var(--accent-deep); }
+  button:disabled { opacity: 0.6; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .toggle { text-align: center; margin-top: 18px; font-size: 13.5px; color: var(--muted); }
+  .toggle a { color: var(--accent-deep); font-weight: 600; cursor: pointer; text-decoration: none; }
+  .toggle a:hover { text-decoration: underline; }
+
+  /* #msg has its className rewritten by the script ("msg " + type), so every
+     rule here hangs off .msg / .msg.error / .msg.success and nothing else. */
+  .msg {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    display: none;
+    border-left: 4px solid transparent;
+  }
+  .msg.error { display: block; background: #fef2f2; color: #991b1b; border-left-color: #dc2626; }
+  .msg.success { display: block; background: #f0fdf4; color: #166534; border-left-color: #16a34a; }
+
+  .login-foot { text-align: center; margin: 20px 0 0; font-size: 13px; }
+  .login-foot a { color: #c9c6db; text-decoration: none; }
+  .login-foot a:hover { color: #fff; text-decoration: underline; }
+
+  @media (max-width: 480px) {
+    body { padding: 28px 16px; }
+    .card { padding: 26px 20px 28px; }
+  }

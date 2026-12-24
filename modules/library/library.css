@@ -1,0 +1,252 @@
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
+    @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Sora"; src: url("../../sora-bold.woff") format("woff"); font-weight: 600 800; font-display: swap; }
+  h1, h2, h3, .logotype { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+
+  .logotype { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .logotype-img { height: 28px; width: auto; display: block; }
+  .nav-right { display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--muted); }
+  .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
+  .nav-btn:hover { border-color: var(--accent); }
+
+  /* -------- una sola columna: filtros arriba, librería debajo (antes
+     eran 2 columnas lado a lado) -------- */
+  .layout { display: flex; flex-direction: column; gap: 20px; max-width: 1080px; margin: 0 auto; padding: 24px; }
+  /* Antes flex-wrap: el número de campos por fila dependía del ancho
+     exacto de cada uno (Search más ancho, Category/Age más estrechos), así
+     que el resultado era asimétrico según el viewport (p.ej. 5 arriba y 3
+     abajo). Con grid de 4 columnas fijas, los 8 campos (Search, Difficulty,
+     Language, Source, Category, Age, checkboxes, Reset) caen siempre en 2
+     filas de 4, del mismo ancho. */
+  .lib-top { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:flex-end; margin-bottom:10px; }
+  .lib-search { flex:1 1 260px; margin-bottom:0; }
+  .chip-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .chip-label { font-size:12px; color:var(--muted); margin-right:2px; }
+  .chip { background:var(--card); border:1px solid var(--line); color:var(--ink); padding:6px 12px; border-radius:100px; font-size:13px; cursor:pointer; filter:none; width:auto; }
+  .chip:hover { border-color:#c9c9cf; }
+  .chip.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+  #lang-chips .chip { padding:6px 11px; font-weight:600; }
+  .more-filters { margin-top:6px; }
+  .more-filters > summary { cursor:pointer; font-size:13px; color:var(--muted); padding:6px 0; user-select:none; }
+  .more-filters[open] > summary { margin-bottom:10px; }
+  #more-filters .field:has(#source-filter), #more-filters .checkbox-group, #more-filters #reset-filters-btn { display:none; } /* sustituidos por los chips de arriba (los controles siguen ahí, ocultos, y los chips los mueven) */
+  .lib-reset-row { margin-top:8px; display:flex; justify-content:flex-end; }
+  .lib-reset-row .reset-btn { width:auto; padding:6px 14px; }
+  .filters-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 22px; align-items: end; }
+  .filters-row .field { margin-bottom: 0; }
+  .filters-row .multiselect { margin-bottom: 0; }
+  .filters-row .checkbox-group { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+  .filters-row .checkbox-field { margin-bottom: 0; }
+  .filters-row .reset-btn { width: auto; padding: 8px 16px; align-self: center; }
+
+  h1 { font-size: 23px; margin: 0 0 4px; display:flex; align-items:center; justify-content:space-between; }
+  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+  /* Dani (voz, 2026-10-04): "cuando des a salvar, que te vuelve para
+     arriba" -- antes .msg vivia arriba del todo de la pagina y
+     showMessage() hacia scrollIntoView, asi que CUALQUIER mensaje (hasta
+     "Guardado correctamente") arrastraba el scroll entero hacia arriba,
+     lejos de donde estabas (p.ej. el boton Save, al final de un
+     formulario largo). Ahora .msg flota fijo cerca de abajo de la
+     pantalla -- se ve sin mover el scroll para nada, asi que
+     showMessage() ya no necesita (ni hace) scrollIntoView. */
+  .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+  .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
+  .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
+
+  .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .field label, .field-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .field-label { display: block; margin-bottom: 4px; }
+  .field input, .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; width: 100%; }
+  .checkbox-field { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .checkbox-field label { font-size: 13px; }
+  .checkbox-field input { width: auto; }
+  /* Category/Age -- antes una caja siempre visible con scroll, ahora un
+     desplegable cerrado por defecto (como "Columns ▾"), para ocupar menos
+     alto en la fila de filtros. */
+  .filter-dropdown { position: relative; }
+  /* Se veía en negrita (heredado de .btn, font-weight:600) mientras que
+     Difficulty/Language/Source son <select> normales -- se iguala el peso
+     y el fondo para que Category/Age no destaquen más que el resto. El
+     selector va con "button." delante para ganarle en especificidad a
+     ".btn" (que se define más abajo en la hoja de estilos y si no, gana
+     por venir después con la misma especificidad). */
+  .filter-dropdown-btn { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  button.filter-dropdown-btn { font-weight: 400; background: var(--card); filter: none; padding: 7px 9px; }
+  .multiselect {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 4px; z-index: 5; width: 220px;
+    max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    background: var(--card); box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+  .multiselect.open { display: block; }
+  .multiselect label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 3px 0; }
+  .multiselect label input { width: auto; }
+  .reset-btn { width: 100%; padding: 7px; border-radius: 6px; border: 1px solid var(--line); background: none; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+  .reset-btn:hover { border-color: var(--accent); }
+
+  /* ---------------------------------------------------------------------
+     Notebooks -- movido aquí desde Training builder a petición de Dani
+     ("esta notebook deberia de estar en library", ronda 22/23): son listas
+     de ejercicios reutilizables, no ligadas a un equipo/temporada, así que
+     encajan mejor en la Librería que en el Training builder. Mismas clases
+     que training.html usaba para esto (.item-row/.new-btn/.section-label),
+     copiadas aquí porque esta hoja de estilos no las tenía todavía.
+     --------------------------------------------------------------------- */
+  .item-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px; border-radius: 6px; font-size: 12.5px; cursor: pointer; }
+  .item-row:hover { background: var(--paper); }
+  .item-row.active { background: var(--accent-tint); color: var(--accent-deep); font-weight: 600; }
+  .new-btn { font-size: 12.5px; color: var(--accent-deep); background: none; border: none; cursor: pointer; padding: 6px 8px; text-align: left; width: 100%; font-weight: 600; }
+  .section-label { font-size: 13px; font-weight: 600; margin: 20px 0 10px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .btn { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-deep); }
+  .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  .list-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--line); }
+  .list-row:last-child { border-bottom: none; }
+  .list-row:hover { background: var(--paper); }
+  .list-row.active { background: var(--accent-tint); }
+  .list-row .name { font-weight: 600; }
+  .list-row .meta { font-size: 11.5px; color: var(--muted); }
+  .list-row .stars { color: var(--accent); font-size: 11px; white-space: nowrap; }
+  .list-row .usage { font-size: 10.5px; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 1px 8px; white-space: nowrap; }
+  .row-thumb { flex: 0 0 84px; width: 84px; height: 60px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; }
+  .row-thumb canvas { display: block; }
+  .row-thumb.empty { font-size: 20px; opacity: .35; }
+  .list-row > div:first-of-type { flex: 1 1 auto; min-width: 0; }
+  .list-row > div:last-of-type { flex: 0 0 92px; }
+  .lang-badge-slot { flex: 0 0 76px; display: flex; gap: 3px; justify-content: flex-end; }
+  .bulk-bar { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; }
+  .bulk-bar #bulk-count { font-weight: 600; }
+  .list-row .row-select { flex: 0 0 auto; width: 16px; height: 16px; margin-right: 2px; }
+  .list-row .row-select-spacer { flex: 0 0 auto; width: 18px; }
+  .lang-pill-single { font-size: 10px; font-weight: 600; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 2px 7px; }
+  .lang-cycle-btn { font-size: 10px; font-weight: 700; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 2px 7px; cursor: pointer; }
+  .lang-cycle-btn.active { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .lang-cycle-btn:hover { filter: brightness(0.95); }
+  .version-pill { font-size: 11.5px; font-weight: 600; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 3px 10px; cursor: pointer; margin: 0 4px 4px 0; }
+  .version-pill.active { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .diagram-thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .diagram-thumb { text-align: center; }
+  .diagram-thumb canvas { border: 1px solid var(--line); border-radius: 6px; display: block; }
+  .diagram-thumb span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
+
+  .detail-overlay { position: fixed; inset: 0; background: rgba(20,20,22,0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+  .detail-overlay.open { display: flex; }
+  .detail-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto; position: relative; }
+  .detail-close-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 16px; cursor: pointer; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .category-icon { font-size: 15px; margin-right: 4px; filter: grayscale(1) contrast(0.9) brightness(0.75); opacity: 0.75; }
+  .detail-card h3 { font-size: 16px; margin: 0 0 4px; }
+  .detail-card .meta-row { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .detail-card .section { margin-bottom: 12px; }
+  .detail-card .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .detail-card .section p { font-size: 13px; margin: 0; white-space: pre-line; }
+  .tag-chip { display: inline-block; background: var(--paper); border: 1px solid var(--line); border-radius: 100px; padding: 2px 9px; font-size: 11.5px; margin: 2px 3px 2px 0; }
+
+  /* Panel de Notebooks -- a petición de Dani (2026-09-18): antes era una
+     tarjeta fija arriba del todo (se veía descuadrada, en mayúsculas
+     pequeñas justo bajo el <h1>). Ahora es un botón en la barra de
+     herramientas ("Notebooks ▾" para abrir uno existente, "+ New notebook"
+     para crear) que abre este panel deslizante a la derecha -- mismo patrón
+     visual que .detail-overlay/.detail-card pero anclado al borde derecho
+     en vez de centrado, para no tapar del todo la librería de detrás. */
+  .notebook-drawer-backdrop { position: fixed; inset: 0; background: rgba(20,20,22,0.45); display: none; z-index: 199; }
+  .notebook-drawer-backdrop.open { display: block; }
+  .notebook-drawer {
+    position: fixed; top: 0; right: 0; height: 100vh; width: min(460px, 94vw);
+    background: var(--card); box-shadow: -8px 0 24px rgba(0,0,0,0.18); z-index: 200;
+    overflow-y: auto; padding: 24px; transform: translateX(100%); transition: transform 0.2s ease;
+  }
+  .notebook-drawer.open { transform: translateX(0); }
+  .notebook-picker-panel {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 6px; z-index: 50;
+    width: 260px; max-height: 320px; overflow-y: auto; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 8px;
+  }
+  .notebook-picker-panel.open { display: block; }
+
+  /* ---------------------------------------------------------------------
+     App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
+     + main content column. Same shell as dashboard.html/roster.html.
+     --------------------------------------------------------------------- */
+  .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
+
+  .sidebar {
+    width: var(--sidebar-w); flex-shrink: 0; background: var(--navy); color: #fff;
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+    overflow-y: auto; z-index: 100;
+  }
+  .sidebar-header { padding: 22px 20px 18px; display: flex; align-items: center; justify-content: space-between; background: transparent; }
+  .sidebar-logo-img { height: 24px; width: auto; display: block; }
+  .sidebar-close-btn { display: none; background: none; border: none; color: #b5b2be; font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; }
+
+  .sidebar-nav { display: block; padding: 4px 12px; background: transparent; }
+  .sidebar-section-gap { height: 14px; }
+  .sidebar-link {
+    display: block; padding: 9px 12px; border-radius: 8px; background: transparent;
+    color: #dad9de; text-decoration: none; font-size: 15px; font-weight: 500;
+    white-space: nowrap; margin-bottom: 2px;
+  }
+  .sidebar-link svg { width: 17px; height: 17px; vertical-align: -4px; margin-right: 10px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+  .sidebar-link:hover { background: var(--navy-hover); color: #fff; }
+  .sidebar-link.active { background: var(--accent); color: #fff; }
+  .sidebar-divider { height: 1px; background: #211a3c; margin: 10px 20px; }
+
+  .sidebar-footer { margin-top: auto; padding: 8px 12px 16px; background: transparent; }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 10px; margin-top: 6px; border-radius: 10px; background: #140d31; }
+  .sidebar-user-avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14.5px;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .sidebar-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .sidebar-user-info { flex: 1; min-width: 0; }
+  .sidebar-user-name { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-user-role { font-size: 14px; color: #848092; }
+  .sidebar-logout-btn { background: none; border: none; color: #848092; cursor: pointer; padding: 5px; flex-shrink: 0; border-radius: 6px; }
+  .sidebar-logout-btn:hover { color: #fff; background: #191235; }
+  .sidebar-logout-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; display: block; }
+
+  .mobile-topbar { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 767px) {
+    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-close-btn { display: block; }
+    .mobile-topbar {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card);
+      border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40;
+    }
+    .mobile-topbar img { height: 22px; }
+    .hamburger-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--ink); padding: 4px; line-height: 1; }
+    .sidebar-overlay {
+      display: block; position: fixed; inset: 0; background: rgba(8,0,38,0.5); z-index: 90;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .sidebar-overlay.visible { opacity: 1; pointer-events: auto; }
+    .filters-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .main-content { flex: 1; min-width: 0; }
+
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .icon-btn {
+    width: 58px; height: 58px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); position: relative;
+  }
+  .icon-btn:hover { border-color: var(--accent); }
+  .icon-btn svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .icon-badge {
+    position: absolute; top: -4px; right: -4px; background: var(--accent); color: #fff; font-size: 10px;
+    font-weight: 700; border-radius: 100px; min-width: 16px; height: 16px; display: flex; align-items: center;
+    justify-content: center; padding: 0 3px;
+  }

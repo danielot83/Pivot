@@ -1,0 +1,444 @@
+  /* ===========================================================================
+     PlayPivot — landing page
+     Design tokens are the same ones used across the app (roster, library,
+     exercises...), so this page stays homogeneous with the rest of the site.
+     =========================================================================== */
+
+  /* Sora, self-hosted first. The rest of the site points at these two files but
+     they are not in the repo yet, so the stack below falls through to the Google
+     copy loaded in <head>. Drop sora-regular.woff / sora-bold.woff next to this
+     file and every page — this one included — switches to the local copy with no
+     external request and no other change. */
+  @font-face {
+    font-family: "SoraLocal";
+    src: url("../../sora-regular.woff") format("woff");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "SoraLocal";
+    src: url("../../sora-bold.woff") format("woff");
+    font-weight: 600 800;
+    font-display: swap;
+  }
+
+  :root {
+    --ink: #1a1a1a;
+    --muted: #6b6b70;
+    --line: #e5e5e5;
+    --paper: #fafafa;
+    --card: #ffffff;
+    --accent: #ec6718;
+    --accent-deep: #b85012;
+    --accent-tint: #fdefe7;
+    --navy: #080026;
+
+    --font-display: 'SoraLocal', 'Sora', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+    /* Hero background photo. To use a real image file instead of the embedded
+       one, replace this single line with:  --hero-photo: url("../../shared/images/hero-court.jpg"); */
+    --hero-photo: url("../../shared/images/hero-court.jpg");
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: inherit; }
+  img, svg { display: block; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .eyebrow-deep { color: var(--accent-deep); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 28px;
+    border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: 15.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    border: none;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-deep); }
+
+  /* ---------- Hero -------------------------------------------------------- */
+  /* .hero-shell paints the colour that shows through the angled cut, so the
+     diagonal meets the section below with no seam. */
+  .hero-shell { background: var(--card); }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--navy);
+    color: #fff;
+    text-align: center;
+    padding: 26px 0 192px;
+    /* Dani 2026-09-17 (feedback del hermano de Dani, landing v2): antes era
+       un corte triangular pronunciado; ahora es una diagonal suave a lo
+       ancho de todo el hero, de esquina a esquina. */
+    clip-path: polygon(0 0, 100% 0, 100% 93%, 0 100%);
+  }
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    background-image: var(--hero-photo);
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: 960px auto;
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+      var(--navy) 0%,
+      var(--navy) 36%,
+      rgba(8, 0, 38, 0.66) 58%,
+      rgba(8, 0, 38, 0.46) 100%);
+  }
+
+  .hero-topbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    max-width: 1120px;
+    margin: 0 auto 68px;
+    padding: 0 32px;
+  }
+  .hero-logo { height: 27px; width: auto; }
+
+  /* Dani 2026-09-17: cabecera pequeña pedida por el hermano de Dani -- logo
+     a la izquierda, un único enlace de login a la derecha. Vive dentro del
+     propio hero (mismo fondo navy), no es una barra fija aparte -- Dani ya
+     había pedido explícitamente no llevar barra de navegación superior en
+     una ronda anterior, esto mantiene esa decisión, solo añade el enlace. */
+  .btn-header {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 20px;
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border-radius: 6px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .btn-header:hover { border-color: #fff; background: rgba(255, 255, 255, 0.08); }
+
+  .hero-inner { position: relative; max-width: 720px; margin: 0 auto; padding: 0 32px; }
+
+  /* Dani 2026-09-17: el kicker naranja "For basketball coaches" vivía suelto
+     en la cabecera; ahora va dentro del propio <h1>, encima del titular, para
+     que buscadores/lectores de pantalla vean un único H1 real en la página
+     (antes el H1 era solo "Train smarter. Coach better." y este texto no
+     formaba parte de ningún heading). */
+  .hero-kicker {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 4.6vw, 48px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .hero-sub {
+    max-width: 46ch;
+    margin: 20px auto 30px;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: #c9c6db;
+  }
+
+  /* ---------- What it is -------------------------------------------------- */
+  .intro-band { background: var(--card); padding: 46px 0 78px; }
+  .intro { max-width: 700px; margin: 0 auto; text-align: center; }
+  .intro h2 {
+    font-size: clamp(24px, 3.2vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-top: 4px;
+  }
+  .intro p { font-size: 16px; line-height: 1.7; color: var(--muted); margin-top: 16px; }
+
+  /* ---------- Season flow ------------------------------------------------- */
+  .flow-head { max-width: 700px; margin: 64px auto 0; text-align: center; }
+  .flow {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 26px;
+    max-width: 1000px;
+    margin: 26px auto 0;
+    padding: 0 32px;
+  }
+  .step { position: relative; }
+  /* Dani 2026-09-17: este módulo se centró a petición del hermano de Dani
+     (capturas con marcas a mano señalando que el texto arrancaba pegado a
+     la izquierda de cada columna, descuadrado respecto al número de
+     arriba). La línea fina que unía un paso con el siguiente asumía ese
+     layout a la izquierda -- ya no tiene un punto de anclaje consistente
+     con todo centrado, así que se oculta en desktop y se conserva solo en
+     el layout apilado de móvil, donde sigue teniendo sentido (ver media
+     query de abajo). */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: 44px;
+    right: -26px;
+    height: 1px;
+    background: var(--line);
+    display: none;
+  }
+  .step-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-tint);
+    color: var(--accent-deep);
+    border: 3px solid var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 auto 14px;
+  }
+  .step h3 { font-size: 15px; font-weight: 700; margin-bottom: 5px; text-align: center; }
+  .step p { font-size: 13px; line-height: 1.5; color: var(--muted); text-align: center; }
+
+  /* ---------- Org / roles ("How it's organized") -------------------------- */
+  .org-head { max-width: 620px; margin: 64px auto 0; text-align: center; }
+  .org-head h2 {
+    font-size: clamp(22px, 3vw, 27px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-top: 6px;
+  }
+  .org-head p { font-size: 15px; line-height: 1.7; color: var(--muted); margin-top: 14px; }
+
+  /* Dani 2026-09-17 (2ª vuelta): a Dani no le convenció el triángulo con
+     solo 2 niveles ("muy poca cosa para un dibujo") -- se quita el SVG del
+     todo y se sustituye por 3 tarjetas de texto que explican la estructura
+     real de la app: Club, Team, y Club association (un club puede unirse a
+     otros para compartir contenido -- ver settings.html, "My club
+     association"). Sin diagrama, solo texto + icono, igual que el resto de
+     tarjetas de la página. */
+  .org-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 34px;
+    max-width: 900px;
+    margin: 44px auto 0;
+    padding: 0 32px;
+    text-align: center;
+  }
+  .org-tier { position: relative; }
+  .org-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent-tint);
+    color: var(--accent-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .org-icon svg { width: 22px; height: 22px; stroke-linecap: round; stroke-linejoin: round; }
+  .org-tier h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; }
+  .org-tier p { font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+  .org-note {
+    max-width: 560px;
+    margin: 28px auto 0;
+    padding: 0 32px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .org-note strong { color: var(--ink); }
+  .js .org-tier.reveal { transition: opacity 0.55s ease, transform 0.55s ease; }
+
+  /* ---------- Modules ----------------------------------------------------- */
+  .modules { background: var(--paper); border-top: 1px solid var(--line); padding: 78px 0 88px; }
+  .section-head { max-width: 660px; margin: 0 auto; text-align: center; }
+  .section-head h2 {
+    font-size: clamp(24px, 3.4vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .section-head p { margin-top: 14px; font-size: 15.5px; line-height: 1.6; color: var(--muted); }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 1120px;
+    margin: 46px auto 0;
+    padding: 0 32px;
+  }
+  .module-card {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 18px 22px;
+    text-decoration: none;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease,
+                opacity 0.55s ease;
+  }
+  .module-card:hover {
+    border-color: #d9d2cb;
+    box-shadow: 0 10px 24px rgba(8, 0, 38, 0.07);
+  }
+  .module-card .icon {
+    width: 34px;
+    height: 34px;
+    color: var(--accent-deep);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    margin-bottom: 15px;
+  }
+  .module-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .module-card .chevron {
+    color: var(--accent);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .module-card:hover .chevron { opacity: 1; transform: none; }
+  .module-card .blurb { font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .badge-soon {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    background: var(--accent-tint);
+    border-radius: 100px;
+    padding: 3px 8px;
+  }
+
+  /* Scroll reveal — only armed when JS is running, so the page is fully
+     readable if the script never executes. */
+  .js .reveal { opacity: 0; transform: translateY(14px); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .step.reveal { transition: opacity 0.55s ease, transform 0.55s ease; }
+
+  /* ---------- Footer ------------------------------------------------------ */
+  footer {
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    padding: 34px 0 42px;
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  footer a { color: var(--accent-deep); font-weight: 600; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .footer-meta { margin-top: 14px; font-size: 12.5px; }
+
+  /* ---------- Responsive -------------------------------------------------- */
+  /* narrower desktops: pull the photo further right and deepen the wash, so the
+     headline never has to compete with the backboard behind it */
+  @media (max-width: 1240px) {
+    .hero-photo { background-size: 780px auto; }
+    .hero-scrim {
+      background: linear-gradient(90deg,
+        var(--navy) 0%,
+        var(--navy) 46%,
+        rgba(8, 0, 38, 0.76) 70%,
+        rgba(8, 0, 38, 0.56) 100%);
+    }
+  }
+  @media (max-width: 1100px) {
+    .module-grid { grid-template-columns: repeat(2, 1fr); max-width: 720px; }
+  }
+  @media (max-width: 860px) {
+    .hero { padding: 22px 0 132px; clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%); }
+    .hero-photo { background-size: cover; background-position: center 22%; }
+    .hero-scrim { background: linear-gradient(180deg, rgba(8, 0, 38, 0.86), rgba(8, 0, 38, 0.72)); }
+    .hero-topbar { margin-bottom: 40px; }
+    .intro-band { padding: 40px 0 64px; }
+    .flow { grid-template-columns: 1fr; gap: 22px; max-width: 420px; }
+    .step { display: grid; grid-template-columns: 34px 1fr; column-gap: 16px; align-items: start; }
+    /* En este layout apilado la línea conectora vuelve a tener sentido
+       (icono a la izquierda, texto a la derecha, como antes). */
+    .step:not(:last-child)::after {
+      display: block;
+      top: 44px; bottom: -22px; left: 16px; right: auto; width: 1px; height: auto;
+    }
+    .step-num { margin-bottom: 0; }
+    .step h3, .step p { grid-column: 2; text-align: left; }
+    .step h3 { margin-top: 6px; }
+    .org-cards { grid-template-columns: 1fr; gap: 28px; max-width: 340px; }
+    .modules { padding: 62px 0 72px; }
+  }
+  @media (max-width: 560px) {
+    .module-grid { grid-template-columns: 1fr; max-width: 420px; }
+  }
+  @media (max-width: 520px) {
+    .btn-header { padding: 7px 14px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal, .js .reveal.in { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .module-card { transition: none; }
+  }
+
+  /* Dani 2026-10-29: en FR/ES los textos se reescribieron a mano; aquí solo se cuida el reparto
+     de líneas (sin palabras sueltas al final, titulares equilibrados). El inglés no cambia. */
+  :lang(fr) h1, :lang(fr) h2, :lang(fr) h3, :lang(es) h1, :lang(es) h2, :lang(es) h3 { text-wrap: balance; }
+  :lang(fr) .hero-sub, :lang(fr) .intro p, :lang(fr) .step p, :lang(fr) .org-tier p, :lang(fr) .org-head p, :lang(fr) .section-head p, :lang(fr) .module-card .blurb,
+  :lang(es) .hero-sub, :lang(es) .intro p, :lang(es) .step p, :lang(es) .org-tier p, :lang(es) .org-head p, :lang(es) .section-head p, :lang(es) .module-card .blurb { text-wrap: pretty; }
+  /* El selector de idioma flotante tapaba el botón "Log in" del encabezado en móvil: abajo a la derecha. */
+  @media (max-width: 700px) { #pivot-lang-switch.pivot-lang-floating { top: auto; bottom: 14px; right: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); } }
