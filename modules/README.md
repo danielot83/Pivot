@@ -10,6 +10,7 @@
 | `landing/` | la ficha pública de cada módulo (`module.html`); la portada, `index.html`, tiene que quedarse en la raíz |
 | `legal/` | aquí: privacidad y condiciones, sus versiones antiguas y `legal-architecture.html` |
 | `library/` | aquí |
+| `match/` | aquí |
 | `play-design/` | aquí |
 | `play-library/` | aquí |
 | `roster/` | aquí |
@@ -17,7 +18,7 @@
 | `settings/` | aquí |
 | `stats/` | aquí |
 | `training/` | aquí |
-| `dashboard`, `login`, `match` | todavía en la raíz |
+| `dashboard`, `login` | todavía en la raíz |
 
 Para mover otro:
 1. Escribe primero pruebas que comprueben sus resultados (`tests/modules/<módulo>/`) y pásalas.

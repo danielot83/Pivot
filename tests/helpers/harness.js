@@ -29,7 +29,8 @@ async function open(pageName, lang, opts = {}) {
     });
   }).listen(0);
   const port = srv.address().port;
-  const browser = await chromium.launch({ args: ["--no-sandbox"] });
+  // LC_ALL: sin esto, en una máquina sin idioma configurado, las descargas con tildes salen con el nombre «download»
+  const browser = await chromium.launch({ args: ["--no-sandbox"], env: { ...process.env, LC_ALL: "C.UTF-8" } });
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, locale: opts.browserLocale || "en-US", serviceWorkers: "block" }); // sin service worker: si no, se salta las librerías simuladas
   const page = await ctx.newPage();
   await page.addInitScript((l) => { try { localStorage.setItem("pivot_lang", l); } catch (e) {} }, lang);

@@ -51,8 +51,6 @@ Pivot/
 ├── login.html          # sign up / log in, create or join a club
 ├── dashboard.html        # home screen once logged in
 │
-├── match.html                   # match day: call-up, stats, season summary
-│
 ├── sw.js, manifest.json        # offline shell / installable app (must stay in the root)
 │
 ├── modules/    # one folder per module (moving in one by one; see its README for the list)
