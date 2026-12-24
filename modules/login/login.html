@@ -341,6 +341,17 @@
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
 
+  // ¿Se llega por el enlace de «cambiar la contraseña»? Hay que mirarlo ANTES de crear el cliente: Supabase borra el #… de la dirección.
+  // Ese enlace ya deja la sesión abierta, así que sin esto la página se iba al panel antes de poder escribir la contraseña nueva.
+  // Se apunta en la pestaña para que recargar la página no se salte el paso (el enlace solo sirve una vez).
+  const RECOVERY_KEY = "pivot_password_recovery";
+  const recovery = {
+    pending() { try { return sessionStorage.getItem(RECOVERY_KEY) === "1"; } catch (e) { return this.here; } },
+    start() { this.here = true; try { sessionStorage.setItem(RECOVERY_KEY, "1"); } catch (e) {} },
+    end() { this.here = false; try { sessionStorage.removeItem(RECOVERY_KEY); } catch (e) {} },
+  };
+  if (/[#&]type=recovery(&|$)/.test(window.location.hash)) recovery.start();
+
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // A dónde llevan los correos de Supabase (confirmar la cuenta, cambiar la contraseña). Es /login.html en la raíz A PROPÓSITO, aunque la
@@ -522,11 +533,14 @@
   // événement et donne une session valable juste pour changer le mot de
   // passe, rien d'autre.
   supabaseClient.auth.onAuthStateChange((event) => {
-    if (event === "PASSWORD_RECOVERY") {
-      document.getElementById("auth-screen").style.display = "none";
-      document.getElementById("reset-password-screen").style.display = "block";
-    }
+    if (event === "PASSWORD_RECOVERY") showResetScreen();
   });
+
+  function showResetScreen() {
+    recovery.start();
+    document.getElementById("auth-screen").style.display = "none";
+    document.getElementById("reset-password-screen").style.display = "block";
+  }
 
   document.getElementById("save-new-password-btn").addEventListener("click", async () => {
     const resetMsg = document.getElementById("reset-msg");
@@ -539,12 +553,16 @@
     const p2 = document.getElementById("new-password-confirm").value;
     if (!p1 || p1.length < 6) { showResetMsg("Password needs to be at least 6 characters.", "error"); return; }
     if (p1 !== p2) { showResetMsg("Those two don't match.", "error"); return; }
+    const saveBtn = document.getElementById("save-new-password-btn");
+    saveBtn.disabled = true;
     try {
       const { error } = await supabaseClient.auth.updateUser({ password: p1 });
       if (error) throw error;
+      recovery.end();
       showResetMsg("Password updated — taking you in…", "success");
       setTimeout(() => { window.location.href = "../dashboard/dashboard.html"; }, 1200);
     } catch (err) {
+      saveBtn.disabled = false;
       showResetMsg(err.message || "Couldn't update that right now.", "error");
     }
   });
@@ -593,6 +611,7 @@
   // les statistiques) vit dans dashboard.html -- pas ici. login.html ne
   // s'occupe que de la connexion elle-même.
   function showLoggedInState() {
+    recovery.end();
     window.location.href = "../dashboard/dashboard.html";
   }
 
@@ -669,29 +688,9 @@
   // If already logged in (session remembered by the browser), skip
   // straight to the "logged in" screen when the page loads.
   supabaseClient.auth.getSession().then(({ data }) => {
-    if (data.session) showLoggedInState(data.session.user);
+    if (!data.session) { recovery.end(); return; }   // enlace caducado o ya usado: queda la pantalla de entrar
+    if (recovery.pending()) showResetScreen(); else showLoggedInState(data.session.user);
   });
-</script>
-
-<script>
-  // Convenience only, added on top of the logic above and touching none of it:
-  // pressing Enter inside a field submits the screen you are on.
-  (function () {
-    function submitOn(fieldIds, buttonId) {
-      fieldIds.forEach(function (id) {
-        var field = document.getElementById(id);
-        if (!field) return;
-        field.addEventListener("keydown", function (e) {
-          if (e.key !== "Enter") return;
-          e.preventDefault();
-          var btn = document.getElementById(buttonId);
-          if (btn && !btn.disabled) btn.click();
-        });
-      });
-    }
-    submitOn(["email", "password", "full_name", "club_name"], "submit-btn");
-    submitOn(["new-password", "new-password-confirm"], "save-new-password-btn");
-  })();
 </script>
 
 <script>
