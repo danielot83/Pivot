@@ -35,8 +35,9 @@ const setup = (page, role) => page.evaluate(async (role) => {
   // Entrenador: ve, pero no cambia
   const c = await open("settings", lang); await setup(c.page, "coach"); await c.page.waitForTimeout(400);
   same(await c.page.evaluate(() => [...document.querySelectorAll("#logo-card input, .sharing-bulk-card select, .sharing-bulk-card button, #associations-card button, #export-language-card select, #pdf-sections-card input")].filter((e) => !e.disabled).map((e) => e.id || e.className)), [], "un entrenador ve los ajustes del club pero no puede cambiarlos");
-  // PENDIENTE (fallo antiguo): applyRoleLocks() se ejecuta antes de loadMembers(), así que la lista de miembros no se bloquea en pantalla.
   const open_ = await c.page.evaluate(() => document.querySelectorAll("#members-list select:not(:disabled), #members-list button:not(:disabled)").length);
-  if (open_) console.log(`AVISO  un entrenador ve ${open_} controles de miembros activos (fallo conocido)`);
+  const all = await c.page.evaluate(() => document.querySelectorAll("#members-list select, #members-list button").length);
+  ok(all >= 8 && !open_, `un entrenador ve la lista de miembros con sus ${all} controles bloqueados (activos: ${open_})`);
+  ok((await c.page.evaluate(() => Math.max(...[...document.querySelectorAll(".card")].map((x) => x.querySelectorAll(".role-lock-note").length)))) === 1, "el aviso del candado sale una sola vez por tarjeta");
   await finish(c);
 })();

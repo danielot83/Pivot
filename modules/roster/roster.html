@@ -536,6 +536,7 @@
 <script src="../../shared/navigation/sidebar-widgets.js"></script>
 <script src="../../shared/basketball/example-data.js"></script>
 <script src="../../shared/navigation/team-tree.js"></script>
+<script src="../../shared/navigation/edit-team.js"></script>
 <script>
   const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
 
@@ -835,90 +836,14 @@
   // el mismo cuadro, en vez de tres botones aparte que se apretaban en
   // la fila y no se veían bien.
   // -----------------------------------------------------------------------
-  function openEditTeamDialog() {
-    const team = currentTeam, season = currentSeason, oldCategory = currentTeamCategory, oldGender = currentTeamGender;
-    const overlay = document.createElement("div");
-    overlay.style.cssText = "position:fixed; inset:0; background:rgba(20,20,22,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;";
-    overlay.innerHTML = `
-      <div style="background:var(--card); border-radius:12px; max-width:380px; width:100%; padding:24px 26px;">
-        <h3 style="margin:0 0 16px; font-size:17px;">Edit team</h3>
-        <label style="display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:4px;">Team name</label>
-        <input id="edit-team-name" type="text" value="${escapeHtml(team)}" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:14px; font-size:14px; box-sizing:border-box;" />
-        <label style="display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:4px;">Category</label>
-        <select id="edit-team-category" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:14px; font-size:14px;">
-          ${TEAM_CATEGORY_OPTIONS.map((c) => `<option value="${c}" ${c === (oldCategory || "") ? "selected" : ""}>${c || "No category"}</option>`).join("")}
-        </select>
-        <label style="display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:4px;">Gender</label>
-        <select id="edit-team-gender" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:14px; font-size:14px;">
-          ${TEAM_GENDER_OPTIONS.map((g) => `<option value="${g}" ${g === (oldGender || "") ? "selected" : ""}>${g}</option>`).join("")}
-        </select>
-        <label style="display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:4px;">Team logo (optional)</label>
-        <p style="margin:0 0 6px; font-size:11.5px; color:var(--muted);">Leave empty to keep the current one. No logo of its own? Shows a plain ball icon.</p>
-        <p style="margin:0 0 6px; font-size:11.5px; color:var(--muted);">Any PNG, JPG or WebP works — we'll crop it to a square and try to remove a plain background automatically. For best results, use a square-ish image with a plain, solid-colored background (a busy photo background won't get removed cleanly). If you'd rather remove the background yourself first, <a href="https://www.remove.bg" target="_blank" rel="noopener" style="color:var(--accent-deep);">remove.bg</a> is a quick free option.</p>
-        <input id="edit-team-logo" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%; font-size:13px; margin-bottom:18px;" />
-        <p id="edit-team-error" style="display:none; margin:0 0 10px; font-size:12.5px; color:#991b1b;"></p>
-        <div style="display:flex; gap:8px; justify-content:flex-end;">
-          <button id="edit-team-cancel" style="padding:9px 16px; border-radius:6px; font-size:13.5px; font-weight:600; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer;">Cancel</button>
-          <button id="edit-team-save" style="padding:9px 16px; border-radius:6px; font-size:13.5px; font-weight:600; border:none; background:var(--accent); color:#fff; cursor:pointer;">Save</button>
-        </div>
-      </div>`;
-    document.body.appendChild(overlay);
-    const close = () => overlay.remove();
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
-    document.getElementById("edit-team-cancel").addEventListener("click", close);
-
-    document.getElementById("edit-team-save").addEventListener("click", async () => {
-      const errorEl = document.getElementById("edit-team-error");
-      const newName = document.getElementById("edit-team-name").value.trim();
-      if (!newName) { errorEl.textContent = "Team name can't be empty."; errorEl.style.display = "block"; return; }
-      const newCategory = document.getElementById("edit-team-category").value;
-      const newGender = document.getElementById("edit-team-gender").value;
-      const logoFile = document.getElementById("edit-team-logo").files[0];
-      const saveBtn = document.getElementById("edit-team-save");
-      saveBtn.disabled = true; saveBtn.textContent = "Saving…";
-      try {
-        // Categoría/género -- solo para esta temporada+equipo puntual (lo mismo que hacía antes "Edit category").
-        if (newCategory !== (oldCategory || "") || newGender !== (oldGender || "")) {
-          await filterByGender(filterByCategory(
-            supabaseClient.from("players").update({ team_category: newCategory || null, team_gender: newGender || null })
-              .eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-            oldCategory
-          ), oldGender);
-          await filterByGender(filterByCategory(
-            supabaseClient.from("teams").update({ team_category: newCategory || null, team_gender: newGender || null })
-              .eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-            oldCategory
-          ), oldGender);
-          currentTeamCategory = newCategory; currentTeamGender = newGender;
-        }
-        // Nombre -- en todos lados, todas las temporadas/categorías, porque el nombre de equipo se mantiene igual entre años.
-        if (newName !== team) {
-          await supabaseClient.from("players").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-          await supabaseClient.from("teams").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-          await supabaseClient.from("matches").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-          await supabaseClient.from("trainings").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-          await supabaseClient.from("plays").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-          await supabaseClient.from("events").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-          currentTeam = newName;
-        }
-        // Logo -- solo si se eligió un archivo nuevo.
-        if (logoFile) {
-          if (logoFile.size > 8 * 1024 * 1024) throw new Error("That image is over 8 MB — pick a smaller one.");
-          const blob = await fileToSquareLogoBlob(logoFile, 400);
-          const { error: logoErr } = await supabaseClient.storage.from("logos").upload(`${currentOrgId}/teams/${encodeURIComponent(currentTeam)}.png`, blob, { upsert: true, contentType: "image/webp" });
-          if (logoErr) throw logoErr;
-        }
-        try { localStorage.setItem(`pivot-roster-last-${currentOrgId}`, JSON.stringify({ season: currentSeason, team: currentTeam, category: currentTeamCategory || "", gender: currentTeamGender || "" })); } catch (e) { /* pas grave */ }
-        close();
-        renderCurrentSelection();
-        await loadTree();
-        await loadPlayers();
+  function openEditTeamDialog() { // el diálogo y el guardado, comunes a todos los módulos: shared/navigation/edit-team.js
+    pivotOpenEditTeamDialog({
+      client: supabaseClient, orgId: currentOrgId, team: { season: currentSeason, team: currentTeam, category: currentTeamCategory, gender: currentTeamGender },
+      onSaved: async (t) => {
+        currentTeam = t.team; currentTeamCategory = t.category; currentTeamGender = t.gender;
+        renderCurrentSelection(); await loadTree(); await loadPlayers();
         showMessage("Team updated.", "success");
-      } catch (err) {
-        errorEl.textContent = err.message || "Couldn't save those changes.";
-        errorEl.style.display = "block";
-        saveBtn.disabled = false; saveBtn.textContent = "Save";
-      }
+      },
     });
   }
 
@@ -968,46 +893,7 @@
     els.currentSelection.textContent = currentTeam ? `${currentTeam} — ${currentSeason}` : "Pick a season/team above, or create a new one.";
   }
 
-  async function editTeamCategory(season, team, oldCategory) {
-    const next = await pivotPrompt(`Team category for "${team}" (e.g. U8) — leave blank to remove it:`, oldCategory || "");
-    if (next === null) return;
-    const gender = currentTeamGender;
-    const { error } = await filterByGender(filterByCategory(
-      supabaseClient.from("players").update({ team_category: next.trim() || null })
-        .eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-      oldCategory
-    ), gender);
-    if (error) { showMessage(error.message, "error"); return; }
-    await filterByGender(filterByCategory(
-      supabaseClient.from("teams").update({ team_category: next.trim() || null })
-        .eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-      oldCategory
-    ), gender);
-    if (season === currentSeason && team === currentTeam) { currentTeamCategory = next.trim(); renderCurrentSelection(); loadPlayers(); }
-    await loadTree();
-    showMessage("Team category updated.", "success");
-  }
 
-  async function renameTeam(team) {
-    const next = await pivotPrompt(`New name for "${team}" — this renames it everywhere (every season, every category, every gender), since a team keeps the same name across years:`, team);
-    if (next === null || !next.trim() || next.trim() === team) return;
-    const newName = next.trim();
-    const { error } = await supabaseClient.from("players").update({ team: newName })
-      .eq("organization_id", currentOrgId).eq("team", team);
-    if (error) { showMessage(error.message, "error"); return; }
-    await supabaseClient.from("teams").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-    await supabaseClient.from("matches").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-    await supabaseClient.from("trainings").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-    await supabaseClient.from("plays").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-    await supabaseClient.from("events").update({ team: newName }).eq("organization_id", currentOrgId).eq("team", team);
-    if (team === currentTeam) {
-      currentTeam = newName;
-      try { localStorage.setItem(`pivot-roster-last-${currentOrgId}`, JSON.stringify({ season: currentSeason, team: currentTeam, category: currentTeamCategory || "", gender: currentTeamGender || "" })); } catch (e) { /* pas grave */ }
-      renderCurrentSelection();
-    }
-    await loadTree();
-    showMessage("Team renamed.", "success");
-  }
 
   // ---------------------------------------------------------------------
   // Club

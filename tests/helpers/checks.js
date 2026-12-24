@@ -1,6 +1,7 @@
 // Piezas para las pruebas de resultados de cada módulo.
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
+ok.failed = () => fails;
 const same = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + (JSON.stringify(a) === JSON.stringify(b) ? "" : `\n     sale     ${JSON.stringify(a)}\n     esperado ${JSON.stringify(b)}`));
 // Lo escrito en la base simulada desde la última vez: [operación, tabla, datos, filtros]. Los filtros dicen QUÉ filas toca.
 const writes = (page) => page.evaluate(() => {

@@ -36,8 +36,8 @@ const { open } = require("../../helpers/harness"), { ok, same, writes, commonChe
   answer = false; await del(); same(await writes(page), [], "borrar jugadora: si dices que no, nada"); answer = true; await del(); same(await writes(page), [["delete", "players", null, { id: "p1" }]], "borrar jugadora: solo esa");
   // Editar equipo
   const team = async (name, cat) => { await page.evaluate(([n, c]) => { openEditTeamDialog(); document.getElementById("edit-team-name").value = n; if (c) document.getElementById("edit-team-category").value = c; document.getElementById("edit-team-save").click(); }, [name, cat]); await page.waitForTimeout(300); return writes(page); };
-  same(await team("Senior", "U16"), ["players", "teams"].map((t) => ["update", t, { team_category: "U16", team_gender: "Female" }, { ...T }]).map((w) => [w[0], w[1], w[2], { organization_id: "o1", season: T.season, team: "Senior", team_gender: "Female", team_category: null }]), "cambiar categoría: solo este equipo y temporada");
-  same(await team("Junior"), ["players", "teams", "matches", "trainings", "plays", "events"].map((t) => ["update", t, { team: "Junior" }, { organization_id: "o1", team: "Senior" }]), "cambiar nombre: en todas partes, solo de este club");
+  same(await team("Senior", "U16"), ["matches", "trainings", "events", "players", "teams"].map((t) => ["update", t, { team_category: "U16", team_gender: "Female" }, { ...T }]).map((w) => [w[0], w[1], w[2], { organization_id: "o1", season: T.season, team: "Senior", team_gender: "Female", team_category: null }]), "cambiar categoría: solo este equipo y temporada");
+  same(await team("Junior"), ["matches", "trainings", "events", "plays", "players", "teams"].map((t) => ["update", t, { team: "Junior" }, { organization_id: "o1", team: "Senior" }]), "cambiar nombre: en todas partes, solo de este club");
   // Borrar equipo
   answer = false; await page.evaluate(() => deleteTeam("2026-2027", "Junior", "U16")); same(await writes(page), [], "borrar equipo: si dices que no, nada");
   answer = true; await page.evaluate(() => deleteTeam("2026-2027", "Junior", "U16")); await page.waitForTimeout(150);

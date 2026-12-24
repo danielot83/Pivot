@@ -602,6 +602,7 @@
     initOrgChart();
     await loadExportLanguage();
     await loadPdfSections();
+    applyRoleLocks(); // otra vez: la lista de miembros y las asociaciones se dibujan después del primer bloqueo
     if (isPlatformController) {
       document.getElementById("validators-card").style.display = "block";
       await loadValidatorsSection();

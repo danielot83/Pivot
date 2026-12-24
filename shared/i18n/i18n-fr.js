@@ -707,6 +707,8 @@ window.PIVOT_I18N_DICT["fr"] = {
 "Edit category": "Modifier la catégorie",
 "Edit notebook: {name}": "Modifier le carnet : {name}",
 "Edit objective": "Modifier l'objectif",
+"Only a club admin can change this team: it has coaches or season objectives assigned to it.": "Seul un administrateur du club peut modifier cette équipe : des coachs ou des objectifs de saison y sont rattachés.",
+"Another team already has that name, category and gender in the same season. Saving would mix the two teams, so nothing was changed.": "Une autre équipe a déjà ce nom, cette catégorie et ce genre pour la même saison. Enregistrer mélangerait les deux équipes, donc rien n'a été modifié.",
 "Edit team": "Modifier l'équipe",
 "Edit this measurement": "Modifier cette mesure",
 "Editing a saved exercise changes only this language's text — its translations (if any) stay untouched. To add another language, use \"Duplicate as translation\" in the Library.": "Modifier un exercice enregistré ne change que le texte de cette langue — ses traductions (s'il y en a) restent intactes. Pour ajouter une autre langue, utilisez « Dupliquer comme traduction » dans la Bibliothèque.",
