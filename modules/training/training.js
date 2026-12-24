@@ -1965,7 +1965,7 @@
       // selectSeasonTeam() (que sí lo hace cuando se cambia de equipo a
       // mano). Con el equipo ya fijado por loadTree(), aquí se completa lo
       // que faltaba para que las sesiones aparezcan sin tener que reentrar.
-      if (currentTeam) { await loadTeamPlayers(); await loadTrainingsList(); }
+      if (currentTeam) { els.currentSelection.textContent = `${currentTeam} — ${currentSeason}`; await loadTeamPlayers(); await loadTrainingsList(); }
     }
   }
   init();

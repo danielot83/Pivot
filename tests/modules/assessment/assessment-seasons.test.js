@@ -93,7 +93,7 @@ const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console
   ok(out.polys === 2, "radar con la última evaluación de cada temporada (2 temporadas)");
   ok(out.tables.length === 3, "3 tablas: medias del radar, todas las evaluaciones, medidas por temporada");
   const all = out.tables[1];
-  ok(all.rows.length === 3 && all.rows[0][0] === "2025-2026" && all.rows[2][1] === "2026-10-20", "todas las evaluaciones en orden cronológico (3): " + JSON.stringify(all.rows.map((r) => r.slice(0, 2))));
+  ok(all.rows.length === 3 && all.rows[0][0] === "2025-2026" && all.rows[2][1] === "20.10.2026", "todas las evaluaciones en orden cronológico (3): " + JSON.stringify(all.rows.map((r) => r.slice(0, 2))));
   const radarTbl = out.tables[0];
   ok(radarTbl.rows.length === 2 && radarTbl.rows[0][0] === "2026-2027" && parseFloat(radarTbl.rows[0][1]) === 4 && parseFloat(radarTbl.rows[1][1]) === 2, "el radar usa la ÚLTIMA de cada temporada (2026-10-20 = 4,0 y no la de septiembre; la pasada 2,0)");
   const tr = out.tables[2];

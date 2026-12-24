@@ -5,23 +5,9 @@
      exercises...), so this page stays homogeneous with the rest of the site.
      =========================================================================== */
 
-  /* Sora, self-hosted first. The rest of the site points at these two files but
-     they are not in the repo yet, so the stack below falls through to the Google
-     copy loaded in <head>. Drop sora-regular.woff / sora-bold.woff next to this
-     file and every page — this one included — switches to the local copy with no
-     external request and no other change. */
-  @font-face {
-    font-family: "SoraLocal";
-    src: url("../../sora-regular.woff") format("woff");
-    font-weight: 400;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: "SoraLocal";
-    src: url("../../sora-bold.woff") format("woff");
-    font-weight: 600 800;
-    font-display: swap;
-  }
+  /* Sora, the font of the titles (files in shared/fonts/). */
+@font-face { font-family: "Sora"; src: url("../../shared/fonts/sora-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sora"; src: url("../../shared/fonts/sora-700.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
 
   :root {
     --ink: #1a1a1a;

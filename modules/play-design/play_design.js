@@ -1788,7 +1788,8 @@
     editingPlaySeason = currentSeason || null;
   }
 
-  function newPlay() {
+  // quiet: when the page opens nobody pressed "+ New play", so there is no notice and the page does not scroll.
+  function newPlay({ quiet } = {}) {
     currentPlayId = null;
     els.playName.value = "";
     editingPlayTeam = currentTeam || null;
@@ -1805,6 +1806,7 @@
     document.getElementById("delete-play-btn").style.display = "none";
     document.getElementById("save-play-btn").style.display = "inline-block";
     [els.playName, els.playCategory, els.playVisibility, els.playLanguage].forEach((el) => (el.disabled = false));
+    if (quiet) return;
     showMessage("New blank play — pick a tool and draw on the court, then Save when ready.", "success");
     scrollToStage();
   }
@@ -1952,7 +1954,8 @@
     if (!await pivotConfirm("Delete this play? This can't be undone.")) return;
     const { error } = await supabaseClient.from("plays").delete().eq("id", id);
     if (error) { showMessage(error.message, "error"); return; }
-    if (id === currentPlayId) newPlay();
+    if (id === currentPlayId) newPlay({ quiet: true });
+    showMessage("Play deleted.", "success");
     await loadPlaysList();
   }
 
@@ -2220,7 +2223,7 @@ els.logoutBtn.addEventListener("click", async () => {
     const { data } = await supabaseClient.auth.getSession();
     if (!data.session) { window.location.href = "../login/login.html"; return; }
     pivotInitSidebarChrome();
-    newPlay();
+    newPlay({ quiet: true });
     const orgId = await loadMyOrganization();
     pivotInitTopbarWidgets();
     if (orgId) {

@@ -687,6 +687,7 @@
     ), currentTeamGender).order("last_name");
     if (error) { console.error(error); teamPlayers = []; return; }
     teamPlayers = data || [];
+    document.getElementById("tsc-chip-players").textContent = teamPlayers.length;
   }
 
   // ============================================================================

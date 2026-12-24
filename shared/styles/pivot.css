@@ -20,6 +20,10 @@
    página los usa (Evaluación primero; el resto, paquete a paquete).
    ========================================================================== */
 
+/* Sora, the font of the titles. Free licence: shared/fonts/LICENSE-Sora. */
+@font-face { font-family: "Sora"; src: url("../fonts/sora-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sora"; src: url("../fonts/sora-700.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
+
 :root {
   --ink: #1a1a1a; --muted: #6b6b70; --line: #e5e5e5; --paper: #fafafa; --card: #ffffff;
   --accent: #ec6718; --accent-deep: #b85012; --accent-tint: #fdefe7;

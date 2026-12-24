@@ -1,0 +1,26 @@
+name: Clean old files from Infomaniak
+
+# Solo a mano. "list" mira y no cambia nada; "delete" borra los archivos de tools/deploy/old-server-files.list
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: list (solo mirar) o delete (borrar)
+        type: choice
+        options: [list, delete]
+        default: list
+
+permissions:
+  contents: read
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/deploy/clean-server.py "$MODE"
+        env:
+          MODE: ${{ inputs.mode }}
+          FTP_SERVER: ${{ secrets.INFOMANIAK_FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.INFOMANIAK_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.INFOMANIAK_FTP_PASSWORD }}

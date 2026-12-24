@@ -13,15 +13,10 @@ These still exist and the code still fills some of them, but nobody can see them
 - The "admin" badge of the side menu (`sidebar-admin-badge`): only the Dashboard ever shows it.
 - Privacy page: the club selector and the club logo at the top are never filled in.
 
-## Missing, not unused
-
-- The font Sora (`sora-regular.woff`, `sora-bold.woff`) is requested by every page but the files do not exist, so the browser uses another font.
-  Either add the two files or remove the `@font-face` lines.
-
 ## Old development files
 
 - `tools/i18n/notes/`, `tests/archive/`: old material; the tools and tests in them no longer run.
-- On the server (not in GitHub): 183 old files listed on 2026-12-23, to be deleted by hand in Infomaniak.
+- On the server: 183 old files, listed in `tools/deploy/old-server-files.list`. The task "Clean old files from Infomaniak" (GitHub, Actions) deletes them; it is started by hand.
 
 ## Now written only once
 
@@ -38,6 +33,8 @@ These still exist and the code still fills some of them, but nobody can see them
 
 - `importFromExcel` and `buildFieldMap` (Roster and Attendance): similar, but each one saves different data.
 - `loadPdfSections`, `buildMultiselect`, `loadNotebooks`, `loadExercises` (Library, Exercise creator, Training): 2 to 4 copies, small.
+- `loadTree` and `loadMyOrganization` (most pages): a few lines that connect the page with the shared code.
+- `eventToFraction` and `distToSegment` (Exercise creator and Play design): two small calculations of the court.
 - `openEditTeamDialog` (6 pages): only the call; the dialog itself is shared.
 - The connection of the Log in page: it must read the password link before connecting.
 - Styles that are the same in some pages but not in all (buttons, cards, tables).

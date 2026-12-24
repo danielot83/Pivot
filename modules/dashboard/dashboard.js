@@ -1811,7 +1811,7 @@
     orgTeamRoster = combos.map((c, i) => ({
       ...c,
       color: i < TEAM_PALETTE.length ? TEAM_PALETTE[i] : TEAM_COLOR_OTHER,
-      label: c.team + (c.category || c.gender ? ` (${[c.category, c.gender].filter(Boolean).join(", ")})` : ""),
+      label: c.team + (c.category || c.gender ? ` (${[c.category, c.gender && _t(c.gender)].filter(Boolean).join(", ")})` : ""),
     }));
   }
 
@@ -2452,7 +2452,7 @@
       const dayDiff = (d) => Math.round((new Date(d + "T00:00:00") - new Date(today + "T00:00:00")) / 86400000);
       const whenLabel = (d) => { const n = dayDiff(d); return n === 0 ? _t("Today") : n === 1 ? _t("Tomorrow") : _t("In {n} days", { n }); };
       const kindLabel = { match: _t("Match"), training: _t("Training"), event: _t("Event") };
-      const teamText = (x) => x.team ? x.team + (x.team_category || x.team_gender ? ` (${[x.team_category, x.team_gender].filter(Boolean).join(", ")})` : "") : "";
+      const teamText = (x) => x.team ? x.team + (x.team_category || x.team_gender ? ` (${[x.team_category, x.team_gender && _t(x.team_gender)].filter(Boolean).join(", ")})` : "") : "";
       const upEl = document.getElementById("upnext-list");
       const upId = (it) => "up:" + it.type + ":" + (it.team && it.team.id);
       const upSig = (it) => it.date + "|" + it.title;
@@ -2539,7 +2539,7 @@
       const plRes = await supabaseClient.from("players").select("id, first_name, last_name, season, team, team_category, team_gender, active").eq("organization_id", currentOrgId).eq("season", current);
       const players = ((plRes && plRes.data) || []).filter((p) => p.active !== false && !isExampleTeam(p.season, p.team));
       if (!players.length) { card.style.display = "none"; return; }
-      const teamText = (x) => x.team + (x.team_category || x.team_gender ? ` (${[x.team_category, x.team_gender].filter(Boolean).join(", ")})` : "");
+      const teamText = (x) => x.team + (x.team_category || x.team_gender ? ` (${[x.team_category, x.team_gender && _t(x.team_gender)].filter(Boolean).join(", ")})` : "");
       const alerts = [];
 
       // 1) rachas de ausencias

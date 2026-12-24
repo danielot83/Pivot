@@ -609,7 +609,7 @@
       const val = assessment && assessment.ratings[sectKey] && assessment.ratings[sectKey][grpKey]
         ? assessment.ratings[sectKey][grpKey][idx] : null;
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${escapeHtml(p ? p.name : "?")}</td><td>${val !== null && val !== undefined ? val : "—"}</td><td>${assessment ? assessment.date : "—"}</td>`;
+      tr.innerHTML = `<td>${escapeHtml(p ? p.name : "?")}</td><td>${val !== null && val !== undefined ? val : "—"}</td><td>${assessment ? formatDateDisplay(assessment.date) : "—"}</td>`;
       els.criterionBody.appendChild(tr);
     });
   }

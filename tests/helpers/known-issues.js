@@ -2,7 +2,7 @@
 // Al arreglar uno, quítalo de aquí para que la prueba vuelva a vigilarlo.
 module.exports = {
   KNOWN_MISSING: new Set([
-    // La tipografía Sora: todas las páginas la piden y los archivos nunca se subieron (404), así que los títulos salen con la letra del sistema.
+    // Solo las versiones antiguas de privacidad, que no se tocan, piden la letra Sora por su dirección vieja. El resto usa shared/fonts/.
     "sora-regular.woff", "sora-bold.woff",
   ]),
 };

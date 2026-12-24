@@ -724,7 +724,7 @@
             + `<div class="fbk-legend"><span class="fbk-dot g"></span>${e.worked} <span class="fbk-dot a"></span>${e.adjust} <span class="fbk-dot r"></span>${e.drop}</div></td>`
             + `<td class="fbk-legend">${escapeHtml(top) || "—"}</td>`
             + `<td>${e.notes.length ? `<button type="button" class="fbk-ex-toggle" data-ex="${escapeHtml(e.id)}" aria-expanded="${open}">${escapeHtml(open ? "▾ " : "▸ ")}${escapeHtml(_t(e.notes.length === 1 ? "{n} note" : "{n} notes", { n: e.notes.length }))}</button>` : ""}</td></tr>`
-            + (open ? `<tr class="fbk-notes"><td colspan="5" data-i18n-skip><ul>${e.notes.map((x) => `<li><strong>${escapeHtml(x.date || "")}</strong> · ${escapeHtml(vl[x.verdict] || "")} — ${escapeHtml(x.note)}</li>`).join("")}</ul></td></tr>` : "");
+            + (open ? `<tr class="fbk-notes"><td colspan="5" data-i18n-skip><ul>${e.notes.map((x) => `<li><strong>${escapeHtml(formatDateDisplay(x.date))}</strong> · ${escapeHtml(vl[x.verdict] || "")} — ${escapeHtml(x.note)}</li>`).join("")}</ul></td></tr>` : "");
         }).join("")
         + `</tbody></table></div>`;
       if (!rows.length) h += `<p class="hint" style="margin-top:8px;">${escapeHtml(_t("Nothing to adjust or drop so far."))}</p>`;
@@ -732,7 +732,7 @@
     // ideas para el siguiente entreno
     if (f.ideas.length) {
       h += `<p class="fbk-sub">${escapeHtml(_t("Ideas noted for the next sessions"))}</p>`
-        + f.ideas.slice(0, 6).map((t) => `<div class="fbk-idea" data-i18n-skip><small>${escapeHtml(t.date || "")}${t.title ? " · " + escapeHtml(t.title) : ""}</small>${escapeHtml(String(t.next_training_notes).trim())}</div>`).join("")
+        + f.ideas.slice(0, 6).map((t) => `<div class="fbk-idea" data-i18n-skip><small>${escapeHtml(formatDateDisplay(t.date))}${t.title ? " · " + escapeHtml(t.title) : ""}</small>${escapeHtml(String(t.next_training_notes).trim())}</div>`).join("")
         + (f.ideas.length > 6 ? `<p class="hint" style="margin-top:6px;">${escapeHtml(_t("{n} more in Training builder.", { n: f.ideas.length - 6 }))}</p>` : "");
     }
     // sesión por sesión
@@ -741,7 +741,7 @@
       const list = f.trs.filter((t) => f.ans[t.id] || Number(t.rating) > 0).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
       h += `<details style="margin-top:14px;"><summary class="fbk-sub" style="cursor:pointer; display:list-item; margin:0;">${escapeHtml(_t("Session by session"))}</summary>`
         + `<div class="table-scroll" style="margin-top:8px;"><table class="fbk-table"><thead><tr><th>${escapeHtml(_t("Date"))}</th><th>${escapeHtml(_t("Session"))}</th><th>★</th><th>${escapeHtml(_t("Times"))}</th><th>${escapeHtml(_t("Objective"))}</th><th>${escapeHtml(_t("Intensity"))}</th><th class="num">${escapeHtml(_t("Energy"))}</th><th class="num">${escapeHtml(_t("Minutes"))}</th></tr></thead><tbody>`
-        + list.map((t) => { const a = f.ans[t.id] || {}, m = f.minRows[t.id]; return `<tr><td>${escapeHtml(t.date || "")}</td><td data-i18n-skip>${escapeHtml(t.title || "—")}</td><td>${Number(t.rating) > 0 ? t.rating : "—"}</td><td>${pick(t, "times")}</td><td>${pick(t, "goal")}</td><td>${pick(t, "intensity")}</td><td class="num">${a.energy || "—"}</td><td class="num">${m ? m.real + (m.plan ? " / " + m.plan : "") : "—"}</td></tr>`; }).join("")
+        + list.map((t) => { const a = f.ans[t.id] || {}, m = f.minRows[t.id]; return `<tr><td>${escapeHtml(formatDateDisplay(t.date))}</td><td data-i18n-skip>${escapeHtml(t.title || "—")}</td><td>${Number(t.rating) > 0 ? t.rating : "—"}</td><td>${pick(t, "times")}</td><td>${pick(t, "goal")}</td><td>${pick(t, "intensity")}</td><td class="num">${a.energy || "—"}</td><td class="num">${m ? m.real + (m.plan ? " / " + m.plan : "") : "—"}</td></tr>`; }).join("")
         + `</tbody></table></div></details>`;
     }
     area.innerHTML = h;
@@ -1038,7 +1038,7 @@
   async function selectSeasonTeam(season, team, skipRerenderPickers) {
     currentSeason = season; currentTeam = team;
     try { localStorage.setItem(`pivot-roster-last-${currentOrgId}`, JSON.stringify({ season, team, category: currentTeamCategory || "", gender: currentTeamGender || "" })); } catch (e) { /* no pasa nada */ }
-    const label = currentTeamCategory ? `${team} (${currentTeamCategory}${currentTeamGender ? " " + currentTeamGender : ""}) — ${season}` : `${team} — ${season}`;
+    const label = currentTeamCategory ? `${team} (${currentTeamCategory}${currentTeamGender ? " " + _t(currentTeamGender) : ""}) — ${season}` : `${team} — ${season}`;
     els.currentSelection.textContent = label;
     els.selectedCard.style.display = "flex";
     els.selectedName.textContent = team;
@@ -1071,7 +1071,7 @@
   // Informe de temporada (PDF / Excel) -- en el idioma de la pantalla. Usa
   // exactamente lo que se ve en la página (metrics + objectives), nada nuevo.
   // =========================================================================
-  function reportTeamLabel() { return currentTeam + (currentTeamCategory ? " (" + currentTeamCategory + (currentTeamGender ? " " + currentTeamGender : "") + ")" : ""); }
+  function reportTeamLabel() { return currentTeam + (currentTeamCategory ? " (" + currentTeamCategory + (currentTeamGender ? " " + _t(currentTeamGender) : "") + ")" : ""); }
   function reportFileBase() { return [currentTeam, currentTeamCategory, currentTeamGender].filter(Boolean).join(" ") + "_" + currentSeason + (period ? "_" + period : "") + "_" + _t("season report||file name word"); }
   function reportData() {
     const m = metrics, st = STATUS_LABEL();

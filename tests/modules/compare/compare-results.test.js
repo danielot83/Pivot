@@ -44,7 +44,7 @@ const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console
   const st = (await rows("match-stats-body")).map((r) => r.slice(1));
   ok(same(st, [["3", "12.0", "4.0", "2.0", "1.0", "2.0"], ["2", "2.5", "0.0", "0.0", "0.0", "0.0"]]), "medias de partido (solo lo que se midió): " + JSON.stringify(st));
   const cr = (await rows("criterion-body")).map((r) => r.slice(1));
-  ok(same(cr, [["4", "2026-09-20"], ["2", "2026-10-01"]]), "criterio concreto: " + JSON.stringify(cr));
+  ok(same(cr, [["4", "20.09.2026"], ["2", "01.10.2026"]]), "criterio concreto: " + JSON.stringify(cr));
   ok(await page.evaluate(() => window.__x === 0 && !document.querySelector("img[src=x]")), "un nombre con HTML se ve como texto, no se ejecuta");
   for (const t of ["matches", "assessment", "training"]) {
     await page.click(`.tab-btn[data-tab="${t}"]`);

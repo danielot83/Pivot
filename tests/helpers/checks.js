@@ -24,7 +24,7 @@ async function commonChecks(h) {
   const [req] = await Promise.all([page.waitForRequest((r) => /login\.html/.test(r.url()) && r.isNavigationRequest(), { timeout: 4000 }).catch(() => null), page.evaluate(() => document.getElementById("logout-btn").click())]);
   ok(req && (await fetch(req.url())).status === 200, "cerrar sesión lleva a una página que existe: " + (req && new URL(req.url()).pathname));
   ok(!h.errors.length, "sin errores de JavaScript " + h.errors.join("; "));
-  const lost = h.missing.filter((m) => !/sora-/.test(m)); ok(!lost.length, "sin archivos que falten " + lost.join(" "));
+  const lost = h.missing.filter((m) => !/sora-(regular|bold)\.woff$/.test(m)); ok(!lost.length, "sin archivos que falten " + lost.join(" "));
 }
 const finish = async (h) => { await h.close(); process.exit(fails ? 1 : 0); };
 module.exports = { ok, same, writes, commonChecks, finish };

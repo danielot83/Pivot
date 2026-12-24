@@ -386,7 +386,7 @@
   async function selectSeasonTeam(season, team, skipRerenderPickers) {
     currentSeason = season; currentTeam = team;
     try { localStorage.setItem(`pivot-roster-last-${currentOrgId}`, JSON.stringify({ season, team, category: currentTeamCategory || "", gender: currentTeamGender || "" })); } catch (e) { /* no pasa nada si el almacenamiento está lleno/bloqueado */ }
-    const label = currentTeamCategory ? `${team} (${currentTeamCategory}${currentTeamGender ? " " + currentTeamGender : ""}) — ${season}` : `${team} — ${season}`;
+    const label = currentTeamCategory ? `${team} (${currentTeamCategory}${currentTeamGender ? " " + _t(currentTeamGender) : ""}) — ${season}` : `${team} — ${season}`;
     els.currentSelection.textContent = label;
     els.summaryTeamLabel.textContent = label;
     els.playerTeamLabel.textContent = label;

@@ -100,7 +100,7 @@ async function crawl(spec) {
         const k = Object.keys(parent).find((k) => !seen[k] && !tried[k]); if (!k) break;
         tried[k] = 1; t = await goBack(k); if (!t || t.off) continue;
         if (t.covered) { // la guía que se abre sola la primera vez: se cierra con su propio botón
-          await page.evaluate(([x, y]) => { let o = document.elementFromPoint(x, y); o = (o && o.closest("#msg")) || o; if (o && o.id === "msg") return o.click(); while (o && getComputedStyle(o).position !== "fixed") o = o.parentElement; const b = o && [...o.querySelectorAll("button")].filter((b) => /close|cancel/i.test(b.id + b.className) || /✕|×/.test(b.textContent)).pop(); if (b) b.click(); }, [t.x, t.y]);
+          await page.evaluate(([x, y]) => { let o = document.elementFromPoint(x, y); o = (o && o.closest("#msg")) || o; if (o && o.id === "msg") return o.click(); while (o && getComputedStyle(o).position !== "fixed") o = o.parentElement; const b = o && [...o.querySelectorAll("button")].filter((b) => /close|cancel/i.test(b.id + b.className) || /✕|×|got it|entendido|compris/i.test(b.textContent)).pop(); if (b) b.click(); }, [t.x, t.y]);
           await page.waitForTimeout(150); t = await find(k); if (!t || t.off) continue;
         }
         if (t.covered) { seen[k] = 1; dead.push(k + " tapado por " + t.by); continue; }
@@ -115,7 +115,7 @@ async function crawl(spec) {
   }
   const rest = Object.keys(parent).filter((k) => !seen[k]); if (rest.length && process.env.VER) console.log("    sin alcanzar:", rest.join(" | "));
   for (const e of h.errors) if (!bad.some((b) => b.includes(e))) bad.push("error: " + e);
-  const lost = h.missing.filter((m) => !/sora-/.test(m)); if (lost.length) bad.push("no existen: " + [...new Set(lost)].join(", "));
+  const lost = h.missing.filter((m) => !/sora-(regular|bold)\.woff$/.test(m)); if (lost.length) bad.push("no existen: " + [...new Set(lost)].join(", "));
   if (n >= LIMIT) console.log("     " + spec + ": llegó al límite de pulsaciones"); await h.close();
   const L = [...new Set(bad)].concat([...new Set(dead)]);
   say(!L.length && n > 0, `${spec.padEnd(20)} ${n} botones y enlaces pulsados, ${nav.size} destinos${L.length ? "\n       " + L.slice(0, 25).join("\n       ") : ""}`);

@@ -43,6 +43,8 @@ clicked through it yourself at least once.
   for that anymore. This makes the original idea of a small PDF service
   on Infomaniak an open question rather than a requirement — see below.
 
+**Making a change?** Read [`CLAUDE.md`](CLAUDE.md) first: where each thing goes, the format, and the checks.
+
 ## Where everything lives
 
 ```
@@ -52,15 +54,14 @@ Pivot/
 │
 ├── modules/    # one folder per module (see its README for the list): x.html content, x.css design, x.js code
 ├── shared/     # used by several modules: styles/, navigation/, i18n/, pdf/,
-│               #   basketball/ (court engine, categories), core/, images/
+│               #   basketball/ (court engine, categories), core/, fonts/, images/
 ├── database/   # Supabase SQL: migrations/, diagnostics/, maintenance/
 ├── tests/      # smoke/, modules/<module>/, shared/ — run with `npm run smoke` or `npm test`
 ├── tools/      # help/ and i18n/ generators
 └── docs/       # project plan, releases/ (old LEEME notes), screenshots/
 ```
 
-Pages are moving one by one from the **repository root** to `modules/<module>/`
-(see `modules/README.md`); common files are in `shared/`.
+Every page is in `modules/<module>/` (see `modules/README.md`); common files are in `shared/`.
 `database/`, `tests/`, `tools/`, `docs/` and `package.json` are development
 material: the deploy workflow does not upload them to the web server.
 Each of those folders has its own README.
@@ -74,10 +75,7 @@ Each of those folders has its own README.
   plan."
 - Security: 2FA, CAPTCHA on signup, and finer-grained permissions
   (per-team, not just per-club) are designed but not built.
-- Multi-language: none for now, by design — the whole app (including the
-  56 seeded exercises) is in English only.
-- Translate the desktop app's remaining content, if anything is found
-  still in French.
+- The 56 seeded exercises are in English only; the app itself is in English, French and Spanish.
 
 See `docs/Pivot_Cloud_Plan_v1.md` for the fuller roadmap and history.
 

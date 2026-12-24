@@ -44,7 +44,7 @@
   // Finds the user's language and the dictionaries.
   // ============================================================================
   var HERE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, ""); // carpeta de este archivo: los diccionarios están al lado, sea cual sea la página
-  var VERSION = 3;   // súbelo al cambiar un diccionario (evita la caché)
+  var VERSION = 4;   // súbelo al cambiar un diccionario (evita la caché)
   var LANGS = ["en", "fr", "es"];
   var LOCALES = { en: undefined, fr: "fr-FR", es: "es-ES" };
   var STORAGE_KEY = "pivot_lang";
@@ -258,7 +258,7 @@
     box.id = "pivot-lang-switch";
     box.setAttribute("data-i18n-skip", "");
     box.setAttribute("role", "group");
-    box.setAttribute("aria-label", "Language");
+    box.setAttribute("aria-label", lang === "en" ? "Language" : lookup("Language"));
     LANGS.forEach(function (l) {
       var b = document.createElement("button");
       b.type = "button"; b.textContent = l.toUpperCase(); b.dataset.lang = l;

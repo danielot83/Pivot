@@ -141,6 +141,8 @@
       filterByGender(filterByCategory(supabaseClient.from("events").select("id, date, title").eq("organization_id", currentOrgId).eq("season", filterSeason).eq("team", filterTeam), filterTeamCategory), filterTeamGender),
     ]);
 
+    document.getElementById("tsc-chip-players").textContent = (players || []).length;
+
     // Siempre se traen los 3 tipos (aunque el filtro esté en "solo
     // entrenos"), así cambiar de filtro es instantáneo y los contadores
     // de los botones son siempre correctos.

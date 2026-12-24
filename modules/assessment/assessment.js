@@ -417,8 +417,8 @@
     svg += `</svg>`;
     const wrap = document.createElement("div");
     wrap.className = "radar-wrap";
-    let legend = `<div class="radar-legend"><div class="lg"><span class="sw"></span><span>${_t("Latest")}: ${escapeHtml(latest.date)}</span></div>`;
-    if (b && previous) legend += `<div class="lg"><span class="sw prev"></span><span>${_t("Previous")}: ${escapeHtml(previous.date)}</span></div>`;
+    let legend = `<div class="radar-legend"><div class="lg"><span class="sw"></span><span>${_t("Latest")}: ${escapeHtml(formatDateDisplay(latest.date))}</span></div>`;
+    if (b && previous) legend += `<div class="lg"><span class="sw prev"></span><span>${_t("Previous")}: ${escapeHtml(formatDateDisplay(previous.date))}</span></div>`;
     else legend += `<div class="delta">${_t("Only one assessment so far — the comparison will show up after the next one.")}</div>`;
     if (b && previous) {
       const rows = SECTOR_ORDER.map((s, i) => {
@@ -460,7 +460,7 @@
       const tot = sectorAvgs.length ? sectorAvgs.reduce((a, b) => a + b, 0).toFixed(1) : "—";
       const div = document.createElement("div");
       div.className = "history-row";
-      div.innerHTML = `<span>${VISIBILITY_ICONS[row.visibility || "team"] || ""} ${row.date}${row.location ? " — " + escapeHtml(row.location) : ""}</span><span class="tot">TOT ${tot}<span class="edit-hint">✎ ${escapeHtml(_t("Edit"))}</span></span>`;
+      div.innerHTML = `<span>${VISIBILITY_ICONS[row.visibility || "team"] || ""} ${formatDateDisplay(row.date)}${row.location ? " — " + escapeHtml(row.location) : ""}</span><span class="tot">TOT ${tot}<span class="edit-hint">✎ ${escapeHtml(_t("Edit"))}</span></span>`;
       div.addEventListener("click", () => openExisting(row.id));
       els.historyCard.appendChild(div);
     });
@@ -870,7 +870,7 @@
       card.className = "tracking-group";
       const rowsHtml = g.entries.slice().reverse().map((e) => `
             <tr>
-              <td>${escapeHtml(e.date)}</td>
+              <td>${escapeHtml(formatDateDisplay(e.date))}</td>
               <td>${e.result}${g.unit ? " " + escapeHtml(g.unit) : ""}</td>
               <td>${e.evaluation ? escapeHtml(e.evaluation) : ""}</td>
               <td style="white-space:nowrap;"><button type="button" class="tracking-edit-btn" data-id="${e.id}" title="Edit this measurement">✎</button><button type="button" class="tracking-del-btn" data-id="${e.id}" title="Delete this measurement">✕</button></td>
@@ -1340,7 +1340,7 @@
       for (const u of updates) {
         const payload = u.evaluation === undefined ? { result: u.result } : { result: u.result, evaluation: u.evaluation };
         const { error } = await supabaseClient.from("player_tracking_entries").update(payload).eq("id", u.id);
-        if (error) { await loadTracking(); throw new Error(_t("{n} new measurements were saved and {u} existing ones updated before an error: ", { n: entries.length, u: done }) + (error.message || "")); }
+        if (error) { await loadTracking(); throw new Error(_t("{n} new measurements were saved and {u} existing ones updated before an error:", { n: entries.length, u: done }) + " " + (error.message || "")); }
         done++;
       }
       const skipped = st.already + st.repeated + st.same;
@@ -1877,7 +1877,7 @@
     if (!pid) return;
     const list = await cmpFetchAssess(pid);
     if (!list.length) { dsel.appendChild(Object.assign(document.createElement("option"), { value: "", textContent: _t("No assessments yet") })); return; }
-    list.forEach((r, k) => dsel.appendChild(Object.assign(document.createElement("option"), { value: r.id, textContent: k === 0 ? `${r.date} (${_t("latest")})` : r.date })));
+    list.forEach((r, k) => dsel.appendChild(Object.assign(document.createElement("option"), { value: r.id, textContent: k === 0 ? `${formatDateDisplay(r.date)} (${_t("latest")})` : formatDateDisplay(r.date) })));
     dsel.disabled = false;
   }
   function cmpRadarItems() {
@@ -1900,7 +1900,7 @@
     if (!items.length) { out.appendChild(cmpHint(_t("Pick at least two players to overlay their latest assessments."))); return; }
     const missing = items.filter((x) => !withData.includes(x));
     if (!withData.length) { out.appendChild(cmpHint(_t("None of the chosen players has an assessment with scores yet."))); return; }
-    cmpDrawRadar(out, withData.map((it) => ({ i: it.i, name: it.name, legend: `${it.name} · ${it.row.date}`, vals: cmpSectorVals(it.row.ratings) })), _t("Player"));
+    cmpDrawRadar(out, withData.map((it) => ({ i: it.i, name: it.name, legend: `${it.name} · ${formatDateDisplay(it.row.date)}`, vals: cmpSectorVals(it.row.ratings) })), _t("Player"));
     if (missing.length) out.appendChild(cmpHint(_t("Without scores yet: {names}", { names: missing.map((m) => m.name).join(", ") }), "font-size:12.5px;"));
   }
 
@@ -1957,13 +1957,13 @@
       withScores.forEach((r) => { const l = label(byId[r.player_id]); if (!bySeason[l] || String(r.date) > String(bySeason[l].date)) bySeason[l] = r; });
       const seasons = Object.keys(bySeason).sort().reverse().slice(0, 3);
       heading(_t("Assessments: the latest of each season"));
-      cmpDrawRadar(out, seasons.map((l, i) => ({ i, name: l, legend: `${l} · ${bySeason[l].date}`, vals: cmpSectorVals(bySeason[l].ratings) })), _t("Season"));
+      cmpDrawRadar(out, seasons.map((l, i) => ({ i, name: l, legend: `${l} · ${formatDateDisplay(bySeason[l].date)}`, vals: cmpSectorVals(bySeason[l].ratings) })), _t("Season"));
       if (Object.keys(bySeason).length > 3) out.appendChild(cmpHint(_t("The radar shows the 3 most recent seasons; the table below has all of them."), "font-size:12.5px;"));
       heading(_t("All assessments"));
       out.appendChild(cmpTable([_t("Season"), _t("Date"), ...SECTOR_ORDER.map((s) => _t(CRITERIA[s].label)), "TOT"],
         withScores.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map((r) => {
           const v = cmpSectorVals(r.ratings), tot = v.filter((x) => x !== null);
-          return [label(byId[r.player_id]), r.date, ...v.map((x) => (x === null ? "—" : x.toFixed(1))), tot.length ? tot.reduce((a, b) => a + b, 0).toFixed(1) : "—"];
+          return [label(byId[r.player_id]), formatDateDisplay(r.date), ...v.map((x) => (x === null ? "—" : x.toFixed(1))), tot.length ? tot.reduce((a, b) => a + b, 0).toFixed(1) : "—"];
         })));
     }
     // Medidas: criterio × temporada (última medida de cada temporada) + cambio entre las dos últimas.
@@ -2116,6 +2116,11 @@ els.logoutBtn.addEventListener("click", async () => {
     try { setAssessTab(sessionStorage.getItem("pivot-assess-tab") || "eval"); } catch (e) { setAssessTab("eval"); }
     const orgId = await loadMyOrganization();
     pivotInitTopbarWidgets();
-    if (orgId) await loadTree();
+    if (!orgId) return;
+    await loadTree();
+    if (currentTeam) { // el equipo recordado: igual que si se acabara de elegir
+      els.currentSelection.textContent = `${currentTeam} — ${currentSeason}`;
+      await loadPlayersIntoSelect();
+    }
   }
   init();
