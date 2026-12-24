@@ -455,7 +455,7 @@ window.PIVOT_I18N_DICT["es"] = {
 "Coach 2": "Entrenador 2",
 "Coach 3": "Entrenador 3",
 "Coach and OT mean the person was there in another role: it counts as present for trainings and events, but not as a match played or attended.": "Entrenador y OT significan que la persona estuvo con otro rol: cuenta como presente en entrenos y eventos, pero no como partido jugado ni asistido.",
-"Coach better.": "Dirige con Dani.",
+"Coach better.": "Dirige con ventaja.",
 "Coach(es):": "Entrenador(es):",
 "Coaches": "Entrenadores",
 "Color": "Color",
