@@ -5,7 +5,7 @@
    Antes el bloque :root estaba copiado en 18 páginas HTML: cambiar un color
    obligaba a tocar 18 ficheros. Ahora los colores y medidas viven AQUÍ, una sola
    vez. Las páginas lo cargan con una etiqueta link a shared/styles/pivot.css
-   ANTES de su <style> propio, así que cualquier regla local sigue ganando.
+   ANTES de su \3c style> propio, así que cualquier regla local sigue ganando.
 
    Contenido:
    1. Variables de diseño (colores, medidas).
@@ -28,8 +28,6 @@
 
 /* ===== COMMON CARDS AND TITLES ===== */
 /* --- Tarjeta ------------------------------------------------------------- */
-.pv-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
-@media (max-width: 640px) { .pv-card { padding: 16px; } }
 
 /* --- Cabecera: título + acciones en la misma línea; en móvil las acciones
        bajan debajo del título (flex-wrap) sin desbordar. ------------------- */

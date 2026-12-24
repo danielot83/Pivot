@@ -12,7 +12,7 @@ Plan a session with exercises, run it in the gym and write down how it went.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `attendance`, `exercises`, `memberships`, `notebook_exercises`, `organizations`, `players`, `profiles`, `replace_training_exercises`, `replace_training_feedback`, `teams`, `training_exercise_feedback`, `training_exercises`, `training_feedback`, `trainings`, `visible_exercises`, `visible_notebooks`, `visible_trainings`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `attendance`, `exercises`, `notebook_exercises`, `organizations`, `players`, `profiles`, `replace_training_exercises`, `replace_training_feedback`, `training_exercise_feedback`, `training_exercises`, `training_feedback`, `trainings`, `visible_exercises`, `visible_notebooks`, `visible_trainings`.
 
 ## What it does, and whether it works
 
@@ -36,4 +36,4 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 Tests: `node tests/run.js modules/training` and `node tests/smoke/buttons.test.js en`.
 
-Code that is not used any more: see `docs/UNUSED.md`.
+Hidden or repeated code: see `docs/UNUSED.md`.

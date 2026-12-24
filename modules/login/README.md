@@ -12,7 +12,7 @@ Log in, sign up and new password.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `organizations`, `teams`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `organizations`, `teams`.
 
 ## What it does, and whether it works
 

@@ -44,7 +44,7 @@
   // Finds the user's language and the dictionaries.
   // ============================================================================
   var HERE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, ""); // carpeta de este archivo: los diccionarios están al lado, sea cual sea la página
-  var VERSION = 2;   // súbelo al cambiar un diccionario (evita la caché)
+  var VERSION = 3;   // súbelo al cambiar un diccionario (evita la caché)
   var LANGS = ["en", "fr", "es"];
   var LOCALES = { en: undefined, fr: "fr-FR", es: "es-ES" };
   var STORAGE_KEY = "pivot_lang";
@@ -143,7 +143,10 @@
     if (ft !== undefined) return ft;
     // "Mensaje fijo: detalle dinámico" ("Couldn't load your teams: <error>"): se traduce el inicio si "Mensaje fijo:" es una clave
     var ci = core.indexOf(": ");
-    if (ci > 3) { var hv = direct(core.slice(0, ci + 1)); if (hv !== undefined) return hv + core.slice(ci + 1); }
+    if (ci > 3) {
+      var hm = core.slice(0, ci + 1).match(/^([^A-Za-z0-9]*)(.*)$/), hv = direct(hm[2]); // el "⚠ " de delante no cuenta
+      if (hv !== undefined) return hm[1] + hv + core.slice(ci + 1);
+    }
     return fromList(core);
   }
 

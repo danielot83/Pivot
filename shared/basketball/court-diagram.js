@@ -34,7 +34,6 @@ const COURT_TYPES = { court_1: "half", court_2: "half", court_3: "half", court_4
 const CANVAS_SIZES = { half: [300, 280], vertical: [220, 380], full: [420, 240] };
 
 const LINE_KINDS = ["arrow", "dribble", "pass", "shot", "fake_move", "fake_pass", "fake_shot"];
-const DIAGRAM_COLORS = [["#141414", "Black"], ["#c9002b", "Red"], ["#1560bd", "Blue"], ["#1e7a3c", "Green"]];
 
 // Les 17 outils exacts de court_editor.py (app de bureau), répartis sur
 // trois rangées pour l'affichage.

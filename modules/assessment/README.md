@@ -12,7 +12,7 @@ Score a player on 36 criteria and follow free measurements over time.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `memberships`, `player_assessments`, `player_tracking_entries`, `players`, `profiles`, `teams`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `player_assessments`, `player_tracking_entries`, `players`.
 
 ## What it does, and whether it works
 

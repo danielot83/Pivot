@@ -38,7 +38,7 @@
   // Page measures and functions that make a text fit.
   // ============================================================================
   var PW = 841.89, PH = 595.28, MX = 30, CW = PW - 2 * MX;
-  var CT = 62, CB = PH - 34;   // zona de contenido (debajo de la franja de marca, encima del pie)
+  var CB = PH - 34;   // zona de contenido (debajo de la franja de marca, encima del pie)
   var DARK = [30, 30, 30], GREY = [118, 118, 124], LINE = [208, 208, 212], ACCENT = [236, 103, 24], PALE = [253, 236, 224], BAND = [245, 245, 246];
   var FOOT = { pageW: PW, pageH: PH, marginX: MX, y: PH - 16 };
 
@@ -306,7 +306,6 @@
 
     // Fila A: edades y categorías · dificultad · material (cada caja mide lo que ocupa su contenido)
     var topA = 128, boxes = [];
-    var hasAC = (ageL && ageL.length) || (catL && catL.length) || ageL !== null || catL !== null;
     if (ageL !== null || catL !== null) boxes.push({ key: "ac", wt: 0.42, title: "Categories and ages" });
     if (showDiff) boxes.push({ key: "df", wt: 0.15, title: "Difficulty" });
     if (matL !== null) boxes.push({ key: "mt", wt: 0.43, title: "Material" });

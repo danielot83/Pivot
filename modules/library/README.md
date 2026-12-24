@@ -12,7 +12,7 @@ Every exercise the user may see, and notebooks to group them.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `exercise_favorites`, `exercises`, `memberships`, `notebook_exercises`, `notebooks`, `organizations`, `profiles`, `training_exercises`, `visible_exercises`, `visible_notebooks`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `exercise_favorites`, `exercises`, `notebook_exercises`, `notebooks`, `organizations`, `profiles`, `training_exercises`, `visible_exercises`, `visible_notebooks`.
 
 ## What it does, and whether it works
 
@@ -32,4 +32,4 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 Tests: `node tests/run.js modules/library` and `node tests/smoke/buttons.test.js en`.
 
-Code that is not used any more: see `docs/UNUSED.md`.
+Hidden or repeated code: see `docs/UNUSED.md`.

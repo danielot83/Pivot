@@ -12,7 +12,7 @@ The players of each team, season by season. Every other module takes its teams a
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `attendance`, `match_player_stats`, `match_stat_fields`, `matches`, `memberships`, `player_assessments`, `players`, `profiles`, `teams`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `attendance`, `match_player_stats`, `match_stat_fields`, `matches`, `player_assessments`, `players`.
 
 ## What it does, and whether it works
 
@@ -42,4 +42,4 @@ Fixed on 2026-12-24: files exported to Excel could not be imported again, becaus
 
 Tests: `node tests/run.js modules/roster` and `node tests/smoke/buttons.test.js en`.
 
-Code that is not used any more: see `docs/UNUSED.md`.
+Hidden or repeated code: see `docs/UNUSED.md`.

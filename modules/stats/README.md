@@ -12,7 +12,7 @@ Season numbers calculated from Match day and Attendance. Nothing is edited here.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `attendance`, `events`, `match_opponent_stats`, `match_player_stats`, `match_stat_fields`, `matches`, `memberships`, `players`, `profiles`, `teams`, `trainings`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `events`, `match_opponent_stats`, `match_player_stats`, `match_stat_fields`, `matches`, `players`, `trainings`.
 
 ## What it does, and whether it works
 
@@ -30,6 +30,6 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 - ✅ An automatic test checks the result: what is saved, deleted, calculated or exported.
 - 🖱️ The button test (`tests/smoke/buttons.test.js`) uses it without errors, but nobody checks the final result.
 
-Tests: `node tests/run.js modules/stats` and `node tests/smoke/buttons.test.js en`.
+Fixed on 2026-12-24: when part of the data could not be loaded, the page showed incomplete numbers without saying so.
 
-Code that is not used any more: see `docs/UNUSED.md`.
+Tests: `node tests/run.js modules/stats` and `node tests/smoke/buttons.test.js en`.

@@ -12,7 +12,7 @@ First screen after logging in.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `attendance`, `club_association_members`, `club_associations`, `events`, `exercises`, `get_platform_admin_contact`, `match_player_stats`, `matches`, `memberships`, `messages`, `notebooks`, `organizations`, `player_assessments`, `players`, `plays`, `profiles`, `record_terms_acceptance`, `teams`, `terms_acceptances`, `trainings`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `attendance`, `club_association_members`, `club_associations`, `events`, `exercises`, `get_platform_admin_contact`, `match_player_stats`, `matches`, `memberships`, `messages`, `notebooks`, `organizations`, `player_assessments`, `players`, `plays`, `profiles`, `record_terms_acceptance`, `teams`, `terms_acceptances`, `trainings`.
 
 ## What it does, and whether it works
 
@@ -34,5 +34,3 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 - 🖱️ The button test (`tests/smoke/buttons.test.js`) uses it without errors, but nobody checks the final result.
 
 Tests: `node tests/run.js modules/dashboard` and `node tests/smoke/buttons.test.js en`.
-
-Code that is not used any more: see `docs/UNUSED.md`.

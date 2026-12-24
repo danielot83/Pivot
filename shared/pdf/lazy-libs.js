@@ -94,3 +94,27 @@
     doc.addImage(url, "PNG", ix, y + (boxH - h) / 2, w, h);
   };
 })();
+
+// Logo of a club, ready for a PDF, or null. The file is called logo.png but holds a WEBP image, which jsPDF paints as a
+// black stain: the browser opens it and it is saved again as a real PNG.
+window.pivotClubLogo = async function (orgId) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/logo.png`);
+    if (!res.ok) return null;
+    const bmp = URL.createObjectURL(await res.blob());
+    return await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth || img.width; canvas.height = img.naturalHeight || img.height;
+          canvas.getContext("2d").drawImage(img, 0, 0);
+          resolve(window.pivotTrimLogo(canvas));
+        } catch (e) { resolve(null); }
+        URL.revokeObjectURL(bmp);
+      };
+      img.onerror = () => { URL.revokeObjectURL(bmp); resolve(null); };
+      img.src = bmp;
+    });
+  } catch (e) { return null; }
+};

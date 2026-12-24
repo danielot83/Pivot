@@ -30,16 +30,6 @@
   // 1. CONNECTION, LISTS AND PAGE ELEMENTS
   // Database connection, fixed lists (ages, material) and shortcuts to the page elements.
   // ============================================================================
-  const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const VISIBILITY_ICONS = { private: "🔒", team: "👥", association: "🤝", community: "🌐" };
-  // Un ejercicio compartido puede venir de otro club -- su nombre es
-  // texto escrito por otra persona. Sin escapar, podría inyectar HTML/JS
-  // que se ejecutara en el navegador de quien lo mire.
-  function escapeHtml(str) {
-    return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
 
   // Mêmes listes exactes que PlayPivot.py (CATEGORIES / AGE_GROUPS / MATERIALS)
   // CATEGORIES/CATEGORY_ICONS vienen de exercise-categories.js (compartido).
@@ -123,7 +113,6 @@
   // Backspace lo quita de verdad.
   let selectedElement = null;
 
-  function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
 
   // ============================================================================
   // 3. "FILL IN WITH AI": UNDERSTANDING THE TEXT
@@ -1072,34 +1061,11 @@
   // -----------------------------------------------------------------------
   // Club + logo
   // -----------------------------------------------------------------------
-  async function loadMyOrganization() {
-    const { data: userData } = await supabaseClient.auth.getUser();
-    currentUserId = userData.user.id;
-    const { data: profRow } = await supabaseClient.from("profiles").select("full_name, is_platform_controller").eq("id", userData.user.id).maybeSingle();
-    isPlatformController = !!(profRow && profRow.is_platform_controller);
-    pivotUpdateSidebarUser((profRow && profRow.full_name) || userData.user.email, isPlatformController ? "Platform admin" : null);
-    // Dani, 2026-09-30 ("de nuevo salen los pinches carnales" / "aparecen en
-    // otros clubes"): faltaba .eq("user_id", ...) aquí -- ver el mismo
-    // comentario en assessment.html/loadMyOrganization. Sin este filtro, un
-    // platform controller recibía aquí la fila de CUALQUIER club de la
-    // plataforma, no solo los suyos.
-    const { data, error } = await supabaseClient
-      .from("memberships").select("organization_id, role, status, organizations(name, is_active)").eq("status", "active").eq("user_id", currentUserId);
-    myOrgIds = new Set((data || []).map((m) => m.organization_id));
-    if ((error || !data || data.length === 0) && !isPlatformController) {
-      showMessage("You're not an active member of any club yet.", "error");
-      return null;
-    }
-    const chosen = await pivotResolveActiveOrg(data, { isPlatformController, supabaseClient });
-    if (!chosen) { showMessage("You're not an active member of any club yet.", "error"); await pivotRenderOrgSwitcher("org-switcher", data, null, { isPlatformController, supabaseClient }); return null; }
-    await pivotRenderOrgSwitcher("org-switcher", data, chosen.organization_id, { isPlatformController, supabaseClient });
-    currentOrgId = chosen.organization_id;
-    myRole = chosen.role;
-    if (!isPlatformController) pivotUpdateSidebarUser(null, myRole === "admin" ? "Club admin" : "Coach");
-    els.orgName.textContent = (chosen.organizations && chosen.organizations.name) || "";
-    els.orgLogo.onload = () => { els.orgLogo.style.display = "inline-block"; };
-    els.orgLogo.onerror = () => { els.orgLogo.style.display = "none"; };
-    els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
+  async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
+    const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; myOrgIds = me.orgIds; myRole = me.role;
+    if (!me.orgId) return null;
+    currentOrgId = me.orgId;
     return currentOrgId;
   }
 
@@ -1436,52 +1402,6 @@
   // Two pages per exercise. The page design lives in shared/pdf/pdf-sheets.js.
   // ============================================================================
 
-  // -----------------------------------------------------------------------
-  // Export PDF -- portada con toda la información, y una página por cada
-  // paso del diagrama que tenga algo dibujado.
-  // -----------------------------------------------------------------------
-  // -----------------------------------------------------------------------
-  // PDF fiel al modelo real del programa de escritorio (pdf_builder.py):
-  // UNA sola página, cabecera con número/nombre, columna izquierda con
-  // categorías/material marcados con check, objetivos, dificultad en
-  // estrellas; columna derecha con 4 pistas pequeñas (pasos 1-4);
-  // columna central con descripción/variantes arriba y la 5ª pista abajo.
-  // -----------------------------------------------------------------------
-  async function loadLogoDataUrl(orgId) {
-    try {
-      const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/logo.png`);
-      if (!resp.ok) return null;
-      const blob = await resp.blob();
-      const rawDataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(blob);
-      });
-      if (!rawDataUrl) return null;
-      // El archivo se llama "logo.png" pero Settings lo sube en formato
-      // WEBP de verdad (más ligero) -- el <img> del navegador no tiene
-      // problema porque mira el Content-Type real, no la extensión, pero
-      // jsPDF no sabe leer WEBP y el logo salía como una mancha negra en
-      // el PDF. Aquí se deja que el propio navegador decodifique la
-      // imagen (sí entiende WEBP) y se vuelve a codificar como PNG de
-      // verdad antes de dársela a jsPDF.
-      return await new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
-            canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
-          } catch (e2) { resolve(null); }
-        };
-        img.onerror = () => resolve(null);
-        img.src = rawDataUrl;
-      });
-    } catch (e) { return null; }
-  }
 
   async function loadPdfSections(orgId) {
     try {
@@ -1507,7 +1427,7 @@
       diagram, court_types: diagramCourtTypes,
     };
     await PivotPdf.prepare(doc, PivotPdf.collectStrings(ex).concat([clubName]));
-    const [logoDataUrl, sections] = await Promise.all([loadLogoDataUrl(currentOrgId), loadPdfSections(currentOrgId)]);
+    const [logoDataUrl, sections] = await Promise.all([pivotClubLogo(currentOrgId), loadPdfSections(currentOrgId)]);
     PivotSheets.exercise(doc, ex, { reuseFirstPage: true, club: clubName, logo: logoDataUrl, sections, t: window._t });
     PivotPdf.finish(doc, PivotSheets.footer);
     return doc;

@@ -6,7 +6,7 @@
  * another season.
  *
  * Contents of this file (search for the title):
- *   1. Connection and small helpers
+ *   1. (Moved to shared/core/page-common.js)
  *   2. Table columns
  *   3. Page elements and current state
  *   4. Checks and messages
@@ -23,30 +23,9 @@
  *  15. Export to PDF and Excel
  *  16. Import from Excel
  *  17. Import and export buttons
- *  18. Example teams
- *  19. Copy players from another season
- *  20. Buttons, log out and page start
+ *  18. Copy players from another season
+ *  19. Buttons, log out and page start
  */
-
-  // ============================================================================
-  // 1. CONNECTION AND SMALL HELPERS
-  // Connects to the database (Supabase). filterByCategory / filterByGender add the team's category
-  // and gender to a query; an empty value means "no category", not "any".
-  // ============================================================================
-  const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
-
-  // La categoría ahora separa de verdad a los jugadores (step59) -- un
-  // pequeño helper para no repetir el if/else de "null vs texto" en
-  // cada consulta que filtra por temporada+equipo+categoría. El género
-  // (step62) se filtra con el mismo criterio.
-  function filterByCategory(query, category) {
-    return category ? query.eq("team_category", category) : query.is("team_category", null);
-  }
-  function filterByGender(query, gender) {
-    return gender ? query.eq("team_gender", gender) : query.is("team_gender", null);
-  }
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // ============================================================================
   // 2. TABLE COLUMNS
@@ -140,7 +119,6 @@
   let currentTeam = null;
   let currentTeamCategory = ""; // categoría del equipo actualmente seleccionado (U8, U10... o "" si no aplica)
   let currentTeamGender = ""; // Boys/Girls/Mixed
-  let logoRequestToken = 0; // se incrementa cada vez que se pide un logo -- para descartar respuestas viejas que llegan tarde
   let lastTreeRows = [];
   let currentRosterPlayers = []; // último roster cargado (equipo/temporada/categoría/género actuales) -- para validar dorsales duplicados sin volver a preguntar a la base
 
@@ -175,7 +153,6 @@
     return [currentTeam, currentTeamCategory, currentTeamGender].filter(Boolean).join(" ");
   }
 
-  function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
   function clearMessage() { els.msg.className = "msg"; els.msg.textContent = ""; }
 
   // ============================================================================
@@ -265,95 +242,22 @@
   // ---------------------------------------------------------------------
   // Arbre saison / équipe
   // ---------------------------------------------------------------------
+  // El equipo elegido, para el código común de equipos (shared/navigation/team-page.js)
+  const teamState = {
+    get: () => ({ season: currentSeason, team: currentTeam, category: currentTeamCategory, gender: currentTeamGender }),
+    set: (t) => {
+      if ("season" in t) currentSeason = t.season;
+      if ("team" in t) currentTeam = t.team;
+      currentTeamCategory = t.category; currentTeamGender = t.gender;
+    },
+  };
   async function loadTree() {
-    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
-    if (error) { showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error"); console.error("loadTree error:", error); return; }
-    const { data: teamRows } = await supabaseClient
-      .from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
-
-    const rows = mergeTeamRows(data, teamRows);
-    lastTreeRows = rows;
-
-    // El coach activo debería ver "su" equipo directo, no una pantalla
-    // vacía pidiéndole que elija -- así que si todavía no hay nada
-    // seleccionado, recuperamos el último equipo que usó en este club
-    // (guardado la última vez que eligió uno), o si es la primera vez,
-    // el primero disponible.
-    if (!currentSeason && !currentTeam && rows.length > 0) {
-      let restored = null;
-      try {
-        const saved = JSON.parse(localStorage.getItem(`pivot-roster-last-${currentOrgId}`) || "null");
-        if (saved && rows.some((r) => r.season === saved.season && r.team === saved.team && (r.team_category || "") === (saved.category || "") && (r.team_gender || "") === (saved.gender || ""))) restored = { season: saved.season, team: saved.team, team_category: saved.category || "", team_gender: saved.gender || "" };
-      } catch (e) { /* stockage illisible -- pas grave, on retombe sur le premier de la liste */ }
-      const fallback = restored || (await pivotPinnedTeamRow(supabaseClient, currentOrgId, rows)) || [...rows].sort((a, b) => a.team.localeCompare(b.team) || b.season.localeCompare(a.season) || (a.team_category || "").localeCompare(b.team_category || ""))[0];
-      currentSeason = fallback.season;
-      currentTeam = fallback.team;
-      currentTeamCategory = fallback.team_category || "";
-      currentTeamGender = fallback.team_gender || "";
-    }
-
-    document.getElementById("new-team-btn").onclick = async () => {
-      const created = await promptNewTeam(supabaseClient, currentOrgId, els.orgName.textContent);
-      if (!created) return;
-      currentTeamCategory = created.team_category || "";
-      currentTeamGender = created.team_gender || "";
-      selectSeasonTeam(created.season, created.team);
-    };
-
-    renderTeamGenderCategoryDropdown("team-gender-category-select", rows, { team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender }, (team, category, gender) => {
-      currentTeam = team; currentTeamCategory = category || ""; currentTeamGender = gender || "";
-      const seasonsForThis = [...new Set(rows.filter((r) => r.team === team && (r.team_category || "") === (category || "") && (r.team_gender || "") === (gender || "")).map((r) => r.season))].sort().reverse();
-      selectSeasonTeam(seasonsForThis.includes(currentSeason) ? currentSeason : seasonsForThis[0], team);
-    });
-
-    const seasonsForCurrent = currentTeam
-      ? [...new Set(rows.filter((r) => r.team === currentTeam && (r.team_category || "") === (currentTeamCategory || "") && (r.team_gender || "") === (currentTeamGender || "")).map((r) => r.season))].sort().reverse()
-      : [];
-    renderSeasonPicker("season-picker", seasonsForCurrent, currentSeason, (season) => selectSeasonTeam(season, currentTeam), currentTeam ? async () => {
-      const created = await promptNewTeam(supabaseClient, currentOrgId, currentTeam);
-      if (!created) return;
-      currentTeamCategory = created.team_category || "";
-      currentTeamGender = created.team_gender || "";
-      selectSeasonTeam(created.season, created.team);
-    } : null);
-
+    const rows = await pivotLoadTeamPicker({ orgId: currentOrgId, state: teamState, select: selectSeasonTeam, clubName: () => els.orgName.textContent, onRows: (r) => { lastTreeRows = r; } });
+    if (!rows) return;
     updateSelectedSummaryCard();
   }
 
-  function updateSelectedSummaryCard() {
-    const card = document.getElementById("tsc-selected-card");
-    const chips = document.getElementById("tsc-chips");
-    const wrap = document.getElementById("tsc-step3-wrap");
-    if (!currentTeam) { wrap.style.display = "none"; card.style.display = "none"; chips.style.display = "none"; return; }
-    wrap.style.display = "block"; card.style.display = "flex"; chips.style.display = "flex";
-    document.getElementById("tsc-selected-name").textContent = currentTeam;
-    document.getElementById("tsc-selected-sub").textContent = `Season ${currentSeason}`;
-    document.getElementById("tsc-chip-category").textContent = currentTeamCategory || "—";
-    document.getElementById("tsc-chip-gender").textContent = currentTeamGender || "—";
-    // El período es solo informativo (Jul del primer año a Jun del
-    // segundo) -- no cambia cómo se calculan las temporadas en ningún
-    // otro lado, es únicamente el texto que se muestra acá.
-
-    // Primero se intenta el logo propio de ESTE equipo (si alguien lo
-    // subió al crearlo) -- si no existe, se cae al logo del club (el
-    // mismo de Settings). Si tampoco hay logo de club, se muestra el
-    // balón de reemplazo -- y siempre se resetea a eso ANTES de
-    // intentar, para no dejar puesto por error el logo del equipo
-    // anterior mientras carga el nuevo.
-    const BALL_ICON_HTML = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--accent)" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c2 2 3 4 3 6.4s-1 4.4-3 6.4M18.4 5.6c-2 2-3 4-3 6.4s1 4.4 3 6.4"/></svg>`;
-    const iconEl = document.getElementById("tsc-selected-icon");
-    iconEl.innerHTML = BALL_ICON_HTML;
-    // Ficha de "esta llamada es la más reciente" -- si cambiás de
-    // equipo rápido, una respuesta vieja que llega tarde ya no puede
-    // pisar lo que se ve ahora (antes se podía quedar el logo de otro
-    // equipo si esa carga vieja terminaba después que la nueva).
-    logoRequestToken++;
-    const myLogoToken = logoRequestToken;
-    const teamLogoUrl = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/teams/${encodeURIComponent(currentTeam)}.png?t=${Date.now()}`;
-    const teamImg = new Image();
-    teamImg.onload = () => { if (myLogoToken === logoRequestToken) iconEl.innerHTML = `<img src="${teamLogoUrl}" alt="" />`; };
-    teamImg.src = teamLogoUrl;
-  }
+  function updateSelectedSummaryCard() { pivotShowTeamCard(currentOrgId, teamState.get()); }
 
   // ============================================================================
   // 7. EDIT OR DELETE A TEAM
@@ -381,31 +285,8 @@
   document.getElementById("tsc-delete-btn").addEventListener("click", () => deleteTeam(currentSeason, currentTeam, currentTeamCategory));
 
   async function deleteTeam(season, team, category) {
-    const gender = currentTeamGender;
-    const teamLabel = `${team}${category ? " (" + category + ")" : ""}${gender ? " " + _t(gender) : ""}`;
-    if (!await pivotConfirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: teamLabel, season }))) return;
-    const { error } = await filterByGender(filterByCategory(
-      supabaseClient.from("players").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-      category
-    ), gender);
-    if (error) { showMessage(error.message, "error"); return; }
-    await filterByGender(filterByCategory(
-      supabaseClient.from("teams").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-      category
-    ), gender);
-
-    // Si ya no queda NINGUNA fila con este nombre de equipo (ninguna
-    // temporada/categoría/género), reseteamos su logo al balón --
-    // así, si más adelante se reutiliza el mismo nombre, no aparece un
-    // logo viejo que ya no corresponde a nada.
-    const { data: stillExists } = await supabaseClient.from("players").select("id").eq("organization_id", currentOrgId).eq("team", team).limit(1);
-    const { data: stillExistsTeams } = await supabaseClient.from("teams").select("season").eq("organization_id", currentOrgId).eq("team", team).limit(1);
-    if ((!stillExists || stillExists.length === 0) && (!stillExistsTeams || stillExistsTeams.length === 0)) {
-      try { await resetTeamLogoToBall(supabaseClient, currentOrgId, team); } catch (e) { /* si falla, no es motivo para trabar el borrado del equipo */ }
-    }
-
-    if (season === currentSeason && team === currentTeam && (category || "") === (currentTeamCategory || "")) { currentSeason = null; currentTeam = null; currentTeamCategory = ""; currentTeamGender = ""; }
-    showMessage(_t(`"{label}" ({season}) removed.`, { label: `${team}${category ? " (" + category + ")" : ""}`, season }), "success");
+    const done = await pivotDeleteTeam({ orgId: currentOrgId, state: teamState, season, team, category });
+    if (!done) return;
     await loadTree();
     if (!currentTeam) { els.body.innerHTML = ""; renderCurrentSelection(); }
   }
@@ -433,34 +314,14 @@
   // Finds the active club and the user's role, which decides what they may edit or delete.
   // ============================================================================
 
-
-
   // ---------------------------------------------------------------------
   // Club
   // ---------------------------------------------------------------------
-  async function loadMyOrganization() {
-    const { data: userData } = await supabaseClient.auth.getUser();
-    currentUserId = userData.user.id;
-    const { data: profRow } = await supabaseClient.from("profiles").select("full_name, is_platform_controller, is_association_validator").eq("id", currentUserId).maybeSingle();
-    isPlatformController = !!(profRow && profRow.is_platform_controller);
-    canValidateAssociations = isPlatformController || !!(profRow && profRow.is_association_validator);
-    pivotUpdateSidebarUser((profRow && profRow.full_name) || userData.user.email, isPlatformController ? "Platform admin" : null);
-    const { data, error } = await supabaseClient
-      .from("memberships").select("organization_id, role, status, organizations(name, is_active)").eq("status", "active").eq("user_id", currentUserId);
-    if ((error || !data || data.length === 0) && !isPlatformController) {
-      showMessage("You're not an active member of any club yet.", "error");
-      return null;
-    }
-    const chosen = await pivotResolveActiveOrg(data, { isPlatformController, supabaseClient });
-    if (!chosen) { showMessage("You're not an active member of any club yet.", "error"); await pivotRenderOrgSwitcher("org-switcher", data, null, { isPlatformController, supabaseClient }); return null; }
-    await pivotRenderOrgSwitcher("org-switcher", data, chosen.organization_id, { isPlatformController, supabaseClient });
-    currentOrgId = chosen.organization_id;
-    myRole = chosen.role;
-    if (!isPlatformController) pivotUpdateSidebarUser(null, myRole === "admin" ? "Club admin" : "Coach");
-    els.orgName.textContent = (chosen.organizations && chosen.organizations.name) || "";
-    els.orgLogo.onload = () => { els.orgLogo.style.display = "inline-block"; };
-    els.orgLogo.onerror = () => { els.orgLogo.style.display = "none"; };
-    els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
+  async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
+    const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; canValidateAssociations = me.canValidateAssociations; myRole = me.role;
+    if (!me.orgId) return null;
+    currentOrgId = me.orgId;
     return currentOrgId;
   }
 
@@ -496,7 +357,6 @@
     els.emptyState.style.display = players.length === 0 ? "block" : "none";
     players.forEach((p) => els.body.appendChild(renderRow(p)));
   }
-
 
   // -----------------------------------------------------------------------
   // Ficha del jugador (2026-11-07): todo lo que la app sabe de un jugador en
@@ -891,53 +751,6 @@
   // "Columns": tick them all first to use the Excel file as a backup.
   // ============================================================================
 
-  // ---------------------------------------------------------------------
-  // Excel : toutes les colonnes (pas juste celles affichées à l'écran),
-  // pour que l'export serve aussi d'archive/sauvegarde complète.
-  // ---------------------------------------------------------------------
-  // -----------------------------------------------------------------------
-  // Export PDF vectoriel (texte et lignes dessinés directement, pas une
-  // image de la page) -- même esprit que les fiches de l'application de
-  // bureau, ici via jsPDF. Se télécharge directement sur l'ordinateur.
-  // -----------------------------------------------------------------------
-  // Récupère le logo du club en base64, pour l'insérer dans le PDF --
-  // renvoie null proprement si le club n'a pas encore de logo.
-  async function loadLogoDataUrl(orgId) {
-    try {
-      const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/logo.png`);
-      if (!resp.ok) return null;
-      const blob = await resp.blob();
-      const rawDataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(blob);
-      });
-      if (!rawDataUrl) return null;
-      // El archivo se llama "logo.png" pero Settings lo sube en formato
-      // WEBP de verdad (más ligero) -- el <img> del navegador no tiene
-      // problema porque mira el Content-Type real, no la extensión, pero
-      // jsPDF no sabe leer WEBP y el logo salía como una mancha negra en
-      // el PDF. Aquí se deja que el propio navegador decodifique la
-      // imagen (sí entiende WEBP) y se vuelve a codificar como PNG de
-      // verdad antes de dársela a jsPDF.
-      return await new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
-            canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
-          } catch (e2) { resolve(null); }
-        };
-        img.onerror = () => resolve(null);
-        img.src = rawDataUrl;
-      });
-    } catch (e) { return null; }
-  }
-
   async function exportToPdf() {
     if (!currentSeason || !currentTeam) { showMessage("Pick a season/team first.", "error"); return; }
     const { data, error } = await filterByGender(filterByCategory(
@@ -949,7 +762,7 @@
     if (error) { showMessage(error.message, "error"); return; }
     const players = data || [];
 
-    const logoDataUrl = await loadLogoDataUrl(currentOrgId);
+    const logoDataUrl = await pivotClubLogo(currentOrgId);
     if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
     const { jsPDF } = window.jspdf;
     // Paysage, toujours une seule page -- la taille des lignes s'adapte au
@@ -1099,11 +912,6 @@
     active: ["active", "actif", "activo", "activa"],
     dues_paid: ["dues_paid", "cotisation", "cotisation payee", "cotisation payée", "coti", "cotisations", "cuota", "cuota pagada", "cuotas"],
   };
-
-  function normalizeHeader(h) {
-    return String(h || "").toLowerCase().trim()
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // enlève les accents
-  }
 
   function buildFieldMap(headers) {
     const map = {}; // en-tête original -> champ canonique
@@ -1257,54 +1065,7 @@
   });
 
   // ============================================================================
-  // 18. EXAMPLE TEAMS
-  // Not used any more: no button on this page calls these functions (see docs/UNUSED.md). The same
-  // example teams can be loaded from Match day, Training, Assessment and Compare.
-  // ============================================================================
-
-  // ---------------------------------------------------------------------
-  // Trois saisons réelles des Bulls, choisies dans le menu déroulant --
-  // toujours "delete puis insert" pour ne jamais dupliquer.
-  // ---------------------------------------------------------------------
-  // EXAMPLE_TEAMS vient maintenant de example-data.js (fichier partagé,
-  // même exemple que Dashboard/Training builder).
-
-  async function loadExampleTeam(key) {
-    const ex = EXAMPLE_TEAMS[key];
-    if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
-    if (!await pivotConfirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}) to your club?`)) return;
-    try {
-      await supabaseClient.from("players").delete()
-        .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
-      const rows = ex.players.map((p) => ({ ...p, organization_id: currentOrgId, season: ex.season, team: ex.team }));
-      const { error } = await supabaseClient.from("players").insert(rows);
-      if (error) throw error;
-      currentTeamCategory = "";
-      selectSeasonTeam(ex.season, ex.team);
-      showMessage(`${ex.players.length} example players loaded.`, "success");
-    } catch (err) {
-      showMessage(err.message || "Couldn't load the example data.", "error");
-    }
-  }
-
-  async function removeExampleTeam(key) {
-    const ex = EXAMPLE_TEAMS[key];
-    if (!currentOrgId) return;
-    if (!await pivotConfirm(`Remove the example data (${ex.team}, ${ex.season})? This can't be undone.`)) return;
-    const { error } = await supabaseClient.from("players").delete()
-      .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
-    if (error) { showMessage(error.message, "error"); return; }
-    if (currentSeason === ex.season && currentTeam === ex.team) {
-      currentSeason = null; currentTeam = null;
-      els.body.innerHTML = "";
-      els.currentSelection.textContent = "Pick a season/team on the left, or create a new one.";
-    }
-    showMessage("Example data removed.", "success");
-    await loadTree();
-  }
-
-  // ============================================================================
-  // 19. COPY PLAYERS FROM ANOTHER SEASON
+  // 18. COPY PLAYERS FROM ANOTHER SEASON
   // Picks players from a previous season and copies them into the current team, skipping the ones
   // that are already there.
   // ============================================================================
@@ -1312,7 +1073,6 @@
   // El botón de "cargar datos de ejemplo" (Bulls) queda apagado por
   // ahora -- vuelve fácil, es solo esta línea de más abajo la que
   // faltaría descomentar (renderExampleDataCard).
-
 
   // ---------------------------------------------------------------------
   // Pase de plantilla: copiar jugadores de otra temporada del MISMO equipo
@@ -1400,7 +1160,7 @@
   document.getElementById("copy-season-btn").addEventListener("click", openCopyFromSeason);
 
   // ============================================================================
-  // 20. BUTTONS, LOG OUT AND PAGE START
+  // 19. BUTTONS, LOG OUT AND PAGE START
   // Connects the last buttons and starts the page: check the session, load the club, load the team.
   // ============================================================================
 

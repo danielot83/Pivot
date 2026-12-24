@@ -12,7 +12,7 @@ Players against dates: every match, training and event of the team is a column.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `attendance`, `events`, `matches`, `memberships`, `players`, `profiles`, `teams`, `trainings`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `attendance`, `events`, `matches`, `players`, `trainings`.
 
 ## What it does, and whether it works
 
@@ -36,3 +36,5 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 Fixed on 2026-12-24: files exported to Excel could not be imported again, because the club and team are written above the headings.
 
 Tests: `node tests/run.js modules/attendance` and `node tests/smoke/buttons.test.js en`.
+
+Hidden or repeated code: see `docs/UNUSED.md`.

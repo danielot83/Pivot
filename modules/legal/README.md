@@ -21,7 +21,7 @@ Terms of Use, Privacy Policy, their old versions, and the internal legal referen
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `profiles`, `terms_acceptances`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `profiles`, `terms_acceptances`.
 
 ## What it does, and whether it works
 
@@ -35,3 +35,5 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 - ✅ An automatic test checks the result: what is saved, deleted, calculated or exported.
 - 🖱️ The button test (`tests/smoke/buttons.test.js`) uses it without errors, but nobody checks the final result.
+
+Hidden or repeated code: see `docs/UNUSED.md`.

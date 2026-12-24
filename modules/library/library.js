@@ -28,12 +28,8 @@
   // Connects to the database, defines the fixed lists (material, ages) and keeps what is loaded and
   // selected.
   // ============================================================================
-  const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // CATEGORIES/CATEGORY_ICONS vienen de exercise-categories.js (compartido).
-  const MATERIALS = ["Balls","Cones","Marker cones","Rings","Coordination ladder","Bibs","Sticks","Chairs","Resistance bands","Benches","Mats","Ropes","Other"];
   const AGE_GROUPS = ["U6","U7","U8","U9","U10","U11","U12","U13","U14","U15","U16","U17","U18","U19","U20","Seniors","All ages"];
   const VISIBILITY_ICONS = { private: "🔒", team: "👥", association: "🤝", community: "🌐" }; // para los notebooks (ronda 22/23) -- las visibilidades de los ejercicios se muestran de otra forma en esta página
 
@@ -75,7 +71,6 @@
   // Builds the category and age tick-lists and keeps the text on their buttons up to date.
   // ============================================================================
 
-  function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
 
   function buildMultiselect(containerId, options) {
     const el = document.getElementById(containerId);
@@ -90,9 +85,6 @@
   buildMultiselect("category-filter", CATEGORIES);
   buildMultiselect("age-filter", AGE_GROUPS);
 
-  function checkedValues(containerId) {
-    return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map((cb) => cb.value);
-  }
 
   // Category/Age -- desplegables cerrados por defecto (mismo mecanismo que
   // "Columns ▾" en Roster/Match day), en vez de la caja siempre visible de
@@ -412,34 +404,11 @@
   // Finds the active club and role, and starts the language filter in the user's own language.
   // ============================================================================
 
-  async function loadMyOrganization() {
-    const { data: userData } = await supabaseClient.auth.getUser();
-    currentUserId = userData.user.id;
-    const { data: profRow } = await supabaseClient.from("profiles").select("full_name, is_platform_controller").eq("id", userData.user.id).maybeSingle();
-    isPlatformController = !!(profRow && profRow.is_platform_controller);
-    pivotUpdateSidebarUser((profRow && profRow.full_name) || userData.user.email, isPlatformController ? "Platform admin" : null);
-    // Dani, 2026-09-30 ("de nuevo salen los pinches carnales" / "aparecen en
-    // otros clubes"): faltaba .eq("user_id", ...) aquí -- ver el mismo
-    // comentario en assessment.html/loadMyOrganization. Sin este filtro, un
-    // platform controller recibía aquí la fila de CUALQUIER club de la
-    // plataforma, no solo los suyos.
-    const { data, error } = await supabaseClient
-      .from("memberships").select("organization_id, role, status, organizations(name, is_active)").eq("status", "active").eq("user_id", currentUserId);
-    myOrgIds = new Set((data || []).map((m) => m.organization_id));
-    if ((error || !data || data.length === 0) && !isPlatformController) {
-      showMessage("You're not an active member of any club yet.", "error");
-      return null;
-    }
-    const chosen = await pivotResolveActiveOrg(data, { isPlatformController, supabaseClient });
-    if (!chosen) { showMessage("You're not an active member of any club yet.", "error"); await pivotRenderOrgSwitcher("org-switcher", data, null, { isPlatformController, supabaseClient }); return null; }
-    await pivotRenderOrgSwitcher("org-switcher", data, chosen.organization_id, { isPlatformController, supabaseClient });
-    currentOrgId = chosen.organization_id;
-    myRole = chosen.role;
-    if (!isPlatformController) pivotUpdateSidebarUser(null, myRole === "admin" ? "Club admin" : "Coach");
-    els.orgName.textContent = (chosen.organizations && chosen.organizations.name) || "";
-    els.orgLogo.onload = () => { els.orgLogo.style.display = "inline-block"; };
-    els.orgLogo.onerror = () => { els.orgLogo.style.display = "none"; };
-    els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
+  async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
+    const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; myOrgIds = me.orgIds; myRole = me.role;
+    if (!me.orgId) return null;
+    currentOrgId = me.orgId;
     return currentOrgId;
   }
 
@@ -843,17 +812,6 @@
   // Opens one exercise in full, with its diagrams and its action buttons.
   // ============================================================================
 
-  // -----------------------------------------------------------------------
-  // Un ejercicio compartido puede venir de OTRO club -- su nombre,
-  // descripción, tags, etc. son texto que alguien más escribió. Sin
-  // escapar, un club (malicioso, o simplemente descuidado) podría poner
-  // código malicioso como nombre y que se ejecutara en el navegador de
-  // cualquier otro club que lo mire. Toda cadena que venga de una fila
-  // de la base de datos pasa por aquí antes de entrar en innerHTML.
-  // -----------------------------------------------------------------------
-  function escapeHtml(str) {
-    return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
 
   function selectExercise(id) {
     selectedId = id;
@@ -959,41 +917,6 @@
   // shared/pdf/pdf-sheets.js.
   // ============================================================================
 
-  async function loadLogoDataUrl(orgId) {
-    try {
-      const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/logo.png`);
-      if (!resp.ok) return null;
-      const blob = await resp.blob();
-      const rawDataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(blob);
-      });
-      if (!rawDataUrl) return null;
-      // El archivo se llama "logo.png" pero Settings lo sube en formato
-      // WEBP de verdad (más ligero) -- el <img> del navegador no tiene
-      // problema porque mira el Content-Type real, no la extensión, pero
-      // jsPDF no sabe leer WEBP y el logo salía como una mancha negra en
-      // el PDF. Aquí se deja que el propio navegador decodifique la
-      // imagen (sí entiende WEBP) y se vuelve a codificar como PNG de
-      // verdad antes de dársela a jsPDF.
-      return await new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
-            canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
-          } catch (e2) { resolve(null); }
-        };
-        img.onerror = () => resolve(null);
-        img.src = rawDataUrl;
-      });
-    } catch (err) { return null; }
-  }
 
   async function loadPdfSections(orgId) {
     try {
@@ -1016,7 +939,7 @@
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
     const clubName = (els.orgName.textContent || "").trim();
     await PivotPdf.prepare(doc, PivotPdf.collectStrings(e).concat([clubName]));
-    const [logoDataUrl, sections] = await Promise.all([loadLogoDataUrl(e.organization_id), loadPdfSections(e.organization_id)]);
+    const [logoDataUrl, sections] = await Promise.all([pivotClubLogo(e.organization_id), loadPdfSections(e.organization_id)]);
     PivotSheets.exercise(doc, e, { reuseFirstPage: true, club: clubName, logo: logoDataUrl, sections, t: window._t });
     PivotPdf.finish(doc, PivotSheets.footer);
     doc.save(`${(e.name || _t("exercise||file name word")).replace(/\s+/g, "_")}.pdf`);
@@ -1035,7 +958,7 @@
     if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon")) || !(await pivotLoadLib("pdfsheets"))) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
-    const logoDataUrl = await loadLogoDataUrl(currentOrgId);
+    const logoDataUrl = await pivotClubLogo(currentOrgId);
     const sections = await loadPdfSections(currentOrgId);
     const clubName = (els.orgName.textContent || "").trim();
     const notebookName = document.getElementById("notebook-name").value || _t("Notebook");

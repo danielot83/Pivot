@@ -38,17 +38,13 @@
  *  30. Recent activity
  *  31. Platform numbers
  *  32. Last seen
- *  33. Example teams
- *  34. Welcome window, log out and page start
+ *  33. Welcome window, log out and page start
  */
 
   // ============================================================================
   // 1. CONNECTION AND PAGE ELEMENTS
   // Database connection and shortcuts to the page elements.
   // ============================================================================
-  const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const els = {
     greeting: document.getElementById("greeting"),
@@ -238,7 +234,6 @@
     if (role) document.getElementById("sidebar-user-role").textContent = role;
   }
 
-  function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
 
   // -----------------------------------------------------------------------
   // Pages réelles pour les modules déjà construits ; les autres pointent
@@ -779,21 +774,6 @@
     els.orgLogoBig.src = url;
   }
 
-  // -----------------------------------------------------------------------
-  // Petite fenêtre entre le logo et le nom du club : les demandes en
-  // attente pour rejoindre une association de clubes (le cercle
-  // "communauté"). Deux publics différents pour la même fenêtre :
-  //   - le contrôleur de la plateforme voit TOUTES les demandes en
-  //     attente, avec Approve/Reject ;
-  //   - un club normal voit juste le statut de SA propre demande.
-  // -----------------------------------------------------------------------
-  // Le nom d'un club ou d'une association est choisi par SON admin --
-  // texte écrit par quelqu'un d'autre. Sans l'échapper, un club pourrait
-  // y mettre du HTML/JS qui s'exécuterait chez toi ou chez n'importe qui
-  // d'autre en attente de validation.
-  function escapeHtml(str) {
-    return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
 
   // ============================================================================
   // 10. BELL: REQUESTS
@@ -2790,69 +2770,7 @@
   }
 
   // ============================================================================
-  // 33. EXAMPLE TEAMS
-  // Not used any more: no button on this page calls these functions (see docs/UNUSED.md).
-  // ============================================================================
-
-  // -----------------------------------------------------------------------
-  // EXAMPLE_TEAMS/ALL_EXAMPLE_TEAMS/makeExampleRatings/etc. viennent de
-  // example-data.js (fichier partagé, même exemple que Roster/Training).
-  // -----------------------------------------------------------------------
-
-  async function loadExampleTeam(key) {
-    const ex = EXAMPLE_TEAMS[key];
-    if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
-    if (!await pivotConfirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}), plus a sample assessment for each, to your club?`)) return;
-    try {
-      // on retire d'abord toute donnée d'exemple déjà là (au cas où on a
-      // déjà cliqué avant) -- comme ça, ce bouton ne peut jamais dupliquer
-      const { error: cleanupError } = await supabaseClient
-        .from("players").delete()
-        .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
-      if (cleanupError) throw cleanupError;
-
-      const rows = ex.players.map((p) => ({ ...p, organization_id: currentOrgId, season: ex.season, team: ex.team }));
-      const { data: inserted, error } = await supabaseClient.from("players").insert(rows).select("id, last_name");
-      if (error) throw error;
-
-      const assessmentRows = (inserted || []).map((p) => {
-        const [center, spread] = ex.patterns[p.last_name] || DEFAULT_PATTERN;
-        return {
-          organization_id: currentOrgId,
-          player_id: p.id,
-          date: ex.date,
-          ratings: makeExampleRatings(center, spread),
-          positive_points: "Example assessment, for demo purposes.",
-        };
-      });
-      const { error: assessError } = await supabaseClient.from("player_assessments").insert(assessmentRows);
-      if (assessError) throw assessError;
-
-      showMessage(`${ex.players.length} example players and assessments added — see them in Roster and Player assessment.`, "success");
-      await loadStats();
-    } catch (err) {
-      showMessage(err.message || "Couldn't load the example data.", "error");
-    }
-  }
-
-  async function removeExampleTeam(key) {
-    const ex = EXAMPLE_TEAMS[key];
-    if (!currentOrgId) return;
-    if (!await pivotConfirm(`Remove ${ex.team} (${ex.season}) and all its data? Can't be undone.`)) return;
-    try {
-      const { error } = await supabaseClient
-        .from("players").delete()
-        .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
-      if (error) throw error;
-      showMessage("Example data removed.", "success");
-      await loadStats();
-    } catch (err) {
-      showMessage(err.message || "Couldn't remove that.", "error");
-    }
-  }
-
-  // ============================================================================
-  // 34. WELCOME WINDOW, LOG OUT AND PAGE START
+  // 33. WELCOME WINDOW, LOG OUT AND PAGE START
   // Closes the welcome text, logs out, and starts the page in order: session, club, terms, content.
   // ============================================================================
 

@@ -36,30 +36,6 @@
   // 1. CONNECTION, HELPERS AND PAGE ELEMENTS
   // Database connection, date format, icons and shortcuts to the page elements.
   // ============================================================================
-  const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
-
-  function filterByCategory(query, category) {
-    return category ? query.eq("team_category", category) : query.is("team_category", null);
-  }
-  function filterByGender(query, gender) {
-    return gender ? query.eq("team_gender", gender) : query.is("team_gender", null);
-  }
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const VISIBILITY_ICONS = { private: "🔒", team: "👥", association: "🤝", community: "🌐" };
-  function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-
-  // Mismo arreglo que en Match day (misma ronda, misma queja de fondo): la
-  // BD guarda la fecha en ISO (YYYY-MM-DD), pero en una lista de solo
-  // lectura se lee mejor como DD.MM.YYYY. El <input type="date"> de arriba
-  // no se toca -- esto es solo para la tabla de sesiones.
-  function formatDateDisplay(iso) {
-    if (!iso) return "";
-    const parts = String(iso).split("-");
-    if (parts.length !== 3) return iso;
-    const [y, m, d] = parts;
-    return `${d}.${m}.${y}`;
-  }
 
   const els = {
     orgName: document.getElementById("org-name-big"),
@@ -107,7 +83,6 @@
 
   const SESSION_CATEGORIES = ["U6", "U8", "U10", "U12", "U14", "U16", "U18", "U20", "Seniors", "Adults"];
   // CATEGORIES/CATEGORY_ICONS vienen de exercise-categories.js (compartido).
-  const MATERIALS = ["Balls","Cones","Marker cones","Rings","Coordination ladder","Bibs","Sticks","Chairs","Resistance bands","Benches","Mats","Ropes","Other"];
   const AGE_GROUPS = ["U6","U7","U8","U9","U10","U11","U12","U13","U14","U15","U16","U17","U18","U19","U20","Seniors","All ages"];
 
   let currentOrgId = null;
@@ -117,7 +92,6 @@
   let isPlatformController = false;
   const canDelete = () => myRole === "admin" || myRole === "coach";
   let currentSeason = null, currentTeam = null, currentTeamCategory = "", currentTeamGender = "";
-  let logoRequestToken = 0;
 
   // A petición de Dani: dos equipos del mismo club pueden llamarse igual
   // (p.ej. "DEL basket Saint Sulpice" en U8 y en U10) -- el PDF del
@@ -147,20 +121,6 @@
   // Message bar, main-objective list and the 0-5 stars of the session.
   // ============================================================================
 
-  // A petición de Dani (2026-09): añadir un ejercicio desde "Add from
-  // library" no debería saltar arriba del todo a enseñar el mensaje --
-  // ya se ve al momento en la propia tabla "Exercises in this session",
-  // justo debajo. Ese fix de entonces solo cubría ESE caso (`{ scroll:
-  // false }`), dejando "el resto de mensajes (guardar, errores...)" con
-  // el salto de siempre -- justo lo que Dani volvió a pedir arreglar
-  // ahora (2026-10-04, voz): "cuando des a salvar, que te vuelve para
-  // arriba". Con .msg ya flotando fijo (ver su CSS más arriba), ningún
-  // mensaje necesita scrollIntoView nunca más -- se deja `opts` en la
-  // firma (y se sigue aceptando `{ scroll: false }` sin romper nada) por
-  // si algún día hace falta, pero ya no hace nada por sí solo.
-  function showMessage(text, type, opts) {
-    els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type;
-  }
 
   SESSION_CATEGORIES.forEach((c) => {
     const opt = document.createElement("option");
@@ -365,35 +325,11 @@
   // Finds the club and the user's role.
   // ============================================================================
 
-  async function loadMyOrganization() {
-    const { data: userData } = await supabaseClient.auth.getUser();
-    currentUserId = userData.user.id;
-    const { data: profRow } = await supabaseClient.from("profiles").select("full_name, is_platform_controller").eq("id", userData.user.id).maybeSingle();
-    isPlatformController = !!(profRow && profRow.is_platform_controller);
-    pivotUpdateSidebarUser((profRow && profRow.full_name) || userData.user.email, isPlatformController ? "Platform admin" : null);
-    // Dani, 2026-09-30 ("de nuevo salen los pinches carnales" / "aparecen en
-    // otros clubes" / "es un problema de seguridad"): faltaba
-    // .eq("user_id", ...) aquí -- ver el mismo comentario en
-    // settings.html/loadOrgAndLogo. Sin este filtro, un platform controller
-    // recibía aquí la fila de CUALQUIER club de la plataforma, no solo los
-    // suyos, y este selector los trataba todos como "mis clubes".
-    const { data, error } = await supabaseClient
-      .from("memberships").select("organization_id, role, status, organizations(name, is_active)").eq("status", "active").eq("user_id", currentUserId);
-    myOrgIds = new Set((data || []).map((m) => m.organization_id));
-    if ((error || !data || data.length === 0) && !isPlatformController) {
-      showMessage("You're not an active member of any club yet.", "error");
-      return null;
-    }
-    const chosen = await pivotResolveActiveOrg(data, { isPlatformController, supabaseClient });
-    if (!chosen) { showMessage("You're not an active member of any club yet.", "error"); await pivotRenderOrgSwitcher("org-switcher", data, null, { isPlatformController, supabaseClient }); return null; }
-    await pivotRenderOrgSwitcher("org-switcher", data, chosen.organization_id, { isPlatformController, supabaseClient });
-    currentOrgId = chosen.organization_id;
-    myRole = chosen.role;
-    if (!isPlatformController) pivotUpdateSidebarUser(null, myRole === "admin" ? "Club admin" : "Coach");
-    els.orgName.textContent = (chosen.organizations && chosen.organizations.name) || "";
-    els.orgLogo.onload = () => { els.orgLogo.style.display = "inline-block"; };
-    els.orgLogo.onerror = () => { els.orgLogo.style.display = "none"; };
-    els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
+  async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
+    const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; myOrgIds = me.orgIds; myRole = me.role;
+    if (!me.orgId) return null;
+    currentOrgId = me.orgId;
     return currentOrgId;
   }
 
@@ -591,14 +527,6 @@
     sel.value = Array.from(sel.options).some((o) => o.value === prevValue) ? prevValue : "";
   }
 
-  // Remplit "Add from library" -- filtré par notebook si un est choisi dans
-  // "Filter by notebook", et maintenant aussi par difficulté/langue/
-  // catégorie/âge/favoris (a petición de Dani: "es imposible de encontrar
-  // nada" -- mismo patrón de filtros que ya usaban Library y el editor de
-  // Notebooks, ver buildMultiselect/checkedValues más abajo).
-  function addExerciseFilterCheckedValues(containerId) {
-    return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map((cb) => cb.value);
-  }
   function populateExerciseSelect() {
     updateAddExerciseFilterDropdownLabels();
     const notebookId = els.notebookFilter.value;
@@ -606,8 +534,8 @@
     const text = document.getElementById("add-exercise-search").value.toLowerCase().trim();
     const diff = document.getElementById("add-exercise-difficulty-filter").value;
     const lang = document.getElementById("add-exercise-language-filter").value;
-    const cats = addExerciseFilterCheckedValues("add-exercise-category-filter");
-    const ages = addExerciseFilterCheckedValues("add-exercise-age-filter");
+    const cats = checkedValues("add-exercise-category-filter");
+    const ages = checkedValues("add-exercise-age-filter");
     const favOnly = document.getElementById("add-exercise-favorites-filter").checked;
     // "Created by" (ronda 42) -- "mine"/"club"/"association"/"community"
     // son los mismos 4 ámbitos que ya usa pivotFilterVisibleRows, más
@@ -701,8 +629,8 @@
     if (!e.target.closest(".filter-dropdown")) document.querySelectorAll(".multiselect.open").forEach((p) => p.classList.remove("open"));
   });
   function updateAddExerciseFilterDropdownLabels() {
-    const catCount = addExerciseFilterCheckedValues("add-exercise-category-filter").length;
-    const ageCount = addExerciseFilterCheckedValues("add-exercise-age-filter").length;
+    const catCount = checkedValues("add-exercise-category-filter").length;
+    const ageCount = checkedValues("add-exercise-age-filter").length;
     document.getElementById("add-exercise-category-filter-btn").textContent = catCount ? `Category (${catCount}) ▾` : "Category ▾";
     document.getElementById("add-exercise-age-filter-btn").textContent = ageCount ? `Age (${ageCount}) ▾` : "Age ▾";
   }
@@ -758,93 +686,28 @@
       el.appendChild(label);
     });
   }
-  function checkedValues(containerId) {
-    return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map((cb) => cb.value);
-  }
 
   // ============================================================================
   // 9. TEAM AND SEASON PICKER
   // Selector bar, team card, and edit or delete the team.
   // ============================================================================
 
+  // El equipo elegido, para el código común de equipos (shared/navigation/team-page.js)
+  const teamState = {
+    get: () => ({ season: currentSeason, team: currentTeam, category: currentTeamCategory, gender: currentTeamGender }),
+    set: (t) => {
+      if ("season" in t) currentSeason = t.season;
+      if ("team" in t) currentTeam = t.team;
+      currentTeamCategory = t.category; currentTeamGender = t.gender;
+    },
+  };
   async function loadTree() {
-    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
-    if (error) {
-      showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error");
-      console.error("loadTree error:", error);
-      return;
-    }
-    const { data: teamRows } = await supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
-    const rows = mergeTeamRows(data, teamRows);
-
-    // Igual que en Roster: si todavía no hay nada elegido, se recupera el
-    // último equipo usado en este club (compartido entre Roster/Attendance/
-    // Match day/etc. via la misma key de localStorage), o si no hay nada
-    // guardado, el primero disponible.
-    if (!currentSeason && !currentTeam && rows.length > 0) {
-      let restored = null;
-      try {
-        const saved = JSON.parse(localStorage.getItem(`pivot-roster-last-${currentOrgId}`) || "null");
-        if (saved && rows.some((r) => r.season === saved.season && r.team === saved.team && (r.team_category || "") === (saved.category || "") && (r.team_gender || "") === (saved.gender || ""))) restored = { season: saved.season, team: saved.team, team_category: saved.category || "", team_gender: saved.gender || "" };
-      } catch (e) { /* localStorage ilegible -- no pasa nada, se cae al primero de la lista */ }
-      const fallback = restored || (await pivotPinnedTeamRow(supabaseClient, currentOrgId, rows)) || [...rows].sort((a, b) => a.team.localeCompare(b.team) || b.season.localeCompare(a.season) || (a.team_category || "").localeCompare(b.team_category || ""))[0];
-      currentSeason = fallback.season;
-      currentTeam = fallback.team;
-      currentTeamCategory = fallback.team_category || "";
-      currentTeamGender = fallback.team_gender || "";
-    }
-
-    document.getElementById("new-team-btn").onclick = async () => {
-      const created = await promptNewTeam(supabaseClient, currentOrgId, els.orgName.textContent);
-      if (!created) return;
-      currentTeamCategory = created.team_category || "";
-      currentTeamGender = created.team_gender || "";
-      selectSeasonTeam(created.season, created.team);
-    };
-
-    renderTeamGenderCategoryDropdown("team-gender-category-select", rows, { team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender }, (team, category, gender) => {
-      currentTeam = team; currentTeamCategory = category || ""; currentTeamGender = gender || "";
-      const seasonsForThis = [...new Set(rows.filter((r) => r.team === team && (r.team_category || "") === (category || "") && (r.team_gender || "") === (gender || "")).map((r) => r.season))].sort().reverse();
-      selectSeasonTeam(seasonsForThis.includes(currentSeason) ? currentSeason : seasonsForThis[0], team);
-    });
-
-    const seasonsForCurrent = currentTeam
-      ? [...new Set(rows.filter((r) => r.team === currentTeam && (r.team_category || "") === (currentTeamCategory || "") && (r.team_gender || "") === (currentTeamGender || "")).map((r) => r.season))].sort().reverse()
-      : [];
-    renderSeasonPicker("season-picker", seasonsForCurrent, currentSeason, (season) => selectSeasonTeam(season, currentTeam), currentTeam ? async () => {
-      const created = await promptNewTeam(supabaseClient, currentOrgId, currentTeam);
-      if (!created) return;
-      currentTeamCategory = created.team_category || "";
-      currentTeamGender = created.team_gender || "";
-      selectSeasonTeam(created.season, created.team);
-    } : null);
-
+    const rows = await pivotLoadTeamPicker({ orgId: currentOrgId, state: teamState, select: selectSeasonTeam, clubName: () => els.orgName.textContent });
+    if (!rows) return;
     updateSelectedSummaryCard();
   }
 
-  function updateSelectedSummaryCard() {
-    const card = document.getElementById("tsc-selected-card");
-    const chips = document.getElementById("tsc-chips");
-    const wrap = document.getElementById("tsc-step3-wrap");
-    if (!currentTeam) { wrap.style.display = "none"; card.style.display = "none"; chips.style.display = "none"; return; }
-    wrap.style.display = "block"; card.style.display = "flex"; chips.style.display = "flex";
-    document.getElementById("tsc-selected-name").textContent = currentTeam;
-    document.getElementById("tsc-selected-sub").textContent = `Season ${currentSeason}`;
-    document.getElementById("tsc-chip-category").textContent = currentTeamCategory || "—";
-    document.getElementById("tsc-chip-gender").textContent = currentTeamGender || "—";
-    const playersChip = document.getElementById("tsc-chip-players");
-    if (playersChip) playersChip.textContent = teamPlayers.length;
-
-    const BALL_ICON_HTML = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--accent)" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c2 2 3 4 3 6.4s-1 4.4-3 6.4M18.4 5.6c-2 2-3 4-3 6.4s1 4.4 3 6.4"/></svg>`;
-    const iconEl = document.getElementById("tsc-selected-icon");
-    iconEl.innerHTML = BALL_ICON_HTML;
-    logoRequestToken++;
-    const myLogoToken = logoRequestToken;
-    const teamLogoUrl = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/teams/${encodeURIComponent(currentTeam)}.png?t=${Date.now()}`;
-    const teamImg = new Image();
-    teamImg.onload = () => { if (myLogoToken === logoRequestToken) iconEl.innerHTML = `<img src="${teamLogoUrl}" alt="" />`; };
-    teamImg.src = teamLogoUrl;
-  }
+  function updateSelectedSummaryCard() { pivotShowTeamCard(currentOrgId, teamState.get(), teamPlayers.length); }
 
   function openEditTeamDialog() { // el diálogo y el guardado, comunes a todos los módulos: shared/navigation/edit-team.js
     pivotOpenEditTeamDialog({
@@ -861,31 +724,9 @@
   document.getElementById("tsc-delete-btn").addEventListener("click", () => deleteTeamSeason(currentSeason, currentTeam, currentTeamCategory));
 
   async function deleteTeamSeason(season, team, category) {
-    const gender = currentTeamGender;
-    const teamLabel = `${team}${category ? " (" + category + ")" : ""}${gender ? " " + _t(gender) : ""}`;
-    if (!await pivotConfirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: teamLabel, season }))) return;
-    const { error } = await filterByGender(filterByCategory(
-      supabaseClient.from("players").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-      category
-    ), gender);
-    if (error) { showMessage(error.message, "error"); return; }
-    await filterByGender(filterByCategory(
-      supabaseClient.from("teams").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-      category
-    ), gender);
-
-    const { data: stillExists } = await supabaseClient.from("players").select("id").eq("organization_id", currentOrgId).eq("team", team).limit(1);
-    const { data: stillExistsTeams } = await supabaseClient.from("teams").select("season").eq("organization_id", currentOrgId).eq("team", team).limit(1);
-    if ((!stillExists || stillExists.length === 0) && (!stillExistsTeams || stillExistsTeams.length === 0)) {
-      try { await resetTeamLogoToBall(supabaseClient, currentOrgId, team); } catch (e) { /* no bloquea el borrado del equipo */ }
-    }
-
-    if (season === currentSeason && team === currentTeam && (category || "") === (currentTeamCategory || "")) {
-      currentSeason = null; currentTeam = null; currentTeamCategory = ""; currentTeamGender = "";
-      els.trainingArea.style.display = "none";
-      els.currentSelection.textContent = "Pick a season/team above.";
-    }
-    showMessage(_t(`"{label}" ({season}) removed.`, { label: `${team}${category ? " (" + category + ")" : ""}`, season }), "success");
+    const done = await pivotDeleteTeam({ orgId: currentOrgId, state: teamState, season, team, category,
+      onCleared: () => { els.trainingArea.style.display = "none"; els.currentSelection.textContent = "Pick a season/team above."; } });
+    if (!done) return;
     await loadTree();
   }
 
@@ -894,38 +735,10 @@
   // Adds or removes demo teams.
   // ============================================================================
 
-  async function loadExampleTeam(key) {
-    const ex = EXAMPLE_TEAMS[key];
-    if (!currentOrgId) { showMessage("Pick a season/team above first.", "error"); return; }
-    if (!await pivotConfirm(`Add ${ex.players.length} example players (${ex.team}, ${ex.season}) to your club?`)) return;
-    try {
-      await supabaseClient.from("players").delete()
-        .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
-      const rows = ex.players.map((p) => ({ ...p, organization_id: currentOrgId, season: ex.season, team: ex.team }));
-      const { error } = await supabaseClient.from("players").insert(rows);
-      if (error) throw error;
-      showMessage(_t(`{n} example players loaded — pick "{team}" under "{season}" above to start.`, { n: ex.players.length, team: ex.team, season: ex.season }), "success");
-      await loadTree();
-    } catch (err) {
-      showMessage(err.message || "Couldn't load the example data.", "error");
-    }
-  }
+  const loadExampleTeam = (key) => pivotLoadExampleTeam({ orgId: currentOrgId, state: teamState, select: selectSeasonTeam, key });
 
-  async function removeExampleTeam(key) {
-    const ex = EXAMPLE_TEAMS[key];
-    if (!currentOrgId) return;
-    if (!await pivotConfirm(`Remove the example data (${ex.team}, ${ex.season})? This can't be undone.`)) return;
-    const { error } = await supabaseClient.from("players").delete()
-      .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
-    if (error) { showMessage(error.message, "error"); return; }
-    if (currentSeason === ex.season && currentTeam === ex.team) {
-      currentSeason = null; currentTeam = null; currentTeamCategory = ""; currentTeamGender = "";
-      els.trainingArea.style.display = "none";
-      els.currentSelection.textContent = "Pick a season/team above.";
-    }
-    showMessage("Example data removed.", "success");
-    await loadTree();
-  }
+  const removeExampleTeam = (key) => pivotRemoveExampleTeam({ orgId: currentOrgId, state: teamState, key, reload: loadTree,
+    onCleared: () => { els.trainingArea.style.display = "none"; els.currentSelection.textContent = "Pick a season/team above."; } });
 
   renderExampleDataCard("example-data-card", { onLoad: loadExampleTeam, onRemove: removeExampleTeam });
 
@@ -1741,7 +1554,7 @@
         <div class="cm-diagram" id="cm-diagram"></div></div>
       <div class="cm-bottom"><button type="button" class="btn" id="cm-prev">◀ Previous</button><button type="button" class="btn primary" id="cm-next">Next ▶</button></div>`;
     document.body.appendChild(ov);
-    let idx = 0, remaining = 0, running = false, timerId = null, wake = null, startedAt = null;
+    let idx = 0, remaining = 0, running = false, timerId = null, wake = null;
     const mmss = (sec) => { const a = Math.abs(sec); return (sec < 0 ? "-" : "") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); };
     const totalMin = items.reduce((a, r) => a + (Number(r.duration_minutes) || 0), 0);
     const q = (id) => ov.querySelector("#" + id);
@@ -1884,41 +1697,6 @@
   // shared/pdf/pdf-sheets.js.
   // ============================================================================
 
-  async function loadLogoDataUrl(orgId) {
-    try {
-      const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/logo.png`);
-      if (!resp.ok) return null;
-      const blob = await resp.blob();
-      const rawDataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(blob);
-      });
-      if (!rawDataUrl) return null;
-      // El archivo se llama "logo.png" pero Settings lo sube en formato
-      // WEBP de verdad (más ligero) -- el <img> del navegador no tiene
-      // problema porque mira el Content-Type real, no la extensión, pero
-      // jsPDF no sabe leer WEBP y el logo salía como una mancha negra en
-      // el PDF. Aquí se deja que el propio navegador decodifique la
-      // imagen (sí entiende WEBP) y se vuelve a codificar como PNG de
-      // verdad antes de dársela a jsPDF.
-      return await new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
-            canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
-          } catch (e2) { resolve(null); }
-        };
-        img.onerror = () => resolve(null);
-        img.src = rawDataUrl;
-      });
-    } catch (e) { return null; }
-  }
 
   // El PDF (PivotSheets.session) espera un mapa sencillo player_id ->
   // boolean, como antes -- aquí se convierte desde el nuevo formato
@@ -1961,7 +1739,7 @@
     if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon")) || !(await pivotLoadLib("pdfsheets"))) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
-    const [logoDataUrl, sections] = await Promise.all([loadLogoDataUrl(currentOrgId), loadPdfSections(currentOrgId)]);
+    const [logoDataUrl, sections] = await Promise.all([pivotClubLogo(currentOrgId), loadPdfSections(currentOrgId)]);
     const clubName = (els.orgName.textContent || "").trim();
     const sess = {
       date: els.date.value, number: els.number.value, category: els.category.value,
@@ -2020,7 +1798,7 @@
     if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon")) || !(await pivotLoadLib("pdfsheets"))) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
-    const logoDataUrl = await loadLogoDataUrl(currentOrgId);
+    const logoDataUrl = await pivotClubLogo(currentOrgId);
     const clubName = (els.orgName.textContent || "").trim();
 
     // ---------- Una ficha por sesión, ordenada por número ----------

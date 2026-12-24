@@ -12,7 +12,7 @@ The saved plays, to search and read. They are drawn in Play design.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `memberships`, `plays`, `profiles`, `visible_plays`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `plays`, `profiles`, `visible_plays`.
 
 ## What it does, and whether it works
 

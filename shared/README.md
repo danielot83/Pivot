@@ -2,7 +2,7 @@
 
 | Carpeta | Qué hay |
 |---|---|
-| `styles/` | `pivot.css` (colores, tarjetas, diálogos), `pivot-mobile.css`, `team-bar.css` |
+| `styles/` | `pivot.css` (colores, tarjetas, diálogos), `pivot-mobile.css`, `team-bar.css`, `layout.css` (menú lateral y barra de arriba) |
 | `navigation/` | Menú lateral y avisos (`sidebar-widgets.js`), club (`org-switcher.js`), equipos (`team-tree.js`, `edit-team.js`), menús desplegables, lista de módulos |
 | `i18n/` | `i18n.js` y los diccionarios francés y español (se añaden textos con `tools/i18n/add_i18n.py`) |
 | `pdf/` | `lazy-libs.js` (carga Excel y PDF bajo demanda), piezas comunes, fichas A4 y fuente |
@@ -22,10 +22,12 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 
 | File | What it does | Status |
 |---|---|---|
+| `basketball/assessment-criteria.js` | The 36 assessment criteria and the average of a sector | ✅ Result checked |
 | `basketball/court-diagram.js` | Draws the court, players and movements for exercises and plays | ✅ Result checked |
 | `basketball/exercise-categories.js` | Exercise categories and their icons | ✅ Result checked |
 | `basketball/example-data.js` | Example teams (Bulls, Celtics) | ✅ Result checked |
 | `basketball/stat-measured.js` | Tells a real zero from "nobody wrote it down" | ✅ Result checked |
+| `core/page-common.js` | Connection, small helpers, message at the bottom, the user's club, loading attendance | ✅ Result checked |
 | `core/pivot-dialog.js` | Confirm, ask and warn windows; notices that close by themselves | ✅ Result checked |
 | `core/routes.js` | Which folder each page lives in; keeps the old addresses working | ✅ Result checked |
 | `core/sw-register.js, sw.js (root)` | Works without internet | ✅ Result checked |
@@ -34,7 +36,9 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 | `core/security-guard.js` | Protection against being shown inside another site; clears drafts on log-out; today's date | 🖱️ Used, no errors |
 | `core/analytics.js` | Visit statistics (Matomo) | 🔌 Not checked (needs the real server) |
 | `i18n/` | Translation to French and Spanish | ✅ Result checked |
-| `navigation/sidebar-widgets.js` | Top bar, side menu, phone menu, requests bell and messages | ✅ Result checked |
+| `navigation/sidebar.js` | The side menu: change a link here and it changes on every page | ✅ Result checked |
+| `navigation/team-page.js` | Choosing a team, its card, deleting it, example teams | ✅ Result checked |
+| `navigation/sidebar-widgets.js` | Top bar, phone menu, requests bell and messages | ✅ Result checked |
 | `navigation/org-switcher.js` | Change club, for people in several clubs | ✅ Result checked |
 | `navigation/team-tree.js` | Season and team picker, new team, team logos, reading players from Excel | ✅ Result checked |
 | `navigation/edit-team.js` | Edit a team in every table where its name is stored | ✅ Result checked |
@@ -45,4 +49,6 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 
 Fixed on 2026-12-24: the notice at the bottom of the page never went away and covered buttons on the phone; an Excel file exported by PlayPivot could not be imported again.
 
-Code that is not used any more: see `docs/UNUSED.md`.
+Hidden or repeated code that is left: see `docs/UNUSED.md`.
+
+Order in a page: the shared files first, then `core/page-common.js`, `navigation/team-page.js`, and the code of the page last.

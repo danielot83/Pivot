@@ -12,7 +12,7 @@ One match: call-up, stats, opponent, live counter, imports and match sheet.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `attendance`, `match_opponent_stats`, `match_player_stats`, `match_stat_fields`, `matches`, `memberships`, `players`, `profiles`, `replace_match_details`, `teams`, `visible_matches`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `attendance`, `match_opponent_stats`, `match_player_stats`, `match_stat_fields`, `matches`, `players`, `replace_match_details`, `visible_matches`.
 
 ## What it does, and whether it works
 
@@ -41,3 +41,5 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 Fixed on 2026-12-24: after loading an example team while another team with a category was selected, no players were shown.
 
 Tests: `node tests/run.js modules/match` and `node tests/smoke/buttons.test.js en`.
+
+Hidden or repeated code: see `docs/UNUSED.md`.

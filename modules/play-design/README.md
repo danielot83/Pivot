@@ -12,7 +12,7 @@ Draw a play step by step, with options, and animate it.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `memberships`, `players`, `plays`, `profiles`, `teams`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `players`, `plays`, `profiles`.
 
 ## What it does, and whether it works
 

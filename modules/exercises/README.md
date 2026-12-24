@@ -12,7 +12,7 @@ Write an exercise and draw it on the court.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `exercise_favorites`, `exercises`, `memberships`, `organizations`, `profiles`, `visible_exercises`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `exercise_favorites`, `exercises`, `organizations`, `profiles`, `visible_exercises`.
 
 ## What it does, and whether it works
 
@@ -35,4 +35,4 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 Tests: `node tests/run.js modules/exercises` and `node tests/smoke/buttons.test.js en`.
 
-Code that is not used any more: see `docs/UNUSED.md`.
+Hidden or repeated code: see `docs/UNUSED.md`.

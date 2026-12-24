@@ -1,66 +1,11 @@
 /* Attendance: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
-  * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
   @font-face { font-family: "Sora"; src: url("../../sora-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Sora"; src: url("../../sora-bold.woff") format("woff"); font-weight: 600 800; font-display: swap; }
-  h1, h2, h3, .logotype { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  a { color: inherit; }
+  h1, h2, h3 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
   /* ===== PAGE FRAME AND SIDE MENU ===== Same on every page. */
-  .app-shell { display: flex; min-height: 100vh; align-items: stretch; }
-  .sidebar {
-    width: var(--sidebar-w); flex-shrink: 0; background: var(--navy); color: #fff;
-    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
-    overflow-y: auto; z-index: 100;
-  }
-  .sidebar-header { padding: 22px 20px 18px; display: flex; align-items: center; justify-content: space-between; background: transparent; }
-  .sidebar-logo-img { height: 24px; width: auto; display: block; }
-  .sidebar-close-btn { display: none; background: none; border: none; color: #b5b2be; font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; }
-  .sidebar-nav { display: block; padding: 4px 12px; background: transparent; }
-  .sidebar-link {
-    display: block; padding: 9px 12px; border-radius: 8px; background: transparent;
-    color: #dad9de; text-decoration: none; font-size: 15px; font-weight: 500;
-    white-space: nowrap; margin-bottom: 2px;
-  }
-  .sidebar-link svg { width: 17px; height: 17px; vertical-align: -4px; margin-right: 10px; stroke: currentColor; fill: none; stroke-width: 1.7; }
-  .sidebar-link:hover { background: var(--navy-hover); color: #fff; }
-  .sidebar-link.active { background: var(--accent); color: #fff; }
-  .sidebar-divider { height: 1px; background: #211a3c; margin: 10px 20px; }
-  .sidebar-footer { margin-top: auto; padding: 8px 12px 16px; background: transparent; }
-  .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 10px; margin-top: 6px; border-radius: 10px; background: #140d31; }
-  .sidebar-user-avatar {
-    width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff;
-    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14.5px;
-    flex-shrink: 0; overflow: hidden;
-  }
-  .sidebar-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .sidebar-user-info { flex: 1; min-width: 0; }
-  .sidebar-user-name { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sidebar-user-role { font-size: 14px; color: #848092; }
-  .sidebar-logout-btn { background: none; border: none; color: #848092; cursor: pointer; padding: 5px; flex-shrink: 0; border-radius: 6px; }
-  .sidebar-logout-btn:hover { color: #fff; background: #191235; }
-  .sidebar-logout-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; display: block; }
-  .mobile-topbar { display: none; }
-  .sidebar-overlay { display: none; }
-  @media (max-width: 767px) {
-    .sidebar { position: fixed; left: 0; top: 0; height: 100vh; transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
-    .sidebar.open { transform: translateX(0); }
-    .sidebar-close-btn { display: block; }
-    .mobile-topbar {
-      display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card);
-      border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 40;
-    }
-    .mobile-topbar img { height: 22px; }
-    .hamburger-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--ink); padding: 4px; line-height: 1; }
-    .sidebar-overlay {
-      display: block; position: fixed; inset: 0; background: rgba(8,0,38,0.5); z-index: 90;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    }
-    .sidebar-overlay.visible { opacity: 1; pointer-events: auto; }
-  }
-  .main-content { flex: 1; min-width: 0; }
   /* ===== TOP BAR ===== Bell, messages and club logo. */
-  .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 28px 32px 4px; flex-wrap: wrap; max-width: 1080px; margin: 0 auto; }
   .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .icon-btn {
     width: 58px; height: 58px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
@@ -142,22 +87,6 @@
   @media (max-width: 700px) { .tsc-cols { grid-template-columns: 1fr; } }
   /* ===== SEASON AND TEAM TREE ===== */
   .tree-new { font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px; cursor: pointer; padding: 7px 14px; text-align: left; margin-bottom: 10px; }
-  details.tree-folder { margin-bottom: 2px; }
-  details.tree-folder > summary { cursor: pointer; list-style: none; padding: 8px 10px; border-radius: 8px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
-  details.tree-folder > summary::-webkit-details-marker { display: none; }
-  details.tree-folder > summary::before { content: "▸"; color: var(--muted); font-size: 12px; transition: transform 0.15s; }
-  details.tree-folder[open] > summary::before { transform: rotate(90deg); }
-  details.tree-folder > summary:hover { background: var(--paper); }
-  details.tree-folder-season > summary { font-size: 15px; }
-  details.tree-folder-team { margin: 2px 0 2px 22px; }
-  details.tree-folder-team > summary { font-size: 14px; font-weight: 500; }
-  .tree-folder-leaf-row { display: flex; align-items: center; gap: 4px; margin: 1px 0 1px 44px; }
-  details.tree-folder-season > .tree-folder-leaf-row { margin-left: 22px; }
-  .tree-folder-leaf { flex: 1; text-align: left; background: none; border: none; padding: 6px 10px; border-radius: 8px; font-size: 14px; color: var(--ink); cursor: pointer; }
-  .tree-folder-leaf:hover { background: var(--paper); }
-  .tree-folder-leaf.active { background: var(--accent-tint); color: var(--accent-deep); font-weight: 600; }
-  .active-row { background: var(--accent-tint); border-radius: 8px; padding-right: 6px; }
-  .active-row .tree-folder-leaf.active { background: none; }
   .tree-folder-leaf-action {
     display: inline-flex; align-items: center; gap: 4px; background: none; border: none; color: var(--accent-deep);
     font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 5px 8px; border-radius: 6px; flex-shrink: 0;

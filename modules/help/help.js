@@ -313,7 +313,6 @@
   function viewCard(ui, id) {
     var c = cardsById[id]; if (!c) return viewHome(ui);
     var x = cardTxt(id), m = modsById[c.mod], a = areasById[m.area];
-    var hasTargets = (c.go || []).some(function (g) { return !!g; });
     var h = crumbs([{ t: T("home"), nav: "home" }, { t: areaTitle(a.id), nav: "area/" + a.id }, { t: modTitle(m.id), nav: "mod/" + m.id }, { t: plain(x.t) }]);
     h += '<article class="pvh-card"><h2 class="pvh-h2">' + esc(plain(x.t)) + '</h2><p class="pvh-lead">' + fmt(x.s) + "</p>";
     h += '<div class="pvh-actions"><button type="button" class="pvh-btn pvh-btn-main" data-tour="' + esc(id) + '" title="' + esc(T("showMeHint")) + '">🎯 ' + esc(T("showMe")) + "</button>" +

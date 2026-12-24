@@ -2,7 +2,7 @@
 
 En cada carpeta, `README.md` explica en inglés qué hace el módulo, y si funciona.
 
-**In English:** one folder per module. Open the `README.md` of a folder to see what the module does, which files it has and whether each function works. Every code file starts with a short explanation and a table of contents. Things that are not used any more are listed in `docs/UNUSED.md`.
+**In English:** one folder per module. Open the `README.md` of a folder to see what the module does, which files it has and whether each function works. Every code file starts with a short explanation and a table of contents. What is hidden or still repeated is listed in `docs/UNUSED.md`.
 
 | Módulo | Notas |
 |---|---|

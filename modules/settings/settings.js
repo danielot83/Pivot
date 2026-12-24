@@ -25,10 +25,6 @@
   // 1. CONNECTION AND STATE
   // Database connection, shortcuts to the page elements, and the user's club and role.
   // ============================================================================
-  const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
   const els = {
     orgName: document.getElementById("org-name-big"),
@@ -704,42 +700,6 @@
   // Turns any picture into a PNG of at most 512 px, removes a plain background, and uploads it.
   // ============================================================================
 
-  // -----------------------------------------------------------------------
-  // Convertit toujours l'image choisie en PNG (peu importe le format
-  // d'origine), redimensionnée pour ne pas dépasser 512px de large ou
-  // haut -- garde le nom de fichier final toujours prévisible.
-  // -----------------------------------------------------------------------
-  // Sea cual sea la imagen que suba alguien (una foto de 8 megas del
-  // celular, un rectángulo raro, lo que sea), esto siempre la deja
-  // igual: recortada al cuadrado centrado, nunca más grande de 300×300,
-  // y en WebP (bastante más liviano que PNG para este tipo de imagen,
-  // y a diferencia de JPG sigue soportando fondo transparente si la
-  // imagen original lo tenía).
-  function fileToSquareLogoBlob(file, maxSize) {
-    maxSize = maxSize || 400;
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      const reader = new FileReader();
-      reader.onload = () => {
-        img.onload = () => {
-          const side = Math.min(img.width, img.height);
-          const sx = (img.width - side) / 2;
-          const sy = (img.height - side) / 2;
-          const outSize = Math.min(maxSize, side); // nunca agranda una imagen chica, solo achica las grandes
-          const canvas = document.createElement("canvas");
-          canvas.width = outSize; canvas.height = outSize;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, sx, sy, side, side, 0, 0, outSize, outSize);
-          removeUniformBackground(ctx, outSize, outSize);
-          canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't process that image."))), "image/webp", 0.85);
-        };
-        img.onerror = () => reject(new Error("That doesn't look like a valid image."));
-        img.src = reader.result;
-      };
-      reader.onerror = () => reject(new Error("Couldn't read that file."));
-      reader.readAsDataURL(file);
-    });
-  }
 
   /**
    * Heurística simple para volver transparente un fondo liso -- mismo
@@ -749,36 +709,6 @@
    * elemento interno del logo con un color parecido al fondo no se ve
    * afectado, porque no está conectado con el borde real.
    */
-  function removeUniformBackground(ctx, w, h, tolerance) {
-    tolerance = tolerance == null ? 28 : tolerance;
-    const imgData = ctx.getImageData(0, 0, w, h);
-    const data = imgData.data;
-    const bg = [data[0], data[1], data[2]];
-
-    function closeToBg(i) {
-      const dr = data[i] - bg[0], dg = data[i + 1] - bg[1], db = data[i + 2] - bg[2];
-      return Math.sqrt(dr * dr + dg * dg + db * db) <= tolerance;
-    }
-
-    const visited = new Uint8Array(w * h);
-    const stack = [];
-    for (let x = 0; x < w; x++) { stack.push(x, 0); stack.push(x, h - 1); }
-    for (let y = 0; y < h; y++) { stack.push(0, y); stack.push(w - 1, y); }
-
-    while (stack.length) {
-      const y = stack.pop(); const x = stack.pop();
-      if (x < 0 || y < 0 || x >= w || y >= h) continue;
-      const vi = y * w + x;
-      if (visited[vi]) continue;
-      visited[vi] = 1;
-      const i = vi * 4;
-      if (!closeToBg(i)) continue;
-      data[i + 3] = 0;
-      stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
-    }
-
-    ctx.putImageData(imgData, 0, 0);
-  }
 
   els.logoInput.addEventListener("change", async () => {
     const file = els.logoInput.files[0];

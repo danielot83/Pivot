@@ -37,99 +37,15 @@
 
   // ============================================================================
   // 1. CONNECTION AND HELPERS
-  // Database connection and team filters for queries.
+  // The connection and the team filters are in shared/core/page-common.js.
   // ============================================================================
-  const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const VISIBILITY_ICONS = { private: "🔒", team: "👥", association: "🤝", community: "🌐" };
-  function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-
-  function filterByCategory(query, category) {
-    return category ? query.eq("team_category", category) : query.is("team_category", null);
-  }
-  function filterByGender(query, gender) {
-    return gender ? query.eq("team_gender", gender) : query.is("team_gender", null);
-  }
 
   // ============================================================================
   // 2. ASSESSMENT CRITERIA
-  // The 36 criteria by sector. "basic" marks the ones a beginner coach sees first.
+  // The list is in shared/basketball/assessment-criteria.js ("basic" marks the ones a beginner coach
+  // sees first). Here: an empty assessment and the total average.
   // ============================================================================
-
-  // ---------------------------------------------------------------------
-  // Les 36 critères. "basic": true = suffisamment simple à juger pour un
-  // coach débutant -- allégé encore par rapport à la première version
-  // (moins de critères de dribble/tir en base pour que ce soit vraiment
-  // plus facile).
-  // ---------------------------------------------------------------------
-  const CRITERIA = {
-    technique: { label: "Technique", groups: {
-      dribble: { label: "Dribble", items: [
-        { text: "Looks at the ball", basic: true },
-        { text: "Dribbles with right hand", basic: true },
-        { text: "Dribbles with left hand", basic: true },
-        { text: "Changes of direction", basic: false },
-      ]},
-      tir: { label: "Shooting", items: [
-        { text: "Shooting technique", basic: true },
-        { text: "Balance / footwork for the shot", basic: false },
-        { text: "Speed of execution", basic: false },
-        { text: "Free throw", basic: true },
-      ]},
-      passe: { label: "Passing", items: [
-        { text: "Passing technique", basic: true },
-        { text: "Passing out of the dribble", basic: false },
-        { text: "Catching passes", basic: true },
-      ]},
-      defense: { label: "Defense", items: [
-        { text: "Defensive stance", basic: true },
-        { text: "On-ball defense (strong side)", basic: false },
-        { text: "Off-ball defense (weak side)", basic: false },
-      ]},
-    }},
-    intelligence: { label: "Basketball IQ", groups: {
-      sans_ballon: { label: "Off the ball", items: [
-        { text: "Getting open, back door cuts", basic: false },
-        { text: "Spacing", basic: false },
-        { text: "Rebounding", basic: true },
-        { text: "Setting screens (U18)", basic: false },
-      ]},
-      avec_ballon: { label: "With the ball", items: [
-        { text: "Uses the dribble effectively", basic: true },
-        { text: "Reads the defense", basic: false },
-        { text: "Shot selection", basic: false },
-      ]},
-      defense: { label: "Defense", items: [
-        { text: "Anticipation", basic: false },
-        { text: "Reading the offense", basic: false },
-        { text: "Help defense", basic: false },
-        { text: "Defending screens", basic: false },
-        { text: "Character, motivation, determination", basic: true },
-      ]},
-      divers: { label: "Other", items: [
-        { text: "Pace of play", basic: false },
-        { text: "Tactical choices", basic: false },
-        { text: "Influence on the game", basic: false },
-      ]},
-    }},
-    personnalite: { label: "Personality", groups: {
-      attitude: { label: "General attitude", items: [
-        { text: "Towards teammates / coaches", basic: true },
-        { text: "Towards their own mistakes", basic: true },
-        { text: "Towards referees", basic: true },
-      ]},
-    }},
-    comportement: { label: "Behaviour", groups: {
-      comportement: { label: "", items: [
-        { text: "Motivation, willing to sacrifice time for the sport, willing to push their limits", basic: true },
-        { text: "Tactical discipline: follows the coach's instructions, pays attention when others are corrected", basic: true },
-        { text: "Team integration: helps and supports teammates", basic: true },
-        { text: "Adaptability: can adapt quickly to a new role", basic: true },
-      ]},
-    }},
-  };
-  const SECTOR_ORDER = ["technique", "intelligence", "personnalite", "comportement"];
 
   function emptyRatings() {
     const r = {};
@@ -140,14 +56,6 @@
       }
     }
     return r;
-  }
-  function sectorAverage(ratings, sectKey) {
-    let sum = 0, count = 0;
-    const groups = ratings[sectKey] || {};
-    for (const grpKey in groups) {
-      (groups[grpKey] || []).forEach((v) => { if (v !== null && v !== undefined) { sum += v; count++; } });
-    }
-    return count > 0 ? sum / count : null;
   }
 
   // ============================================================================
@@ -192,14 +100,12 @@
   let currentTeam = null;
   let currentTeamCategory = "";
   let currentTeamGender = "";
-  let logoRequestToken = 0;
   let teamPlayers = [];
   let currentRatings = emptyRatings();
   let trackingEntries = [];
   let editingId = null;
   let historyRows = [];   // evaluaciones ya guardadas del jugador elegido: { id, date }
 
-  function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
   function clearMessage() { els.msg.className = "msg"; els.msg.textContent = ""; }
 
   // ============================================================================
@@ -210,80 +116,22 @@
   // ---------------------------------------------------------------------
   // Arbre saison / équipe (même logique que roster.html/training.html)
   // ---------------------------------------------------------------------
+  // El equipo elegido, para el código común de equipos (shared/navigation/team-page.js)
+  const teamState = {
+    get: () => ({ season: currentSeason, team: currentTeam, category: currentTeamCategory, gender: currentTeamGender }),
+    set: (t) => {
+      if ("season" in t) currentSeason = t.season;
+      if ("team" in t) currentTeam = t.team;
+      currentTeamCategory = t.category; currentTeamGender = t.gender;
+    },
+  };
   async function loadTree() {
-    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
-    if (error) { showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error"); console.error("loadTree error:", error); return; }
-    const { data: teamRows } = await supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
-    const rows = mergeTeamRows(data, teamRows);
-
-    // Igual que en Roster/Training builder: si todavía no hay nada elegido,
-    // se recupera el último equipo usado en este club (compartido entre
-    // Roster/Attendance/Match day/etc. via la misma key de localStorage),
-    // o si no hay nada guardado, el primero disponible.
-    if (!currentSeason && !currentTeam && rows.length > 0) {
-      let restored = null;
-      try {
-        const saved = JSON.parse(localStorage.getItem(`pivot-roster-last-${currentOrgId}`) || "null");
-        if (saved && rows.some((r) => r.season === saved.season && r.team === saved.team && (r.team_category || "") === (saved.category || "") && (r.team_gender || "") === (saved.gender || ""))) restored = { season: saved.season, team: saved.team, team_category: saved.category || "", team_gender: saved.gender || "" };
-      } catch (e) { /* localStorage ilegible -- no pasa nada, se cae al primero de la lista */ }
-      const fallback = restored || (await pivotPinnedTeamRow(supabaseClient, currentOrgId, rows)) || [...rows].sort((a, b) => a.team.localeCompare(b.team) || b.season.localeCompare(a.season) || (a.team_category || "").localeCompare(b.team_category || ""))[0];
-      currentSeason = fallback.season;
-      currentTeam = fallback.team;
-      currentTeamCategory = fallback.team_category || "";
-      currentTeamGender = fallback.team_gender || "";
-    }
-
-    document.getElementById("new-team-btn").onclick = async () => {
-      const created = await promptNewTeam(supabaseClient, currentOrgId, els.orgName.textContent);
-      if (!created) return;
-      currentTeamCategory = created.team_category || "";
-      currentTeamGender = created.team_gender || "";
-      selectSeasonTeam(created.season, created.team);
-    };
-
-    renderTeamGenderCategoryDropdown("team-gender-category-select", rows, { team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender }, (team, category, gender) => {
-      currentTeam = team; currentTeamCategory = category || ""; currentTeamGender = gender || "";
-      const seasonsForThis = [...new Set(rows.filter((r) => r.team === team && (r.team_category || "") === (category || "") && (r.team_gender || "") === (gender || "")).map((r) => r.season))].sort().reverse();
-      selectSeasonTeam(seasonsForThis.includes(currentSeason) ? currentSeason : seasonsForThis[0], team);
-    });
-
-    const seasonsForCurrent = currentTeam
-      ? [...new Set(rows.filter((r) => r.team === currentTeam && (r.team_category || "") === (currentTeamCategory || "") && (r.team_gender || "") === (currentTeamGender || "")).map((r) => r.season))].sort().reverse()
-      : [];
-    renderSeasonPicker("season-picker", seasonsForCurrent, currentSeason, (season) => selectSeasonTeam(season, currentTeam), currentTeam ? async () => {
-      const created = await promptNewTeam(supabaseClient, currentOrgId, currentTeam);
-      if (!created) return;
-      currentTeamCategory = created.team_category || "";
-      currentTeamGender = created.team_gender || "";
-      selectSeasonTeam(created.season, created.team);
-    } : null);
-
+    const rows = await pivotLoadTeamPicker({ orgId: currentOrgId, state: teamState, select: selectSeasonTeam, clubName: () => els.orgName.textContent });
+    if (!rows) return;
     updateSelectedSummaryCard();
   }
 
-  function updateSelectedSummaryCard() {
-    const card = document.getElementById("tsc-selected-card");
-    const chips = document.getElementById("tsc-chips");
-    const wrap = document.getElementById("tsc-step3-wrap");
-    if (!currentTeam) { wrap.style.display = "none"; card.style.display = "none"; chips.style.display = "none"; return; }
-    wrap.style.display = "block"; card.style.display = "flex"; chips.style.display = "flex";
-    document.getElementById("tsc-selected-name").textContent = currentTeam;
-    document.getElementById("tsc-selected-sub").textContent = `Season ${currentSeason}`;
-    document.getElementById("tsc-chip-category").textContent = currentTeamCategory || "—";
-    document.getElementById("tsc-chip-gender").textContent = currentTeamGender || "—";
-    const playersChip = document.getElementById("tsc-chip-players");
-    if (playersChip) playersChip.textContent = teamPlayers.length;
-
-    const BALL_ICON_HTML = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--accent)" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c2 2 3 4 3 6.4s-1 4.4-3 6.4M18.4 5.6c-2 2-3 4-3 6.4s1 4.4 3 6.4"/></svg>`;
-    const iconEl = document.getElementById("tsc-selected-icon");
-    iconEl.innerHTML = BALL_ICON_HTML;
-    logoRequestToken++;
-    const myLogoToken = logoRequestToken;
-    const teamLogoUrl = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/teams/${encodeURIComponent(currentTeam)}.png?t=${Date.now()}`;
-    const teamImg = new Image();
-    teamImg.onload = () => { if (myLogoToken === logoRequestToken) iconEl.innerHTML = `<img src="${teamLogoUrl}" alt="" />`; };
-    teamImg.src = teamLogoUrl;
-  }
+  function updateSelectedSummaryCard() { pivotShowTeamCard(currentOrgId, teamState.get(), teamPlayers.length); }
 
   function openEditTeamDialog() { // el diálogo y el guardado, comunes a todos los módulos: shared/navigation/edit-team.js
     pivotOpenEditTeamDialog({
@@ -300,31 +148,9 @@
   document.getElementById("tsc-delete-btn").addEventListener("click", () => deleteTeamSeason(currentSeason, currentTeam, currentTeamCategory));
 
   async function deleteTeamSeason(season, team, category) {
-    const gender = currentTeamGender;
-    if (!await pivotConfirm(_t(`Remove "{label}" ({season}) and all its players? This can't be undone.`, { label: `${team}${category ? " (" + category + ")" : ""}${gender ? " " + _t(gender) : ""}`, season }))) return;
-    const { error } = await filterByGender(filterByCategory(
-      supabaseClient.from("players").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-      category
-    ), gender);
-    if (error) { showMessage(error.message, "error"); return; }
-    await filterByGender(filterByCategory(
-      supabaseClient.from("teams").delete().eq("organization_id", currentOrgId).eq("season", season).eq("team", team),
-      category
-    ), gender);
-
-    const { data: stillExists } = await supabaseClient.from("players").select("id").eq("organization_id", currentOrgId).eq("team", team).limit(1);
-    const { data: stillExistsTeams } = await supabaseClient.from("teams").select("season").eq("organization_id", currentOrgId).eq("team", team).limit(1);
-    if ((!stillExists || stillExists.length === 0) && (!stillExistsTeams || stillExistsTeams.length === 0)) {
-      try { await resetTeamLogoToBall(supabaseClient, currentOrgId, team); } catch (e) { /* no bloquea el borrado del equipo */ }
-    }
-
-    if (season === currentSeason && team === currentTeam && (category || "") === (currentTeamCategory || "")) {
-      currentSeason = null; currentTeam = null; currentTeamCategory = ""; currentTeamGender = "";
-      els.formArea.style.display = "none";
-      els.currentSelection.textContent = "Pick a season/team above.";
-      els.playerSelect.innerHTML = '<option value="">Pick a season/team first</option>';
-    }
-    showMessage(_t(`"{label}" ({season}) removed.`, { label: `${team}${category ? " (" + category + ")" : ""}`, season }), "success");
+    const done = await pivotDeleteTeam({ orgId: currentOrgId, state: teamState, season, team, category,
+      onCleared: () => { els.formArea.style.display = "none"; els.currentSelection.textContent = "Pick a season/team above."; els.playerSelect.innerHTML = '<option value="">Pick a season/team first</option>'; } });
+    if (!done) return;
     await loadTree();
   }
 
@@ -346,38 +172,11 @@
   // ---------------------------------------------------------------------
   // Club + logo
   // ---------------------------------------------------------------------
-  async function loadMyOrganization() {
-    const { data: userData } = await supabaseClient.auth.getUser();
-    currentUserId = userData.user.id;
-    const { data: profRow } = await supabaseClient.from("profiles").select("full_name, is_platform_controller").eq("id", userData.user.id).maybeSingle();
-    isPlatformController = !!(profRow && profRow.is_platform_controller);
-    pivotUpdateSidebarUser((profRow && profRow.full_name) || userData.user.email, isPlatformController ? "Platform admin" : null);
-    // Dani, 2026-09-30 ("de nuevo salen los pinches carnales" / "aparecen en
-    // otros clubes"): faltaba .eq("user_id", ...) aquí -- la policy de
-    // SELECT de `memberships` deja ver TODAS las filas de la tabla a un
-    // platform controller (para poder gestionar cuentas/clubes desde Admin
-    // general), no solo las suyas. Sin este filtro, cualquier persona con
-    // ese permiso (Dani) recibía aquí la fila de CUALQUIER club del
-    // plataforma entero, y este selector de club las trataba todas como
-    // "mis clubes" -- podía acabar viendo/seleccionando un club ajeno sin
-    // ser miembro de verdad. Mismo filtro que ya tenían attendance.html,
-    // match.html, play_design.html y roster.html -- aquí faltaba.
-    const { data, error } = await supabaseClient
-      .from("memberships").select("organization_id, role, status, organizations(name, is_active)").eq("status", "active").eq("user_id", userData.user.id);
-    if ((error || !data || data.length === 0) && !isPlatformController) {
-      showMessage("You're not an active member of any club yet.", "error");
-      return null;
-    }
-    const chosen = await pivotResolveActiveOrg(data, { isPlatformController, supabaseClient });
-    if (!chosen) { showMessage("You're not an active member of any club yet.", "error"); await pivotRenderOrgSwitcher("org-switcher", data, null, { isPlatformController, supabaseClient }); return null; }
-    await pivotRenderOrgSwitcher("org-switcher", data, chosen.organization_id, { isPlatformController, supabaseClient });
-    currentOrgId = chosen.organization_id;
-    myRole = chosen.role;
-    if (!isPlatformController) pivotUpdateSidebarUser(null, myRole === "admin" ? "Club admin" : "Coach");
-    els.orgName.textContent = (chosen.organizations && chosen.organizations.name) || "";
-    els.orgLogo.onload = () => { els.orgLogo.style.display = "inline-block"; };
-    els.orgLogo.onerror = () => { els.orgLogo.style.display = "none"; };
-    els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
+  async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
+    const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; myRole = me.role;
+    if (!me.orgId) return null;
+    currentOrgId = me.orgId;
     return currentOrgId;
   }
 
@@ -452,51 +251,23 @@
   // example-data.js (mismos Bulls/Celtics que el resto de páginas).
   // ---------------------------------------------------------------------
 
-  async function loadExampleTeam(key) {
-    const ex = EXAMPLE_TEAMS[key];
-    if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
-    if (!await pivotConfirm(_t("Load {team} ({season}) with a sample assessment for each player?", { team: ex.team, season: ex.season }))) return;
-    try {
-      await supabaseClient.from("players").delete()
-        .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
-      const rows = ex.players.map((p) => ({ ...p, organization_id: currentOrgId, season: ex.season, team: ex.team }));
-      const { data: inserted, error } = await supabaseClient.from("players").insert(rows).select("id, last_name");
-      if (error) throw error;
-
-      const assessmentRows = (inserted || []).map((p) => {
+  const loadExampleTeam = (key) => pivotLoadExampleTeam({
+    orgId: currentOrgId, state: teamState, select: selectSeasonTeam, key,
+    ask: _t("Load {team} ({season}) with a sample assessment for each player?", { team: EXAMPLE_TEAMS[key].team, season: EXAMPLE_TEAMS[key].season }),
+    after: async (players, ex) => { // una evaluación de muestra para cada jugador
+      const { error } = await supabaseClient.from("player_assessments").insert(players.map((p) => {
         const [center, spread] = ex.patterns[p.last_name] || DEFAULT_PATTERN;
-        return {
-          organization_id: currentOrgId, player_id: p.id, date: ex.date,
-          ratings: makeExampleRatings(center, spread),
-          positive_points: "Example assessment, for demo purposes.",
-        };
-      });
-      const { error: aErr } = await supabaseClient.from("player_assessments").insert(assessmentRows);
-      if (aErr) throw aErr;
+        return { organization_id: currentOrgId, player_id: p.id, date: ex.date, ratings: makeExampleRatings(center, spread), positive_points: "Example assessment, for demo purposes." };
+      }));
+      if (error) throw error;
+      return _t("{n} example players and assessments loaded.", { n: ex.players.length });
+    },
+  });
 
-      currentTeamCategory = ""; currentTeamGender = "";
-      await selectSeasonTeam(ex.season, ex.team);
-      showMessage(_t("{n} example players and assessments loaded.", { n: ex.players.length }), "success");
-    } catch (err) {
-      showMessage(err.message || "Couldn't load the example data.", "error");
-    }
-  }
-
-  async function removeExampleTeam(key) {
-    const ex = EXAMPLE_TEAMS[key];
-    if (!currentOrgId) return;
-    if (!await pivotConfirm(_t("Remove {team} ({season}) and all its data? Can't be undone.", { team: ex.team, season: ex.season }))) return;
-    const { error } = await supabaseClient.from("players").delete()
-      .eq("organization_id", currentOrgId).eq("season", ex.season).eq("team", ex.team);
-    if (error) { showMessage(error.message, "error"); return; }
-    if (currentSeason === ex.season && currentTeam === ex.team) {
-      currentSeason = null; currentTeam = null; currentTeamCategory = ""; currentTeamGender = "";
-      els.currentSelection.textContent = "Pick a season/team above.";
-      els.playerSelect.innerHTML = '<option value="">Pick a season/team first</option>';
-    }
-    showMessage(_t("{team} removed.", { team: ex.team }), "success");
-    await loadTree();
-  }
+  const removeExampleTeam = (key) => pivotRemoveExampleTeam({
+    orgId: currentOrgId, state: teamState, key, reload: loadTree,
+    onCleared: () => { els.currentSelection.textContent = "Pick a season/team above."; els.playerSelect.innerHTML = '<option value="">Pick a season/team first</option>'; },
+  });
 
   renderExampleDataCard("example-data-card", { onLoad: loadExampleTeam, onRemove: removeExampleTeam });
 
@@ -837,47 +608,11 @@
     XLSX.writeFile(wb, `${playerName.replace(/\s+/g, "_")}_${_t("assessments||file name word")}.xlsx`);
   }
 
-  async function loadLogoDataUrl(orgId) {
-    try {
-      const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/logo.png`);
-      if (!resp.ok) return null;
-      const blob = await resp.blob();
-      const rawDataUrl = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(blob);
-      });
-      if (!rawDataUrl) return null;
-      // El archivo se llama "logo.png" pero Settings lo sube en formato
-      // WEBP de verdad (más ligero) -- el <img> del navegador no tiene
-      // problema porque mira el Content-Type real, no la extensión, pero
-      // jsPDF no sabe leer WEBP y el logo salía como una mancha negra en
-      // el PDF. Aquí se deja que el propio navegador decodifique la
-      // imagen (sí entiende WEBP) y se vuelve a codificar como PNG de
-      // verdad antes de dársela a jsPDF.
-      return await new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
-            canvas.getContext("2d").drawImage(img, 0, 0);
-            resolve(window.pivotTrimLogo ? window.pivotTrimLogo(canvas) : canvas.toDataURL("image/png"));
-          } catch (e2) { resolve(null); }
-        };
-        img.onerror = () => resolve(null);
-        img.src = rawDataUrl;
-      });
-    } catch (e) { return null; }
-  }
-
   async function generatePdf() {
     const playerName = els.playerSelect.options[els.playerSelect.selectedIndex]
       ? els.playerSelect.options[els.playerSelect.selectedIndex].textContent
       : _t("Player||PDF fallback name");
-    const logoDataUrl = await loadLogoDataUrl(currentOrgId);
+    const logoDataUrl = await pivotClubLogo(currentOrgId);
     if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
@@ -1353,20 +1088,9 @@
 
   // ---- emparejar el nombre de la tabla con un jugador del equipo -------
   function bulkTokens(n) { return bulkNorm(n).split(" ").filter((t) => t.length >= 2 && !BULK_PARTICLES.has(t)); }
-  function bulkEdit1(a, b) {
-    if (a === b) return true;
-    if (Math.abs(a.length - b.length) > 1) return false;
-    let i = 0, j = 0, diff = 0;
-    while (i < a.length && j < b.length) {
-      if (a[i] === b[j]) { i++; j++; continue; }
-      if (++diff > 1) return false;
-      if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
-    }
-    return diff + (a.length - i) + (b.length - j) <= 1;
-  }
   function bulkTokSim(a, b) {
     if (a === b) return true;
-    if (a.length >= 4 && b.length >= 4 && bulkEdit1(a, b)) return true;
+    if (a.length >= 4 && b.length >= 4 && editDistanceAtMost1(a, b)) return true;
     const [sh, lg] = a.length <= b.length ? [a, b] : [b, a];
     return sh.length >= 3 && lg.startsWith(sh);
   }
@@ -2377,7 +2101,6 @@
   document.getElementById("excel-btn").addEventListener("click", exportHistoryToExcel);
   els.deleteBtn.addEventListener("click", deleteAssessment);
   els.playerSelect.addEventListener("change", () => { els.formArea.style.display = "none"; loadHistory(); loadTracking(); });
-
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();

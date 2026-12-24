@@ -12,7 +12,7 @@ Club, members, sharing, exports and account.
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
-Database tables and functions named in the code: `club_association_members`, `club_associations`, `get_platform_admin_contact`, `logos`, `memberships`, `messages`, `organizations`, `players`, `profiles`, `teams`.
+Database tables and functions named in the code of this folder (the shared code also uses `profiles`, `memberships`, `players` and `teams`): `club_association_members`, `club_associations`, `get_platform_admin_contact`, `logos`, `memberships`, `messages`, `organizations`, `players`, `profiles`, `teams`.
 
 ## What it does, and whether it works
 

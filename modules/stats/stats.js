@@ -34,20 +34,7 @@
   // 1. CONNECTION, HELPERS AND PAGE ELEMENTS
   // Database connection, number and date formats and shortcuts to the page elements.
   // ============================================================================
-  const SUPABASE_URL = "https://eeucbnhqsnfitzwzghtg.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldWNibmhxc25maXR6d3pnaHRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzOTE4NzMsImV4cCI6MjEwMDk2Nzg3M30.AHdw810kcl7CvdV5YhhEbcWfZssuSkp2r-BWnV16L6M";
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-  function filterByCategory(query, category) { return category ? query.eq("team_category", category) : query.is("team_category", null); }
-  function filterByGender(query, gender) { return gender ? query.eq("team_gender", gender) : query.is("team_gender", null); }
-  function formatDateDisplay(iso) {
-    if (!iso) return "";
-    const parts = String(iso).split("-");
-    if (parts.length !== 3) return iso;
-    const [y, m, d] = parts;
-    return `${d}.${m}.${y}`;
-  }
   // 1 decimal si hace falta, nunca "0.0" feo para enteros -- igual de
   // legible en una tabla densa de muchas columnas.
   function fmtAvg(v, decimals) {
@@ -97,7 +84,6 @@
     playerColumnsPanel: document.getElementById("player-columns-panel"),
   };
 
-  function showMessage(text, type) { els.msg.textContent = (type === "error" ? "⚠ " : "✓ ") + text; els.msg.className = "msg " + type; }
 
   // ============================================================================
   // 2. STATE
@@ -165,40 +151,17 @@
   // los dos controles en pantalla lo reflejan). Persistido por club.
   let playerStatsMode = null;
 
-  // Se incrementa cada vez que se pide un logo de equipo -- para descartar
-  // una respuesta vieja que llega tarde si cambiás de equipo rápido (si
-  // no, se podría quedar puesto el logo de otro equipo). Mismo patrón que
-  // ya usa roster.html.
-  let logoRequestToken = 0;
 
   // ============================================================================
   // 3. CLUB AND EXTRA STATS
   // Finds the club and loads the stat columns the club added.
   // ============================================================================
 
-  async function loadMyOrganization() {
-    const { data: userData } = await supabaseClient.auth.getUser();
-    currentUserId = userData.user.id;
-    const { data: profRow } = await supabaseClient.from("profiles").select("full_name, is_platform_controller, is_association_validator").eq("id", currentUserId).maybeSingle();
-    isPlatformController = !!(profRow && profRow.is_platform_controller);
-    pivotUpdateSidebarUser((profRow && profRow.full_name) || userData.user.email, isPlatformController ? "Platform admin" : null);
-    const { data, error } = await supabaseClient
-      .from("memberships").select("organization_id, role, status, organizations(name, is_active)").eq("status", "active").eq("user_id", currentUserId);
-    myOrgIds = new Set((data || []).map((m) => m.organization_id));
-    if ((error || !data || data.length === 0) && !isPlatformController) {
-      showMessage("You're not an active member of any club yet.", "error");
-      return null;
-    }
-    const chosen = await pivotResolveActiveOrg(data, { isPlatformController, supabaseClient });
-    if (!chosen) { showMessage("You're not an active member of any club yet.", "error"); await pivotRenderOrgSwitcher("org-switcher", data, null, { isPlatformController, supabaseClient }); return null; }
-    await pivotRenderOrgSwitcher("org-switcher", data, chosen.organization_id, { isPlatformController, supabaseClient });
-    currentOrgId = chosen.organization_id;
-    myRole = chosen.role;
-    if (!isPlatformController) pivotUpdateSidebarUser(null, myRole === "admin" ? "Club admin" : "Coach");
-    els.orgName.textContent = (chosen.organizations && chosen.organizations.name) || "";
-    els.orgLogo.onload = () => { els.orgLogo.style.display = "inline-block"; };
-    els.orgLogo.onerror = () => { els.orgLogo.style.display = "none"; };
-    els.orgLogo.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/logo.png?t=${Date.now()}`;
+  async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
+    const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; myOrgIds = me.orgIds; myRole = me.role;
+    if (!me.orgId) return null;
+    currentOrgId = me.orgId;
     return currentOrgId;
   }
 
@@ -249,7 +212,6 @@
     if (def.customKey) return mode === "total" ? "custom_" + def.customKey + "_total" : "custom_" + def.customKey;
     return mode === "total" ? def.id + "_total" : def.id + "_avg";
   }
-  function playerAvgField(def) { return playerStatField(def, "avg"); }
   // "—" si nunca se registró ese dato (igual en avg y en total: un total de
   // 0 sería engañoso si en realidad no hay ningún partido con ese dato).
   // En modo total, sin decimales si el número ya es entero (lo normal),
@@ -401,46 +363,23 @@
   // + teams), pero sin "+ New season/team" ni editar/borrar: esta página
   // es de solo lectura, los equipos se crean desde Roster o Match day.
   // -----------------------------------------------------------------------
+  // El equipo elegido, para el código común de equipos (shared/navigation/team-page.js)
+  const teamState = {
+    get: () => ({ season: currentSeason, team: currentTeam, category: currentTeamCategory, gender: currentTeamGender }),
+    set: (t) => {
+      if ("season" in t) currentSeason = t.season;
+      if ("team" in t) currentTeam = t.team;
+      currentTeamCategory = t.category; currentTeamGender = t.gender;
+    },
+  };
   async function loadTree() {
-    const { data, error } = await pivotFetchAll((o) => supabaseClient.from("players").select("season, team, team_category, team_gender", o).eq("organization_id", currentOrgId));
-    if (error) { showMessage("Couldn't load your teams: " + (error.message || "unknown error"), "error"); console.error("loadTree error:", error); return; }
-    const { data: teamRows } = await supabaseClient.from("teams").select("season, team, team_category, team_gender").eq("organization_id", currentOrgId);
-    const rows = mergeTeamRows(data, teamRows);
-    lastTreeRows = rows;
-
-    if (!currentSeason && !currentTeam && rows.length > 0) {
-      let restored = null;
-      try {
-        // Mismo localStorage que Roster/Match day/Training ("último equipo
-        // usado en este club") -- así cambiar de página mantiene el
-        // contexto, en vez de forzar a elegir equipo otra vez.
-        const saved = JSON.parse(localStorage.getItem(`pivot-roster-last-${currentOrgId}`) || "null");
-        if (saved && rows.some((r) => r.season === saved.season && r.team === saved.team && (r.team_category || "") === (saved.category || "") && (r.team_gender || "") === (saved.gender || ""))) restored = { season: saved.season, team: saved.team, team_category: saved.category || "", team_gender: saved.gender || "" };
-      } catch (e) { /* almacenamiento ilegible -- no pasa nada */ }
-      const fallback = restored || (await pivotPinnedTeamRow(supabaseClient, currentOrgId, rows)) || [...rows].sort((a, b) => a.team.localeCompare(b.team) || b.season.localeCompare(a.season) || (a.team_category || "").localeCompare(b.team_category || ""))[0];
-      currentSeason = fallback.season;
-      currentTeam = fallback.team;
-      currentTeamCategory = fallback.team_category || "";
-      currentTeamGender = fallback.team_gender || "";
-    }
-
+    const rows = await pivotLoadTeamPicker({ orgId: currentOrgId, state: teamState, select: selectSeasonTeam, onRows: (r) => { lastTreeRows = r; } });
+    if (!rows) return;
     if (rows.length === 0) {
       els.noTeamCard.style.display = "block";
       els.statsContent.style.display = "none";
       return;
     }
-
-    renderTeamGenderCategoryDropdown("team-gender-category-select", rows, { team: currentTeam, team_category: currentTeamCategory, team_gender: currentTeamGender }, (team, category, gender) => {
-      currentTeam = team; currentTeamCategory = category || ""; currentTeamGender = gender || "";
-      const seasonsForThis = [...new Set(rows.filter((r) => r.team === team && (r.team_category || "") === (category || "") && (r.team_gender || "") === (gender || "")).map((r) => r.season))].sort().reverse();
-      selectSeasonTeam(seasonsForThis.includes(currentSeason) ? currentSeason : seasonsForThis[0], team);
-    });
-
-    const seasonsForCurrent = currentTeam
-      ? [...new Set(rows.filter((r) => r.team === currentTeam && (r.team_category || "") === (currentTeamCategory || "") && (r.team_gender || "") === (currentTeamGender || "")).map((r) => r.season))].sort().reverse()
-      : [];
-    renderSeasonPicker("season-picker", seasonsForCurrent, currentSeason, (season) => selectSeasonTeam(season, currentTeam));
-
     if (currentSeason && currentTeam) await selectSeasonTeam(currentSeason, currentTeam, true);
   }
 
@@ -461,14 +400,7 @@
     // balón de reemplazo. Siempre se resetea al balón ANTES de intentar,
     // para no dejar puesto por error el logo del equipo anterior mientras
     // carga el nuevo.
-    const BALL_ICON_HTML = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--accent)" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c2 2 3 4 3 6.4s-1 4.4-3 6.4M18.4 5.6c-2 2-3 4-3 6.4s1 4.4 3 6.4"/></svg>`;
-    els.selectedIcon.innerHTML = BALL_ICON_HTML;
-    logoRequestToken++;
-    const myLogoToken = logoRequestToken;
-    const teamLogoUrl = `${SUPABASE_URL}/storage/v1/object/public/logos/${currentOrgId}/teams/${encodeURIComponent(team)}.png?t=${Date.now()}`;
-    const teamImg = new Image();
-    teamImg.onload = () => { if (myLogoToken === logoRequestToken) els.selectedIcon.innerHTML = `<img src="${teamLogoUrl}" alt="" />`; };
-    teamImg.src = teamLogoUrl;
+    pivotShowTeamLogo(els.selectedIcon, currentOrgId, team);
     if (!skipRerenderPickers) {
       const seasonsForThis = [...new Set(lastTreeRows.filter((r) => r.team === team && (r.team_category || "") === (currentTeamCategory || "") && (r.team_gender || "") === (currentTeamGender || "")).map((r) => r.season))].sort().reverse();
       renderSeasonPicker("season-picker", seasonsForThis, currentSeason, (s) => selectSeasonTeam(s, team));
@@ -508,8 +440,8 @@
         supabaseClient.from("match_player_stats").select("*").in("match_id", matchIds),
         supabaseClient.from("match_opponent_stats").select("*").in("match_id", matchIds),
       ]);
-      if (psRes.error) console.error("match_player_stats error:", psRes.error);
-      if (osRes.error) console.error("match_opponent_stats error:", osRes.error);
+      const failed = psRes.error || osRes.error;
+      if (failed) showMessage("Couldn't load part of the match statistics: " + (failed.message || "try again."), "error");
       playerStats = psRes.data || [];
       opponentStats = osRes.data || [];
     }
@@ -563,7 +495,6 @@
     // sessions: { match:[ids], training:[ids], event:[ids] }
     const info = { total: {}, counted: {} };
     const recorded = {};     // tipo -> Set(ids con al menos 1 registro)
-    const attendedBy = {};   // playerId -> tipo -> n
     const typeOfId = {};
     ["match", "training", "event"].forEach((t) => { (sessions[t] || []).forEach((id) => { typeOfId[id] = t; }); recorded[t] = new Set(); });
     const attendedKeys = new Set();
@@ -595,21 +526,6 @@
     return { rows, info };
   }
 
-  async function fetchAttendanceChunked(column, ids) {
-    const out = [], CHUNK = 40, PAGE = 1000;
-    for (let i = 0; i < ids.length; i += CHUNK) {
-      const slice = ids.slice(i, i + CHUNK);
-      let from = 0;
-      for (;;) {
-        const { data, error } = await supabaseClient.from("attendance").select("*").in(column, slice).order("id").range(from, from + PAGE - 1);
-        if (error) { console.error("attendance error:", error); break; }
-        out.push(...(data || []));
-        if (!data || data.length < PAGE) break;
-        from += PAGE;
-      }
-    }
-    return out;
-  }
 
   async function loadAttendanceStats() {
     document.getElementById("att-team-label").textContent = currentTeam || "";
@@ -1558,11 +1474,6 @@
   let anRateBase = 10;              // "por 10 min" o "por 40 min"
   let lastAnalysis = null;
 
-  function anPlayerLabel(playerId) {
-    const p = playersByIdCache[playerId];
-    if (!p) return _t("(player no longer on record)");
-    return (p.jersey_number ? `#${p.jersey_number} ` : "") + `${p.first_name || ""} ${p.last_name || ""}`.trim();
-  }
   function anSigned(v, decimals) { if (v === null || v === undefined || Number.isNaN(v)) return "—"; return (v > 0 ? "+" : "") + fmtAvg(v, decimals); }
   function anPct(n, d) { return d > 0 ? Math.round((n / d) * 100) : 0; }
   function anRecord(w, l, d) { return `${w}${_t("W||win letter (record)")} – ${l}${_t("L||loss letter (record)")}${d ? ` – ${d}${_t("D||draw letter (record)")}` : ""}`; }
