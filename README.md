@@ -52,10 +52,7 @@ Pivot/
 ├── module.html          # public info page per module
 ├── dashboard.html        # home screen once logged in
 │
-├── roster.html             # players by season/team
-├── assessment.html          # player assessment (Suivi)
 ├── match.html                   # match day: call-up, stats, season summary
-├── training.html               # session builder, attendance
 │
 ├── sw.js, manifest.json        # offline shell / installable app (must stay in the root)
 │

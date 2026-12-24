@@ -2,13 +2,17 @@
 
 | Módulo | Estado |
 |---|---|
+| `assessment/` | aquí |
 | `attendance/` | aquí |
 | `compare/` | aquí |
 | `exercises/` | aquí |
 | `library/` | aquí |
 | `play-design/` | aquí |
 | `play-library/` | aquí |
+| `roster/` | aquí |
+| `season/` | aquí |
 | `settings/` | aquí |
+| `training/` | aquí |
 | los demás | todavía en la raíz |
 
 Para mover otro:
