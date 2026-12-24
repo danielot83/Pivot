@@ -5,6 +5,7 @@
   var ROOT = ((document.currentScript && document.currentScript.src) || "").replace(/shared\/core\/routes\.js.*$/, "");
   // Páginas que ya viven en su módulo. Las que no salen aquí siguen en la raíz.
   var PAGES = {
+    "login.html": "modules/login/login.html",
     "dashboard.html": "modules/dashboard/dashboard.html",
     "match.html": "modules/match/match.html",
     "stats.html": "modules/stats/stats.html",

@@ -8,7 +8,8 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m);
   fs.cpSync(ROOT, web, { recursive: true, filter: (f) => !/^(\.git|node_modules|tests|tools|docs|database)(\/|\\|$)/.test(path.relative(ROOT, f)) });
   console.log(execFileSync(process.execPath, [path.join(ROOT, "tools/deploy/old-addresses.js"), web], { encoding: "utf8" }).trim());
   const moved = [...fs.readFileSync(path.join(ROOT, "shared/core/routes.js"), "utf8").matchAll(/^\s*"([\w-]+\.html)": "([^"]+)"/gm)];
-  const h = await open("privacy", "es", { root: web }), base = h.page.url().replace(/privacy\.html.*$|modules\/.*$/, "");
+  const h = await open("privacy", "es", { root: web, noSession: true }), base = h.page.url().replace(/privacy\.html.*$|modules\/.*$/, "");
+  await h.page.unroute("**/login.html*"); // aquí sí se visita la entrada
   for (const [, from, to] of moved) {
     await h.page.goto(base + from + "?a=1#b", { waitUntil: "domcontentloaded" }).catch(() => {}); await h.page.waitForURL("**/" + to + "*", { timeout: 4000 }).catch(() => {});
     ok(h.page.url() === base + to + "?a=1#b", `${from} -> ${h.page.url().replace(base, "/")}`);

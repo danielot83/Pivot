@@ -1,6 +1,6 @@
 # modules/ — una carpeta por módulo
 
-| Módulo | Estado |
+| Módulo | Notas |
 |---|---|
 | `assessment/` | aquí |
 | `attendance/` | aquí |
@@ -11,6 +11,7 @@
 | `landing/` | la ficha pública de cada módulo (`module.html`); la portada, `index.html`, tiene que quedarse en la raíz |
 | `legal/` | aquí: privacidad y condiciones, sus versiones antiguas y `legal-architecture.html` |
 | `library/` | aquí |
+| `login/` | aquí. Los correos de Supabase (confirmar cuenta, cambiar contraseña) llevan a `/login.html`, que reenvía aquí: no lo cambies sin cambiarlo también en Supabase |
 | `match/` | aquí |
 | `play-design/` | aquí |
 | `play-library/` | aquí |
@@ -19,9 +20,8 @@
 | `settings/` | aquí |
 | `stats/` | aquí |
 | `training/` | aquí |
-| `login` | todavía en la raíz |
 
-Para mover otro:
+Todas las páginas están ya en su módulo; en la raíz solo queda `index.html`. Para añadir o mover otra:
 1. Escribe primero pruebas que comprueben sus resultados (`tests/modules/<módulo>/`) y pásalas.
 2. `node tools/move-page.js pagina.html modules/<módulo>` corrige todas las rutas. Revisa lo que marque como «REVISAR A MANO».
 3. Sube el número de `CACHE` en `sw.js` y ejecuta `npm test`.

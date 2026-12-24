@@ -2963,7 +2963,7 @@
 
   els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
-    window.location.href = "../../login.html";
+    window.location.href = "../login/login.html";
   });
 
   // Igual que en Library (mismo problema: ejercicios con el mismo nombre en
@@ -2990,7 +2990,7 @@
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();
-    if (!data.session) { window.location.href = "../../login.html"; return; }
+    if (!data.session) { window.location.href = "../login/login.html"; return; }
     pivotInitSidebarChrome();
     const orgId = await loadMyOrganization();
     pivotInitTopbarWidgets();

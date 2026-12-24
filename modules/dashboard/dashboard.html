@@ -2066,7 +2066,7 @@
         ov.remove();
       } catch (e) { ok.disabled = false; err.textContent = _t("Couldn't save your acceptance. Please try again."); }
     });
-    out.addEventListener("click", async () => { await supabaseClient.auth.signOut(); window.location.href = "../../login.html"; });
+    out.addEventListener("click", async () => { await supabaseClient.auth.signOut(); window.location.href = "../login/login.html"; });
     cb.focus();
   }
 
@@ -3232,13 +3232,13 @@
   els.logoutBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
     await supabaseClient.auth.signOut();
-    window.location.href = "../../login.html";
+    window.location.href = "../login/login.html";
   });
 
   async function init() {
    try {
     const { data } = await supabaseClient.auth.getSession();
-    if (!data.session) { window.location.href = "../../login.html"; return; }
+    if (!data.session) { window.location.href = "../login/login.html"; return; }
     currentUserId = data.session.user.id;
     sendHeartbeat();
     setInterval(sendHeartbeat, 60000);

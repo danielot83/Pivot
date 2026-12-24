@@ -48,10 +48,9 @@ clicked through it yourself at least once.
 ```
 Pivot/
 ├── index.html          # public landing page (must stay in the root)
-├── login.html          # sign up / log in, create or join a club
 ├── sw.js, manifest.json        # offline shell / installable app (must stay in the root)
 │
-├── modules/    # one folder per module (moving in one by one; see its README for the list)
+├── modules/    # one folder per module (see its README for the list)
 ├── shared/     # used by several modules: styles/, navigation/, i18n/, pdf/,
 │               #   basketball/ (court engine, categories), core/, images/
 ├── database/   # Supabase SQL: migrations/, diagnostics/, maintenance/

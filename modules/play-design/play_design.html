@@ -2792,7 +2792,7 @@
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
-    window.location.href = "../../login.html";
+    window.location.href = "../login/login.html";
   });
 
   document.getElementById("new-play-btn").addEventListener("click", newPlay);
@@ -2807,7 +2807,7 @@ els.logoutBtn.addEventListener("click", async () => {
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();
-    if (!data.session) { window.location.href = "../../login.html"; return; }
+    if (!data.session) { window.location.href = "../login/login.html"; return; }
     pivotInitSidebarChrome();
     newPlay();
     const orgId = await loadMyOrganization();

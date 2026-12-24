@@ -348,7 +348,7 @@
 
   async function init() {
     const { data } = await supabaseClient.auth.getSession();
-    if (!data.session) { window.location.href = "../../login.html"; return; }
+    if (!data.session) { window.location.href = "../login/login.html"; return; }
     await loadAcceptances();
   }
   init();
