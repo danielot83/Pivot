@@ -69,15 +69,17 @@ Pivot/
 ├── pivot-dialog.js, menu-dropdown.js, i18n*.js  # shared behaviour: dialogs, menus, EN/FR/ES
 ├── sw.js, sw-register.js, manifest.json         # offline shell / installable app
 │
-├── database/            # SQL migrations, run in Supabase, in order (NOT published)
-├── docs/                 # project plan and notes (NOT published)
-└── tools/                # tests, checks and translation material (NOT published) — see tools/LEEME_tools.md
+├── database/   # Supabase SQL: migrations/, diagnostics/, maintenance/
+├── tests/      # smoke/, modules/<module>/, shared/ — run with `npm run smoke` or `npm test`
+├── tools/      # help/ and i18n/ generators
+└── docs/       # project plan, releases/ (old LEEME notes), screenshots/
 ```
 
-The web app itself (HTML, JS, CSS, images) goes in the **repository root** —
+The web app itself (HTML, JS, CSS, images) is still in the **repository root** —
 pages link to each other and to the shared files by plain filename.
-`database/`, `docs/`, `tools/` and the `.md` / `.sql` files are development
+`database/`, `tests/`, `tools/`, `docs/` and `package.json` are development
 material: the deploy workflow does not upload them to the web server.
+Each of those folders has its own README.
 
 ## Open questions
 

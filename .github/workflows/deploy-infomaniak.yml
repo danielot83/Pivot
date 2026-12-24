@@ -22,28 +22,20 @@ jobs:
           password: ${{ secrets.INFOMANIAK_FTP_PASSWORD }}
           local-dir: ./
           server-dir: ./sites/playpivot.app/
-          # No hace falta subir la carpeta de migraciones SQL (no es
-          # parte de la web publica), ni los archivos internos de git
+          # Solo se publica la web. Fuera: base de datos, pruebas, herramientas,
+          # documentos y archivos internos de git y npm
           exclude: |
             **/.git*
             **/.git*/**
-            **/database/**
             **/.github/**
+            **/database/**
+            **/tests/**
             **/tools/**
             **/docs/**
+            **/node_modules/**
+            **/package.json
+            **/package-lock.json
             **/*.md
             **/*.sql
-            **/t_*.js
             **/*.py
             **/*.txt
-            **/harness.js
-            **/dump_nodes*.js
-            **/domgap.js
-            **/jsscan.js
-            **/msgscan.js
-            **/tplhits.js
-            **/untranslated.js
-            **/landing_desktop_full2.png
-            **/landing_mobile_full2.png
-            **/org_cards_new.png
-            **/org_split_2tier.png
