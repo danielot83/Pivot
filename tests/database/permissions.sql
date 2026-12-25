@@ -102,6 +102,14 @@ create or replace function public.t_line(who int, what text, q text, want text) 
 create or replace function public.t_accept(who int, player text) returns text language plpgsql as $$
 declare r text;
 begin perform set_config('request.jwt.claim.sub', public.u(who)::text, true); r := public.accept_private_data(player::uuid, 'test'); perform set_config('request.jwt.claim.sub', '', true); return r; end $$;
+-- Only the clubs of the list (step104): first none; then the club where the platform owner is admin.
+select case when public.t_accept(1, 'd0000000-0000-0000-0000-00000000000a') = 'no' then 'ok  ' else 'FAIL' end || ' | personal data: a club outside the list cannot turn it on';
+select public.t_line(1, 'personal data: a club admin adds the club to the list', $q$insert into public.private_data_clubs values ('a0000000-0000-0000-0000-000000000001')$q$, 'no');
+select public.t_line(1, 'personal data: a club admin reads the list', 'select 1 from public.private_data_clubs', 'no');
+insert into public.memberships (organization_id, user_id, role, status) values ('a0000000-0000-0000-0000-000000000001', public.u(9), 'admin', 'active');
+\i database/migrations/step104_personal_data_only_some_clubs.sql
+delete from public.memberships where user_id = public.u(9);
+select case when string_agg(organization_id::text, ',') = 'a0000000-0000-0000-0000-000000000001' then 'ok  ' else 'FAIL' end || ' | personal data: step104 opens only the club of the platform owner' from public.private_data_clubs;
 select public.t_line(1, 'personal data: closed for the admin before accepting', 'select 1 from public.player_private', 'no');
 select public.t_line(null, 'personal data: visitor asks to accept', $q$select public.accept_private_data('d0000000-0000-0000-0000-00000000000a','x')$q$, 'no');
 select case when public.t_accept(3, 'd0000000-0000-0000-0000-00000000000a') = 'needs_admin' then 'ok  ' else 'FAIL' end || ' | personal data: a coach cannot turn it on alone';

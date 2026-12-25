@@ -4,7 +4,7 @@
 --      first an admin of the WHOLE club turns it on, then each coach accepts for themself.
 --    Only the coaches and admins of the player's own team can open it. The platform account cannot.
 --    The photo is kept small inside the row, so deleting the player deletes it too and there is no file with a link.
--- It deletes and changes nothing that exists. It can be run more than once. It needs step102.
+-- It deletes and changes nothing that exists. It can be run more than once; run step104 again after it. It needs step102.
 
 begin;
 

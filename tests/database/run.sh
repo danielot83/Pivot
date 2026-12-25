@@ -21,5 +21,6 @@ out=$(sql -c "create database guard template postgres" 2>&1; sql -d guard -c "dr
 [[ $out == *"Nothing was changed"* ]] && echo "ok   | step102 stops if a rule is missing" || { echo "FAIL step102 guard: $out"; bad=1; }
 sql -f $S102 >/dev/null 2>&1 && echo "ok   | step102 can be run twice" || { echo "FAIL step102 twice"; bad=1; }
 sql -f database/migrations/step103_personal_data_and_layout.sql >/dev/null 2>&1 && echo "ok   | step103 can be run twice" || { echo "FAIL step103 twice"; bad=1; }
+sql -f database/migrations/step104_personal_data_only_some_clubs.sql >/dev/null 2>&1 && echo "ok   | step104 can be run twice" || { echo "FAIL step104 twice"; bad=1; }
 sql -f tests/database/permissions.sql > "$T/out" 2>&1; cat "$T/out"
-[ -z "${bad:-}" ] && ! grep -qE 'FAIL|ERROR' "$T/out" && [ "$(grep -c '^ok' "$T/out")" -ge 70 ] && echo "ALL OK" || { echo "THERE ARE FAILURES"; exit 1; }
+[ -z "${bad:-}" ] && ! grep -qE 'FAIL|ERROR' "$T/out" && [ "$(grep -c '^ok' "$T/out")" -ge 75 ] && echo "ALL OK" || { echo "THERE ARE FAILURES"; exit 1; }
