@@ -62,6 +62,7 @@ For changing parts use `_t("Remove {name}?", { name })`, not pieces joined with 
 ## 5. Checks before saying it is done
 
 1. Raise the number of `CACHE` in `sw.js`. New files that pages load also go in its `CORE` list.
+   A database change also needs `bash tests/database/run.sh`, with a line in `permissions.sql` for each new permission.
 2. A bug fix or a new function gets a test that fails without the change.
 3. `npm run smoke` (about 1 to 2 minutes), then `npm test`. If buttons, links or shared files changed: `npm run buttons`.
 4. Look at the changed page yourself on computer and phone, in Spanish. The tests do not see ugly or confusing things.

@@ -22,6 +22,7 @@ Las de PDF (`roster-pdf`, `pdf-sheets`, `stats-export`) necesitan además `pdfto
 
 ## Carpetas
 - `smoke/` — ¿abre todo sin errores? `first-look` mira lo que se ve al entrar en cada página; `duplicates` avisa si se copia código; `bad-connection` corta la conexión y comprueba que nada a medio leer se guarda encima; `hostile-text` mete código malicioso en todos los textos.
+- `database/` — crea una copia vacía de la base en este ordenador y la ataca con cuentas inventadas: `bash tests/database/run.sh` (necesita PostgreSQL; no toca Supabase).
 - `modules/<módulo>/` — pruebas de cada módulo.
 - `shared/` — lo común: diálogos, menús, menú lateral, idiomas, fichas PDF, y exportar e importar archivos.
 - `helpers/` — `harness.js` (navegador + base de datos simulada), `full-club.js` (un club completo inventado), `known-issues.js` (fallos conocidos pendientes).
