@@ -5,7 +5,8 @@
  * can be exported to PDF. It opens from any page: write the name of a player with pivotPlayerName(id, name)
  * and it comes out with the same small icon everywhere; a click opens the card. Read-only.
  *
- * Needs: page-common.js, stat-measured.js, lazy-libs.js, i18n.js and player-card.css.
+ * Personal data (photo, address…) are apart, in player-private.js.
+ * Needs: page-common.js, stat-measured.js, lazy-libs.js, i18n.js, customize.js and player-card.css.
  *
  * Contents of this file (search for the title):
  *   1. Name and icon
@@ -197,11 +198,11 @@ async function pivotOpenPlayerCard(playerId) {
   const e = escapeHtml, clubEl = document.getElementById("org-name-big");
   const club = (clubEl && clubEl.textContent.trim()) || "PlayPivot";
   ov.innerHTML = `<div class="pc-modal" role="dialog" aria-modal="true" aria-label="${e(_t("Player card"))}">
-    <div class="pc-bar"><button type="button" class="btn btn-secondary" id="pc-pdf" disabled>⬇ ${e(_t("Export PDF"))}</button><button type="button" class="btn btn-secondary" id="pc-close">${e(_t("Close"))}</button></div>
+    <div class="pc-bar"><button type="button" class="cz-open" id="pc-customize">${PIVOT_CUSTOMIZE_ICON}<span>${e(_t("Customize"))}</span></button><label class="pc-include" id="pc-include" hidden><input type="checkbox"> ${e(_t("Personal data in the PDF"))}</label><button type="button" class="btn btn-secondary" id="pc-pdf" disabled>⬇ ${e(_t("Export PDF"))}</button><button type="button" class="btn btn-secondary" id="pc-close">${e(_t("Close"))}</button></div>
     <div class="pc-sheet">
       <div class="pc-head"><div><div class="pc-club">${e(club)}</div><div class="pc-sub" id="pc-sub">${e(_t("Player card"))}</div></div><img id="pc-logo" alt="" hidden></div>
       <h2 id="pc-name">${e(_t("Loading…"))}</h2>
-      ${["info", "att", "stats", "assess"].map((id) => `<section id="pc-${id}"></section>`).join("")}
+      ${["info", "private", "att", "stats", "assess"].map((id) => `<section id="pc-${id}"></section>`).join("")}
     </div></div>`;
   document.body.appendChild(ov);
   const onKey = (ev) => { if (ev.key === "Escape") close(); };
@@ -211,6 +212,7 @@ async function pivotOpenPlayerCard(playerId) {
   const el = (id) => ov.querySelector("#pc-" + id);
   el("close").addEventListener("click", close);
   el("close").focus({ preventScroll: true });
+  el("customize").addEventListener("click", () => pivotCustomize("card"));
 
   let p = null, failed = null;
   try {
@@ -230,6 +232,7 @@ async function pivotOpenPlayerCard(playerId) {
 
   const steps = [["info", _t("Player details"), pivotCardDetails], ["att", _t("Attendance"), pivotCardAttendance], ["stats", _t("Matches"), pivotCardMatches], ["assess", _t("Assessments"), pivotCardAssessments]];
   steps.forEach(([id, title]) => { el(id).innerHTML = pivotCardHtml({ title, notes: [_t("Loading…")] }); });
+  const personal = pivotPrivateSection(el("private"), playerId, (data) => { el("include").hidden = !data; if (!data) el("include").querySelector("input").checked = false; });
   let complete = true;
   card.parts = await Promise.all(steps.map(async ([id, title, read]) => {
     let part;
@@ -243,7 +246,12 @@ async function pivotOpenPlayerCard(playerId) {
   el("pdf").disabled = false;
   el("pdf").addEventListener("click", async () => {
     el("pdf").disabled = true;
-    try { await pivotPlayerCardPdf(card); }
+    // the PDF has what the window shows; personal data only if asked for this time
+    const names = { att: "Attendance", stats: "Matches", assess: "Assessments" };
+    const parts = card.parts.filter((s) => !names[s.id] || !pivotIsHidden("card", names[s.id]));
+    const own = !el("include").hidden && el("include").querySelector("input").checked ? pivotPrivatePart(personal.data) : null;
+    if (own) parts.splice(1, 0, own);
+    try { await pivotPlayerCardPdf({ ...card, parts, photo: own && personal.data.photo }); }
     catch (err) { console.error("Player card PDF:", err); await pivotAlert(_t("The PDF couldn't be created — try again.")); }
     finally { el("pdf").disabled = false; }
   });
@@ -298,7 +306,8 @@ async function pivotPlayerCardPdf(card) {
     y += 4;
   };
 
-  font("bold", 20, ink); doc.text(PivotPdf.fit(doc, title, W), marginX, y + 8); y += 34;
+  if (card.photo) { doc.addImage(card.photo, "JPEG", marginX, y - 8, 76, 76); font("bold", 20, ink); doc.text(PivotPdf.fit(doc, title, W - 90), marginX + 90, y + 34); y += 92; }
+  else { font("bold", 20, ink); doc.text(PivotPdf.fit(doc, title, W), marginX, y + 8); y += 34; }
   card.parts.forEach((s) => {
     room(70);
     font("bold", 11, accent); doc.text(s.title, marginX, y); y += 18;

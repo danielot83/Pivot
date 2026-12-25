@@ -20,5 +20,6 @@ S102=database/migrations/step102_close_old_permissions.sql
 out=$(sql -c "create database guard template postgres" 2>&1; sql -d guard -c "drop policy \"coaches remove their team's players\" on public.players" 2>&1; sql -d guard -f $S102 2>&1)
 [[ $out == *"Nothing was changed"* ]] && echo "ok   | step102 stops if a rule is missing" || { echo "FAIL step102 guard: $out"; bad=1; }
 sql -f $S102 >/dev/null 2>&1 && echo "ok   | step102 can be run twice" || { echo "FAIL step102 twice"; bad=1; }
+sql -f database/migrations/step103_personal_data_and_layout.sql >/dev/null 2>&1 && echo "ok   | step103 can be run twice" || { echo "FAIL step103 twice"; bad=1; }
 sql -f tests/database/permissions.sql > "$T/out" 2>&1; cat "$T/out"
-[ -z "${bad:-}" ] && ! grep -qE 'FAIL|ERROR' "$T/out" && [ "$(grep -c '^ok' "$T/out")" -ge 48 ] && echo "ALL OK" || { echo "THERE ARE FAILURES"; exit 1; }
+[ -z "${bad:-}" ] && ! grep -qE 'FAIL|ERROR' "$T/out" && [ "$(grep -c '^ok' "$T/out")" -ge 70 ] && echo "ALL OK" || { echo "THERE ARE FAILURES"; exit 1; }

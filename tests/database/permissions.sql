@@ -35,6 +35,8 @@ insert into public.teams (organization_id, season, team) values ('a0000000-0000-
 insert into public.players (id, organization_id, season, team, first_name, last_name) values
  ('d0000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000001', '2026-2027', 'A', 'Ana', 'A'), ('d0000000-0000-0000-0000-00000000000b', 'a0000000-0000-0000-0000-000000000001', '2026-2027', 'B', 'Bea', 'B');
 insert into public.player_assessments (organization_id, player_id, visibility) select organization_id, id, 'team' from public.players;
+insert into public.player_private (player_id, avs_number, address) values ('d0000000-0000-0000-0000-00000000000a', '7560000000001', 'Street'), ('d0000000-0000-0000-0000-00000000000b', '7560000000002', 'Street');
+insert into public.user_layout (user_id, layout) values (public.u(1), '{"menu":[]}');
 insert into storage.objects (bucket_id, name) values ('player-photos', 'd0000000-0000-0000-0000-00000000000b/x.jpg');
 \pset format unaligned
 \pset tuples_only on
@@ -94,3 +96,32 @@ select case when split_part(got, ' ', 1) = want then 'ok  ' else 'FAIL' end, wha
 begin; select set_config('request.jwt.claim.sub', public.u(3)::text, true) \gset
 set local role authenticated; delete from public.players; reset role;
 select case when count(*) = 1 then 'ok  ' else 'FAIL' end, 'team A coach deletes without a filter: team B stays', count(*) from public.players where team = 'B'; rollback;
+-- Personal data (step103): nothing opens until the club admin turns it on and the coach accepts too.
+create or replace function public.t_line(who int, what text, q text, want text) returns text language sql as $$
+  select case when split_part(g, ' ', 1) = want then 'ok  ' else 'FAIL' end || ' | ' || what || ' | ' || g from (select public.t_try(public.u(who), q) g) x $$;
+create or replace function public.t_accept(who int, player text) returns text language plpgsql as $$
+declare r text;
+begin perform set_config('request.jwt.claim.sub', public.u(who)::text, true); r := public.accept_private_data(player::uuid, 'test'); perform set_config('request.jwt.claim.sub', '', true); return r; end $$;
+select public.t_line(1, 'personal data: closed for the admin before accepting', 'select 1 from public.player_private', 'no');
+select public.t_line(null, 'personal data: visitor asks to accept', $q$select public.accept_private_data('d0000000-0000-0000-0000-00000000000a','x')$q$, 'no');
+select case when public.t_accept(3, 'd0000000-0000-0000-0000-00000000000a') = 'needs_admin' then 'ok  ' else 'FAIL' end || ' | personal data: a coach cannot turn it on alone';
+select case when public.t_accept(2, 'd0000000-0000-0000-0000-00000000000a') = 'needs_admin' then 'ok  ' else 'FAIL' end || ' | personal data: the admin of one team cannot turn it on';
+select public.t_line(3, 'personal data: coach writes an acceptance by hand', $q$insert into public.private_data_acceptances values ('a0000000-0000-0000-0000-000000000001', public.u(3), true, 'x')$q$, 'no');
+select case when public.t_accept(1, 'd0000000-0000-0000-0000-00000000000a') = 'open' then 'ok  ' else 'FAIL' end || ' | personal data: the club admin turns it on';
+select public.t_line(3, 'personal data: coach before accepting', 'select 1 from public.player_private', 'no');
+select case when public.t_accept(3, 'd0000000-0000-0000-0000-00000000000a') = 'open' then 'ok  ' else 'FAIL' end || ' | personal data: the coach accepts';
+select case when public.t_accept(3, 'd0000000-0000-0000-0000-00000000000b') = 'no' then 'ok  ' else 'FAIL' end || ' | personal data: not for a player of another team';
+select public.t_line(3, 'personal data: coach reads own team', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'yes');
+select public.t_line(3, 'personal data: coach edits own team', $q$update public.player_private set address='x' where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'yes');
+select public.t_line(3, 'personal data: coach reads another team', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000b'$q$, 'no');
+select public.t_line(3, 'personal data: coach moves a row to another team', $q$update public.player_private set player_id='d0000000-0000-0000-0000-00000000000b' where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'no');
+select public.t_line(6, 'personal data: another club', 'select 1 from public.player_private', 'no');
+select public.t_line(7, 'personal data: blocked account', 'select 1 from public.player_private', 'no');
+select public.t_line(5, 'personal data: waiting person', 'select 1 from public.player_private', 'no');
+select public.t_line(9, 'personal data: the platform account', 'select 1 from public.player_private', 'no');
+select public.t_line(null, 'personal data: visitor', 'select 1 from public.player_private', 'no');
+select public.t_line(3, 'layout: reads that of another person', 'select 1 from public.user_layout', 'no');
+select public.t_line(3, 'layout: writes that of another person', $q$insert into public.user_layout(user_id) values(public.u(4))$q$, 'no');
+select public.t_line(3, 'layout: writes their own', $q$insert into public.user_layout(user_id) values(public.u(3))$q$, 'yes');
+delete from public.players where id = 'd0000000-0000-0000-0000-00000000000a';
+select case when count(*) = 0 then 'ok  ' else 'FAIL' end || ' | personal data: goes when the player is deleted' from public.player_private where player_id = 'd0000000-0000-0000-0000-00000000000a';

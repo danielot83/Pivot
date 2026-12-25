@@ -1,0 +1,47 @@
+// Personal data on the card: closed until the notice is accepted, checked before saving, out of the PDF unless asked, invisible without step103.
+const { open } = require("../helpers/harness"), fs = require("fs"), path = require("path"), { ROOT } = require("../helpers/paths");
+const lang = process.argv[2] || "en";
+let fails = 0;
+const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
+(async () => {
+  const h = await open("roster", lang, {}); const { page } = h; await page.waitForTimeout(200);
+  await page.evaluate(() => {
+    const base = { organization_id: "o1", season: "2026-2027", team: "U16", team_category: null, team_gender: null };
+    __DB.players = [{ id: "p1", first_name: "Leti", last_name: "Prueba", active: true, ...base }]; currentOrgId = "o1";
+    window.__status = "turn_on"; window.__calls = [];
+    const old = supabaseClient.rpc.bind(supabaseClient);
+    supabaseClient.rpc = async (name, args) => { if (!/private_data/.test(name)) return old(name, args); __calls.push([name, args]); if (__status === "missing") return { data: null, error: { message: "not found" } }; if (name === "accept_private_data") __status = "open"; return { data: __status, error: null }; };
+  });
+  const card = async (status) => { await page.evaluate((s) => { const o = document.querySelector("#pc-close"); if (o) o.click(); window.__status = s; pivotOpenPlayerCard("p1"); }, status); await page.waitForTimeout(500); };
+  const text = (s) => page.evaluate((x) => (document.querySelector(x) || {}).innerText || "", s);
+  await card("missing"); ok(!(await text("#pc-private")), "without step103 the part does not appear");
+  await card("no"); ok(!(await text("#pc-private")), "somebody who may not see them is not told they exist");
+  await card("needs_admin"); ok((await text("#pc-private")).length > 20 && !(await page.$("#pp-open")), "a coach waits for the club admin");
+  await card("turn_on");
+  await page.click("#pp-open");
+  ok(await page.evaluate(() => document.getElementById("pp-yes").disabled && document.querySelectorAll("#pp-notice .pc-links a").length === 4), "the notice opens with its links and cannot be skipped");
+  await page.click("#pp-notice .pc-check input >> nth=0"); ok(await page.evaluate(() => document.getElementById("pp-yes").disabled), "one tick is not enough");
+  await page.keyboard.press("Escape");
+  ok(!(await page.$("#pp-notice")) && !!(await page.$("#pc-overlay")) && !(await page.evaluate(() => __calls.some((c) => c[0] === "accept_private_data"))), "Escape leaves without accepting, and the card stays");
+  await page.click("#pp-open"); for (const i of [0, 1]) await page.click(`#pp-notice .pc-check input >> nth=${i}`); await page.click("#pp-yes"); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => __calls.some((c) => c[0] === "accept_private_data" && c[1].p_version)) && !!(await page.$("#pp-edit")), "both ticks: accepted with its version, and open");
+  await page.click("#pp-edit");
+  const writes = () => page.evaluate(() => (window.__WRITES || []).filter((w) => w[1] === "player_private"));
+  await page.fill("#pp-avs", "756.1234.5678.90"); await page.click("#pp-save"); ok((await writes()).length === 0 && (await text("#pc-private .pc-error")).length > 5, "a mistyped AVS number is not saved");
+  await page.fill("#pp-avs", "756.1234.5678.97"); await page.fill("#pp-email", "no"); await page.click("#pp-save"); ok((await writes()).length === 0, "a wrong e-mail is not saved");
+  await page.fill("#pp-email", "leti@example.com"); await page.fill("#pp-address", "Calle <b>1</b>");
+  await page.setInputFiles("#pp-file", path.join(ROOT, "shared/images/playpivot-logo.png")); await page.waitForFunction(() => !document.getElementById("pp-photo").hidden);
+  await page.click("#pp-save"); await page.waitForTimeout(300);
+  const w = (await writes())[0], row = w && [].concat(w[2])[0];
+  ok(row && row.avs_number === "7561234567897" && row.photo.startsWith("data:image/jpeg;base64,") && row.photo.length <= 150000, "saved: the 13 digits and a small photo");
+  ok((await text("#pc-private")).includes("Calle <b>1</b>") && !(await page.$("#pc-private .pc-facts b")), "shown as text, never as HTML");
+  await page.waitForFunction(() => !document.getElementById("pc-pdf").disabled);
+  const pdf = async () => { const [d] = await Promise.all([page.waitForEvent("download"), page.click("#pc-pdf")]); return fs.readFileSync(await d.path()).toString("latin1"); };
+  ok(!(await pdf()).includes("leti@example.com"), "the PDF leaves them out");
+  await page.click("#pc-include input"); const full = await pdf(); ok(full.includes("leti@example.com") && /\/Subtype\s*\/Image/.test(full), "unless the person ticks it");
+  await page.evaluate(() => { window.__DOWN = "player_private"; }); await page.click("#pp-edit"); await page.fill("#pp-address", "Other"); await page.click("#pp-save"); await page.waitForTimeout(200);
+  ok(!!(await page.$("#pp-save")) && (await text("#pc-private .pc-error")).length > 5, "a failed save says so and keeps what was typed");
+  await card("open"); ok((await text("#pc-private .pc-error")).length > 5 && !(await page.$("#pp-edit")), "if they cannot be read, they cannot be edited over");
+  ok(!h.errors.length, "no errors " + h.errors.join(" | "));
+  await h.close(); process.exit(fails ? 1 : 0);
+})();

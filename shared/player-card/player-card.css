@@ -1,7 +1,7 @@
 /*
  * shared/player-card/player-card.css
  *
- * Looks of the player card: 1. the name with its icon, 2. the window (drawn like the PDFs), 3. phone.
+ * Looks of the player card: 1. the name with its icon, 2. the window (drawn like the PDFs), 3. personal data, 4. phone.
  */
 
 /* 1. NAME WITH ITS ICON: takes the letter of the place where it stands */
@@ -35,11 +35,40 @@
 .pc-table tfoot td { font-weight: 700; }
 .pc-note { font-size: 13.5px; margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 
-/* 3. PHONE: the card takes the whole screen */
+/* 3. PERSONAL DATA */
+.pc-include { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.pc-include[hidden] { display: none; }
+.pc-bar { align-items: center; flex-wrap: wrap; }
+.pc-bar .cz-open { margin-right: auto; }
+.pc-person { display: flex; gap: 16px; align-items: flex-start; }
+.pc-person img { width: 120px; height: 120px; border-radius: 10px; object-fit: cover; display: block; margin-bottom: 8px; }
+.pc-person img[hidden] { display: none; }
+.pc-person > .pc-facts, .pc-form { flex: 1; min-width: 0; }
+.pc-person .pc-facts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.pc-person .pc-facts > div { white-space: pre-line; }
+.pc-form label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.pc-form input, .pc-form textarea { display: block; width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 15px; color: var(--ink); }
+.pc-file { position: relative; overflow: hidden; display: inline-block; margin-bottom: 6px; }
+.pc-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.pc-error { color: #b91c1c; font-size: 13.5px; margin: 8px 0 0; }
+.pc-error:empty { display: none; }
+.pc-notice { z-index: 350; }
+.pc-notice .pc-modal { max-width: 620px; }
+.pc-notice h2 { margin-top: 12px; font-size: 21px; }
+.pc-trial { background: var(--accent-tint); border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+.pc-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0; font-size: 13.5px; }
+.pc-links a { color: var(--accent-deep); }
+.pc-check { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: 14.5px; cursor: pointer; }
+.pc-check input { width: 19px; height: 19px; flex: none; margin: 1px 0 0; accent-color: var(--accent); }
+
+/* 4. PHONE: the card takes the whole screen */
 @media (max-width: 520px) {
   .pc-overlay { padding: 0; }
   .pc-modal { max-width: none; max-height: none; height: 100%; border-radius: 0; }
   .pc-bar { padding: 10px 14px 0; }
   .pc-sheet { padding: 8px 14px 24px; }
   .pc-facts, .pc-tiles { grid-template-columns: 1fr 1fr; }
+  .pc-person { flex-direction: column; }
+  .pc-person > * { width: 100%; }
 }
