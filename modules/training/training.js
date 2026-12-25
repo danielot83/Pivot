@@ -1341,7 +1341,7 @@
       const label = badge ? badge.label : "—";
       const title = canEdit ? "Click to cycle: — → Present → Absent → Excused → Late → Coach → Table official (OT) → — (same as Attendance)" : "Save the session first to mark attendance";
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td><button type="button" class="present-badge ${cls}" style="border:none;${canEdit ? " cursor:pointer;" : ""}" data-player="${p.id}" data-record-id="${rec ? rec.id : ""}" data-status="${(rec && rec.status) || ""}" ${canEdit ? "" : "disabled"} title="${title}">${label}</button></td><td>${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</td>`;
+      tr.innerHTML = `<td><button type="button" class="present-badge ${cls}" style="border:none;${canEdit ? " cursor:pointer;" : ""}" data-player="${p.id}" data-record-id="${rec ? rec.id : ""}" data-status="${(rec && rec.status) || ""}" ${canEdit ? "" : "disabled"} title="${title}">${label}</button></td><td>${pivotPlayerName(p.id, `${p.first_name} ${p.last_name}`)}</td>`;
       els.attendanceBody.appendChild(tr);
     });
     els.attendanceBody.querySelectorAll("button.present-badge").forEach((btn) => {

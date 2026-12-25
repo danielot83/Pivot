@@ -29,12 +29,12 @@
 </nav>
 
 <div class="wrap">
-  <span class="badge">Working document — August 2026</span><span class="internal-badge">Internal</span>
+  <span class="badge">Working document — December 2026</span><span class="internal-badge">Internal</span>
   <h1>Legal architecture &amp; data protection</h1>
-  <p class="sub">Swiss-hosted model (Infomaniak), built for international use. This is PlayPivot's own planning reference — not the public Privacy &amp; Terms of Service players and coaches see (that's <a href="./privacy.html" style="color:var(--accent-deep);">here</a>).</p>
+  <p class="sub">Data in Supabase, web pages on Infomaniak, built for international use. This is PlayPivot's own planning reference — not the public Privacy &amp; Terms of Service players and coaches see (that's <a href="./privacy.html" style="color:var(--accent-deep);">here</a>).</p>
 
   <div class="card disclaimer">
-    <strong>Goal:</strong> clearly define who's responsible for what data, what role PlayPivot plays, what role Infomaniak plays, and what documents and mechanisms need to exist to operate in Switzerland and open the service to clubs in other countries.
+    <strong>Goal:</strong> clearly define who's responsible for what data, what role PlayPivot plays, what role its providers play (Supabase and Infomaniak), and what documents and mechanisms need to exist to operate in Switzerland and open the service to clubs in other countries.
   </div>
 
   <!-- ===== CONTENTS ===== Links to each section. -->
@@ -46,8 +46,8 @@
       <li><a href="#club">3. Tier 1 — the club as controller</a></li>
       <li><a href="#pivot-processor">4. Tier 2 — PlayPivot as processor</a></li>
       <li><a href="#pivot-controller">5. Where PlayPivot is also a controller</a></li>
-      <li><a href="#infomaniak">6. Tier 3 — Infomaniak</a></li>
-      <li><a href="#international">7. Swiss hosting, international context</a></li>
+      <li><a href="#providers">6. Tier 3 — Supabase and Infomaniak</a></li>
+      <li><a href="#international">7. Where the data is, international context</a></li>
       <li><a href="#minors">8. Special attention to minors</a></li>
       <li><a href="#documents">9. Legal documents PlayPivot should have</a></li>
       <li><a href="#dpa-contents">10. What the DPA should contain</a></li>
@@ -63,9 +63,9 @@
 
   <h2 id="summary"><span class="clause-num">1.</span>Executive summary</h2>
   <p>The most coherent structure for PlayPivot separates data that belongs to a club's sporting context from data PlayPivot needs to run its own platform.</p>
-  <p>For player data entered by a club, the club is normally the <strong>controller</strong>. PlayPivot normally acts as <strong>processor</strong>: it processes that data on the club's behalf and instructions. Infomaniak acts as infrastructure provider and, for that same data, as PlayPivot's <strong>sub-processor</strong>.</p>
+  <p>For player data entered by a club, the club is normally the <strong>controller</strong>. PlayPivot normally acts as <strong>processor</strong>: it processes that data on the club's behalf and instructions. Supabase stores that data (database, accounts and files) and is PlayPivot's main <strong>sub-processor</strong>. Infomaniak only serves the web pages and the usage statistics; the club's data is not stored there.</p>
   <p>For certain platform-specific data — user accounts, security, administration, billing, or necessary technical logs — PlayPivot can itself act as <strong>controller</strong>.</p>
-  <p>The .ch domain reinforces the project's Swiss identity, but doesn't by itself determine which data protection law applies. If PlayPivot serves people or organizations in the EU under circumstances covered by GDPR, GDPR applies alongside the Swiss FADP.</p>
+  <p>The place where the web pages are hosted doesn't by itself determine which data protection law applies. If PlayPivot serves people or organizations in the EU under circumstances covered by GDPR, GDPR applies alongside the Swiss FADP.</p>
   <p><strong>Guiding principle:</strong> PlayPivot shouldn't promise it "only stores" data. It's more accurate to state that it processes data exclusively to provide the requested service and per the client's instructions, without selling it or using it for advertising or other incompatible purposes of its own.</p>
 
   <h2 id="tiers"><span class="clause-num">2.</span>The three legal tiers</h2>
@@ -74,10 +74,11 @@
     <tbody>
       <tr><td>1</td><td>Club / organization</td><td>Decides why its players' sporting data is collected and used.</td><td>Controller</td></tr>
       <tr><td>2</td><td>PlayPivot</td><td>Provides the app and processes the club's data to deliver the contracted features.</td><td>Processor (for club data)</td></tr>
-      <tr><td>3</td><td>Infomaniak</td><td>Hosting, infrastructure, and technical services contracted by PlayPivot.</td><td>Sub-processor</td></tr>
+      <tr><td>3</td><td>Supabase</td><td>Database, accounts and files: all the club's data. US company.</td><td>Sub-processor</td></tr>
+      <tr><td>3</td><td>Infomaniak</td><td>Hosting of the web pages and of the usage statistics (Matomo). No club data.</td><td>Provider</td></tr>
     </tbody>
   </table>
-  <p class="chain">Player / family &nbsp;→&nbsp; Club &nbsp;→&nbsp; PlayPivot &nbsp;→&nbsp; Infomaniak</p>
+  <p class="chain">Player / family &nbsp;→&nbsp; Club &nbsp;→&nbsp; PlayPivot &nbsp;→&nbsp; Supabase</p>
 
   <h2 id="club"><span class="clause-num">3.</span>Tier 1 — the club as controller</h2>
   <p>The controller is whoever determines the purposes and essential means of processing. In this model, the club decides which players it registers, what sporting information it needs, what it's used for, who can see it, and how long it should be kept.</p>
@@ -127,19 +128,19 @@
     </tbody>
   </table>
 
-  <h2 id="infomaniak"><span class="clause-num">6.</span>Tier 3 — Infomaniak as infrastructure provider</h2>
-  <p>PlayPivot plans to use Infomaniak as its server/infrastructure provider. Infomaniak's public documentation states its data and infrastructure are located in Switzerland and that its data centers are operated in Switzerland. From PlayPivot's side, this relationship needs to be covered by the terms and processing agreement applicable to the specific contracted service.</p>
-  <p><strong>Contract chain:</strong> Club ↔ PlayPivot (DPA) and PlayPivot ↔ Infomaniak (DPA / processing terms).</p>
-  <p>PlayPivot should also maintain an up-to-date list of sub-processors who can actually access or process data. Infomaniak shouldn't be assumed to be the only one: transactional email, analytics, support, AI, external backups, or monitoring services could also become sub-processors if they receive personal data.</p>
+  <h2 id="providers"><span class="clause-num">6.</span>Tier 3 — Supabase and Infomaniak as providers</h2>
+  <p><strong>Supabase</strong> holds all the data: the database, the accounts and the files. It is a company based in the United States. The data is physically in the region chosen when the project was created, shown in Supabase under Project Settings; that region still has to be written in the public Privacy &amp; Terms (<code>dbRegion</code> in <code>shared/core/terms-version.js</code>). Until it is confirmed, PlayPivot must not say that the data is in Switzerland.</p>
+  <p><strong>Infomaniak</strong> serves the web pages and the self-hosted usage statistics (Matomo). Its documentation states that its data centers are in Switzerland, but that says nothing about the club's data, which is not there.</p>
+  <p><strong>Contract chain:</strong> Club ↔ PlayPivot (DPA) and PlayPivot ↔ Supabase (DPA with standard contractual clauses, accepted from the Supabase account). Infomaniak's terms cover the hosting.</p>
+  <p>PlayPivot should also maintain an up-to-date list of sub-processors who can actually access or process data. These two shouldn't be assumed to be the only ones: transactional email, support, AI, external backups, or monitoring services could also become sub-processors if they receive personal data.</p>
 
-  <h2 id="international"><span class="clause-num">7.</span>Swiss hosting and international context</h2>
-  <p>Hosting data in Switzerland simplifies the starting point and reduces certain international transfers, but doesn't automatically make the service exclusively Swiss. Each provider and each data flow needs its own analysis.</p>
+  <h2 id="international"><span class="clause-num">7.</span>Where the data is, and international context</h2>
+  <p>Serving the web pages from Switzerland doesn't make the data Swiss: it is in Supabase, a US company, so transfers abroad have to be covered whatever the region. Each provider and each data flow needs its own analysis.</p>
   <ul>
     <li><strong>Swiss FADP</strong> — the central framework for a Swiss entity.</li>
     <li><strong>GDPR</strong> — can apply to a Swiss company in certain circumstances, e.g. offering goods or services to people in the EU, or monitoring their behavior.</li>
     <li><strong>International transfers</strong> — if any sub-processor processes data outside Switzerland or an adequate jurisdiction, applicable legal safeguards need reviewing.</li>
   </ul>
-  <p>The .ch domain is an identity and digital-presence decision; it doesn't replace analysis of establishment, users, processing activities, and where data actually resides.</p>
 
   <h2 id="minors"><span class="clause-num">8.</span>Special attention to minors</h2>
   <p>PlayPivot is designed for sporting contexts where data about children and teenagers can exist. That calls for a deliberately conservative approach: data minimization, limited access, no profile-based advertising, and clear rules for photos, comments, and assessments.</p>
@@ -157,7 +158,7 @@
     <li><strong>Terms of Service</strong> — governs the commercial/usage relationship: accounts, access, obligations, availability, IP, liability, suspension, termination.</li>
     <li><strong>Privacy Policy</strong> — explains processing where PlayPivot is controller: account data, contact, billing, security, cookies/analytics if any, retention, recipients, and rights.</li>
     <li><strong>Data Processing Agreement (DPA), PlayPivot–Club</strong> — governs processing PlayPivot does on the club's behalf: object, duration, data categories, instructions, confidentiality, security, sub-processors, incidents, rights, deletion/return.</li>
-    <li><strong>Sub-processor list</strong> — identifies vendors that can process client data, starting with Infomaniak and adding any future service that actually touches data.</li>
+    <li><strong>Sub-processor list</strong> — identifies vendors that can process client data, starting with Supabase and adding any future service that actually touches data.</li>
     <li><strong>Retention &amp; deletion policy</strong> — defines what's kept, for how long, what happens when an account ends, and how backups work.</li>
     <li><strong>Technical and organizational measures (TOMs)</strong> — internal/contractual document: access controls, encryption, backups, incident management, logging, patching, segregation, recovery.</li>
   </ol>
@@ -222,13 +223,13 @@
     <li>What happens to an account when a coach leaves the club.</li>
     <li>How long data stays in backups after logical deletion.</li>
   </ul>
-  <p class="sub">Current state, for reference: primary database and file storage run on Supabase infrastructure; no email-sending, analytics, or external AI vendor is integrated yet; no player photos are stored (removed by design — see Privacy &amp; Terms section 4); authentication is email/password via Supabase Auth, no 2FA yet; row-level security (not just app-layer checks) enforces access by role.</p>
+  <p class="sub">Current state, for reference: primary database and file storage run on Supabase infrastructure; web pages and self-hosted usage statistics (Matomo) run on Infomaniak; no email-sending or external AI vendor is integrated yet; no player photos are stored (removed by design — see Privacy &amp; Terms section 4); authentication is email/password via Supabase Auth, no 2FA yet; row-level security (not just app-layer checks) enforces access by role.</p>
 
   <h2 id="plan"><span class="clause-num">15.</span>Practical implementation plan</h2>
   <ol>
     <li>Define the legal entity that will own and operate PlayPivot.</li>
     <li>Finalize the data map: exactly what information can be entered in each module.</li>
-    <li>Confirm the specific Infomaniak service and keep its applicable terms/DPA.</li>
+    <li>Confirm the Supabase region, accept its DPA and keep a copy; keep Infomaniak's hosting terms.</li>
     <li>Create the sub-processor registry.</li>
     <li>Draft the Terms of Service, Privacy Policy, and PlayPivot–Club DPA.</li>
     <li>Create a retention and deletion policy.</li>
@@ -246,7 +247,7 @@
     <li>FDPIC/PFPDT — FAQ data protection (incl. possible GDPR application to Swiss companies): <a href="https://www.edoeb.admin.ch/en/faq-data-protection" target="_blank" rel="noopener noreferrer">edoeb.admin.ch/en/faq-data-protection</a></li>
     <li>European Commission — What is a data controller or a data processor?: <a href="https://commission.europa.eu/law/law-topic/data-protection/rules-business-and-organisations/obligations/controllerprocessor/what-data-controller-or-data-processor_en" target="_blank" rel="noopener noreferrer">commission.europa.eu — controller/processor</a></li>
     <li>Infomaniak — Security and data protection: <a href="https://news.infomaniak.com/en/security-and-data-protection/" target="_blank" rel="noopener noreferrer">news.infomaniak.com/en/security-and-data-protection</a></li>
-    <li>Infomaniak — Sovereign cloud: <a href="https://news.infomaniak.com/en/sovereign-cloud/" target="_blank" rel="noopener noreferrer">news.infomaniak.com/en/sovereign-cloud</a></li>
+    <li>Supabase — Available regions: <a href="https://supabase.com/docs/guides/platform/regions" target="_blank" rel="noopener noreferrer">supabase.com/docs/guides/platform/regions</a></li>
   </ul>
 
   <div class="card disclaimer">

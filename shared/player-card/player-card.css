@@ -1,0 +1,45 @@
+/*
+ * shared/player-card/player-card.css
+ *
+ * Looks of the player card: 1. the name with its icon, 2. the window (drawn like the PDFs), 3. phone.
+ */
+
+/* 1. NAME WITH ITS ICON: takes the letter of the place where it stands */
+.pc-open { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; vertical-align: middle; }
+.pc-open span { overflow: hidden; text-overflow: ellipsis; }
+.pc-open:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.pc-icon { flex: none; color: var(--accent); }
+
+/* 2. WINDOW */
+.pc-overlay { position: fixed; inset: 0; background: rgba(8,0,38,.55); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pc-modal { background: var(--card); border-radius: 14px; width: 100%; max-width: 760px; max-height: 94vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.pc-bar { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px 0; }
+.pc-sheet { padding: 8px 24px 24px; overflow-y: auto; }
+.pc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; border-bottom: 2px solid var(--accent); padding-bottom: 10px; min-height: 58px; }
+.pc-head img { max-height: 54px; max-width: 108px; object-fit: contain; }
+.pc-club { font-size: 21px; font-weight: 700; color: var(--navy); }
+.pc-sub { color: var(--accent-deep); font-weight: 700; font-size: 14px; margin-top: 2px; }
+.pc-sheet h2 { font-size: 24px; margin: 16px 0 0; overflow-wrap: anywhere; }
+.pc-sheet h3 { font-size: 14px; color: var(--accent-deep); margin: 20px 0 8px; }
+.pc-facts, .pc-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pc-facts > div, .pc-tile { border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; overflow-wrap: anywhere; }
+.pc-facts > div { font-weight: 600; font-size: 14.5px; }
+.pc-facts small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+.pc-tile b { display: block; font-size: 19px; color: var(--navy); }
+.pc-tile span { font-size: 12px; color: var(--muted); }
+.pc-table-wrap { overflow-x: auto; margin-top: 12px; }
+.pc-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.pc-table th, .pc-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.pc-table th { color: var(--muted); }
+.pc-table th:first-child, .pc-table td:first-child { text-align: left; }
+.pc-table tfoot td { font-weight: 700; }
+.pc-note { font-size: 13.5px; margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* 3. PHONE: the card takes the whole screen */
+@media (max-width: 520px) {
+  .pc-overlay { padding: 0; }
+  .pc-modal { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+  .pc-bar { padding: 10px 14px 0; }
+  .pc-sheet { padding: 8px 14px 24px; }
+  .pc-facts, .pc-tiles { grid-template-columns: 1fr 1fr; }
+}

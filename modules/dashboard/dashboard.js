@@ -2563,7 +2563,7 @@
         if (n >= 3) streaks.push({ p, n });
       });
       streaks.sort((a, b) => b.n - a.n);
-      streaks.slice(0, 6).forEach(({ p, n }) => alerts.push({ href: "../attendance/attendance.html", label: _t("{name} has missed the last {n} trainings in a row", { name: `${p.first_name} ${p.last_name}`, n }), sub: teamText(p), n, id: "streak:" + p.id }));
+      streaks.slice(0, 6).forEach(({ p, n }) => alerts.push({ href: "../attendance/attendance.html", label: _t("{name} has missed the last {n} trainings in a row", { name: `${p.first_name} ${p.last_name}`, n }), sub: teamText(p), n, id: "streak:" + p.id, player: p.id }));
       if (streaks.length > 6) alerts.push({ href: "../attendance/attendance.html", label: _t("+ {n} more players with 3 or more missed trainings in a row", { n: streaks.length - 6 }), sub: "", n: streaks.length - 6, id: "streak-more" });
 
       // 2) sin evaluación en 60 días
@@ -2585,7 +2585,7 @@
       const paintAlerts = () => {
         const vis = alerts.filter((a) => !dmHidden("alert:" + a.id, "", a.n));
         dmAll.alerts = alerts.length; dmShown.alerts = vis;
-        document.getElementById("alerts-list").innerHTML = vis.map((a) => `<div class="dm-row"><a class="td-item" href="${a.href}"><span><span data-i18n-skip>${escapeHtml(a.label)}</span>${a.sub ? `<small class="hint" data-i18n-skip style="display:block;">${escapeHtml(a.sub)}</small>` : ""}</span><span class="td-count">${a.n}</span></a>${dmBtn("alert:" + a.id, "", a.n)}</div>`).join("");
+        document.getElementById("alerts-list").innerHTML = vis.map((a) => `<div class="dm-row"><a class="td-item" href="${a.href}"><span><span data-i18n-skip>${escapeHtml(a.label)}</span>${a.sub ? `<small class="hint" data-i18n-skip style="display:block;">${escapeHtml(a.sub)}</small>` : ""}</span><span class="td-count">${a.n}</span></a>${a.player ? pivotPlayerName(a.player, "") : ""}${dmBtn("alert:" + a.id, "", a.n)}</div>`).join("");
         card.style.display = vis.length ? "" : "none";
         dmRefreshRestore();
       };

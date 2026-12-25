@@ -97,9 +97,9 @@
 
 // Logo of a club, ready for a PDF, or null. The file is called logo.png but holds a WEBP image, which jsPDF paints as a
 // black stain: the browser opens it and it is saved again as a real PNG.
-window.pivotClubLogo = async function (orgId) {
+window.pivotClubLogo = async function (orgId, file) {   // file: another picture of the club, such as "teams/Name.png"
   try {
-    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/logo.png`);
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/${file || "logo.png"}`);
     if (!res.ok) return null;
     const bmp = URL.createObjectURL(await res.blob());
     return await new Promise((resolve) => {

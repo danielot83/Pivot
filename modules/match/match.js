@@ -916,7 +916,7 @@
       }
       case "started": return `<td><input type="checkbox" data-player="${p.id}" data-field="started" ${s.started ? "checked" : ""}></td>`;
       case "number": return `<td>${escapeHtml(p.jersey_number || "")}</td>`;
-      case "player": return `<td>${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}${p.__ghost ? ` <span class="hint" title="Played this match, but is no longer on the current roster (deactivated, or moved team/season).">(not on current roster)</span>` : ""}</td>`;
+      case "player": return `<td>${pivotPlayerName(p.id, `${p.first_name} ${p.last_name}`)}${p.__ghost ? ` <span class="hint" title="Played this match, but is no longer on the current roster (deactivated, or moved team/season).">(not on current roster)</span>` : ""}</td>`;
       case "minutes": return `<td class="editable" data-player="${p.id}" data-field="minutes">${s.minutes ?? ""}</td>`;
       case "points": return `<td class="editable" data-player="${p.id}" data-field="points">${s.points ?? 0}</td>`;
       case "rebounds": return `<td class="editable" data-player="${p.id}" data-field="rebounds">${s.rebounds ?? 0}</td>`;
@@ -1000,7 +1000,7 @@
       let body = "<tbody>" + rows.map((p) => {
         const c = cellsFor(p.id);
         const x = c.filter((v) => v === "x").length, d = c.filter((v) => v === "dot").length;
-        return `<tr data-pid="${p.id}"><td data-i18n-skip>${p.jersey_number ? "#" + escapeHtml(p.jersey_number) + " " : ""}${escapeHtml(p.first_name || "")} ${escapeHtml(p.last_name || "")}</td>`
+        return `<tr data-pid="${p.id}"><td>${pivotPlayerName(p.id, `${p.jersey_number ? "#" + p.jersey_number + " " : ""}${p.first_name || ""} ${p.last_name || ""}`)}</td>`
           + c.map((v, i) => `<td><button type="button" class="pg-cell ${v}" data-i="${i}" aria-label="${i + 1}">${v === "x" ? "X" : v === "dot" ? "●" : ""}</button></td>`).join("")
           + `<td class="pg-sum">${x}</td><td class="pg-sum">${d}</td></tr>`;
       }).join("") + "</tbody>";
@@ -3360,7 +3360,7 @@
         const cgp = b.customGp[f.key] || 0;
         return `<td>${cgp > 0 ? (b.custom[f.key] / cgp).toFixed(1) : "—"}</td>`;
       }).join("");
-      tr.innerHTML = `<td>${escapeHtml(p.jersey_number || "")}</td><td>${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</td><td>${b.gp}</td><td>${(b.points / b.gp).toFixed(1)}</td><td>${(b.rebounds / b.gp).toFixed(1)}</td><td>${(b.assists / b.gp).toFixed(1)}</td><td>${(b.fouls / b.gp).toFixed(1)}</td>${customCells}`;
+      tr.innerHTML = `<td>${escapeHtml(p.jersey_number || "")}</td><td>${pivotPlayerName(p.id, `${p.first_name} ${p.last_name}`)}</td><td>${b.gp}</td><td>${(b.points / b.gp).toFixed(1)}</td><td>${(b.rebounds / b.gp).toFixed(1)}</td><td>${(b.assists / b.gp).toFixed(1)}</td><td>${(b.fouls / b.gp).toFixed(1)}</td>${customCells}`;
       els.summaryBody.appendChild(tr);
     });
   }

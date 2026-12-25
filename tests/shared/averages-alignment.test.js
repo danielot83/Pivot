@@ -29,11 +29,11 @@ const SETUP = `
   let h = await open("roster", lang, {}); let { page } = h; await page.waitForTimeout(300);
   await page.evaluate(`(async () => { ${SETUP}
     currentOrgId = "o1"; currentSeason = "2026-2027"; currentTeam = "Senior"; currentTeamCategory = ""; currentTeamGender = "Female"; myRole = "admin";
-    openPlayerProfile(db.players[0]);
+    pivotOpenPlayerCard("p1");
   })()`);
   await page.waitForTimeout(700);
-  const prof = await page.evaluate(() => { const ov = document.querySelector("#pp-stats"); return ov ? ov.innerText.replace(/\s+/g, " ") : ""; });
-  const foot = await page.evaluate(() => [...document.querySelectorAll("#pp-stats tfoot td")].map((t) => t.textContent.trim()));
+  const prof = await page.evaluate(() => { const ov = document.querySelector("#pc-stats"); return ov ? ov.innerText.replace(/\s+/g, " ") : ""; });
+  const foot = await page.evaluate(() => [...document.querySelectorAll("#pc-stats tfoot td")].map((t) => t.textContent.trim()));
   console.log("ficha:", JSON.stringify(foot), prof.slice(0, 200));
   ok(foot.includes("0.7"), "ficha: media de puntos 2/3 = 0.7 (no 2.0)");
   ok(/3\s*\/\s*4|^.*3\/4/.test(prof) || /3\/4/.test(prof.replace(/\s/g, "")) || /3\s*\/\s*4/.test(prof), "ficha: «partidos jugados» = 3 de 4 (cuenta el Presente sin fila)");

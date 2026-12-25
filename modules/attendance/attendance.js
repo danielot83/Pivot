@@ -220,7 +220,7 @@
 
     let tbody = "<tbody>";
     players.forEach((p) => {
-      tbody += `<tr><td class="att-player-col">${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</td>`;
+      tbody += `<tr><td class="att-player-col">${pivotPlayerName(p.id, `${p.first_name} ${p.last_name}`)}</td>`;
       cols.forEach((c) => {
         const key = `${c.id}|${p.id}`;
         const record = attendanceByKey[key];
@@ -330,7 +330,7 @@
       const st = statusOf(p);
       const other = st === "coach" || st === "ot" ? `<span class="ta-other ${STATUS_CLASS[st]}">${escapeHtml(STATUS_LABEL[st])}</span>` : "";
       return `<div class="ta-row" data-player-id="${p.id}">
-        <div class="ta-name" data-i18n-skip>${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</div>${other}
+        <div class="ta-name">${pivotPlayerName(p.id, `${p.first_name} ${p.last_name}`)}</div>${other}
         ${TA_STATUSES.map((s) => `<button type="button" class="ta-btn${st === s ? " " + STATUS_CLASS[s] : ""}" data-status="${s}" title="${escapeHtml(names[s])}" aria-label="${escapeHtml(names[s])}" aria-pressed="${st === s}">${escapeHtml(STATUS_LABEL[s])}</button>`).join("")}
       </div>`;
     }).join("") || `<div class="hint" style="padding:16px 0;">${escapeHtml(_t("No active players for this team yet — add them above, or in Roster."))}</div>`;

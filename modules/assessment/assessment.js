@@ -436,6 +436,7 @@
 
   async function loadHistory() {
     const playerId = els.playerSelect.value;
+    document.getElementById("player-card-slot").innerHTML = playerId ? pivotPlayerName(playerId, _t("Player card||button in the player list")) : "";
     const mySeq = (loadHistory._seq = (loadHistory._seq || 0) + 1);
     if (!playerId) { historyRows = []; els.historyCard.innerHTML = ""; els.historyCard.appendChild(els.historyEmpty); return; }
     const { data, error } = await supabaseClient
@@ -1760,7 +1761,7 @@
     const tb = document.createElement("tbody");
     rows.forEach((r) => {
       const tr = document.createElement("tr");
-      tr.appendChild(Object.assign(document.createElement("td"), { textContent: r.name }));
+      tr.appendChild(Object.assign(document.createElement("td"), { innerHTML: pivotPlayerName(r.player.id, r.name) }));
       crits.forEach((c) => {
         const cell = r.cells[c.key], td = document.createElement("td"); td.className = "bulk-num";
         if (!cell) { td.className += " bulk-skip"; td.textContent = "—"; }

@@ -24,6 +24,7 @@
 <meta name="description" content="Evaluate basketball players across technical skills, basketball IQ, personality and attitude to track their development over time." />
 <link rel="stylesheet" href="../../shared/styles/pivot.css" />
 <link rel="stylesheet" href="../../shared/styles/layout.css" />
+<link rel="stylesheet" href="../../shared/player-card/player-card.css" />
 <link rel="stylesheet" href="./assessment.css" />
 <!-- Matomo -->
 <script src="../../shared/core/analytics.js"></script>
@@ -172,6 +173,7 @@
         <label for="player-select">Player</label>
         <select id="player-select"><option value="">Pick a season/team first</option></select>
       </div>
+      <div class="field" id="player-card-slot" style="align-self:center;"></div>
     </div>
     <!-- Dani, 2026-12-02 (informe director tecnico, paquete B): Evaluación en pestañas. Cada pestaña lleva su propia barra de acciones. -->
     <div class="stab-bar" id="assess-tabs" role="tablist" style="margin:16px 0 0;">
@@ -478,7 +480,9 @@
 <script src="../../shared/navigation/team-tree.js"></script>
 <script src="../../shared/navigation/edit-team.js"></script>
 <script src="../../shared/basketball/example-data.js"></script>
+<script src="../../shared/basketball/stat-measured.js"></script>
 <script src="../../shared/core/page-common.js"></script>
+<script src="../../shared/player-card/player-card.js"></script>
 <script src="../../shared/navigation/team-page.js"></script>
 <script src="../../shared/basketball/assessment-criteria.js"></script>
 <script src="./assessment.js"></script>

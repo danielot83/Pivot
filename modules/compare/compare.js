@@ -520,10 +520,10 @@
       const tr = document.createElement("tr");
       if (!s || s.games === 0) {
         const teamLabel = [currentTeam, currentTeamCategory, currentTeamGender ? _t(currentTeamGender) : ""].filter(Boolean).join(" ");
-        tr.innerHTML = `<td>${escapeHtml(p ? p.name : "?")}</td><td colspan="${1 + keys.size}">${escapeHtml(_t("No matches recorded for {team} ({season})", { team: teamLabel, season: currentSeason || "" }))}</td>`;
+        tr.innerHTML = `<td>${pivotPlayerName(p && p.id, p ? p.name : "?")}</td><td colspan="${1 + keys.size}">${escapeHtml(_t("No matches recorded for {team} ({season})", { team: teamLabel, season: currentSeason || "" }))}</td>`;
       } else {
         const customCells = matchFields.filter((f) => keys.has("custom:" + f.key)).map((f) => cell(s.custom[f.key])).join("");
-        tr.innerHTML = `<td>${escapeHtml(p ? p.name : "?")}</td><td>${s.games}</td>${keys.has("ppg") ? cell(s.ppg) : ""}${keys.has("rpg") ? cell(s.rpg) : ""}${keys.has("apg") ? cell(s.apg) : ""}${keys.has("fpg") ? cell(s.fpg) : ""}${customCells}`;
+        tr.innerHTML = `<td>${pivotPlayerName(p && p.id, p ? p.name : "?")}</td><td>${s.games}</td>${keys.has("ppg") ? cell(s.ppg) : ""}${keys.has("rpg") ? cell(s.rpg) : ""}${keys.has("apg") ? cell(s.apg) : ""}${keys.has("fpg") ? cell(s.fpg) : ""}${customCells}`;
       }
       els.matchStatsBody.appendChild(tr);
     });
@@ -567,10 +567,10 @@
       const a = attendanceCache[id];
       const tr = document.createElement("tr");
       if (!a || a.sessions === 0) {
-        tr.innerHTML = `<td>${escapeHtml(p ? p.name : "?")}</td><td colspan="3">No training sessions recorded yet</td>`;
+        tr.innerHTML = `<td>${pivotPlayerName(p && p.id, p ? p.name : "?")}</td><td colspan="3">No training sessions recorded yet</td>`;
       } else {
         const rate = ((a.present / a.sessions) * 100).toFixed(0);
-        tr.innerHTML = `<td>${escapeHtml(p ? p.name : "?")}</td><td>${a.sessions}</td><td>${a.present}</td><td>${rate}%</td>`;
+        tr.innerHTML = `<td>${pivotPlayerName(p && p.id, p ? p.name : "?")}</td><td>${a.sessions}</td><td>${a.present}</td><td>${rate}%</td>`;
       }
       els.attendanceBody.appendChild(tr);
     });
@@ -610,7 +610,7 @@
       const val = assessment && assessment.ratings[sectKey] && assessment.ratings[sectKey][grpKey]
         ? assessment.ratings[sectKey][grpKey][idx] : null;
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${escapeHtml(p ? p.name : "?")}</td><td>${val !== null && val !== undefined ? val : "—"}</td><td>${assessment ? formatDateDisplay(assessment.date) : "—"}</td>`;
+      tr.innerHTML = `<td>${pivotPlayerName(p && p.id, p ? p.name : "?")}</td><td>${val !== null && val !== undefined ? val : "—"}</td><td>${assessment ? formatDateDisplay(assessment.date) : "—"}</td>`;
       els.criterionBody.appendChild(tr);
     });
   }

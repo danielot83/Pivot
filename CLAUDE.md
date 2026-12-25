@@ -24,6 +24,7 @@ The app is plain HTML, CSS and JavaScript, with no build step. Data is in Supaba
 | Menu, top bar and page frame | `shared/styles/layout.css` |
 | Phone only, on every page | `shared/styles/pivot-mobile.css` |
 | Choosing, showing or deleting a team | `shared/navigation/team-page.js` |
+| Name of a player on screen (with the icon that opens the card), the card and its PDF | `shared/player-card/`; write the name with `pivotPlayerName(id, name)` |
 | Connection, dates, messages, the user's club | `shared/core/page-common.js` |
 | Confirm and question windows | `shared/core/pivot-dialog.js` (never `alert` or `confirm`) |
 | PDF | `shared/pdf/` |

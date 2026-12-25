@@ -572,7 +572,7 @@
     const pctCell = (n, tot, pct) => pct == null ? `<td class="att-pct-cell">—</td>`
       : `<td class="att-pct-cell"><span class="att-pct-bar"><i style="width:${Math.round(pct)}%"></i></span><span class="att-pct-num">${Math.round(pct)}%</span><span class="att-pct-frac">${n}/${tot}</span></td>`;
     document.getElementById("att-table-body").innerHTML = sorted.map((r) => `<tr>
-      <td>${escapeHtml(r.name)}</td>
+      <td>${pivotPlayerName(r.id, r.name)}</td>
       ${types.map(([t]) => pctCell(r[t + "_n"], r[t + "_tot"], r[t + "_pct"])).join("")}
       ${pctCell(r.overall_n, r.overall_tot, r.overall_pct)}
     </tr>`).join("");
@@ -939,7 +939,7 @@
       <tr>
         ${cols.map((c) => {
           if (c.id === "jersey_number") return `<td>${escapeHtml(r.jersey_number || "—")}</td>`;
-          if (c.id === "name") return `<td>${escapeHtml(r.name)}</td>`;
+          if (c.id === "name") return `<td>${pivotPlayerName(playersByIdCache[r.player_id] && r.player_id, r.name)}</td>`;
           if (c.id === "gp" || c.id === "gs") return `<td>${r[c.field]}</td>`;
           return `<td>${fmtStatCell(r[c.field], playerStatsMode)}</td>`;
         }).join("")}
@@ -975,7 +975,7 @@
     const max = Math.max(...top.map((p) => p[field]), 1);
     els.playerBarChartArea.innerHTML = top.map((p) => `
       <div class="bar-row">
-        <div class="bar-row-label" title="${escapeHtml(p.name)}">${escapeHtml(p.jersey_number ? `#${p.jersey_number} ` : "")}${escapeHtml(p.name)}</div>
+        <div class="bar-row-label" title="${escapeHtml(p.name)}">${pivotPlayerName(playersByIdCache[p.player_id] && p.player_id, (p.jersey_number ? `#${p.jersey_number} ` : "") + p.name)}</div>
         <div class="bar-row-track"><div class="bar-row-fill" style="width:${Math.max(4, (p[field] / max * 100)).toFixed(1)}%;"></div></div>
         <div class="bar-row-value">${fmtStatCell(p[field], playerStatsMode)}</div>
       </div>
@@ -1129,7 +1129,7 @@
     area.innerHTML = withData.map((r) => {
       const v = r[metric + "_avg"], share = totalSum ? Math.round(((r[metric + "_total"] || 0) / totalSum) * 100) : 0;
       const low = withData.length > 1 && v < mean * 0.5;
-      return `<div class="bar-row"><div class="bar-row-label" title="${escapeHtml(r.name)}">${escapeHtml(r.jersey_number ? `#${r.jersey_number} ` : "")}${escapeHtml(r.name)}</div>
+      return `<div class="bar-row"><div class="bar-row-label" title="${escapeHtml(r.name)}">${pivotPlayerName(playersByIdCache[r.player_id] && r.player_id, (r.jersey_number ? `#${r.jersey_number} ` : "") + r.name)}</div>
         <div class="bar-row-track"><div class="bar-row-fill" style="width:${Math.max(3, v / max * 100).toFixed(1)}%;${low ? "background:#b45309;" : ""}"></div></div>
         <div class="bar-row-value">${fmtAvg(v)} · ${share}%${low ? ` <span title="${escapeHtml(_t("Below half the team average"))}">⚑</span>` : ""}</div></div>`;
     }).join("") + `<p class="hint" style="margin-top:10px;">${escapeHtml(_t("Team average: {avg} per match. Share = percentage of all the {unit} recorded.", { avg: fmtAvg(mean), unit: isPer ? _t("periods") : _t("minutes") }))}${nodata ? " " + escapeHtml(_t(nodata === 1 ? "{n} player has played but has none recorded." : "{n} players have played but have none recorded.", { n: nodata })) : ""}</p>`;

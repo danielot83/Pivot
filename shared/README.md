@@ -7,6 +7,7 @@
 | `i18n/` | `i18n.js` y los diccionarios francés y español (se añaden textos con `tools/i18n/add_i18n.py`) |
 | `pdf/` | `lazy-libs.js` (carga Excel y PDF bajo demanda), piezas comunes, fichas A4 y fuente |
 | `vendor/` | librerías escritas por otros (datos, PDF, Excel, GIF), con su versión y licencia |
+| `player-card/` | La ficha del jugador: el nombre con su icono, la ventana y su PDF, igual en todas las páginas |
 | `basketball/` | Pista y diagramas, categorías de ejercicios, estadísticas medidas, datos de ejemplo |
 | `core/` | Seguridad, diálogos, direcciones de las páginas (`routes.js`), aviso de datos personales, versión de los términos, modo sin conexión |
 | `images/` | Logos, iconos y foto de portada |
@@ -45,6 +46,7 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 | `navigation/edit-team.js` | Edit a team in every table where its name is stored | ✅ Result checked |
 | `navigation/menu-dropdown.js` | Drop-down menus | ✅ Result checked |
 | `navigation/modules-grid.js` | List of modules on the public pages and the Dashboard | 🖱️ Used, no errors |
+| `player-card/player-card.js` | The player card: name with the same icon on every page, the window and its PDF | ✅ Result checked |
 | `pdf/` | Excel and PDF on demand, common PDF parts, exercise and session sheets | ✅ Result checked |
 | `vendor/` | Libraries written by others, stored here instead of on another server | ✅ Result checked |
 | `styles/` | Colours, cards, phone layout | 🖱️ Used, no errors |

@@ -2,7 +2,7 @@
  * modules/roster/roster.js
  *
  * Roster: the players of each team. Create and edit teams, add players one by one, edit any cell in
- * place, open a player's full profile, import and export Excel, print a PDF, and copy players from
+ * place, open a player's card, import and export Excel, print a PDF, and copy players from
  * another season.
  *
  * Contents of this file (search for the title):
@@ -16,7 +16,7 @@
  *   8. Changing team
  *   9. Club and permissions
  *  10. Player table
- *  11. Player profile window
+ *  11. (Moved to shared/player-card/)
  *  12. Rows and in-place editing
  *  13. "Add a player" panel
  *  14. Delete a player
@@ -358,203 +358,6 @@
     players.forEach((p) => els.body.appendChild(renderRow(p)));
   }
 
-  // -----------------------------------------------------------------------
-  // Ficha del jugador (2026-11-07): todo lo que la app sabe de un jugador en
-  // un solo sitio (datos, asistencia, partidos con estadísticas, evaluaciones).
-  // Solo lee; para editar siguen las celdas de la tabla.
-  // -----------------------------------------------------------------------
-  function ppEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-
-  // ============================================================================
-  // 11. PLAYER PROFILE WINDOW
-  // Opens when a name is clicked: personal data, attendance, matches, stats and assessments of that
-  // player in one place. Read-only.
-  // ============================================================================
-
-  async function openPlayerProfile(p) {
-    if (document.getElementById("pp-overlay")) return;
-    const ov = document.createElement("div");
-    ov.className = "pp-overlay"; ov.id = "pp-overlay";
-    const fullName = `${p.first_name || ""} ${p.last_name || ""}`.trim();
-    const infoCols = COLUMN_DEFS.filter((c) => !["first_name", "last_name", "visibility"].includes(c.key));
-    const info = infoCols.map((c) => {
-      const v = p[c.key];
-      if (v === null || v === undefined || v === "") return "";
-      const shown = c.type === "checkbox" ? (v ? _t("Yes") : _t("No")) : formatCellValue(v, c);
-      return `<div><small>${ppEsc(_t(c.label))}</small>${ppEsc(shown)}</div>`;
-    }).join("");
-    ov.innerHTML = `<div class="pp-modal" role="dialog" aria-modal="true">
-      <div class="pp-head"><div><h2 data-i18n-skip>${p.jersey_number ? "#" + ppEsc(p.jersey_number) + " " : ""}${ppEsc(fullName)}</h2><div class="pp-sub" data-i18n-skip>${ppEsc(currentTeam || "")} · ${ppEsc(currentSeason || "")}</div></div>
-        <button type="button" class="btn btn-secondary" id="pp-close">Close</button></div>
-      <div class="pp-body">
-        <div class="pp-kv">${info}</div>
-        <div id="pp-att"><h3>Attendance</h3><div class="pp-muted">Loading…</div></div>
-        <div id="pp-stats"><h3>Matches</h3><div class="pp-muted">Loading…</div></div>
-        <div id="pp-assess"><h3>Assessments</h3><div class="pp-muted">Loading…</div></div>
-      </div></div>`;
-    document.body.appendChild(ov);
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    document.addEventListener("keydown", onKey);
-    ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-    ov.querySelector("#pp-close").addEventListener("click", close);
-    const fmt = (d) => new Date(d + "T00:00:00").toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
-
-    // ---- asistencia ----
-    try {
-      const { data: att, error: readError } = await supabaseClient.from("attendance").select("status, match_id, training_id, event_id").eq("player_id", p.id);
-      if (readError) throw readError;
-      const rows = att || [];
-      const by = { present: 0, late: 0, absent: 0, excused: 0, coach: 0, ot: 0 };
-      rows.forEach((r) => { if (by[r.status] !== undefined) by[r.status]++; });
-      const counted = by.present + by.late + by.absent + by.excused;
-      const pct = counted ? Math.round(((by.present + by.late) / counted) * 100) : null;
-      const tile = (n, label) => `<div class="pp-tile"><b>${n}</b><span>${ppEsc(label)}</span></div>`;
-      // desglose por tipo: entrenos / partidos / eventos (solo los que tienen filas)
-      const typeOf = (r) => (r.training_id ? "t" : r.match_id ? "m" : r.event_id ? "e" : null);
-      const tb = { t: [0, 0], m: [0, 0], e: [0, 0] };
-      rows.forEach((r) => { const k = typeOf(r); if (!k) return; if (r.status === "present" || r.status === "late") { tb[k][0]++; tb[k][1]++; } else if (r.status === "absent" || r.status === "excused") tb[k][1]++; });
-      const tLabel = { t: _t("Trainings"), m: _t("Matches"), e: _t("Events") };
-      const byType = ["t", "m", "e"].filter((k) => tb[k][1] > 0).map((k) => tile(Math.round((tb[k][0] / tb[k][1]) * 100) + "%", `${tLabel[k]} · ${tb[k][0]}/${tb[k][1]}`)).join("");
-      ov.querySelector("#pp-att").innerHTML = `<h3>${ppEsc(_t("Attendance"))}</h3>` + (rows.length === 0 ? `<div class="pp-muted">${ppEsc(_t("No attendance recorded for this player yet."))}</div>`
-        : `<div class="pp-tiles">${tile(pct === null ? "—" : pct + "%", _t("Attended (present or late)"))}${tile(by.present, _t("Present"))}${tile(by.late, _t("Late"))}${tile(by.absent, _t("Absent"))}${tile(by.excused, _t("Excused"))}${by.coach + by.ot ? tile(by.coach + by.ot, _t("Coach") + " / " + _t("OT||status letter: table official")) : ""}</div>${byType ? `<div class="pp-tiles" style="margin-top:8px;">${byType}</div>` : ""}`);
-    } catch (e) { ov.querySelector("#pp-att").innerHTML = `<h3>${ppEsc(_t("Attendance"))}</h3><div class="pp-muted">—</div>`; }
-
-    // ---- partidos ----
-    // Solo se enseñan las estadísticas que de verdad se midieron: la BD guarda 0
-    // por defecto en puntos/rebotes/asistencias/faltas/tiros, así que un partido
-    // donde solo se anotaron puntos tiene "0 rebotes" para todos. Una estadística
-    // cuenta como medida en un partido si algún jugador de ese partido tiene un
-    // valor distinto de 0 (stat-measured.js). Las columnas que nunca se midieron
-    // para este jugador no aparecen, y las medias solo usan partidos con dato.
-    try {
-      const { data: st, error: readError } = await supabaseClient.from("match_player_stats").select("match_id, minutes, points, rebounds, assists, fouls, made_1, made_2, made_3, periods_played, periods_sub, started, custom_stats").eq("player_id", p.id);
-      if (readError) throw readError;
-      const stats = (st || []);
-      let matchesById = {};
-      let allRows = [];
-      // Paquete F (alinear con Estadísticas): un partido en que el jugador estuvo Presente/Tarde cuenta como jugado
-      // aunque no tenga fila de estadísticas (o la fila sea todo ceros): es un 0 real en las medias.
-      let attIds = [];
-      try {
-        const { data: am } = await supabaseClient.from("attendance").select("match_id, status").eq("player_id", p.id).in("status", ["present", "late"]);
-        attIds = (am || []).map((a) => a.match_id).filter(Boolean);
-      } catch (e) { attIds = []; }
-      if (stats.length || attIds.length) {
-        const ids = [...new Set(stats.map((r) => r.match_id).concat(attIds))];
-        const { data: ms, error: readError } = await supabaseClient.from("matches").select("id, date, opponent").in("id", ids);
-        if (readError) throw readError;
-        (ms || []).forEach((m) => { matchesById[m.id] = m; });
-        // filas de TODOS los jugadores de esos partidos (para saber qué se midió)
-        for (let i = 0; i < ids.length; i += 25) {
-          const { data: chunk, error: readError } = await supabaseClient.from("match_player_stats").select("match_id, player_id, started, minutes, periods_played, points, rebounds, assists, fouls, made_1, made_2, made_3, custom_stats").in("match_id", ids.slice(i, i + 25));
-          if (readError) throw readError;
-          allRows = allRows.concat(chunk || []);
-        }
-      }
-      // partidos del equipo en esa temporada ya jugados (para "jugó X de Y")
-      let teamMatchCount = null;
-      try {
-        let mq = supabaseClient.from("matches").select("id, date").eq("organization_id", currentOrgId).eq("season", p.season || currentSeason).eq("team", p.team || currentTeam);
-        const tcat = p.team_category !== undefined ? p.team_category : (currentTeamCategory || null), tg = p.team_gender !== undefined ? p.team_gender : (currentTeamGender || null);
-        mq = tcat ? mq.eq("team_category", tcat) : mq.is("team_category", null);
-        mq = tg ? mq.eq("team_gender", tg) : mq.is("team_gender", null);
-        const { data: tm } = await mq;
-        const todayStr = pivotToday();
-        teamMatchCount = (tm || []).filter((m) => String(m.date) <= todayStr).length;
-      } catch (e) { teamMatchCount = null; }
-      let customDefs = [];
-      try {
-        const { data: mf } = await supabaseClient.from("match_stat_fields").select("key, label, position, enabled").eq("organization_id", currentOrgId).eq("enabled", true).order("position");
-        customDefs = mf || [];
-      } catch (e) { /* sin campos personalizados */ }
-      const measured = PPMeasured.measuredByMatch(allRows);
-      // "jugó de verdad" (no solo convocado): mismo criterio que Estadísticas
-      const played = (r) => r.started || r.minutes != null || r.periods_played != null || r.periods_sub != null
-        || ["points", "rebounds", "assists", "fouls", "made_1", "made_2", "made_3"].some((f) => Number(r[f] || 0) !== 0)
-        || (r.custom_stats && Object.keys(r.custom_stats).some((k) => Number(r.custom_stats[k] || 0) !== 0));
-      const inList = stats.filter((r) => matchesById[r.match_id]);
-      const list = inList.filter(played).sort((a, b) => String(matchesById[a.match_id].date).localeCompare(String(matchesById[b.match_id].date)));
-      const attSet = new Set(attIds.filter((id) => matchesById[id]));
-      const playedIds = new Set(list.map((r) => r.match_id));
-      attSet.forEach((id) => playedIds.add(id));
-      const rowByMatch = {};
-      stats.forEach((r) => { rowByMatch[r.match_id] = r; });
-      const calledOnly = inList.filter((r) => !played(r) && !attSet.has(r.match_id)).length;
-      const cols = [
-        { f: "minutes", h: _t("MIN||player profile column") }, { f: "points", h: _t("PTS||player profile column") },
-        { f: "rebounds", h: _t("REB||player profile column") }, { f: "assists", h: _t("AST||player profile column") },
-        { f: "fouls", h: _t("PF||player profile column") }, { f: "made_1", h: _t("1PM") }, { f: "made_2", h: _t("2PM") }, { f: "made_3", h: _t("3PM") },
-      ].concat(customDefs.map((d) => ({ f: "custom:" + d.key, h: d.label, user: true })));
-      const val = (r, f) => (f === "minutes" ? (r.minutes == null ? null : Number(r.minutes)) : PPMeasured.value(measured, r, f));
-      const shown = cols.filter((c) => list.some((r) => val(r, c.f) !== null));
-      const hasPer = list.some((r) => r.periods_played != null);
-      const cell = (v) => (v === null ? "—" : (Number.isInteger(v) ? String(v) : v.toFixed(1)));
-      // Media por partido = como en Estadísticas: partidos JUGADOS (con datos o Presente) en los que esa estadística se midió
-      // (algún jugador del partido tiene valor); sin fila o con ceros = 0 real. Minutos y periodos: solo filas con dato.
-      const avgOf = (f) => {
-        if (f === "minutes" || f === "periods_played") { const vs = list.map((r) => val(r, f)).filter((v) => v !== null); return vs.length ? (vs.reduce((a, v) => a + v, 0) / vs.length).toFixed(1) : "—"; }
-        let sum = 0, n = 0;
-        playedIds.forEach((mid) => {
-          if (!(measured[mid] && measured[mid][f])) return;
-          const r = rowByMatch[mid]; const v = r ? PPMeasured.value(measured, r, f) : null;
-          sum += v === null ? 0 : v; n++;
-        });
-        return n ? (sum / n).toFixed(1) : "—";
-      };
-      // Tiempo de juego frente al resto del equipo (solo con datos reales)
-      const realRow = (r) => r.started || r.minutes != null || r.periods_played != null;
-      const avgN = (arr) => (arr.length ? arr.reduce((a, v) => a + v, 0) / arr.length : null);
-      const mine = (key) => avgN(list.map((r) => (r[key] == null ? null : Number(r[key]))).filter((v) => v !== null));
-      const team = (key) => avgN(allRows.filter(realRow).map((r) => (r[key] == null ? null : Number(r[key]))).filter((v) => v !== null));
-      const f1 = (v) => (v === null ? "—" : (Number.isInteger(v) ? String(v) : v.toFixed(1)));
-      const ptile = (n, label) => `<div class="pp-tile"><b>${n}</b><span>${ppEsc(label)}</span></div>`;
-      let timeTiles = "";
-      if (list.length) {
-        timeTiles += ptile(teamMatchCount ? `${playedIds.size}/${teamMatchCount}` : String(playedIds.size), _t("Matches played"));
-        const myPer = mine("periods_played"), tmPer = team("periods_played"), myMin = mine("minutes"), tmMin = team("minutes");
-        if (myPer !== null) timeTiles += ptile(f1(myPer) + (tmPer !== null ? ` / ${f1(tmPer)}` : ""), _t("Periods per match (player / team avg)"));
-        if (myMin !== null) timeTiles += ptile(f1(myMin) + (tmMin !== null ? ` / ${f1(tmMin)}` : ""), _t("Minutes per match (player / team avg)"));
-        const starts = list.filter((r) => r.started).length;
-        if (starts) timeTiles += ptile(String(starts), _t("Started"));
-      }
-      const noteBits = [];
-      const anyDash = list.some((r) => shown.some((c) => val(r, c.f) === null));
-      if (list.length && anyDash) noteBits.push(_t("A “—” means it wasn't recorded in that match and it doesn't count in the average."));
-      if (calledOnly > 0) noteBits.push(_t(calledOnly === 1 ? "{n} match where the player was called up but has no recorded play isn't listed." : "{n} matches where the player was called up but has no recorded play aren't listed.", { n: calledOnly }));
-      ov.querySelector("#pp-stats").innerHTML = `<h3>${ppEsc(_t("Matches"))}</h3>` + (timeTiles ? `<div class="pp-tiles" style="margin-bottom:10px;">${timeTiles}</div>` : "") + (list.length === 0 ? `<div class="pp-muted">${ppEsc(_t("No match stats saved for this player yet."))}</div>` + (calledOnly > 0 ? `<div class="pp-note">${ppEsc(noteBits[noteBits.length - 1])}</div>` : "")
-        : (shown.length === 0 && !hasPer ? `<div class="pp-muted">${ppEsc(_t("{n} match(es) played, no individual stats recorded yet.", { n: list.length }))}</div>`
-        : `<div class="pp-table-wrap"><table class="pp-table"><thead><tr><th>${ppEsc(_t("Match"))}</th>${shown.map((c) => `<th${c.user ? " data-i18n-skip" : ""}>${ppEsc(c.h)}</th>`).join("")}${hasPer ? `<th>${ppEsc(_t("Per.||player profile column"))}</th>` : ""}</tr></thead><tbody>`
-          + list.map((r) => { const m = matchesById[r.match_id]; return `<tr><td data-i18n-skip>${ppEsc(fmt(m.date))} · ${ppEsc(m.opponent || "")}</td>${shown.map((c) => `<td>${cell(val(r, c.f))}</td>`).join("")}${hasPer ? `<td>${r.periods_played ?? "—"}${r.periods_sub ? " (" + r.periods_sub + ")" : ""}</td>` : ""}</tr>`; }).join("")
-          + `</tbody><tfoot><tr><td>${ppEsc(_t("Average per match"))}</td>${shown.map((c) => `<td>${avgOf(c.f)}</td>`).join("")}${hasPer ? `<td>${avgOf("periods_played")}</td>` : ""}</tr></tfoot></table></div>`
-          + noteBits.map((n) => `<div class="pp-note pp-muted">${ppEsc(n)}</div>`).join("")));
-    } catch (e) { ov.querySelector("#pp-stats").innerHTML = `<h3>${ppEsc(_t("Matches"))}</h3><div class="pp-muted">—</div>`; }
-
-    // ---- evaluaciones ----
-    try {
-      const { data: as, error: readError } = await supabaseClient.from("player_assessments").select("id, date, location, positive_points, negative_points, to_improve, ratings").eq("player_id", p.id).order("date", { ascending: false });
-      if (readError) throw readError;
-      const list = (as || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-      const last = list[0];
-      ov.querySelector("#pp-assess").innerHTML = `<h3>${ppEsc(_t("Assessments"))}</h3>` + (!last ? `<div class="pp-muted">${ppEsc(_t("No assessments yet for this player."))}</div>`
-        : `<div class="pp-note">${ppEsc(_t("{n} assessment(s) · latest: {date}", { n: list.length, date: fmt(last.date) }))}</div>`
-          + (last.positive_points ? `<div class="pp-note"><b>${ppEsc(_t("Positive points"))}:</b> <span data-i18n-skip>${ppEsc(last.positive_points)}</span></div>` : "")
-          + (last.negative_points ? `<div class="pp-note"><b>${ppEsc(_t("Points to watch"))}:</b> <span data-i18n-skip>${ppEsc(last.negative_points)}</span></div>` : "")
-          + (last.to_improve ? `<div class="pp-note"><b>${ppEsc(_t("To improve||assessment export column"))}:</b> <span data-i18n-skip>${ppEsc(last.to_improve)}</span></div>` : "")
-          + (function () {
-            // evolución por sector: última frente a la anterior (media 0-5 de lo valorado)
-            const SECT = [["technique", "Technique"], ["intelligence", "Basketball IQ"], ["personnalite", "Personality"], ["comportement", "Behaviour"]];
-            const avg = (row, k) => { let sum = 0, n = 0; const g = (row && row.ratings && row.ratings[k]) || {}; Object.keys(g).forEach((gk) => (g[gk] || []).forEach((v) => { if (v !== null && v !== undefined && !isNaN(Number(v))) { sum += Number(v); n++; } })); return n ? sum / n : null; };
-            const prev = list[1];
-            const trs = SECT.map(([k, label]) => { const a = avg(last, k); if (a === null) return ""; const b = prev ? avg(prev, k) : null; const d = b === null ? null : a - b;
-              const dTxt = d === null ? "" : (Math.abs(d) < 0.05 ? "＝" : (d > 0 ? "▲ +" : "▼ ") + d.toFixed(1));
-              return `<tr><td>${ppEsc(_t(label))}</td><td>${a.toFixed(1)}</td><td>${b === null ? "—" : b.toFixed(1)}</td><td>${dTxt}</td></tr>`; }).join("");
-            return trs ? `<div class="pp-table-wrap" style="margin-top:8px;"><table class="pp-table"><thead><tr><th>${ppEsc(_t("Development (0–5)"))}</th><th>${ppEsc(_t("Latest"))}</th><th>${ppEsc(_t("Previous"))}</th><th>${ppEsc(_t("Change"))}</th></tr></thead><tbody>${trs}</tbody></table></div>` : "";
-          })()
-          + `<div class="pp-note"><a href="../assessment/assessment.html">${ppEsc(_t("Open in Player assessment"))} →</a></div>`);
-    } catch (e) { ov.querySelector("#pp-assess").innerHTML = `<h3>${ppEsc(_t("Assessments"))}</h3><div class="pp-muted">—</div>`; }
-  }
-
   // ============================================================================
   // 12. ROWS AND IN-PLACE EDITING
   // Draws one player row. Clicking a cell turns it into a field and saves only that value.
@@ -576,11 +379,7 @@
     // -- actions --
     const actionsTd = document.createElement("td");
     actionsTd.className = "actions";
-    const profBtn = document.createElement("button");
-    profBtn.className = "profile-btn";
-    profBtn.textContent = "👤 Profile";
-    profBtn.addEventListener("click", () => openPlayerProfile(p));
-    actionsTd.appendChild(profBtn);
+    actionsTd.innerHTML = pivotPlayerName(p.id, _t("Player card||button in the player list"));
     if (canDelete()) {
       const delBtn = document.createElement("button");
       delBtn.textContent = "Delete";
@@ -1105,14 +904,14 @@
     const ov = document.createElement("div");
     ov.className = "pp-overlay"; ov.id = "pp-overlay";
     ov.innerHTML = `<div class="pp-modal" role="dialog" aria-modal="true" style="max-width:560px;">
-      <div class="pp-head"><div><h2>${ppEsc(_t("Copy players from another season"))}</h2><div class="pp-sub" data-i18n-skip>${ppEsc(currentTeam)} · ${ppEsc(currentSeason)}</div></div>
+      <div class="pp-head"><div><h2>${escapeHtml(_t("Copy players from another season"))}</h2><div class="pp-sub" data-i18n-skip>${escapeHtml(currentTeam)} · ${escapeHtml(currentSeason)}</div></div>
         <button type="button" class="btn btn-secondary" id="cs-close">Close</button></div>
       <div class="pp-body">
-        <label class="pp-muted" for="cs-season" style="display:block;margin:10px 0 4px;">${ppEsc(_t("Copy from season"))}</label>
-        <select id="cs-season" data-i18n-skip style="width:100%;padding:8px;">${seasons.map((x) => `<option value="${ppEsc(x)}">${ppEsc(x)} (${bySeason[x].length})</option>`).join("")}</select>
+        <label class="pp-muted" for="cs-season" style="display:block;margin:10px 0 4px;">${escapeHtml(_t("Copy from season"))}</label>
+        <select id="cs-season" data-i18n-skip style="width:100%;padding:8px;">${seasons.map((x) => `<option value="${escapeHtml(x)}">${escapeHtml(x)} (${bySeason[x].length})</option>`).join("")}</select>
         <div id="cs-list" style="margin:12px 0;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;"></div>
-        <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;"><input type="checkbox" id="cs-jersey" checked> ${ppEsc(_t("Keep jersey numbers (when free)"))}</label>
-        <p class="pp-muted" style="font-size:12.5px;margin:8px 0 0;">${ppEsc(_t("Players already on this team (same name) are skipped. “Ready” (license) and cotisation start unchecked for the new season."))}</p>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;"><input type="checkbox" id="cs-jersey" checked> ${escapeHtml(_t("Keep jersey numbers (when free)"))}</label>
+        <p class="pp-muted" style="font-size:12.5px;margin:8px 0 0;">${escapeHtml(_t("Players already on this team (same name) are skipped. “Ready” (license) and cotisation start unchecked for the new season."))}</p>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button type="button" class="btn btn-secondary" id="cs-cancel">Cancel</button><button type="button" class="btn btn-primary" id="cs-go">Copy selected</button></div>
       </div></div>`;
     document.body.appendChild(ov);
@@ -1128,7 +927,7 @@
       const list = (bySeason[sea] || []).slice().sort((a, b) => String(a.last_name).localeCompare(String(b.last_name)));
       ov.querySelector("#cs-list").innerHTML = list.map((p) => {
         const dupe = have.has(nameKey(p));
-        return `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13.5px;${dupe ? "opacity:.55;" : ""}"><input type="checkbox" class="cs-pick" data-id="${ppEsc(p.id)}" ${dupe || p.active === false ? "" : "checked"} ${dupe ? "disabled" : ""}> <span data-i18n-skip>${p.jersey_number ? "#" + ppEsc(p.jersey_number) + " " : ""}${ppEsc(p.first_name)} ${ppEsc(p.last_name)}</span>${dupe ? `<small class="pp-muted">${ppEsc(_t("already here"))}</small>` : (p.active === false ? `<small class="pp-muted">${ppEsc(_t("inactive"))}</small>` : "")}</label>`;
+        return `<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13.5px;${dupe ? "opacity:.55;" : ""}"><input type="checkbox" class="cs-pick" data-id="${escapeHtml(p.id)}" ${dupe || p.active === false ? "" : "checked"} ${dupe ? "disabled" : ""}> <span data-i18n-skip>${p.jersey_number ? "#" + escapeHtml(p.jersey_number) + " " : ""}${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</span>${dupe ? `<small class="pp-muted">${escapeHtml(_t("already here"))}</small>` : (p.active === false ? `<small class="pp-muted">${escapeHtml(_t("inactive"))}</small>` : "")}</label>`;
       }).join("");
     };
     ov.querySelector("#cs-season").addEventListener("change", renderList); renderList();

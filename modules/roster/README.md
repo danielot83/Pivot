@@ -26,7 +26,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Player table: only the players of the selected team | ✅ Result checked |
 | Add a player (last name required, a repeated shirt number is refused, a double click saves once) | ✅ Result checked |
 | Edit any cell by clicking on it | ✅ Result checked |
-| Player profile: details, attendance, matches, stats and assessments | 🖱️ Clicked, no errors |
+| Player card (it is in `shared/player-card/`): details, attendance, matches, assessments and PDF | ✅ Result checked |
 | Delete a player, after confirming (the database refuses it if the player has history, and the page then explains why) | ✅ Result checked |
 | Copy players from another season, skipping those already there | ✅ Result checked |
 | Choose and reorder columns | 🖱️ Clicked, no errors |
