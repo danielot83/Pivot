@@ -44,7 +44,7 @@
   // Finds the user's language and the dictionaries.
   // ============================================================================
   var HERE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, ""); // carpeta de este archivo: los diccionarios están al lado, sea cual sea la página
-  var VERSION = 7;   // súbelo al cambiar un diccionario (evita la caché)
+  var VERSION = 8;   // súbelo al cambiar un diccionario (evita la caché)
   var LANGS = ["en", "fr", "es"];
   var LOCALES = { en: undefined, fr: "fr-FR", es: "es-ES" };
   var STORAGE_KEY = "pivot_lang";

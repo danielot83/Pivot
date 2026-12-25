@@ -113,6 +113,10 @@
   .pp-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
   .pp-body { padding: 6px 20px 18px; overflow-y: auto; }
   .pp-muted { color: var(--muted); font-size: 13.5px; }
+  .cs-ways { display: grid; gap: 8px; margin: 12px 0 4px; font-size: 14.5px; }
+  .cs-new { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+  .cs-ways[hidden], .cs-new[hidden] { display: none; }
+  .cs-new select { display: block; width: 100%; padding: 8px; margin-top: 4px; }
   @media (max-width: 520px) { .pp-overlay { padding: 0; } .pp-modal { max-width: none; max-height: none; height: 100%; border-radius: 0; } }
   /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }

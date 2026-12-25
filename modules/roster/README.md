@@ -29,6 +29,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Player card (it is in `shared/player-card/`): details, attendance, matches, assessments and PDF | ✅ Result checked |
 | Delete a player, after confirming (the database refuses it if the player has history, and the page then explains why) | ✅ Result checked |
 | Copy players from another season, skipping those already there | ✅ Result checked |
+| Create a new season with the players of this one, keeping name and logo | ✅ Result checked |
 | Choose and reorder columns | 🖱️ Clicked, no errors |
 | Export to Excel and PDF (visible columns only) | ✅ Result checked |
 | Import from Excel, with headings in English, French or Spanish, including our own exported files | ✅ Result checked |

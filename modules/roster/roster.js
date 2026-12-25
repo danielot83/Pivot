@@ -23,7 +23,7 @@
  *  15. Export to PDF and Excel
  *  16. Import from Excel
  *  17. Import and export buttons
- *  18. Copy players from another season
+ *  18. Copy players between seasons
  *  19. Buttons, log out and page start
  */
 
@@ -869,9 +869,9 @@
   });
 
   // ============================================================================
-  // 18. COPY PLAYERS FROM ANOTHER SEASON
-  // Picks players from a previous season and copies them into the current team, skipping the ones
-  // that are already there.
+  // 18. COPY PLAYERS BETWEEN SEASONS
+  // Brings players from another season into the chosen one, skipping the ones already there, or creates a
+  // new season of the team with the players of the chosen one.
   // ============================================================================
 
   // El botón de "cargar datos de ejemplo" (Bulls) queda apagado por
@@ -892,27 +892,41 @@
     if (document.getElementById("pp-overlay")) return;
     clearMessage();
     let q = supabaseClient.from("players").select("id, season, first_name, last_name, birth_year, category, jersey_number, gender, license_number, active")
-      .eq("organization_id", currentOrgId).eq("team", currentTeam).neq("season", currentSeason);
+      .eq("organization_id", currentOrgId).eq("team", currentTeam).eq("guest", false);
     q = currentTeamCategory ? q.eq("team_category", currentTeamCategory) : q.is("team_category", null);
     q = currentTeamGender ? q.eq("team_gender", currentTeamGender) : q.is("team_gender", null);
     const { data, error } = await q;
     if (error) { showMessage(error.message || "Couldn't read the other seasons.", "error"); return; }
     const bySeason = {};
-    (data || []).filter((p) => p.season !== currentSeason).forEach((p) => { (bySeason[p.season] = bySeason[p.season] || []).push(p); });
-    const seasons = Object.keys(bySeason).sort().reverse();
-    if (!seasons.length) { showMessage("This team has no players in any other season to copy.", "error"); return; }
+    (data || []).forEach((p) => { (bySeason[p.season] = bySeason[p.season] || []).push(p); });
+    const here = { season: currentSeason, team: currentTeam, category: currentTeamCategory || "", gender: currentTeamGender || "" };
+    const seasons = Object.keys(bySeason).filter((x) => x !== here.season).sort().reverse();
+    const same = (r) => r.team === here.team && (r.team_category || "") === here.category && (r.team_gender || "") === here.gender;
+    const has = [here.season, ...lastTreeRows.filter(same).map((r) => r.season), ...seasons];
+    const free = guessSeasonOptions().seasons.filter((x) => !has.includes(x));
+    const canBring = seasons.length > 0, canCreate = !!bySeason[here.season] && free.length > 0;
+    if (!canBring && !canCreate) { showMessage("There are no players to copy yet. Add them first; then you can take them to a new season.", "error"); return; }
+    let creating = !canBring;
     const ov = document.createElement("div");
     ov.className = "pp-overlay"; ov.id = "pp-overlay";
     ov.innerHTML = `<div class="pp-modal" role="dialog" aria-modal="true" style="max-width:560px;">
-      <div class="pp-head"><div><h2>${escapeHtml(_t("Copy players from another season"))}</h2><div class="pp-sub" data-i18n-skip>${escapeHtml(currentTeam)} · ${escapeHtml(currentSeason)}</div></div>
+      <div class="pp-head"><div><h2>${escapeHtml(_t("Copy players"))}</h2><div class="pp-sub" data-i18n-skip>${escapeHtml(here.team)} · ${escapeHtml(here.season)}</div></div>
         <button type="button" class="btn btn-secondary" id="cs-close">Close</button></div>
       <div class="pp-body">
-        <label class="pp-muted" for="cs-season" style="display:block;margin:10px 0 4px;">${escapeHtml(_t("Copy from season"))}</label>
-        <select id="cs-season" data-i18n-skip style="width:100%;padding:8px;">${seasons.map((x) => `<option value="${escapeHtml(x)}">${escapeHtml(x)} (${bySeason[x].length})</option>`).join("")}</select>
+        <div class="cs-ways" ${canBring && canCreate ? "" : "hidden"}>
+          <label><input type="radio" name="cs-way" value="bring" ${creating ? "" : "checked"}> ${escapeHtml(_t("Bring players here from another season"))}</label>
+          <label><input type="radio" name="cs-way" value="create" ${creating ? "checked" : ""}> ${escapeHtml(_t("Create a new season with these players"))}</label>
+        </div>
+        <div id="cs-new" class="cs-new">
+          <label class="pp-muted">${escapeHtml(_t("New season"))}<select id="cs-new-season" data-i18n-skip>${free.map((x) => `<option value="${escapeHtml(x)}" ${x === pivotNextSeason(has) ? "selected" : ""}>${escapeHtml(x)}</option>`).join("")}</select></label>
+          <label class="pp-muted">${escapeHtml(_t("Category"))}<select id="cs-new-category">${pivotCategoryOptions(here.category)}</select></label>
+        </div>
+        <div id="cs-from"><label class="pp-muted" for="cs-season" style="display:block;margin:10px 0 4px;">${escapeHtml(_t("Copy from season"))}</label>
+        <select id="cs-season" data-i18n-skip style="width:100%;padding:8px;">${seasons.map((x) => `<option value="${escapeHtml(x)}">${escapeHtml(x)} (${bySeason[x].length})</option>`).join("")}</select></div>
         <div id="cs-list" style="margin:12px 0;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;"></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;"><input type="checkbox" id="cs-jersey" checked> ${escapeHtml(_t("Keep jersey numbers (when free)"))}</label>
-        <p class="pp-muted" style="font-size:12.5px;margin:8px 0 0;">${escapeHtml(_t("Players already on this team (same name) are skipped. “Ready” (license) and cotisation start unchecked for the new season."))}</p>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button type="button" class="btn btn-secondary" id="cs-cancel">Cancel</button><button type="button" class="btn btn-primary" id="cs-go">Copy selected</button></div>
+        <p class="pp-muted" id="cs-hint" style="font-size:12.5px;margin:8px 0 0;"></p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button type="button" class="btn btn-secondary" id="cs-cancel">Cancel</button><button type="button" class="btn btn-primary" id="cs-go"></button></div>
       </div></div>`;
     document.body.appendChild(ov);
     const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
@@ -921,9 +935,13 @@
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
     ov.querySelector("#cs-close").addEventListener("click", close);
     ov.querySelector("#cs-cancel").addEventListener("click", close);
-    const have = new Set(currentRosterPlayers.map(nameKey));
+    const inTeam = new Set((bySeason[here.season] || []).map(nameKey)), have = { has: (k) => !creating && inTeam.has(k) };   // a new season starts empty
+    const fromSeason = () => (creating ? here.season : ov.querySelector("#cs-season").value);
     const renderList = () => {
-      const sea = ov.querySelector("#cs-season").value;
+      const sea = fromSeason();
+      ov.querySelector("#cs-new").hidden = !creating; ov.querySelector("#cs-from").hidden = creating;
+      ov.querySelector("#cs-go").textContent = _t(creating ? "Create the season and copy" : "Copy selected");
+      ov.querySelector("#cs-hint").textContent = creating ? _t("The team keeps its name and its logo. “Ready” (license) and cotisation start unchecked for the new season.") : _t("Players already on this team (same name) are skipped. “Ready” (license) and cotisation start unchecked for the new season.");
       const list = (bySeason[sea] || []).slice().sort((a, b) => String(a.last_name).localeCompare(String(b.last_name)));
       ov.querySelector("#cs-list").innerHTML = list.map((p) => {
         const dupe = have.has(nameKey(p));
@@ -931,30 +949,40 @@
       }).join("");
     };
     ov.querySelector("#cs-season").addEventListener("change", renderList); renderList();
+    ov.querySelectorAll('[name="cs-way"]').forEach((r) => r.addEventListener("change", () => { creating = r.value === "create" && r.checked; renderList(); }));
     const go = ov.querySelector("#cs-go");
     go.addEventListener("click", async () => {
       if (go.disabled) return;
       go.disabled = true;
       try {
-        const sea = ov.querySelector("#cs-season").value;
+        const sea = fromSeason(), to = creating ? { ...here, season: ov.querySelector("#cs-new-season").value, category: ov.querySelector("#cs-new-category").value } : here;
         const ids = new Set([...ov.querySelectorAll(".cs-pick:checked")].map((c) => c.dataset.id));
         const picked = (bySeason[sea] || []).filter((p) => ids.has(p.id) && !have.has(nameKey(p)));
         if (!picked.length) { close(); showMessage("Nothing to copy.", "error"); return; }
         const keepJersey = ov.querySelector("#cs-jersey").checked;
-        const used = new Set(currentRosterPlayers.filter((p) => p.active !== false).map((p) => String(p.jersey_number || "").trim()).filter(Boolean));
+        const used = new Set((creating ? [] : bySeason[here.season] || []).filter((p) => p.active !== false).map((p) => String(p.jersey_number || "").trim()).filter(Boolean));
         const rows = picked.map((p) => {
           let j = keepJersey && p.jersey_number ? String(p.jersey_number).trim() : null;
           if (j && used.has(j)) j = null; else if (j) used.add(j);
-          return { organization_id: currentOrgId, season: currentSeason, team: currentTeam, team_category: currentTeamCategory || null, team_gender: currentTeamGender || null,
+          return { organization_id: currentOrgId, season: to.season, team: to.team, team_category: to.category || null, team_gender: to.gender || null,
             first_name: p.first_name, last_name: p.last_name, birth_year: p.birth_year, category: p.category, jersey_number: j, gender: p.gender, license_number: p.license_number,
             has_license: false, active: true, dues_paid: false };
         });
         if (!(await pivotEnsureDataNotice(supabaseClient))) { go.disabled = false; return; }
+        if (creating) {
+          // with another category the season may exist already: never mix two rosters
+          const { data: there, error: readErr } = await filterByGender(filterByCategory(supabaseClient.from("players").select("id").eq("organization_id", currentOrgId).eq("season", to.season).eq("team", to.team), to.category), to.gender).limit(1);
+          if (readErr) throw readErr;
+          if (there && there.length) throw new Error(_t("This team already has players in {season}.", { season: to.season }));
+          const { error: teamErr } = await pivotCreateTeam(supabaseClient, { organization_id: currentOrgId, season: to.season, team: to.team, team_category: to.category, team_gender: to.gender });
+          if (teamErr) throw teamErr;
+        }
         const { error: insErr } = await supabaseClient.from("players").insert(rows);
         if (insErr) throw insErr;
         close();
-        await loadPlayers(); await loadTree();
-        showMessage(_t(rows.length === 1 ? "{n} player copied from {season}." : "{n} players copied from {season}.", { n: rows.length, season: sea }), "success");
+        if (creating) { teamState.set({ category: to.category, gender: to.gender }); selectSeasonTeam(to.season, to.team); }
+        else { await loadPlayers(); await loadTree(); }
+        showMessage(creating ? _t("Season {season} created with {n} player(s).", { season: to.season, n: rows.length }) : _t(rows.length === 1 ? "{n} player copied from {season}." : "{n} players copied from {season}.", { n: rows.length, season: sea }), "success");
       } catch (err) {
         go.disabled = false;
         showMessage(err.message || "Couldn't copy the players.", "error");

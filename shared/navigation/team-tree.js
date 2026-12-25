@@ -479,9 +479,12 @@ function promptImportTarget(rows, defaults, itemCount) {
  * mano -- así nunca hay "U8"/"u8 "/"U-8" mezclados para el mismo grupo.
  * @returns {Promise<{season, team, team_category}|null>} null si se cancela.
  */
-function promptNewTeam(supabaseClient, organizationId, suggestedName) {
+function promptNewTeam(supabaseClient, organizationId, suggested) {
+  // suggested: a name, or the team that gets a new season { team, category, gender, seasons: [the ones it has] }
+  const from = suggested && typeof suggested === "object" ? suggested : {}, suggestedName = from.team || (typeof suggested === "string" ? suggested : "");
   return new Promise((resolve) => {
     const { seasons, current } = guessSeasonOptions();
+    const preset = from.team ? pivotNextSeason(from.seasons) || current : current;
     const overlay = document.createElement("div");
     overlay.style.cssText = "position:fixed; inset:0; background:rgba(20,20,22,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;";
     overlay.innerHTML = `
@@ -492,14 +495,14 @@ function promptNewTeam(supabaseClient, organizationId, suggestedName) {
           <div>
             <label style="display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:4px;">Season *</label>
             <select id="new-team-season-input" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:14px; font-size:14px;">
-              ${seasons.map((s) => `<option value="${s}" ${s === current ? "selected" : ""}>${s}${s === current ? " (current)" : ""}</option>`).join("")}
+              ${seasons.map((s) => `<option value="${s}" ${s === preset ? "selected" : ""}>${s}${s === current ? " (current)" : ""}</option>`).join("")}
             </select>
             <label style="display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:4px;">Team name *</label>
             <input id="new-team-name-input" type="text" value="${suggestedName ? suggestedName.replace(/"/g, "&quot;") : ""}" placeholder="e.g. DEL, Chicago Bulls" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:14px; font-size:14px; box-sizing:border-box;" />
             <label style="display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:4px;">Category *</label>
             <select id="new-team-category-input" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:14px; font-size:14px; color:#8a8a90;">
               <option value="__unselected__" disabled selected>Select category…</option>
-              ${TEAM_CATEGORY_OPTIONS.map((c) => `<option value="${c}" style="color:var(--ink);">${c || "No category"}</option>`).join("")}
+              ${pivotCategoryOptions(from.team ? from.category || "" : null)}
             </select>
             <label style="display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:4px;">Gender *</label>
             <select id="new-team-gender-input" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:0; font-size:14px; color:#8a8a90;">
@@ -528,16 +531,30 @@ function promptNewTeam(supabaseClient, organizationId, suggestedName) {
     const nameInput = overlay.querySelector("#new-team-name-input");
     nameInput.focus();
     nameInput.select();
+    if (from.gender) overlay.querySelector("#new-team-gender-input").value = from.gender;
 
     // Los <select> arrancan grises (placeholder) -- en cuanto se elige
     // algo de verdad, pasan a texto normal para que quede claro que ya
     // se seleccionó.
     ["#new-team-category-input", "#new-team-gender-input"].forEach((sel) => {
-      overlay.querySelector(sel).addEventListener("change", (e) => { e.target.style.color = "var(--ink)"; });
+      const el = overlay.querySelector(sel), dark = () => { el.style.color = "var(--ink)"; };
+      el.addEventListener("change", dark); if (el.value !== "__unselected__") dark();
     });
 
     const logoInput = overlay.querySelector("#new-team-logo-input");
     const logoPreview = overlay.querySelector("#new-team-logo-preview");
+    // The logo goes with the team name, so a new season keeps it: show it instead of the ball
+    const ball = logoPreview.innerHTML; let asked = 0;
+    const showCurrentLogo = async () => {
+      const mine = ++asked;
+      for (const name of [nameInput.value.trim(), from.team].filter(Boolean)) {
+        const img = await pivotLoadImage(pivotTeamLogoUrl(organizationId, name));
+        if (mine !== asked || logoInput.files[0]) return;
+        if (img) { img.style.cssText = "width:100%; height:100%; object-fit:contain;"; logoPreview.replaceChildren(img); return; }
+      }
+      logoPreview.innerHTML = ball;
+    };
+    nameInput.addEventListener("change", showCurrentLogo); showCurrentLogo();
     logoInput.addEventListener("change", () => {
       const file = logoInput.files[0];
       if (!file) return;
@@ -567,38 +584,54 @@ function promptNewTeam(supabaseClient, organizationId, suggestedName) {
       const btn = overlay.querySelector("#new-team-create-btn");
       btn.disabled = true; btn.textContent = "Creating…";
 
-      // ¿Este nombre de equipo ya existía de antes (otra temporada,
-      // otra categoría...)? Si es así, ya tiene su logo puesto (el
-      // balón u otro real) -- no hay que tocarlo solo porque esta vez
-      // no se eligió un archivo. El balón por defecto es solo para
-      // equipos genuinamente nuevos.
-      const { data: existingRows } = await supabaseClient.from("players").select("id").eq("organization_id", organizationId).eq("team", team).limit(1);
-      const { data: existingTeamRows } = await supabaseClient.from("teams").select("season").eq("organization_id", organizationId).eq("team", team).limit(1);
-      const teamAlreadyExisted = (existingRows && existingRows.length > 0) || (existingTeamRows && existingTeamRows.length > 0);
-
-      const { error } = await supabaseClient.from("teams").upsert(row, { onConflict: "organization_id,season,team,team_category,team_gender" });
+      const { error } = await pivotCreateTeam(supabaseClient, { ...row, logoFile, likeTeam: from.team });
       if (error) { errorEl.textContent = "Couldn't create that team: " + error.message; errorEl.style.display = "block"; btn.disabled = false; btn.textContent = "Create"; return; }
-      try {
-        if (logoFile) {
-          if (logoFile.size > 8 * 1024 * 1024) throw new Error("That image is over 8 MB — pick a smaller one.");
-          const blob = await fileToSquareLogoBlob(logoFile, 400);
-          await supabaseClient.storage.from("logos").upload(`${organizationId}/teams/${encodeURIComponent(team)}.png`, blob, { upsert: true, contentType: "image/webp" });
-        } else if (!teamAlreadyExisted) {
-          // Nada elegido, y es un nombre de equipo de verdad nuevo --
-          // el balón es el punto de partida por defecto, hasta que
-          // alguien suba una imagen real (acá o después, editando).
-          await resetTeamLogoToBall(supabaseClient, organizationId, team);
-        }
-      } catch (e) { /* si el logo falla, el equipo ya se creó igual -- no es motivo para trabar todo */ }
       close({ season: row.season, team: row.team, team_category: row.team_category || "", team_gender: row.team_gender });
     });
   });
 }
 
+// Creates the team of a season and gives it its logo: the chosen file; if not, the one that name already has;
+// if the name is new, the one of likeTeam (the team it comes from); if there is none, the ball.
+// Returns { error } of the team. A logo that fails does not stop the team.
+async function pivotCreateTeam(client, { organization_id, season, team, team_category, team_gender, logoFile, likeTeam }) {
+  const known = await Promise.all(["players", "teams"].map((table) => client.from(table).select("team").eq("organization_id", organization_id).eq("team", team).limit(1)));
+  const isNew = known.every((r) => !r.error && r.data && r.data.length === 0);   // if in doubt, the logo it may have is not touched
+  const { error } = await client.from("teams").upsert({ organization_id, season, team, team_category: team_category || null, team_gender: team_gender || null }, { onConflict: "organization_id,season,team,team_category,team_gender" });
+  if (error) return { error };
+  try {
+    const upload = (blob) => client.storage.from("logos").upload(`${organization_id}/teams/${encodeURIComponent(team)}.png`, blob, { upsert: true, contentType: "image/webp" });
+    if (logoFile) {
+      if (logoFile.size > 8 * 1024 * 1024) throw new Error("That image is over 8 MB — pick a smaller one.");
+      await upload(await fileToSquareLogoBlob(logoFile, 400));
+    } else if (isNew) {
+      const old = likeTeam && likeTeam !== team ? await fetch(pivotTeamLogoUrl(organization_id, likeTeam)).catch(() => null) : null;
+      if (old && old.ok) await upload(await old.blob()); else await resetTeamLogoToBall(client, organization_id, team);
+    }
+  } catch (e) { console.warn("Team logo:", e); }
+  return { error: null };
+}
+
+// First season, from the current one on, that comes after the ones the team has; null if there is none.
+function pivotNextSeason(has) {
+  const last = [...(has || [])].sort().pop() || "", { seasons, current } = guessSeasonOptions();
+  return seasons.find((s) => s > last && s >= current) || null;
+}
+
+// <option>s of the category. selected: null = none; one that is not in the list is added.
+function pivotCategoryOptions(selected) {
+  const all = selected && !TEAM_CATEGORY_OPTIONS.includes(selected) ? [...TEAM_CATEGORY_OPTIONS, selected] : TEAM_CATEGORY_OPTIONS;
+  return all.map((c) => `<option value="${escapeHtml(c)}" ${c === selected ? "selected" : ""} style="color:var(--ink);">${escapeHtml(c) || "No category"}</option>`).join("");
+}
+
 // ============================================================================
 // 7. TEAM LOGOS
-// Default ball logo, resizing, and removing a plain background.
+// Address, default ball logo, resizing, and removing a plain background.
 // ============================================================================
+const pivotTeamLogoUrl = (orgId, team) => `${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/teams/${encodeURIComponent(team)}.png?t=${Date.now()}`;
+function pivotLoadImage(url) {
+  return new Promise((resolve) => { const img = new Image(); img.alt = ""; img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = url; });
+}
 
 /**
  * Sea cual sea la imagen que suba alguien (una foto de varios MB del

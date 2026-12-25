@@ -55,7 +55,7 @@ async function pivotLoadTeamPicker({ orgId, state, select, clubName, onRows }) {
     state.set(t);
     select(seasons.includes(state.get().season) ? state.get().season : seasons[0], team);
   });
-  renderSeasonPicker("season-picker", now.team ? seasonsOf(now) : [], now.season, (season) => select(season, state.get().team), clubName && now.team ? () => newTeam(state.get().team) : null);
+  renderSeasonPicker("season-picker", now.team ? seasonsOf(now) : [], now.season, (season) => select(season, state.get().team), clubName && now.team ? () => newTeam({ ...now, seasons: seasonsOf(now) }) : null);
   return rows;
 }
 
@@ -69,7 +69,7 @@ let pivotTeamLogoRequest = 0;
 function pivotShowTeamLogo(iconEl, orgId, team) {
   iconEl.innerHTML = PIVOT_BALL_ICON;
   const mine = ++pivotTeamLogoRequest;
-  const url = `${SUPABASE_URL}/storage/v1/object/public/logos/${orgId}/teams/${encodeURIComponent(team)}.png?t=${Date.now()}`;
+  const url = pivotTeamLogoUrl(orgId, team);
   const img = new Image();
   img.onload = () => { if (mine === pivotTeamLogoRequest) iconEl.innerHTML = `<img src="${url}" alt="" />`; };
   img.src = url;
@@ -103,7 +103,7 @@ async function pivotDeleteTeam({ orgId, state, season, team, category, onCleared
   if (teamError) { showMessage(teamError.message, "error"); return true; } // los jugadores ya no están, pero el equipo sigue: se dice y se recarga
 
   const left = await Promise.all(["players", "teams"].map((table) => supabaseClient.from(table).select("team").eq("organization_id", orgId).eq("team", team).limit(1)));
-  if (left.every((r) => !r.data || r.data.length === 0)) {
+  if (left.every((r) => !r.error && r.data && r.data.length === 0)) {
     try { await resetTeamLogoToBall(supabaseClient, orgId, team); } catch (e) { /* no bloquea el borrado del equipo */ }
   }
   const now = state.get();
