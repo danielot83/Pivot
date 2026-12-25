@@ -42,7 +42,11 @@
 .pc-bar .cz-open { margin-right: auto; }
 .pc-person { display: flex; gap: 16px; align-items: flex-start; }
 .pc-person img { width: 120px; height: 120px; border-radius: 10px; object-fit: cover; display: block; margin-bottom: 8px; }
-.pc-person img[hidden] { display: none; }
+.pc-photo { width: 190px; flex: none; }
+.pc-photo .pc-note { font-size: 12.5px; margin: 6px 0 0; }
+.pc-photo [hidden] { display: none; }
+.pc-frame { width: 180px; height: 180px; margin-bottom: 10px; border: 1px dashed var(--accent); border-radius: 10px; background: var(--accent-tint); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pc-person .pc-frame img { width: 100%; height: 100%; margin: 0; border-radius: 0; }
 .pc-person > .pc-facts, .pc-form { flex: 1; min-width: 0; }
 .pc-person .pc-facts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .pc-person .pc-facts > div { white-space: pre-line; }

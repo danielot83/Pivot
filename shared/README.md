@@ -48,7 +48,7 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 | `navigation/menu-dropdown.js` | Drop-down menus | ✅ Result checked |
 | `navigation/modules-grid.js` | List of modules on the public pages and the Dashboard | 🖱️ Used, no errors |
 | `player-card/player-card.js` | The player card: name with the same icon on every page, the window and its PDF | ✅ Result checked |
-| `player-card/player-private.js` | Locked part of the card: photo, AVS number, address, e-mail (needs step103 and step104, which has the list of clubs) | ✅ Result checked |
+| `player-card/player-private.js` | Locked part of the card: photo (cut like the logos), licence number (the one of the roster), AVS number, address, e-mail (needs step103 and step104, which has the list of clubs) | ✅ Result checked |
 | `customize/customize.js` | Hide parts of a page or menu links, per person; the list of parts is `PIVOT_PARTS` | ✅ Result checked |
 | `pdf/` | Excel and PDF on demand, common PDF parts, exercise and session sheets | ✅ Result checked |
 | `vendor/` | Libraries written by others, stored here instead of on another server | ✅ Result checked |

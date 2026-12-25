@@ -232,7 +232,12 @@ async function pivotOpenPlayerCard(playerId) {
 
   const steps = [["info", _t("Player details"), pivotCardDetails], ["att", _t("Attendance"), pivotCardAttendance], ["stats", _t("Matches"), pivotCardMatches], ["assess", _t("Assessments"), pivotCardAssessments]];
   steps.forEach(([id, title]) => { el(id).innerHTML = pivotCardHtml({ title, notes: [_t("Loading…")] }); });
-  const personal = pivotPrivateSection(el("private"), playerId, (data) => { el("include").hidden = !data; if (!data) el("include").querySelector("input").checked = false; });
+  const personal = pivotPrivateSection(el("private"), p, (data) => { el("include").hidden = !data; if (!data) el("include").querySelector("input").checked = false; }, () => {
+    const info = pivotCardDetails(p), at = card.parts.findIndex((s) => s.id === "info");
+    if (at >= 0) card.parts[at] = info;
+    el("info").innerHTML = pivotCardHtml(info);
+    document.dispatchEvent(new CustomEvent("pivot-player-changed", { detail: p.id }));   // a page that lists players can read them again
+  });
   let complete = true;
   card.parts = await Promise.all(steps.map(async ([id, title, read]) => {
     let part;

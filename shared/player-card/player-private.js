@@ -5,6 +5,8 @@
  * an admin of the whole club turns it on, and then each coach reads and accepts the notice. The database repeats
  * the check (step103), so hiding a button is never the only lock. If step103 has not been run, nothing is shown.
  * The photo is cut to a small square here, which also removes the place and date the camera wrote in it.
+ * The licence number can be edited here too, but it is the one of the roster (players.license_number), not a copy.
+ * Needs team-tree.js (picture).
  *
  * Contents of this file (search for the title):
  *   1. Notice to accept
@@ -66,19 +68,15 @@ function pivotAvsDigits(text) {
 }
 const pivotAvsShow = (d) => (d ? d.replace(/^(\d{3})(\d{4})(\d{4})(\d{2})$/, "$1.$2.$3.$4") : "");
 
+// Same square of 400 as the logos (team-tree.js), a little above the middle because of the faces. The background is
+// not removed as in a logo: it would also take hair or a shirt of the same colour.
 async function pivotSmallPhoto(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
-    const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas");
-    c.width = c.height = 360;
-    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 360, 360);
-    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 3, side, side, 0, 0, 360, 360);   // a little above the middle: faces
-    for (const q of [0.85, 0.7, 0.5]) { const out = c.toDataURL("image/jpeg", q); if (out.length <= 150000) return out; }
-    return null;
-  } finally { URL.revokeObjectURL(url); }
+  const c = await pivotSquareCanvas(file, 400, 1 / 3), g = c.getContext("2d");
+  g.globalCompositeOperation = "destination-over"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  for (const q of [0.85, 0.7, 0.5]) { const out = c.toDataURL("image/jpeg", q); if (out.length <= 150000) return out; }
+  return null;
 }
+const PIVOT_PERSON_ICON = `<svg viewBox="0 0 24 24" width="64" height="64" stroke="var(--accent)" fill="none" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c.6-4.4 3.8-6.5 8-6.5s7.4 2.1 8 6.5"/></svg>`;
 
 // What goes into the PDF, only when the person ticks it.
 function pivotPrivatePart(d) {
@@ -87,10 +85,11 @@ function pivotPrivatePart(d) {
 
 // ============================================================================
 // 3. THE SECTION OF THE CARD
-// box: where it is drawn. onData(data or null): tells the card whether there is something for the PDF.
+// box: where it is drawn. player: its row. onData(data or null): tells the card whether there is something for
+// the PDF. onLicense(): the licence number of the player has changed.
 // ============================================================================
-function pivotPrivateSection(box, playerId, onData) {
-  const me = { data: null }, e = escapeHtml, title = `<h3>🔒 ${e(_t("Personal data"))}</h3>`;
+function pivotPrivateSection(box, player, onData, onLicense) {
+  const playerId = player.id, me = { data: null }, e = escapeHtml, title = `<h3>🔒 ${e(_t("Personal data"))}</h3>`;
   const table = () => supabaseClient.from("player_private");
   const say = (text) => { const m = box.querySelector(".pc-error"); if (m) m.textContent = text; };
   const setData = (d) => { me.data = d; onData(d); };
@@ -112,9 +111,9 @@ function pivotPrivateSection(box, playerId, onData) {
 
   const show = () => {
     const d = me.data;
-    const facts = d ? [[_t("AVS number"), pivotAvsShow(d.avs_number)], [_t("Address"), d.address], [_t("E-mail"), d.email]].filter(([, v]) => v) : [];
-    box.innerHTML = title + (d ? `<div class="pc-person">${d.photo ? `<img id="pp-photo" alt="${e(_t("Photo of the player"))}">` : ""}<div class="pc-facts">${facts.map(([k, v]) => `<div><small>${e(k)}</small>${e(v)}</div>`).join("")}</div></div>` : `<p class="pc-note">${e(_t("Nothing entered yet."))}</p>`)
-      + `<p class="pc-actions"><button type="button" class="btn btn-secondary" id="pp-edit">${e(_t(d ? "Edit" : "Add"))}</button>${d ? `<button type="button" class="btn btn-secondary" id="pp-delete">${e(_t("Delete personal data"))}</button>` : ""}</p><p class="pc-error" role="alert"></p>`;
+    const facts = [[_t("License #"), player.license_number], ...(d ? [[_t("AVS number"), pivotAvsShow(d.avs_number)], [_t("Address"), d.address], [_t("E-mail"), d.email]] : [])].filter(([, v]) => v);
+    box.innerHTML = title + (d || facts.length ? `<div class="pc-person">${d && d.photo ? `<img id="pp-photo" alt="${e(_t("Photo of the player"))}">` : ""}<div class="pc-facts">${facts.map(([k, v]) => `<div><small>${e(k)}</small>${e(v)}</div>`).join("")}</div></div>` : `<p class="pc-note">${e(_t("Nothing entered yet."))}</p>`)
+      + `<p class="pc-actions"><button type="button" class="btn btn-secondary" id="pp-edit">${e(_t(d ? "Edit" : "Add photo and data"))}</button>${d ? `<button type="button" class="btn btn-secondary" id="pp-delete">${e(_t("Delete personal data"))}</button>` : ""}</p><p class="pc-error" role="alert"></p>`;
     if (d && d.photo) box.querySelector("#pp-photo").src = d.photo;
     box.querySelector("#pp-edit").addEventListener("click", edit);
     const del = box.querySelector("#pp-delete");
@@ -128,14 +127,19 @@ function pivotPrivateSection(box, playerId, onData) {
 
   const edit = () => {
     const d = me.data || {}; let photo = d.photo || null;
-    box.innerHTML = title + `<div class="pc-person"><div><img id="pp-photo" alt="" hidden><label class="btn btn-secondary pc-file">${e(_t("Choose a photo"))}<input type="file" id="pp-file" accept="image/*"></label> <button type="button" class="btn btn-secondary" id="pp-nophoto">${e(_t("Remove the photo"))}</button></div>
-      <div class="pc-form"><label>${e(_t("AVS number"))}<input id="pp-avs" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="756.0000.0000.00"></label><label>${e(_t("Address"))}<textarea id="pp-address" rows="2" maxlength="300" autocomplete="off"></textarea></label><label>${e(_t("E-mail"))}<input id="pp-email" type="email" maxlength="200" autocomplete="off"></label></div></div>
+    box.innerHTML = title + `<div class="pc-person"><div class="pc-photo"><div class="pc-frame" id="pp-frame"></div><label class="btn btn-secondary pc-file">${e(_t("Choose a photo"))}<input type="file" id="pp-file" accept="image/png,image/jpeg,image/webp"></label> <button type="button" class="btn btn-secondary" id="pp-nophoto">${e(_t("Remove the photo"))}</button><p class="pc-note">${e(_t("PNG, JPG or WebP. We crop it to a square and make it smaller for you."))}</p></div>
+      <div class="pc-form"><label>${e(_t("License #"))}<input id="pp-license" maxlength="60" autocomplete="off"></label><label>${e(_t("AVS number"))}<input id="pp-avs" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="756.0000.0000.00"></label><label>${e(_t("Address"))}<textarea id="pp-address" rows="2" maxlength="300" autocomplete="off"></textarea></label><label>${e(_t("E-mail"))}<input id="pp-email" type="email" maxlength="200" autocomplete="off"></label></div></div>
       <p class="pc-actions"><button type="button" class="btn btn-secondary" id="pp-cancel">${e(_t("Cancel"))}</button><button type="button" class="btn btn-primary" id="pp-save">${e(_t("Save"))}</button></p><p class="pc-error" role="alert"></p>`;
     const q = (id) => box.querySelector("#pp-" + id);
-    const drawPhoto = () => { q("photo").hidden = q("nophoto").hidden = !photo; if (photo) q("photo").src = photo; };
+    const drawPhoto = () => {
+      q("nophoto").hidden = !photo; q("frame").innerHTML = photo ? `<img id="pp-photo" alt="${e(_t("Photo of the player"))}">` : PIVOT_PERSON_ICON;
+      if (photo) q("photo").src = photo;
+    };
+    q("license").value = player.license_number || "";
     q("avs").value = pivotAvsShow(d.avs_number); q("address").value = d.address || ""; q("email").value = d.email || ""; drawPhoto();
     q("file").addEventListener("change", async () => {
       const f = q("file").files[0]; if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { say(_t("That image is over 8 MB — pick a smaller one.")); return; }
       let small = null; try { small = await pivotSmallPhoto(f); } catch (err) { console.warn("Photo:", err); }
       if (!box.querySelector("#pp-save")) return;
       if (!small) { say(_t("This file can't be read as a photo — try a JPG or PNG.")); return; }
@@ -144,14 +148,20 @@ function pivotPrivateSection(box, playerId, onData) {
     q("nophoto").addEventListener("click", () => { photo = null; q("file").value = ""; drawPhoto(); });
     q("cancel").addEventListener("click", show);
     q("save").addEventListener("click", async () => {
-      const avs = q("avs").value.trim(), email = q("email").value.trim(), address = q("address").value.trim();
+      const avs = q("avs").value.trim(), email = q("email").value.trim(), address = q("address").value.trim(), license = q("license").value.trim() || null;
       if (avs && !pivotAvsDigits(avs)) { say(_t("This AVS number is not right — check the 13 digits.")); return; }
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say(_t("This e-mail is not right.")); return; }
       const row = { player_id: playerId, avs_number: avs ? pivotAvsDigits(avs) : null, address: address || null, email: email || null, photo, updated_at: new Date().toISOString() };
+      const failed = () => { q("save").disabled = false; say(_t("Couldn't save that — try again.")); };
       q("save").disabled = true;
-      const { error } = await table().upsert(row);
-      if (error) { q("save").disabled = false; say(_t("Couldn't save that — try again.")); return; }
-      setData(row.avs_number || row.address || row.email || row.photo ? row : null); show();
+      if (license !== (player.license_number || null)) {
+        const { data, error } = await supabaseClient.from("players").update({ license_number: license }).eq("id", playerId).eq("organization_id", player.organization_id).select("id");
+        if (error || !data || !data.length) { failed(); return; }
+        player.license_number = license; onLicense();
+      }
+      const any = row.avs_number || row.address || row.email || row.photo;
+      if (any || me.data) { const { error } = await table().upsert(row); if (error) { failed(); return; } }   // only the licence: no empty row
+      setData(any ? row : null); show();
     });
   };
 

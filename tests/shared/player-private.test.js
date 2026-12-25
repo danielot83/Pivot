@@ -30,8 +30,14 @@ const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console
   await page.fill("#pp-avs", "756.1234.5678.90"); await page.click("#pp-save"); ok((await writes()).length === 0 && (await text("#pc-private .pc-error")).length > 5, "a mistyped AVS number is not saved");
   await page.fill("#pp-avs", "756.1234.5678.97"); await page.fill("#pp-email", "no"); await page.click("#pp-save"); ok((await writes()).length === 0, "a wrong e-mail is not saved");
   await page.fill("#pp-email", "leti@example.com"); await page.fill("#pp-address", "Calle <b>1</b>");
-  await page.setInputFiles("#pp-file", path.join(ROOT, "shared/images/playpivot-logo.png")); await page.waitForFunction(() => !document.getElementById("pp-photo").hidden);
+  await page.setInputFiles("#pp-file", path.join(ROOT, "shared/images/playpivot-logo.png")); await page.waitForSelector("#pp-frame img");
+  const size = await page.evaluate(async () => { const make = async (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.fillStyle = "#123456"; g.fillRect(0, 0, w, h); return new File([await new Promise((r) => c.toBlob(r, "image/png"))], "x.png"); };
+    const out = []; for (const [w, h] of [[900, 1600], [1600, 900], [200, 300]]) { const i = await pivotLoadImage(await pivotSmallPhoto(await make(w, h))); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const g = c.getContext("2d"); g.drawImage(i, 0, 0); const px = g.getImageData(2, 2, 1, 1).data; out.push([i.width, i.height, px[2] > 60 && px[0] < 40]); } return JSON.stringify(out); });
+  ok(size === "[[400,400,true],[400,400,true],[200,200,true]]", "any photo ends as a square of 400 at most, like the logos, and keeps its background " + size);
+  await page.fill("#pp-license", " VD-123 ");
   await page.click("#pp-save"); await page.waitForTimeout(300);
+  const lic = await page.evaluate(() => (window.__WRITES || []).filter((x) => x[1] === "players").map((x) => [x[0], x[2]]));
+  ok(JSON.stringify(lic) === '[["update",{"license_number":"VD-123"}]]' && (await text("#pc-info")).includes("VD-123"), "the licence number is saved in the roster, only that, and the card shows it " + JSON.stringify(lic));
   const w = (await writes())[0], row = w && [].concat(w[2])[0];
   ok(row && row.avs_number === "7561234567897" && row.photo.startsWith("data:image/jpeg;base64,") && row.photo.length <= 150000, "saved: the 13 digits and a small photo");
   ok((await text("#pc-private")).includes("Calle <b>1</b>") && !(await page.$("#pc-private .pc-facts b")), "shown as text, never as HTML");

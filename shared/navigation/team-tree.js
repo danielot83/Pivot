@@ -685,8 +685,9 @@ async function resetTeamLogoToBall(supabaseClient, organizationId, team) {
   if (error) throw error;
 }
 
-function fileToSquareLogoBlob(file, maxSize) {
-  maxSize = maxSize || 400;
+// Any picture file → square canvas of maxSize at most. focusY: which part of a tall picture stays (0.5 the middle).
+// Used by the logos and by the photo of a player.
+function pivotSquareCanvas(file, maxSize, focusY = 0.5) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const reader = new FileReader();
@@ -694,14 +695,13 @@ function fileToSquareLogoBlob(file, maxSize) {
       img.onload = () => {
         const side = Math.min(img.width, img.height);
         const sx = (img.width - side) / 2;
-        const sy = (img.height - side) / 2;
+        const sy = (img.height - side) * focusY;
         const outSize = Math.min(maxSize, side);
         const canvas = document.createElement("canvas");
         canvas.width = outSize; canvas.height = outSize;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, sx, sy, side, side, 0, 0, outSize, outSize);
-        removeUniformBackground(ctx, outSize, outSize);
-        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't process that image."))), "image/webp", 0.85);
+        resolve(canvas);
       };
       img.onerror = () => reject(new Error("That doesn't look like a valid image."));
       img.src = reader.result;
@@ -709,6 +709,11 @@ function fileToSquareLogoBlob(file, maxSize) {
     reader.onerror = () => reject(new Error("Couldn't read that file."));
     reader.readAsDataURL(file);
   });
+}
+async function fileToSquareLogoBlob(file, maxSize) {
+  const canvas = await pivotSquareCanvas(file, maxSize || 400);
+  removeUniformBackground(canvas.getContext("2d"), canvas.width, canvas.height);
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Couldn't process that image."))), "image/webp", 0.85));
 }
 
 /**

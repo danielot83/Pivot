@@ -990,6 +990,7 @@
     });
   }
   document.getElementById("copy-season-btn").addEventListener("click", openCopyFromSeason);
+  document.addEventListener("pivot-player-changed", () => { if (currentTeam) loadPlayers(); });   // changed from the player card
 
   // ============================================================================
   // 19. BUTTONS, LOG OUT AND PAGE START
