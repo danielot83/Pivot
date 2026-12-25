@@ -56,7 +56,6 @@
 .pc-notice { z-index: 350; }
 .pc-notice .pc-modal { max-width: 620px; }
 .pc-notice h2 { margin-top: 12px; font-size: 21px; }
-.pc-trial { background: var(--accent-tint); border: 1px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
 .pc-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0; font-size: 13.5px; }
 .pc-links a { color: var(--accent-deep); }
 .pc-check { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: 14.5px; cursor: pointer; }

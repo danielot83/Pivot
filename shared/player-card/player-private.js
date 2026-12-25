@@ -24,8 +24,8 @@ function pivotPrivateNotice(turnOn) {
     ov.className = "pc-overlay pc-notice"; ov.id = "pp-notice"; ov.setAttribute("data-i18n-skip", "");
     const points = [
       ["These are data about minors", "The Swiss data protection act applies. Keep only what you really need and only for as long as you need it. The parents must know about it and agree, and so must the player if old enough to understand."],
-      ["Your club is responsible for them", "The club decides to keep these data, asks for the permission and answers to the families. PlayPivot does not check what you enter: its part is to store the data for the club and to protect them."],
-      ["Where they are and who sees them", "They are in the database of Supabase, a company in the United States, and travel encrypted. In the app, only the admins and coaches of this player's team who accept this notice can open them. Whoever manages the PlayPivot database could technically reach them."],
+      ["Who does what", "The club decides which data to keep, asks for the permission and answers to the families. PlayPivot provides the app and controls who can open the data. Supabase stores them on its servers, as PlayPivot's provider. PlayPivot does not check what you enter."],
+      ["How they are protected and who sees them", "Supabase is a company in the United States. The data travel encrypted. In the app, only the admins and coaches of this player's team who accept this notice can open them. Whoever manages the PlayPivot database could technically reach them."],
       ["AVS number", "The law limits its use. Enter it only if an official procedure asks you for it."],
       ["If something goes wrong", "Tell your club and PlayPivot at once. If the risk for the people is high, the club must inform the federal data protection commissioner."],
     ];
@@ -35,12 +35,11 @@ function pivotPrivateNotice(turnOn) {
     ];
     ov.innerHTML = `<div class="pc-modal" role="dialog" aria-modal="true" aria-label="${e(_t("Before you open personal data"))}"><div class="pc-sheet">
       <h2>🔒 ${e(_t("Before you open personal data"))}</h2>
-      <p class="pc-trial">${e(_t("Trial version: the terms of PlayPivot do not cover these data yet. For now, enter invented data only."))}</p>
       ${turnOn ? `<p class="pc-note"><b>${e(_t("You are the club admin: if you accept, this is turned on for the whole club. Each coach will then have to accept too."))}</b></p>` : ""}
       ${points.map(([t, x]) => `<h3>${e(_t(t))}</h3><p class="pc-note">${e(_t(x))}</p>`).join("")}
       <p class="pc-links">${links.map(([u, t]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${e(_t(t))} ↗</a>`).join("")}</p>
       <label class="pc-check"><input type="checkbox"> <span>${e(_t("I have read this, and I answer for the data I enter."))}</span></label>
-      <label class="pc-check"><input type="checkbox"> <span>${e(_t("The club has the parents' permission, or I only enter invented data."))}</span></label>
+      <label class="pc-check"><input type="checkbox"> <span>${e(_t("The club has the parents' permission to keep these data."))}</span></label>
       <div class="pc-actions"><button type="button" class="btn btn-secondary" id="pp-no">${e(_t("Cancel"))}</button><button type="button" class="btn btn-primary" id="pp-yes" disabled>${e(_t("Accept and open"))}</button></div>
     </div></div>`;
     const end = (v) => { document.removeEventListener("keydown", onKey, true); ov.remove(); if (before && before.isConnected) before.focus({ preventScroll: true }); resolve(v); };
