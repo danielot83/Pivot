@@ -522,6 +522,7 @@
   // Sends the idea to the function exercise-ai of Supabase (database/functions/), which holds the key and accepts
   // only this. Shown to the platform account alone; the function checks it again.
   // ============================================================================
+  // The exercise is written in the language of the page, and the field "Language" of the form follows it.
   const AI_ERRORS = {
     not_allowed: "Your account can't use this AI button.", key: "The OpenAI key is missing or not right — check it in Supabase.", credit: "There is no credit left in the OpenAI account.",
     busy: "The AI is busy — wait a minute and try again.", model: "The AI model isn't available for this key.", topic: "That doesn't look like an exercise — describe what the players do.", idea: "Describe the exercise in a few words first.",
@@ -531,15 +532,17 @@
     if (btn.disabled) return;
     if (idea.length < 5) { showMessage(AI_ERRORS.idea, "error"); return; }
     if ((els.name.value.trim() || els.description.value.trim()) && !(await pivotConfirm(_t("Replace what is written in the form with the AI's exercise?")))) return;
+    const lang = hasSelectOption(els.language, document.documentElement.lang) ? document.documentElement.lang : els.language.value;
     aiStopMic(); btn.disabled = true; status.textContent = "Writing the exercise… it can take up to a minute.";
     try {
-      const { data, error } = await supabaseClient.functions.invoke("exercise-ai", { body: { idea, lang: document.getElementById("ex-language").value } });
+      const { data, error } = await supabaseClient.functions.invoke("exercise-ai", { body: { idea, lang } });
       if (error || !data || !data.exercise) {
         let why = ""; try { why = (await error.context.json()).error; } catch (e) { /* no answer from the function: general message */ }
         showMessage(AI_ERRORS[why] || "The AI couldn't write the exercise — try again in a moment.", "error"); return;
       }
       const x = data.exercise;
       applyParsedData({ ...x, tags: (x.tags || []).join("; "), summary: (x.summary || "").slice(0, 240), objectives: (x.objectives || []).slice(0, 4) });
+      els.language.value = lang;
       showMessage("The AI has filled in the form. Check it, draw the diagram if you want one, and save.", "success");
     } catch (e) { showMessage("The AI couldn't write the exercise — try again in a moment.", "error"); }
     finally { btn.disabled = false; status.textContent = ""; }
@@ -547,9 +550,14 @@
 
   // Dictating: the browser itself turns the voice into text (some send the sound to their maker, so it says so).
   // PlayPivot keeps no sound. Browsers that cannot do it do not show the button. The words are added to the text.
+  // Browsers stop by themselves after a pause, so it starts again until "Stop", a minute of silence or a hidden page.
   const AiSpeech = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let aiMic = null;
-  function aiStopMic() { if (aiMic) { const m = aiMic; aiMic = null; m.onresult = m.onend = m.onerror = null; try { m.abort(); } catch (e) { /* already stopped */ } aiMicLook(false); } }
+  const AI_SILENCE = 60000;
+  let aiMic = null, aiMicTimer = null;
+  function aiStopMic() {
+    clearTimeout(aiMicTimer);
+    if (aiMic) { const m = aiMic; aiMic = null; m.onresult = m.onend = m.onerror = null; try { m.abort(); } catch (e) { /* already stopped */ } aiMicLook(false); }
+  }
   function aiMicLook(on) {
     const b = document.getElementById("ai-mic-btn");
     b.textContent = on ? "⏹ Stop" : "🎤 Dictate"; b.setAttribute("aria-pressed", String(on)); document.getElementById("ai-mic-lang").disabled = on;
@@ -561,17 +569,31 @@
     let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) { /* blocked: the language of the page */ }
     langEl.value = options.includes(saved) ? saved : options.find((o) => o.startsWith(document.documentElement.lang)) || options[0];
     langEl.addEventListener("change", () => { try { localStorage.setItem(KEY, langEl.value); } catch (e) { /* only for this time */ } });
-    document.getElementById("ai-mic-btn").addEventListener("click", () => {
-      if (aiMic) { aiMic.stop(); return; }   // onend tidies up, after the last words
+    let wanted = false, lastWords = 0;
+    const listen = () => {
       const box = document.getElementById("ai-idea"), before = box.value.trim(), mic = new AiSpeech();
       mic.lang = langEl.value; mic.continuous = true; mic.interimResults = true;
-      mic.onresult = (e) => { box.value = [before, [...e.results].map((r) => r[0].transcript.trim()).join(" ")].filter(Boolean).join(" ").slice(0, box.maxLength); };
-      mic.onend = () => { aiMic = null; aiMicLook(false); };
-      mic.onerror = (e) => {
-        if (e.error === "aborted") return;
-        showMessage(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The browser doesn't let PlayPivot use the microphone — allow it next to the page address." : e.error === "audio-capture" ? "No microphone was found." : e.error === "no-speech" ? "Nothing was heard — try again, closer to the microphone." : "The browser couldn't turn the voice into text — try again, or type it.", "error");
+      mic.onresult = (e) => { lastWords = Date.now(); box.value = [before, [...e.results].map((r) => r[0].transcript.trim()).join(" ")].filter(Boolean).join(" ").slice(0, box.maxLength); };
+      mic.onend = () => {
+        if (wanted && !document.hidden && Date.now() - lastWords < AI_SILENCE) { aiMicTimer = setTimeout(listen, 300); return; }
+        aiMic = null; aiMicLook(false);
       };
-      try { mic.start(); aiMic = mic; aiMicLook(true); } catch (e) { showMessage("The browser couldn't turn the voice into text — try again, or type it.", "error"); }
+      mic.onerror = (e) => {
+        if (e.error === "aborted" || e.error === "no-speech") return;   // a pause: onend decides if it goes on
+        wanted = false;
+        showMessage(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The browser doesn't let PlayPivot use the microphone — allow it next to the page address." : e.error === "audio-capture" ? "No microphone was found." : "The browser couldn't turn the voice into text — try again, or type it.", "error");
+      };
+      try { mic.start(); aiMic = mic; aiMicLook(true); }
+      catch (e) { aiMic = null; aiMicLook(false); showMessage("The browser couldn't turn the voice into text — try again, or type it.", "error"); }
+    };
+    document.getElementById("ai-mic-btn").addEventListener("click", () => {
+      if (aiMic) {   // the last words still arrive before onend; between two starts there is nothing to wait for
+        wanted = false; clearTimeout(aiMicTimer);
+        const m = aiMic; try { m.stop(); } catch (e) { /* already stopped */ }
+        setTimeout(() => { if (aiMic === m) aiStopMic(); }, 1500);
+        return;
+      }
+      wanted = true; lastWords = Date.now(); listen();
     });
   }
 

@@ -1391,7 +1391,6 @@ window.PIVOT_I18N_DICT["es"] = {
 "Nothing to export yet: no stats recorded for this team.": "Todavía no hay nada que exportar: no hay estadísticas registradas para este equipo.",
 "Nothing to save.": "Nada que guardar.",
 "Nothing to show yet — add exercises to a session and it fills in on its own.": "Aún no hay nada que mostrar: añade ejercicios a un entrenamiento y se rellena solo.",
-"Nothing was heard — try again, closer to the microphone.": "No se ha oído nada: inténtalo de nuevo, más cerca del micrófono.",
 "Nothing yet — your recent additions will show up here.": "Todavía nada — tus últimas incorporaciones aparecerán aquí.",
 "Number": "Dorsal",
 "Number/label for this": "Número/etiqueta para esto",
