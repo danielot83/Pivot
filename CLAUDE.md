@@ -35,6 +35,7 @@ The app is plain HTML, CSS and JavaScript, with no build step. Data is in Supaba
 | Translations | `shared/i18n/`, only with the tool of point 4 |
 | Texts of the help | `tools/help/`, which writes `modules/help/help-*.js` |
 | Database change | a new numbered file in `database/migrations/`; the owner runs it in Supabase |
+| Code that needs a secret key (AI) | `database/functions/`; the key only in the secrets of Supabase, never in the repository |
 | Test | `tests/modules/<module>/`, `tests/shared/` or `tests/smoke/` |
 
 The repository root only holds `index.html`, `sw.js`, `manifest.json` and files like them. No new pages, images or notes there.

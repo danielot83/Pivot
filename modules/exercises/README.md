@@ -25,6 +25,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Draw, move, undo, and copy a diagram to the next one | ✅ Result checked |
 | Automatic draft | ✅ Result checked |
 | Exercises of other clubs can be seen but not changed | ✅ Result checked |
+| Create with AI directly (platform account only; function `exercise-ai` of Supabase, copy in `database/functions/`) | ✅ Result checked with a pretend OpenAI |
 | Fill in with AI (copy the prompt, paste the answer) and start from an existing exercise | 🖱️ Clicked, no errors |
 | Fill in from a photo (reads the text inside the browser) | 🔌 Not checked |
 | PDF, and opening an exercise from a link (?id=) | ✅ Result checked |

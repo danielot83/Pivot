@@ -11,6 +11,7 @@
  *   4. "Fill in with AI": filling the form
  *   5. Opening the helper cards
  *   6. Fill in from a photo
+ *  6b. Create with AI directly
  *   7. Start from an existing exercise
  *   8. Tick-lists
  *   9. Drawing tools and diagram tabs
@@ -116,7 +117,7 @@
 
   // ============================================================================
   // 3. "FILL IN WITH AI": UNDERSTANDING THE TEXT
-  // The app never calls an AI. The user copies a prompt, asks any AI, and pastes the answer; this
+  // The user copies a prompt, asks any AI, and pastes the answer (asking the AI directly is in section 6b); this
   // part reads the labels (English, French, Spanish) and turns them into form values.
   // ============================================================================
 
@@ -357,7 +358,7 @@
       document.getElementById("ai-block-template").value = AI_BLOCK_TEMPLATE;
       let seen = true;
       try { seen = localStorage.getItem(`pivot_ai_guide_seen_${currentOrgId || "x"}`) === "1"; } catch (e) { /* no pasa nada */ }
-      if (!seen) openAiGuideModal();
+      if (!seen && !isPlatformController) openAiGuideModal();   // the guide explains copy and paste
     });
   });
 
@@ -514,6 +515,34 @@
     } catch (err) {
       showMessage(err.message || "Couldn't read that reply.", "error");
     }
+  });
+
+  // ============================================================================
+  // 6b. CREATE WITH AI DIRECTLY
+  // Sends the idea to the function exercise-ai of Supabase (database/functions/), which holds the key and accepts
+  // only this. Shown to the platform account alone; the function checks it again.
+  // ============================================================================
+  const AI_ERRORS = {
+    not_allowed: "Your account can't use this AI button.", key: "The OpenAI key is missing or not right — check it in Supabase.", credit: "There is no credit left in the OpenAI account.",
+    busy: "The AI is busy — wait a minute and try again.", model: "The AI model isn't available for this key.", topic: "That doesn't look like an exercise — describe what the players do.", idea: "Describe the exercise in a few words first.",
+  };
+  document.getElementById("ai-create-btn").addEventListener("click", async () => {
+    const btn = document.getElementById("ai-create-btn"), status = document.getElementById("ai-status"), idea = document.getElementById("ai-idea").value.trim();
+    if (btn.disabled) return;
+    if (idea.length < 5) { showMessage(AI_ERRORS.idea, "error"); return; }
+    if ((els.name.value.trim() || els.description.value.trim()) && !(await pivotConfirm(_t("Replace what is written in the form with the AI's exercise?")))) return;
+    btn.disabled = true; status.textContent = "Writing the exercise… it can take up to a minute.";
+    try {
+      const { data, error } = await supabaseClient.functions.invoke("exercise-ai", { body: { idea, lang: document.getElementById("ex-language").value } });
+      if (error || !data || !data.exercise) {
+        let why = ""; try { why = (await error.context.json()).error; } catch (e) { /* no answer from the function: general message */ }
+        showMessage(AI_ERRORS[why] || "The AI couldn't write the exercise — try again in a moment.", "error"); return;
+      }
+      const x = data.exercise;
+      applyParsedData({ ...x, tags: (x.tags || []).join("; "), summary: (x.summary || "").slice(0, 240), objectives: (x.objectives || []).slice(0, 4) });
+      showMessage("The AI has filled in the form. Check it, draw the diagram if you want one, and save.", "success");
+    } catch (e) { showMessage("The AI couldn't write the exercise — try again in a moment.", "error"); }
+    finally { btn.disabled = false; status.textContent = ""; }
   });
 
   // ============================================================================
@@ -1065,7 +1094,7 @@
   // -----------------------------------------------------------------------
   async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
     const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
-    currentUserId = me.userId; isPlatformController = me.isPlatformController; myOrgIds = me.orgIds; myRole = me.role;
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; document.getElementById("ai-direct").style.display = isPlatformController ? "block" : "none"; myOrgIds = me.orgIds; myRole = me.role;
     if (!me.orgId) return null;
     currentOrgId = me.orgId;
     return currentOrgId;

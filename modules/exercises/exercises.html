@@ -158,6 +158,15 @@
             <h2 style="margin:0; text-transform:none; font-size:14.5px; color:var(--ink); letter-spacing:0;">Fill in with AI</h2>
             <a href="#" id="ai-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap;">❔ Step-by-step guide</a>
           </div>
+          <!-- Direct AI: only for the platform account, which pays for it. The key is in Supabase, never here. -->
+          <div id="ai-direct" style="display:none; margin-top:12px;">
+            <label for="ai-idea" style="display:block; font-weight:600; font-size:14px; margin-bottom:6px;">What is the exercise about?</label>
+            <textarea id="ai-idea" maxlength="1500" placeholder="e.g. 3 against 2 fast break for U14, 12 players, ending with a layup" style="width:100%; min-height:90px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit;"></textarea>
+            <p class="hint" style="margin:6px 0 10px;">The idea is sent to OpenAI. Don't write names or personal data. The court diagram is still drawn by you.</p>
+            <button type="button" class="btn btn-primary" id="ai-create-btn">✨ Create the exercise</button>
+            <p class="hint" id="ai-status" role="status" style="margin:8px 0 0;"></p>
+            <hr style="border:0; border-top:1px solid var(--line); margin:16px 0 0;" />
+          </div>
           <div id="ai-section" style="margin-top:12px;">
             <p class="hint" style="margin:0 0 10px;">
               Copy this template into any AI chat (ChatGPT, Claude…), describe your exercise idea on the last line, then paste its reply below. <strong>This never draws the diagram — that always stays manual</strong>, in the "Court diagram" section below.
