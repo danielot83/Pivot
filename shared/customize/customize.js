@@ -61,7 +61,7 @@ const PIVOT_PARTS = {
     ["Production per minute", ".team-bar-card:has(#an-rate-area)"], ["Team with and without each player", ".team-bar-card:has(#an-with-area)"], ["Choose columns", "#team-columns-btn, #player-columns-btn"], ["Export", ".menu-wrap:has(#export-xlsx-btn)"],
   ],
   "exercises.html": [
-    ["The three tips at the top", ".intro-tiles"], ["Fill in with AI", "#ai-toggle-btn, #ai-card"], ["Fill in from a photo", "#photo-toggle-btn, #photo-fill-card"], ["Start from existing exercise", "#start-from-toggle-btn, #start-from-card"],
+    ["Fill in with AI", "#ai-toggle-btn"], ["Start from existing exercise", "#start-from-toggle-btn"],
     ["Age", ".group-card:has(#age-group)"], ["Categories", ".group-card:has(#categories-group)"], ["Material", ".group-card:has(#material-group)"], ["Tags", ".field:has(> #ex-tags)"], ["Objectives", ".field:has(> #ex-objectives)"],
     ["Mini summary", ".field:has(> #ex-summary)"], ["Variants", ".field:has(> #ex-variants)"],
   ],

@@ -38,10 +38,6 @@ const lang = process.argv[2] || "fr";
     return texts;
   });
   console.log("PDF:", out.join(" ¦ ").slice(0, 1500));
-  for (const fn of ["openAiGuideModal", "openPhotoGuideModal", "openStartGuideModal"]) {
-    const txt = await page.evaluate((f) => { try { window[f](); } catch (e) { return "EXC " + e.message; } return [...document.querySelectorAll(".modal, [role=dialog], .modal-backdrop")].map((e) => e.innerText).join(" | ").replace(/\s+/g, " ").slice(0, 250); }, fn);
-    console.log(fn, ":", txt);
-  }
   console.log("MISSING:", JSON.stringify(await page.evaluate(() => pivotI18n.missing())).slice(0, 2500));
   console.log("ERRORS:", h.errors);
   await h.close();

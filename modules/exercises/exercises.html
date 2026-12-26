@@ -105,139 +105,84 @@
     <!-- ===== MESSAGES ===== Success and error messages appear here. -->
     <div class="msg" id="msg"></div>
 
-    <!-- ===== WAYS TO START ===== AI, photo or an existing exercise. -->
-    <div class="intro-tiles">
-      <div class="intro-tile">
-        <p class="intro-tile-title">Fill in with AI</p>
-        <p class="intro-tile-desc">Copy a ready-made prompt into any AI chat, describe your idea, then paste its reply back here — it fills in Name, Category, Objectives and the rest for you. You still draw the court diagram yourself.</p>
-      </div>
-      <div class="intro-tile">
-        <p class="intro-tile-title">Fill in from a photo</p>
-        <p class="intro-tile-desc">Snap or upload a photo of a paper sheet, whiteboard, or your own notes — it reads the text straight into Description. You fill in the rest by hand and draw the diagram yourself, using the photo as reference.</p>
-      </div>
-      <div class="intro-tile">
-        <p class="intro-tile-title">Start from existing exercise</p>
-        <p class="intro-tile-desc">Pick one of your saved exercises and copy everything — including the court diagram — into this new one. The original stays untouched, ready for you to tweak.</p>
-      </div>
-    </div>
-
-    <!-- ===== EDITOR ===== The whole form. -->
-    <div id="editor-area" style="display:block">
+    <!-- ===== EDITOR ===== One step at a time: data-step says which one is seen (section 5 of exercises.js). -->
+    <div id="editor-area" data-step="choose" style="display:block">
       <div id="draft-banner" style="display:none; background:var(--accent-tint); border:1px solid #fbbf7a; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:14px; align-items:center; gap:10px; flex-wrap:wrap;">
         <span id="draft-banner-text" style="flex:1; min-width:200px;"></span>
         <button type="button" class="btn btn-primary" id="draft-restore-btn">Restore draft</button>
         <button type="button" class="btn btn-secondary" id="draft-discard-btn">Discard</button>
       </div>
-      <!-- Antes "Data" y "Court diagram" eran dos pestañas -- el diagrama
-           quedaba escondido detrás de un clic y era fácil no darse cuenta
-           de que existía. Ahora las dos secciones están siempre visibles,
-           una debajo de la otra, con su propio título. -->
+      <button type="button" class="btn btn-secondary" id="step-back-btn">‹ Back to the start</button>
+
+      <!-- ===== STEP 1: HOW TO START ===== -->
+      <div id="start-choices">
+        <h2 class="step-title">How do you want to create the exercise?</h2>
+        <div class="choice-grid">
+          <button type="button" class="choice" id="manual-btn"><strong>By hand</strong><span>You fill in the form yourself.</span></button>
+          <button type="button" class="choice" id="ai-toggle-btn"><strong>With AI</strong><span>You give the idea and the AI writes the text.</span></button>
+        </div>
+        <button type="button" class="link-btn" id="start-from-toggle-btn">Or start from one of your exercises</button>
+      </div>
+
+      <!-- ===== STEP 2: WITH AI ===== The idea, then one of two ways: the person's own ChatGPT, or directly here. -->
+      <div class="side-card" id="ai-card">
+        <h2 class="step-title">What is the exercise about?</h2>
+        <textarea id="ai-idea" class="step-text" rows="4" maxlength="1500" aria-label="What is the exercise about?" placeholder="e.g. 3 against 2 fast break for U14, 12 players, ending with a layup"></textarea>
+        <div id="ai-voice" style="display:none; gap:8px; align-items:center; margin-top:8px;">
+          <button type="button" class="btn btn-secondary" id="ai-mic-btn" aria-pressed="false">🎤 Dictate</button>
+          <select id="ai-mic-lang" aria-label="Language you speak" title="Language you speak" data-i18n-skip><option value="en-US">English</option><option value="fr-FR">Français</option><option value="es-ES">Español</option></select>
+        </div>
+        <p class="hint" style="margin:8px 0 0;">Don't write names or personal data. You draw the court diagram yourself.</p>
+
+        <div class="choice-grid" style="margin-top:16px;">
+          <div class="way">
+            <strong>With your ChatGPT account <span class="way-tag">Recommended</span></strong>
+            <span>Free. ChatGPT opens with your idea ready; then you copy its reply and paste it here.</span>
+            <button type="button" class="btn btn-primary" id="ai-chatgpt-btn">Open ChatGPT</button>
+          </div>
+          <!-- Direct AI: only for the platform account, which pays for it. The key is in Supabase, never here. -->
+          <div class="way" id="ai-direct" style="display:none;">
+            <strong>Directly here</strong>
+            <span>One click, without leaving PlayPivot. Each exercise uses some OpenAI credit.</span>
+            <button type="button" class="btn btn-secondary" id="ai-create-btn">✨ Create the exercise</button>
+          </div>
+        </div>
+        <p class="hint" id="ai-status" role="status" style="margin:8px 0 0;"></p>
+        <button type="button" class="link-btn" id="ai-paste-link">I already have the reply</button>
+
+        <div id="ai-paste" style="display:none;">
+          <h2 class="step-title">Paste the reply here</h2>
+          <textarea id="ai-block-input" class="step-text" rows="6" aria-label="Paste the reply here" placeholder="Paste the AI's reply here…"></textarea>
+          <button type="button" class="btn btn-primary" id="fill-from-ai-btn" style="margin-top:8px;">Fill in the form</button>
+        </div>
+
+        <details class="more">
+          <summary>Use another AI (Claude, Gemini…)</summary>
+          <p class="hint">Copy the request, paste it into that AI's chat and bring its reply back here.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="copy-ai-template-btn">📋 Copy the request</button>
+            <button type="button" class="btn btn-secondary" id="copy-last-ex-btn" title="Paste it in the chat first, so the AI keeps your style">📎 Copy my last exercise</button>
+          </div>
+        </details>
+      </div>
+
+      <!-- ===== STEP 2: FROM AN EXISTING EXERCISE ===== -->
+      <div class="side-card" id="start-from-card">
+        <h2 class="step-title">Which exercise do you want to start from?</h2>
+        <p class="hint" style="margin:0 0 10px;">Everything is copied into a new exercise, the diagram too. The original stays untouched.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="start-from-select" aria-label="Which exercise do you want to start from?" style="flex:1; min-width:200px;"><option value="">Pick an exercise…</option></select>
+          <button type="button" class="btn btn-primary" id="start-from-btn">Use as starting point</button>
+        </div>
+      </div>
+
+      <!-- ===== STEP 3: THE FORM ===== Data, court diagram and saving. -->
+      <div id="ex-form">
       <div class="sec-head">
         <button type="button" class="sec-toggle" id="sec-data-toggle" aria-expanded="true" data-target="tab-data">▾ Exercise data</button>
-        <button type="button" class="btn btn-secondary sec-jump" id="jump-diagram-btn">↓ Go to court diagram</button>
       </div>
 
       <div id="tab-data">
-        <!-- Los tres puntos de partida (IA / foto / ejercicio existente) --
-             ahora son tres botones iguales, del mismo estilo naranja que el
-             resto de la app (a petición de Dani: "quiero que sean como los
-             botones típicos... exactamente iguales que los demás"). Al
-             clicar uno se abre su panel debajo (y se cierran los otros dos,
-             para no amontonar texto) y, la primera vez, su ventana
-             explicando cómo funciona -- igual que antes, solo que ahora se
-             entra desde un botón real en vez de un enlace de texto. -->
-        <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="ai-toggle-btn" style="flex:1; min-width:170px;">Fill in with AI</button>
-          <button type="button" class="btn btn-primary" id="photo-toggle-btn" style="flex:1; min-width:170px;">Fill in from a photo</button>
-          <button type="button" class="btn btn-primary" id="start-from-toggle-btn" style="flex:1; min-width:170px;">Start from existing exercise</button>
-        </div>
-
-        <!-- ===== HELPER: FILL IN WITH AI ===== Opened from the tiles above. -->
-        <div class="side-card" id="ai-card" style="display:none; margin-bottom:16px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <h2 style="margin:0; text-transform:none; font-size:14.5px; color:var(--ink); letter-spacing:0;">Fill in with AI</h2>
-            <a href="#" id="ai-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap;">❔ Step-by-step guide</a>
-          </div>
-          <!-- Direct AI: only for the platform account, which pays for it. The key is in Supabase, never here. -->
-          <div id="ai-direct" style="display:none; margin-top:12px;">
-            <label for="ai-idea" style="display:block; font-weight:600; font-size:14px; margin-bottom:6px;">What is the exercise about?</label>
-            <textarea id="ai-idea" maxlength="1500" placeholder="e.g. 3 against 2 fast break for U14, 12 players, ending with a layup" style="width:100%; min-height:90px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit;"></textarea>
-            <p class="hint" style="margin:6px 0 10px;">The idea is sent to OpenAI. Don't write names or personal data. The court diagram is still drawn by you.</p>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              <button type="button" class="btn btn-primary" id="ai-create-btn">✨ Create the exercise</button>
-              <span id="ai-voice" style="display:none; gap:8px; align-items:center;">
-                <button type="button" class="btn btn-secondary" id="ai-mic-btn" aria-pressed="false">🎤 Dictate</button>
-                <select id="ai-mic-lang" aria-label="Language you speak" title="Language you speak" data-i18n-skip style="padding:8px; border:1px solid var(--line); border-radius:6px; font-size:14px;"><option value="en-US">English</option><option value="fr-FR">Français</option><option value="es-ES">Español</option></select>
-              </span>
-            </div>
-            <p class="hint" id="ai-status" role="status" style="margin:8px 0 0;"></p>
-            <hr style="border:0; border-top:1px solid var(--line); margin:16px 0 0;" />
-          </div>
-          <div id="ai-section" style="margin-top:12px;">
-            <p class="hint" style="margin:0 0 10px;">
-              Copy this template into any AI chat (ChatGPT, Claude…), describe your exercise idea on the last line, then paste its reply below. <strong>This never draws the diagram — that always stays manual</strong>, in the "Court diagram" section below.
-            </p>
-            <textarea id="ai-block-template" readonly style="width:100%; min-height:120px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12px; font-family:inherit; color:var(--muted); margin-bottom:8px;"></textarea>
-            <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-              <button class="btn btn-secondary" id="copy-ai-template-btn">📋 Copy this template</button>
-              <button class="btn btn-secondary" id="copy-last-ex-btn">📎 Copy my last exercise</button>
-            </div>
-            <p class="hint" style="margin:0 0 8px;">"Copy my last exercise" gives the AI a real example of your style — paste it in the chat before your new idea.</p>
-            <textarea id="ai-block-input" placeholder="Paste the AI's reply here…" style="width:100%; min-height:100px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:12.5px; font-family:inherit;"></textarea>
-            <button class="btn btn-primary" id="fill-from-ai-btn" style="margin-top:8px;">Fill from AI reply</button>
-          </div>
-        </div>
-
-        <!-- "Fill in from a photo" (a petición de Dani) -- lee el texto de una
-             foto de una ficha en papel/pizarra, TODO dentro del navegador de
-             cada persona (Tesseract.js, WebAssembly) -- sin servidor propio,
-             sin IA, sin ningún coste ni límite que dependa de la cuenta de
-             Dani. A propósito NO intenta adivinar categoría/edad/dificultad
-             -- eso necesitaría entender el texto, no solo leerlo, y ahí un
-             OCR se equivoca mucho. Se limita a volcar el texto reconocido en
-             "Description" para que quien lo use rellene el resto a mano
-             mirándolo -- ahorra teclear, no ahorra revisar.
-        -->
-        <!-- ===== HELPER: FILL IN FROM A PHOTO ===== Text recognition inside the browser. -->
-        <div class="side-card" id="photo-fill-card" style="display:none; margin-bottom:16px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <h2 style="margin:0; text-transform:none; font-size:14.5px; color:var(--ink); letter-spacing:0;">Fill in from a photo</h2>
-            <a href="#" id="photo-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap;">❔ What this does</a>
-          </div>
-          <div id="photo-section" style="margin-top:12px;">
-            <p class="hint" style="margin:0 0 10px;">
-              Take or upload a photo of a paper exercise sheet, a whiteboard, or your own notes — this reads the text and dumps it, as one block, straight into "Description" below (it can't tell what order things should go in, or which lines are objectives vs. description). You still fill in Name, Category, Material, etc. by hand, and it never touches the court diagram — draw that yourself, same as always. Works best with a clear, well-lit, fairly legible sheet.
-            </p>
-            <div class="field" style="max-width:200px; margin-bottom:10px;">
-              <label for="photo-lang-select">Text is mostly in</label>
-              <select id="photo-lang-select">
-                <option value="eng">English</option>
-                <option value="fra">Français</option>
-                <option value="spa">Español</option>
-              </select>
-            </div>
-            <input type="file" id="photo-file-input" accept="image/*" capture="environment" style="width:100%; font-size:13px; margin-bottom:10px;" />
-            <img id="photo-preview" style="display:none; max-width:100%; max-height:180px; border-radius:8px; margin-bottom:10px; border:1px solid var(--line);" />
-            <button class="btn btn-primary" id="read-photo-btn" disabled>📷 Read this photo</button>
-            <p class="hint" id="photo-status" style="margin:8px 0 0;"></p>
-          </div>
-        </div>
-
-        <!-- ===== HELPER: EXISTING EXERCISE ===== Copy an exercise as a new one. -->
-        <div class="side-card" id="start-from-card" style="display:none; margin-bottom:16px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <h2 style="margin:0; text-transform:none; font-size:14.5px; color:var(--ink); letter-spacing:0;">Start from an existing exercise</h2>
-            <a href="#" id="start-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap;">❔ How this works</a>
-          </div>
-          <div id="start-from-section" style="margin-top:12px;">
-            <p class="hint" style="margin:0 0 10px;">Pick one of your saved exercises — this copies everything, including the diagram, into this new exercise. The original stays untouched.</p>
-            <div style="display:flex; gap:8px;">
-              <select id="start-from-select" style="flex:1;"><option value="">Pick an exercise…</option></select>
-              <button class="btn btn-secondary" id="start-from-btn">Use as starting point</button>
-            </div>
-          </div>
-        </div>
-
         <div class="field-row">
           <div class="field"><label for="ex-number">Exercise number <span id="ex-number-hint" class="hint" style="font-weight:400; text-transform:none;"></span></label><input id="ex-number" type="number" style="width:80px;" /></div>
           <div class="field" style="flex:2;"><label for="ex-name">Name</label><input id="ex-name" type="text" placeholder="e.g. 3-man weave" /></div>
@@ -262,11 +207,14 @@
           <p class="hint" style="margin:8px 0 0;">Anything you place on the court diagram (cones, balls…) is added here automatically when you save.</p>
         </div>
 
+        <div class="field" style="margin-bottom:12px;"><label for="ex-description">Description</label><textarea id="ex-description" rows="4"></textarea></div>
+        <details class="more" id="ex-more">
+        <summary>More details: objectives, summary, variants and tags</summary>
         <div class="field" style="margin-bottom:12px;"><label for="ex-tags">Tags (semicolon-separated)</label><input id="ex-tags" type="text" placeholder="e.g. Footwork; Balance" /></div>
         <div class="field" style="margin-bottom:12px;"><label for="ex-objectives">Objectives (one per line, up to 4)</label><textarea id="ex-objectives" rows="3"></textarea></div>
         <div class="field" style="margin-bottom:12px;"><label for="ex-summary">Mini summary</label><textarea id="ex-summary" rows="2" maxlength="240" placeholder="One or two short sentences: what the exercise is, at a glance"></textarea><p class="hint" style="margin:4px 0 0;">Shown next to the exercise in the session PDF (up to 240 characters). If you leave it empty, the start of the description is used instead.</p></div>
-        <div class="field" style="margin-bottom:12px;"><label for="ex-description">Description</label><textarea id="ex-description" rows="4"></textarea></div>
         <div class="field" style="margin-bottom:12px;"><label for="ex-variants">Variants</label><textarea id="ex-variants" rows="2"></textarea></div>
+        </details>
 
         <div class="field" style="margin-bottom:12px;">
           <label for="ex-language">Language</label>
@@ -295,6 +243,8 @@
           <p class="hint" style="margin:4px 0 0;">Shared with your whole club by default — pick 🔒 Only me above if you'd rather keep it private.</p>
         </div>
       </div>
+
+      <button type="button" class="btn btn-secondary" id="jump-diagram-btn">Next: draw the court ↓</button>
 
       <div class="sec-head" id="sec-diagram-head" style="margin-top:24px;">
         <button type="button" class="sec-toggle" id="sec-diagram-toggle" aria-expanded="true" data-target="tab-diagram">▾ Court diagram</button>
@@ -354,6 +304,7 @@
         <button class="btn btn-secondary" id="new-after-save-btn" style="display:none;" title="Clears the form so you can start another exercise (keeps your last language and sharing choice)">＋ New exercise</button>
       </div>
       <p class="hint-text" id="pdf-print-tip">Print tip: A4 landscape, double-sided, flip on the short edge.</p>
+      </div>
     </div>
   </div>
 </div>

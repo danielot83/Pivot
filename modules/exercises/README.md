@@ -27,8 +27,8 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Exercises of other clubs can be seen but not changed | ✅ Result checked |
 | Create with AI directly (platform account only; function `exercise-ai` of Supabase, copy in `database/functions/`) | ✅ Result checked with a pretend OpenAI |
 | Dictate the idea with the microphone (the browser turns it into text; it goes on after a pause) | ✅ Result checked with a pretend microphone; try a real one by hand |
-| Fill in with AI (copy the prompt, paste the answer) and start from an existing exercise | 🖱️ Clicked, no errors |
-| Fill in from a photo (reads the text inside the browser) | 🔌 Not checked |
+| Step by step: by hand, with AI or from an existing exercise; only the chosen step is seen | ✅ Result checked |
+| With your own ChatGPT: opens it with the request ready, and reads the pasted reply | ✅ Result checked without the real ChatGPT; opening it already filled in is not guaranteed by OpenAI, so the request is also copied |
 | PDF, and opening an exercise from a link (?id=) | ✅ Result checked |
 
 - ✅ An automatic test checks the result: what is saved, deleted, calculated or exported.

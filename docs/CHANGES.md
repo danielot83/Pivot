@@ -1,0 +1,19 @@
+# Cambios publicados, para poder volver atrás
+
+Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la web entera de cada versión: aquí solo se apunta qué cambió y cómo era antes.
+
+**Para volver atrás:** di «vuelve a como era antes de la v47» o «recupera la opción de la foto». Se deshace solo ese cambio y se conserva lo demás. Si algo posterior depende de él, se avisa antes.
+
+**Lo que esto no guarda:** los datos (jugadores, ejercicios, partidos). Están en Supabase, y volver atrás en la web no los toca.
+
+| Versión | Fecha | Qué cambió | Cómo era antes |
+|---|---|---|---|
+| v47 | 26.12.2026 | Creador de ejercicios paso a paso: primero «A mano» o «Con IA». Botón «Abrir ChatGPT» con la petición preparada. Se quita «Rellenar desde una foto» | Todo a la vista al entrar: tres textos, tres botones (IA, foto, ejercicio existente) y el formulario entero |
+| v46 | 26.12.2026 | La IA escribe en el idioma de la página; el dictado sigue tras una pausa | Usaba el campo «Idioma» del formulario; el dictado se paraba solo |
+| v45 | 26.12.2026 | Botón «Dictar» | Solo se podía escribir |
+| v44 | 26.12.2026 | «Crear el ejercicio» con IA dentro de PlayPivot, solo para la cuenta de plataforma | Solo copiar y pegar en un chat de IA |
+| v43 | 25.12.2026 | Número de licencia y foto recuadrada en los datos personales | Datos personales sin licencia ni foto |
+| hasta v42 | 25.12.2026 | Orden por módulos, ficha de jugador, «Personalizar», datos personales, temporada nueva desde «Copiar jugadores» | El detalle está en el historial de GitHub |
+| copia del 24.12.2026 | 24.12.2026 | La web entera antes de los grandes cambios | Rama `backup-24.12.2026` |
+
+Para quien programa: el código de una versión es el commit que puso su número en `sw.js` (`git log --oneline -S"shell-v47" -- sw.js`, el más antiguo de los que salen). Se deshace con `git revert`.

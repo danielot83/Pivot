@@ -4,7 +4,7 @@ const lang = process.argv[2] || "en";
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 (async () => {
-  const h = await open("exercises", lang, {}); const p = h.page; await p.waitForTimeout(500);
+  const h = await open("exercises", lang, {}); const p = h.page; await p.waitForTimeout(500); await p.evaluate(() => { showForm(false); pivotFoldSection("sec-diagram-toggle", true); });
   const answers = ["Press the ball!"]; let asked = [];
   p.on("dialog", async (d) => { asked.push(d.message()); if (answers.length) await d.accept(answers.shift()); else await d.dismiss(); });
   // la herramienta existe y está traducida

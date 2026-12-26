@@ -7,7 +7,7 @@ const { open } = require("../../helpers/harness"), { ok, same, writes, commonChe
   await page.evaluate(async () => {
     const E = (id, number, name, more) => ({ id, number, name, categories: [], material: [], objectives: ["uno", "dos"], tags: ["t"], age: [], difficulty: 2, version: 4, created_by: "u2", organization_id: "o1", visibility: "team", language: "fr", translation_group_id: "g" + id, diagram: { court_1: [{ type: "player", x: 0.2, y: 0.2, label: "3", color: "#111" }] }, ...more });
     window.__DB["rpc:visible_exercises"] = [E("a", 5, "Viejo"), E("z", 90, "Ajeno", { organization_id: "o2", visibility: "community" })]; window.__DB.exercise_favorites = [];
-    currentOrgId = "o1"; currentUserId = "u1"; myRole = "coach"; myOrgIds = new Set(["o1"]); await loadExercises(); newExercise(); window.__WRITES = [];
+    currentOrgId = "o1"; currentUserId = "u1"; myRole = "coach"; myOrgIds = new Set(["o1"]); await loadExercises(); newExercise(); showForm(false); pivotFoldSection("sec-diagram-toggle", true); window.__WRITES = [];
   });
   ok((await page.evaluate(() => els.number.value)) === "6", "número siguiente: el de MI club, no el del ejercicio ajeno (90)");
   const save = async () => { await page.evaluate(() => { const b = document.getElementById("save-ex-btn"); b.click(); b.click(); }); await page.waitForTimeout(250); return writes(page); };

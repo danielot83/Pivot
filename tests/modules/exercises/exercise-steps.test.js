@@ -1,0 +1,35 @@
+// Exercise creator, step by step: only the chosen step is seen; the person's own ChatGPT; going back loses nothing. Use: node …/exercise-steps.test.js [en|fr|es]
+const { open } = require("../../helpers/harness"), club = require("../../helpers/full-club");
+const lang = process.argv[2] || "en"; let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
+(async () => {
+  const h = await open("exercises", lang, { keepInit: true }), p = h.page;
+  await p.addInitScript(club, "admin"); await p.addInitScript(() => { window.__OPENED = []; window.open = (u) => { __OPENED.push(u); return null; }; });
+  await p.reload(); await p.waitForTimeout(1000);
+  const seen = () => p.evaluate(() => ["start-choices", "ai-card", "start-from-card", "ex-form", "step-back-btn", "tab-diagram", "ai-direct", "ai-voice", "ai-paste"].filter((id) => document.getElementById(id).getClientRects().length).join());
+  const is = async (want, m) => { const s = await seen(); ok(s === want, m + (s === want ? "" : ": " + s)); };
+  await is("start-choices", "it opens with the choice and nothing else");
+  ok(await p.evaluate(() => !document.querySelector("[id*=photo]")), "the photo option is gone");
+  await p.click("#manual-btn"); await is("ex-form,step-back-btn", "by hand: the form, with the court still folded");
+  ok(await p.evaluate((l) => !document.getElementById("ex-more").open && els.language.value === l, lang), "the extra fields are folded and the language is the one of the page");
+  await p.click("#jump-diagram-btn"); await is("ex-form,step-back-btn,tab-diagram", "the next step opens the court");
+  await p.fill("#ex-name", "Mine"); await p.click("#step-back-btn"); await p.click("#ai-toggle-btn"); await is("ai-card,step-back-btn", "with AI: a coach sees only the way with their own account");
+  await p.click("#ai-chatgpt-btn"); ok(await p.evaluate(() => !__OPENED.length), "without an idea ChatGPT is not opened");
+  await p.fill("#ai-idea", "3 & 2 $& fast break?"); await p.click("#ai-chatgpt-btn");
+  const url = new URL(await p.evaluate(() => __OPENED[0])), q = url.searchParams.get("q"), name = { en: "English", fr: "French", es: "Spanish" }[lang];
+  ok(url.origin === "https://chatgpt.com" && q.endsWith("The exercise is about: 3 & 2 $& fast break?") && q.includes("in " + name) && q.includes("SUMMARY:") && url.href.length < 8000, "ChatGPT opens with the request, the idea and the language (" + url.href.length + " characters)");
+  await is("ai-card,step-back-btn,ai-paste", "then it shows where to paste the reply");
+  const reply = "Here it is:\n\n```\n**NAME:** Three on two\n## CATEGORY: Fast break; Passing\n**DIFFICULTY:** 2\n**OBJECTIVES:**\n- Run\n- Pass\n**DESCRIPTION:**\nGo\n```";
+  await p.fill("#ai-block-input", reply); await p.evaluate(() => { window.__ASKED = 0; window.pivotConfirm = async () => { __ASKED++; return false; }; }); await p.click("#fill-from-ai-btn"); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => __ASKED === 1 && els.name.value === "Mine" && els.editorArea.dataset.step === "ai"), "it asks before replacing what was written, which was kept when going back");
+  await p.evaluate(() => { window.pivotConfirm = async () => true; }); await p.click("#fill-from-ai-btn"); await p.waitForTimeout(100);
+  const f = await p.evaluate(() => [els.name.value, getCheckedValues("categories").sort().join("+"), els.objectives.value, els.description.value, els.language.value, document.getElementById("ex-more").open].join("|"));
+  ok(f === `Three on two|Fast break+Passing|Run\nPass|Go|${lang}|true`, "the reply fills in the form, without the marks of the chat: " + JSON.stringify(f));
+  await is("ex-form,step-back-btn", "and the form is seen");
+  await p.evaluate(async () => { document.querySelector("footer").scrollIntoView(); await saveExercise(); }); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => scrollY > 0) && await seen() === "ex-form", "saving does not move the page, and a saved exercise has no way back to the start");
+  await p.click("#new-after-save-btn"); await p.waitForTimeout(200); ok(await seen() === "start-choices" && await p.evaluate(() => document.getElementById("ai-idea").value === ""), "a new exercise starts with the choice again");
+  const id = await p.evaluate(() => allExercises[0].id); await p.click("#start-from-toggle-btn"); await is("start-from-card,step-back-btn", "from an existing one: only the list");
+  await p.selectOption("#start-from-select", id); await p.click("#start-from-btn"); await p.waitForTimeout(150); ok(await p.evaluate(() => els.editorArea.dataset.step === "form" && els.name.value === allExercises[0].name && !currentExId), "it is copied as a new one");
+  await p.evaluate((i) => openExercise(i), id); ok((await seen()).startsWith("ex-form") && !(await seen()).includes("step-back"), "a saved exercise opens directly");
+  ok(!h.errors.length, "no errors " + h.errors.join(" | ")); await h.close(); console.log(fails ? "FAILS: " + fails : "ALL OK"); process.exit(fails ? 1 : 0);
+})();

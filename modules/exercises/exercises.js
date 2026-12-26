@@ -2,15 +2,15 @@
  * modules/exercises/exercises.js
  *
  * Exercise creator: write an exercise, draw up to five court diagrams, fill the form from an AI
- * answer, a photo or an existing exercise, save it to the library and export it to PDF.
+ * answer or an existing exercise, save it to the library and export it to PDF.
  *
  * Contents of this file (search for the title):
  *   1. Connection, lists and page elements
  *   2. State of the editor
  *   3. "Fill in with AI": understanding the text
  *   4. "Fill in with AI": filling the form
- *   5. Opening the helper cards
- *   6. Fill in from a photo
+ *   5. Steps of the page
+ *   6. With the person's own ChatGPT (or another AI)
  *  6b. Create with AI directly, and dictating the idea
  *   7. Start from an existing exercise
  *   8. Tick-lists
@@ -202,7 +202,8 @@
   }
 
   function parseBlock(text) {
-    const sections = parseFreeBlock(text);
+    // Chats often add their own marks (bold, titles, code blocks): they are not part of the exercise.
+    const sections = parseFreeBlock(text.replace(/\*\*/g, "").replace(/^[ \t]*(#+[ \t]+|```.*$)/gm, ""));
     const digits = (sections.number || "").replace(/\D/g, "");
     const nameLines = (sections.name || "").split("\n").map((l) => l.trim()).filter(Boolean);
     if (!nameLines.length) throw new Error("Couldn't find the exercise's NAME in that text. Use the template above so the AI replies in the right format.");
@@ -294,205 +295,60 @@
     return mine.reduce((latest, e) => (!latest || (e.number || 0) > (latest.number || 0) ? e : latest), null);
   }
 
-  // -----------------------------------------------------------------------
-  // "Fill in with AI" -- repliable dans la même page, comme dans Player
-  // assessment. Le format du bloc (étiquettes, "copier mon dernier
-  // exercice") reste celui de l'app de bureau, mais l'écran ne change
-  // plus -- on reste sur le même formulaire du début à la fin.
-  //
-  // Guía paso a paso (a petición de Dani -- este flujo de copiar/pegar con
-  // una IA externa no se entendía a la primera). Aparece sola la primera
-  // vez que alguien abre "Fill in with AI" en este club (localStorage por
-  // club, no por persona -- así el segundo coach del mismo club tampoco se
-  // pierde), y siempre se puede volver a abrir con el enlace "❔ Step-by-
-  // step guide", al lado del desplegable.
-  // -----------------------------------------------------------------------
-  function openAiGuideModal() {
-    const overlay = document.createElement("div");
-    overlay.style.cssText = "position:fixed; inset:0; background:rgba(20,20,22,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;";
-    overlay.innerHTML = `
-      <div style="background:var(--card); border-radius:12px; max-width:460px; width:100%; padding:24px 26px; max-height:85vh; overflow-y:auto;">
-        <h3 style="margin:0 0 6px; font-size:17px;">Fill in with AI — step by step</h3>
-        <p class="hint" style="margin:0 0 14px;">This uses an AI chat you already have (ChatGPT, Claude…) — PlayPivot doesn't send anything anywhere by itself, you copy and paste between the two tabs.</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 14px;"><strong>It never draws the court diagram</strong> — only the text fields (Name, Category, Objectives, Description…). You draw the diagram yourself, by hand, in the "Court diagram" section below, every time.</p>
-        <ol style="margin:0 0 16px; padding-left:20px; line-height:1.8; font-size:14.5px;">
-          <li>Click <strong>"📋 Copy this template"</strong> — it's copied to your clipboard.</li>
-          <li>Also click <strong>"📎 Copy my last exercise"</strong> and paste it in the chat first, before your idea — it shows the AI a real example of your style. (Skip this if it's your first exercise.)</li>
-          <li>Open any AI chat in another tab, paste what you copied, and replace the last line ("The exercise is about: …") with your own idea.</li>
-          <li>Send it. If your idea was too vague, the AI will ask you questions first — just answer in that same chat.</li>
-          <li>Once it gives you the finished sheet, copy its whole reply.</li>
-          <li>Come back to this tab, paste it into the box below "Fill in with AI", and click <strong>"Fill from AI reply"</strong> — the form fills in. Review everything, draw the diagram yourself (the AI never touches that), then Save.</li>
-        </ol>
-        <p class="hint" style="margin:0 0 16px;">You can reopen this guide anytime with "❔ Step-by-step guide", next to "Fill in with AI".</p>
-        <button class="btn btn-primary" id="ai-guide-close-btn" style="width:100%;">Got it</button>
-      </div>`;
-    document.body.appendChild(overlay);
-    const close = () => overlay.remove();
-    overlay.querySelector("#ai-guide-close-btn").addEventListener("click", close);
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
-    try { localStorage.setItem(`pivot_ai_guide_seen_${currentOrgId || "x"}`, "1"); } catch (e) { /* no pasa nada si el almacenamiento está bloqueado */ }
-  }
-
   // ============================================================================
-  // 5. OPENING THE HELPER CARDS
-  // Only one of the three helper cards (AI, photo, existing exercise) is open at a time.
+  // 5. STEPS OF THE PAGE
+  // One thing at a time: choose how to start, then the AI or an existing exercise, and only then the form.
   // ============================================================================
 
-  // Los tres botones de arriba (IA / foto / existente) funcionan como un
-  // acordeón: abrir uno cierra los otros dos, para que el formulario no se
-  // llene de paneles abiertos a la vez. `toggleCreatorCard` centraliza esto.
-  const CREATOR_CARD_IDS = ["ai-card", "photo-fill-card", "start-from-card"];
-  function toggleCreatorCard(cardId, onOpen) {
-    const card = document.getElementById(cardId);
-    const wasOpen = card.style.display === "block";
-    CREATOR_CARD_IDS.forEach((id) => { document.getElementById(id).style.display = "none"; });
-    if (!wasOpen) {
-      card.style.display = "block";
-      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      if (onOpen) onOpen();
-    }
+  // What is written stays when going back; only the part that is seen changes.
+  function showStep(step) {
+    if (step !== "ai") aiStopMic();
+    if (els.editorArea.dataset.step !== step) window.scrollTo(0, 0);   // each step starts at the top; saving does not move the page
+    els.editorArea.dataset.step = step;
+    els.editorArea.toggleAttribute("data-saved", !!currentExId);   // a saved exercise has no start to go back to
   }
+  // By hand, the long parts start folded; when there is already something in them, they are open.
+  function showForm(filled) {
+    document.getElementById("ex-more").open = filled;
+    pivotFoldSection("sec-diagram-toggle", filled && Object.values(diagram).some((a) => a && a.length));
+    showStep("form");
+  }
+  const formHasText = () => !!(els.name.value.trim() || els.description.value.trim());
+  const mayReplaceForm = async () => !formHasText() || pivotConfirm(_t("Replace what is written in the form?"));
 
-  document.getElementById("ai-toggle-btn").addEventListener("click", () => {
-    toggleCreatorCard("ai-card", () => {
-      document.getElementById("ai-block-template").value = AI_BLOCK_TEMPLATE;
-      let seen = true;
-      try { seen = localStorage.getItem(`pivot_ai_guide_seen_${currentOrgId || "x"}`) === "1"; } catch (e) { /* no pasa nada */ }
-      if (!seen && !isPlatformController) openAiGuideModal();   // the guide explains copy and paste
-    });
-  });
-
-  document.getElementById("ai-guide-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    openAiGuideModal();
-  });
+  document.getElementById("manual-btn").addEventListener("click", () => showForm(formHasText()));
+  document.getElementById("ai-toggle-btn").addEventListener("click", () => showStep("ai"));
+  document.getElementById("start-from-toggle-btn").addEventListener("click", () => showStep("existing"));
+  document.getElementById("step-back-btn").addEventListener("click", () => showStep("choose"));
 
   // ============================================================================
-  // 6. FILL IN FROM A PHOTO
-  // Reads the text of a photo inside the browser (Tesseract). The photo is not sent to PlayPivot,
-  // and this is text recognition, not AI.
+  // 6. WITH THE PERSON'S OWN CHATGPT (OR ANOTHER AI)
+  // PlayPivot prepares the request; the person sends it from their own account and pastes the reply.
   // ============================================================================
 
-  // -----------------------------------------------------------------------
-  // "Fill in from a photo" -- lectura de texto (OCR) enteramente en el
-  // navegador, con Tesseract.js (WebAssembly) -- a petición de Dani, sin IA
-  // y sin servidor propio: nada que él tenga que pagar, ni límite que
-  // dependa de su cuenta, ni riesgo de que otro club de la plataforma le
-  // dispare la factura. La librería (varios MB) se carga sola, y solo, la
-  // primera vez que alguien abre esta sección -- no en cada visita a la
-  // página. El texto reconocido cae en "Description"; el resto de campos
-  // (Name, Category...) se rellenan a mano, igual que si se copiara de un
-  // papel -- un OCR lee letras, no entiende una ficha de ejercicio.
-  // -----------------------------------------------------------------------
-  let tesseractLoadPromise = null;
-  function loadTesseract() {
-    if (window.Tesseract) return Promise.resolve();
-    if (!tesseractLoadPromise) {
-      tesseractLoadPromise = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-        // The browser refuses the file if it is not exactly this one.
-        script.integrity = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"; script.crossOrigin = "anonymous";
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error("Couldn't load the text-reading library — check your internet connection and try again."));
-        document.head.appendChild(script);
-      });
-    }
-    return tesseractLoadPromise;
+  const pageLang = () => (hasSelectOption(els.language, document.documentElement.lang) ? document.documentElement.lang : els.language.value);
+  const ideaText = () => document.getElementById("ai-idea").value.trim();
+  function aiRequest() {
+    const language = { en: "English", fr: "French", es: "Spanish" }[pageLang()] || "English";
+    return AI_BLOCK_TEMPLATE.replace("The exercise is about: [DESCRIBE YOUR EXERCISE IDEA HERE]", () =>
+      `Write the texts, and any question to me, in ${language}. Keep the labels (NAME, CATEGORY…) and the words of the lists exactly as they are.\n\nThe exercise is about: ${ideaText() || "[DESCRIBE YOUR EXERCISE IDEA HERE]"}`);
   }
+  function showPaste() { document.getElementById("ai-paste").style.display = "block"; document.getElementById("ai-paste-link").style.display = "none"; }
+  document.getElementById("ai-paste-link").addEventListener("click", showPaste);
 
-  // Explicación aparte (a petición de Dani: "tendremos que explicarlo") --
-  // esto NO es IA, así que hay que dejar claro qué hace y qué no hace, para
-  // que nadie espere que le rellene Category/Material solo. Igual que la
-  // guía de "Fill in with AI": popup solo la primera vez por club, y un
-  // enlace "❔" siempre a mano para volver a verlo.
-  function openPhotoGuideModal() {
-    const overlay = document.createElement("div");
-    overlay.style.cssText = "position:fixed; inset:0; background:rgba(20,20,22,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;";
-    overlay.innerHTML = `
-      <div style="background:var(--card); border-radius:12px; max-width:460px; width:100%; padding:24px 26px; max-height:85vh; overflow-y:auto;">
-        <h3 style="margin:0 0 6px; font-size:17px;">Fill in from a photo — what it actually does</h3>
-        <p class="hint" style="margin:0 0 14px;">This is NOT AI — it's plain text recognition (OCR), running on your own device. No account, no setup, no internet service reading your exercises.</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;"><strong>What it does:</strong> reads the letters it can see in the photo and drops that text into "Description" — saves you typing it out by hand.</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 14px;"><strong>What it doesn't do:</strong> it doesn't understand what an exercise is. It can't tell what order things should go in, so everything lands in "Description" as one unsorted block, exactly as it read it off the photo — it won't separate "objectives" from "description", won't pick Category, Material, Age group or Difficulty for you, and it never touches the court diagram. All of that you still do by hand, using the photo and the recognized text as reference.</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 16px;"><strong>Tips for a better read:</strong> good light, the sheet held flat and filling the frame, and fairly neat handwriting (or printed text) all make a real difference. Very messy handwriting may come out garbled — that's the technology's limit, not a bug.</p>
-        <p class="hint" style="margin:0 0 16px;">You can reopen this anytime with "❔ What this does", next to "Fill in from a photo".</p>
-        <button class="btn btn-primary" id="photo-guide-close-btn" style="width:100%;">Got it</button>
-      </div>`;
-    document.body.appendChild(overlay);
-    const close = () => overlay.remove();
-    overlay.querySelector("#photo-guide-close-btn").addEventListener("click", close);
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
-    try { localStorage.setItem(`pivot_photo_guide_seen_${currentOrgId || "x"}`, "1"); } catch (e) { /* no pasa nada si el almacenamiento está bloqueado */ }
-  }
-
-  document.getElementById("photo-toggle-btn").addEventListener("click", () => {
-    toggleCreatorCard("photo-fill-card", () => {
-      loadTesseract().catch(() => {}); // precarga en segundo plano; si falla, ya avisará el botón "Read this photo"
-      let seen = true;
-      try { seen = localStorage.getItem(`pivot_photo_guide_seen_${currentOrgId || "x"}`) === "1"; } catch (e) { /* no pasa nada */ }
-      if (!seen) openPhotoGuideModal();
-    });
-  });
-
-  document.getElementById("photo-guide-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    openPhotoGuideModal();
-  });
-
-  let selectedPhotoFile = null;
-  document.getElementById("photo-file-input").addEventListener("change", (e) => {
-    const file = e.target.files && e.target.files[0];
-    selectedPhotoFile = file || null;
-    const preview = document.getElementById("photo-preview");
-    const readBtn = document.getElementById("read-photo-btn");
-    document.getElementById("photo-status").textContent = "";
-    if (!file) { preview.style.display = "none"; readBtn.disabled = true; return; }
-    preview.src = URL.createObjectURL(file);
-    preview.style.display = "block";
-    readBtn.disabled = false;
-  });
-
-  document.getElementById("read-photo-btn").addEventListener("click", async () => {
-    if (!selectedPhotoFile) return;
-    const btn = document.getElementById("read-photo-btn");
-    const status = document.getElementById("photo-status");
-    const lang = document.getElementById("photo-lang-select").value;
-    btn.disabled = true;
-    status.textContent = "Loading the text reader…";
-    try {
-      await loadTesseract();
-      status.textContent = "Reading the photo… this can take 10–30 seconds the first time.";
-      const worker = await window.Tesseract.createWorker(lang, 1, {
-        logger: (m) => {
-          if (m.status === "recognizing text" && typeof m.progress === "number") {
-            status.textContent = `Reading the photo… ${Math.round(m.progress * 100)}%`;
-          }
-        },
-      });
-      let result;
-      try {
-        result = await worker.recognize(selectedPhotoFile);
-      } finally {
-        await worker.terminate();
-      }
-      const text = ((result && result.data && result.data.text) || "").trim();
-      if (!text) throw new Error("Couldn't find any readable text in that photo.");
-      const descEl = document.getElementById("ex-description");
-      descEl.value = descEl.value ? descEl.value + "\n\n" + text : text;
-      status.textContent = "Photo read — check \"Description\" below, then fill in Name, Category, Material, etc. by hand from what you see.";
-      descEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      descEl.focus();
-    } catch (err) {
-      console.error("Photo read error:", err);
-      status.textContent = "Couldn't read that photo: " + (err && err.message ? err.message : "unknown error") + ". A clearer, better-lit photo usually helps.";
-    } finally {
-      btn.disabled = false;
-    }
+  // The request goes in the address and also to the clipboard, in case ChatGPT opens empty.
+  document.getElementById("ai-chatgpt-btn").addEventListener("click", () => {
+    if (ideaText().length < 5) { showMessage(AI_ERRORS.idea, "error"); return; }
+    aiStopMic();
+    const text = aiRequest();
+    try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) { /* the address carries it too */ }
+    window.open("https://chatgpt.com/?q=" + encodeURIComponent(text), "_blank", "noopener");
+    showPaste();
+    document.getElementById("ai-status").textContent = "ChatGPT is open in another tab. If it is empty, paste there: the request is already copied. Then come back with its reply.";
   });
 
   document.getElementById("copy-ai-template-btn").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(AI_BLOCK_TEMPLATE); showMessage("Template copied — paste it into any AI chat and finish the last line.", "success"); }
+    try { await navigator.clipboard.writeText(aiRequest()); showPaste(); showMessage(ideaText() ? "Request copied — paste it into the AI's chat, then bring its reply back here." : "Template copied — paste it into any AI chat and finish the last line.", "success"); }
     catch (e) { showMessage("Couldn't copy automatically — select and copy the text manually.", "error"); }
   });
 
@@ -505,12 +361,15 @@
     } catch (e) { showMessage("Couldn't copy automatically.", "error"); }
   });
 
-  document.getElementById("fill-from-ai-btn").addEventListener("click", () => {
+  document.getElementById("fill-from-ai-btn").addEventListener("click", async () => {
     const text = document.getElementById("ai-block-input").value;
     if (!text.trim()) { showMessage("Paste the AI's reply first.", "error"); return; }
     try {
       const data = parseBlock(text);
+      if (!(await mayReplaceForm())) return;
       applyParsedData(data);
+      els.language.value = pageLang();
+      showForm(true);
       showMessage("Filled in from the AI reply — review everything below, draw the diagram if you want one, then save.", "success");
     } catch (err) {
       showMessage(err.message || "Couldn't read that reply.", "error");
@@ -531,9 +390,10 @@
     const btn = document.getElementById("ai-create-btn"), status = document.getElementById("ai-status"), idea = document.getElementById("ai-idea").value.trim();
     if (btn.disabled) return;
     if (idea.length < 5) { showMessage(AI_ERRORS.idea, "error"); return; }
-    if ((els.name.value.trim() || els.description.value.trim()) && !(await pivotConfirm(_t("Replace what is written in the form with the AI's exercise?")))) return;
-    const lang = hasSelectOption(els.language, document.documentElement.lang) ? document.documentElement.lang : els.language.value;
-    aiStopMic(); btn.disabled = true; status.textContent = "Writing the exercise… it can take up to a minute.";
+    btn.disabled = true;   // before asking: a double click must not pay twice
+    if (!(await mayReplaceForm())) { btn.disabled = false; return; }
+    const lang = pageLang();
+    aiStopMic(); status.textContent = "Writing the exercise… it can take up to a minute.";
     try {
       const { data, error } = await supabaseClient.functions.invoke("exercise-ai", { body: { idea, lang } });
       if (error || !data || !data.exercise) {
@@ -543,6 +403,7 @@
       const x = data.exercise;
       applyParsedData({ ...x, tags: (x.tags || []).join("; "), summary: (x.summary || "").slice(0, 240), objectives: (x.objectives || []).slice(0, 4) });
       els.language.value = lang;
+      showForm(true);
       showMessage("The AI has filled in the form. Check it, draw the diagram if you want one, and save.", "success");
     } catch (e) { showMessage("The AI couldn't write the exercise — try again in a moment.", "error"); }
     finally { btn.disabled = false; status.textContent = ""; }
@@ -565,7 +426,6 @@
   }
   if (AiSpeech) {
     const langEl = document.getElementById("ai-mic-lang"), KEY = "pivot_mic_lang", options = [...langEl.options].map((o) => o.value);
-    document.getElementById("ai-voice").style.display = "inline-flex";
     let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) { /* blocked: the language of the page */ }
     langEl.value = options.includes(saved) ? saved : options.find((o) => o.startsWith(document.documentElement.lang)) || options[0];
     langEl.addEventListener("change", () => { try { localStorage.setItem(KEY, langEl.value); } catch (e) { /* only for this time */ } });
@@ -608,39 +468,6 @@
   // compris le diagramme (contrairement au bloc IA, qui ne touche jamais
   // au dessin) -- l'original reste intact, ça crée une fiche à part.
   // -----------------------------------------------------------------------
-  // Igual que con "Fill in with AI" y "Fill in from a photo": la primera vez
-  // que alguien del club abre este botón le sale una ventana corta
-  // explicando qué hace, y el enlace "❔" la vuelve a abrir cuando quieras.
-  function openStartGuideModal() {
-    const overlay = document.createElement("div");
-    overlay.style.cssText = "position:fixed; inset:0; background:rgba(20,20,22,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;";
-    overlay.innerHTML = `
-      <div style="background:var(--card); border-radius:12px; max-width:460px; width:100%; padding:24px 26px; max-height:85vh; overflow-y:auto;">
-        <h3 style="margin:0 0 6px; font-size:17px;">Start from an existing exercise — how it works</h3>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;">Pick any exercise you can already see in the dropdown below and click <strong>"Use as starting point"</strong>. Everything copies over — name, categories, material, description, and the court diagram — into this new exercise.</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 16px;">The original exercise is never touched — this always creates a brand new one. Review and change whatever you like before saving.</p>
-        <button class="btn btn-primary" id="start-guide-close-btn" style="width:100%;">Got it</button>
-      </div>`;
-    document.body.appendChild(overlay);
-    const close = () => overlay.remove();
-    overlay.querySelector("#start-guide-close-btn").addEventListener("click", close);
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
-    try { localStorage.setItem(`pivot_start_guide_seen_${currentOrgId || "x"}`, "1"); } catch (e) { /* no pasa nada si el almacenamiento está bloqueado */ }
-  }
-
-  document.getElementById("start-from-toggle-btn").addEventListener("click", () => {
-    toggleCreatorCard("start-from-card", () => {
-      let seen = true;
-      try { seen = localStorage.getItem(`pivot_start_guide_seen_${currentOrgId || "x"}`) === "1"; } catch (e) { /* no pasa nada */ }
-      if (!seen) openStartGuideModal();
-    });
-  });
-
-  document.getElementById("start-guide-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    openStartGuideModal();
-  });
-
   function populateStartFromSelect() {
     const sel = document.getElementById("start-from-select");
     const current = sel.value;
@@ -654,11 +481,11 @@
     sel.value = current;
   }
 
-  document.getElementById("start-from-btn").addEventListener("click", () => {
+  document.getElementById("start-from-btn").addEventListener("click", async () => {
     const id = document.getElementById("start-from-select").value;
     if (!id) { showMessage("Pick an exercise from the list first.", "error"); return; }
     const source = allExercises.find((e) => e.id === id);
-    if (!source) return;
+    if (!source || !(await mayReplaceForm())) return;
     applyParsedData({
       number: nextNumber(), name: source.name, difficulty: source.difficulty,
       age: source.age, categories: source.categories, material: source.material,
@@ -670,6 +497,7 @@
     currentStep = "court_1";
     buildStepTabs(); resizeCanvasForStep(); syncCourtTypeSelect(); render();
     document.getElementById("start-from-select").value = "";
+    showForm(true);
     showMessage(`Started from "${source.name}" — review everything, then save as your own.`, "success");
   });
 
@@ -1146,7 +974,7 @@
   // -----------------------------------------------------------------------
   async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
     const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
-    currentUserId = me.userId; isPlatformController = me.isPlatformController; document.getElementById("ai-direct").style.display = isPlatformController ? "block" : "none"; myOrgIds = me.orgIds; myRole = me.role;
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; document.getElementById("ai-direct").style.display = isPlatformController ? "flex" : "none"; if (AiSpeech && isPlatformController) document.getElementById("ai-voice").style.display = "flex"; myOrgIds = me.orgIds; myRole = me.role;
     if (!me.orgId) return null;
     currentOrgId = me.orgId;
     return currentOrgId;
@@ -1208,7 +1036,7 @@
     // que se usaron, para no cambiarlos en cada ejercicio nuevo.
     const lastPrefs = loadLastExercisePrefs();
     els.visibility.value = hasSelectOption(els.visibility, lastPrefs.visibility) ? lastPrefs.visibility : "team";
-    els.language.value = hasSelectOption(els.language, lastPrefs.language) ? lastPrefs.language : "en";
+    els.language.value = hasSelectOption(els.language, lastPrefs.language) ? lastPrefs.language : hasSelectOption(els.language, document.documentElement.lang) ? document.documentElement.lang : "en";
     currentTranslationGroupId = null;
     setCheckedValues("age", []); setCheckedValues("categories", []); setCheckedValues("material", []);
     diagram = {}; currentStep = "court_1";
@@ -1304,6 +1132,7 @@
     }));
     buildStepTabs(); resizeCanvasForStep(); syncCourtTypeSelect(); render();
     document.getElementById("draft-banner").style.display = "none";
+    showForm(true);
     exerciseDirty = true;
   }
   document.getElementById("draft-restore-btn").addEventListener("click", applyDraft);
@@ -1329,6 +1158,9 @@
     document.getElementById("ex-created-by").style.display = "none";
     document.getElementById("new-after-save-btn").style.display = "none";
     exerciseDirty = false;
+    document.getElementById("ai-idea").value = document.getElementById("ai-block-input").value = document.getElementById("ai-status").textContent = "";
+    document.getElementById("ai-paste").style.display = "none"; document.getElementById("ai-paste-link").style.display = "";
+    showStep("choose");
     offerDraft();
   }
 
@@ -1376,6 +1208,7 @@
     document.getElementById("save-ex-btn").style.display = owned ? "inline-block" : "none";
     [els.number, els.name, els.difficulty, els.favorite, els.tags, els.objectives, els.summary, els.description, els.variants, els.language, els.visibility]
       .forEach((el) => (el.disabled = !owned));
+    showForm(true);
     if (!owned) showMessage("This exercise belongs to another club — you can look, but not edit or save changes.", "success");
   }
 
@@ -1445,7 +1278,7 @@
         let { data, error: insErr } = await supabaseClient.from("exercises").insert(payload).select("id, translation_group_id").single();
         if (insErr && /summary/i.test(insErr.message || "")) { delete payload.summary; ({ data, error: insErr } = await supabaseClient.from("exercises").insert(payload).select("id, translation_group_id").single()); }
         error = insErr;
-        if (!error) { currentExId = data.id; currentTranslationGroupId = data.translation_group_id; }
+        if (!error) { currentExId = data.id; showStep("form"); currentTranslationGroupId = data.translation_group_id; }
       }
       if (error) throw error;
       // Favorito personal (tabla exercise_favorites, no una columna
@@ -1619,6 +1452,8 @@
       btn.textContent = (open ? "▾ " : "▸ ") + btn.textContent.slice(2);
       saved[btn.dataset.target] = open; try { sessionStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
     }
+    // Folding decided by the page is not remembered as a choice of the person.
+    window.pivotFoldSection = (id, open) => { const b = document.getElementById(id), before = saved[b.dataset.target]; apply(b, open); saved[b.dataset.target] = before; try { sessionStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
     document.querySelectorAll(".sec-toggle").forEach((b) => {
       if (saved[b.dataset.target] === false) apply(b, false);
       b.addEventListener("click", () => apply(b, b.getAttribute("aria-expanded") !== "true"));

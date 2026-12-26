@@ -1,7 +1,8 @@
 @ ex-create | exercises | rel=ex-diagram,ex-ai,ex-draft
 [en]
 Create an exercise
-The page always opens with a ready-to-fill exercise; nothing to click first.
+The page asks first how you want to create it: by hand, with AI or from one of your exercises.
+- [#manual-btn] Click **By hand** to see the form.
 - The **Number** is assigned for you (next free number in your club) and never changes.
 - Fill in the name, categories, material, objectives, difficulty, **mini summary** (one or two short sentences, shown next to the exercise in the session PDF), description and variants.
 - Draw the court diagram (see "Draw a court diagram").
@@ -10,7 +11,8 @@ The page always opens with a ready-to-fill exercise; nothing to click first.
 ? create exercise, crear ejercicio, créer exercice, new exercise, drill, ejercicio, number, número
 [fr]
 Créer un exercice
-La page s'ouvre toujours sur un exercice prêt à remplir ; rien à cliquer avant.
+La page demande d'abord comment vous voulez le créer : à la main, avec l'IA ou à partir d'un de vos exercices.
+- [#manual-btn] Cliquez sur **À la main** pour voir le formulaire.
 - Le **Numéro** est attribué pour vous (prochain numéro libre de votre club) et ne change jamais.
 - Remplissez nom, catégories, matériel, objectifs, difficulté, **mini-résumé** (une ou deux phrases courtes, imprimées à côté de l'exercice dans le PDF de la séance), description et variantes.
 - Dessinez le schéma de terrain (voir « Dessiner un schéma de terrain »).
@@ -19,7 +21,8 @@ La page s'ouvre toujours sur un exercice prêt à remplir ; rien à cliquer avan
 ? créer exercice, nouvel exercice, crear ejercicio, exercice, numéro
 [es]
 Crear un ejercicio
-La página siempre se abre con un ejercicio listo para rellenar; no hay que pulsar nada antes.
+La página te pregunta primero cómo quieres crearlo: a mano, con IA o a partir de uno de tus ejercicios.
+- [#manual-btn] Pulsa **A mano** para ver el formulario.
 - El **Número** se asigna solo (el siguiente libre de tu club) y nunca cambia.
 - Rellena nombre, categorías, material, objetivos, dificultad, **mini resumen** (una o dos frases cortas, que se imprimen junto al ejercicio en el PDF de la sesión), descripción y variantes.
 - Dibuja el diagrama de la pista (mira «Dibujar un diagrama de pista»).
@@ -67,64 +70,35 @@ Hasta 5 diagramas independientes por ejercicio; cada uno puede ser media pista, 
 
 @ ex-ai | exercises | rel=ex-create,glossary-ai-prompt
 [en]
-Fill an exercise with an AI chat
-PlayPivot never calls an AI itself; you copy and paste between two tabs.
-- [#ai-toggle-btn] Click **Fill in with AI** to open the section, then **📋 Copy this template**.
-- In any AI chat paste the template and replace the last line ("The exercise is about: …") with your idea.
+Fill an exercise with your ChatGPT (or another AI)
+You give the idea, ChatGPT writes the text from your own account, and you bring its reply back.
+- [#ai-toggle-btn] Click **With AI** and write what the exercise is about.
+- [#ai-chatgpt-btn] Click **Open ChatGPT**. It opens in another tab with the request ready; if it is empty, paste: the request is already copied.
 - If your idea is vague the AI asks questions first: answer in that chat.
-- [#fill-from-ai-btn] Copy the AI's final sheet, paste it into the box here and click **Fill from AI reply**.
-- The template also asks the AI for a **mini summary** (one or two short sentences); it lands in the Mini summary box.
+- [#fill-from-ai-btn] Copy the final reply, paste it in PlayPivot and click **Fill in the form**.
 - Review everything and draw the diagram yourself (the AI never touches it), then save.
-- [#copy-last-ex-btn] Tip: paste **📎 Copy my last exercise** in the chat first so the AI keeps your style.
+- For Claude, Gemini or others, open **Use another AI** and click **📋 Copy the request**.
 ? ai, ia, chatgpt, claude, template, plantilla, prompt, rellenar con ia, remplir avec ia
 [fr]
-Remplir un exercice avec un chat IA
-PlayPivot n'appelle jamais d'IA lui-même ; vous copiez-collez entre deux onglets.
-- [#ai-toggle-btn] Cliquez sur **Remplir avec l'IA** pour ouvrir la section, puis **📋 Copier ce modèle**.
-- Dans un chat IA, collez le modèle et remplacez la dernière ligne (« L'exercice porte sur : … ») par votre idée.
+Remplir un exercice avec votre ChatGPT (ou une autre IA)
+Vous donnez l'idée, ChatGPT écrit le texte depuis votre propre compte, et vous rapportez sa réponse.
+- [#ai-toggle-btn] Cliquez sur **Avec l'IA** et écrivez de quoi parle l'exercice.
+- [#ai-chatgpt-btn] Cliquez sur **Ouvrir ChatGPT**. Il s'ouvre dans un autre onglet avec la demande prête ; s'il est vide, collez : la demande est déjà copiée.
 - Si l'idée est vague, l'IA pose d'abord des questions : répondez dans ce chat.
-- [#fill-from-ai-btn] Copiez la fiche finale de l'IA, collez-la dans la zone ici et cliquez sur **Remplir depuis la réponse de l'IA**.
-- Le modèle demande aussi à l'IA un **mini-résumé** (une ou deux phrases courtes) ; il arrive dans la case Mini-résumé.
+- [#fill-from-ai-btn] Copiez la réponse finale, collez-la dans PlayPivot et cliquez sur **Remplir le formulaire**.
 - Relisez tout et dessinez le schéma vous-même (l'IA n'y touche jamais), puis enregistrez.
-- [#copy-last-ex-btn] Astuce : collez d'abord **📎 Copier mon dernier exercice** dans le chat pour que l'IA garde votre style.
+- Pour Claude, Gemini ou d'autres, ouvrez **Utiliser une autre IA** et cliquez sur **📋 Copier la demande**.
 ? ia, ai, chatgpt, claude, modèle, prompt, remplir avec l'ia
 [es]
-Rellenar un ejercicio con un chat de IA
-PlayPivot nunca llama a una IA por su cuenta; copias y pegas entre dos pestañas.
-- [#ai-toggle-btn] Pulsa **Rellenar con IA** para abrir la sección y luego **📋 Copiar esta plantilla**.
-- En cualquier chat de IA pega la plantilla y cambia la última línea («El ejercicio trata de: …») por tu idea.
+Rellenar un ejercicio con tu ChatGPT (u otra IA)
+Tú das la idea, ChatGPT escribe el texto desde tu propia cuenta y tú traes su respuesta.
+- [#ai-toggle-btn] Pulsa **Con IA** y escribe de qué va el ejercicio.
+- [#ai-chatgpt-btn] Pulsa **Abrir ChatGPT**. Se abre en otra pestaña con la petición preparada; si está vacío, pega: la petición ya está copiada.
 - Si tu idea es vaga, la IA hará preguntas primero: respóndelas en ese chat.
-- [#fill-from-ai-btn] Copia la ficha final de la IA, pégala en el cuadro de aquí y pulsa **Rellenar desde la respuesta de la IA**.
-- La plantilla también le pide a la IA un **mini resumen** (una o dos frases cortas); va a la casilla Mini resumen.
+- [#fill-from-ai-btn] Copia la respuesta final, pégala en PlayPivot y pulsa **Rellenar el formulario**.
 - Revisa todo y dibuja tú el diagrama (la IA nunca lo toca), luego guarda.
-- [#copy-last-ex-btn] Truco: pega antes **📎 Copiar mi último ejercicio** en el chat para que la IA mantenga tu estilo.
+- Para Claude, Gemini u otras, abre **Usar otra IA** y pulsa **📋 Copiar la petición**.
 ? ia, ai, chatgpt, claude, plantilla, prompt, rellenar con ia, remplir avec ia
-
-@ ex-photo | exercises | rel=ex-create
-[en]
-Fill an exercise from a photo of a paper sheet
-Reads the text on your own device; nothing is sent anywhere.
-- [#photo-toggle-btn] Click **Fill in from a photo** and choose a photo of a sheet, whiteboard or notes.
-- [#read-photo-btn] Pick its language and click **📷 Read this photo**.
-- All the text lands in **Description** as one block, in reading order. It recognises letters, it does not understand the exercise.
-- Pick name, category and material yourself and draw the diagram by hand, using the photo as a guide.
-? photo, foto, ocr, paper, papel, whiteboard, pizarra, notes
-[fr]
-Remplir un exercice depuis une photo d'une feuille papier
-Lit le texte sur votre appareil ; rien n'est envoyé ailleurs.
-- [#photo-toggle-btn] Cliquez sur **Remplir depuis une photo** et choisissez une photo de feuille, tableau ou notes.
-- [#read-photo-btn] Indiquez sa langue et cliquez sur **📷 Lire cette photo**.
-- Tout le texte arrive dans **Description** en un bloc, dans l'ordre de lecture. Il reconnaît les lettres, il ne comprend pas l'exercice.
-- Choisissez nom, catégorie et matériel vous-même et dessinez le schéma à la main avec la photo comme guide.
-? photo, ocr, papier, tableau, notes
-[es]
-Rellenar un ejercicio desde la foto de una hoja en papel
-Lee el texto en tu propio dispositivo; no se envía nada a ningún sitio.
-- [#photo-toggle-btn] Pulsa **Rellenar desde una foto** y elige una foto de una hoja, pizarra o apuntes.
-- [#read-photo-btn] Indica su idioma y pulsa **📷 Leer esta foto**.
-- Todo el texto cae en **Descripción** como un bloque, en orden de lectura. Reconoce letras, no entiende el ejercicio.
-- Elige tú nombre, categoría y material y dibuja el diagrama a mano, usando la foto de guía.
-? foto, ocr, papel, pizarra, apuntes, imagen
 
 @ ex-start-from | exercises | rel=ex-create,lib-translation
 [en]
