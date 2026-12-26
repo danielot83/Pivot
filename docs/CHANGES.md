@@ -8,6 +8,7 @@ Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la w
 
 | Versión | Fecha | Qué cambió | Cómo era antes |
 |---|---|---|---|
+| v48 | 26.12.2026 | Seguridad: el Creador de ejercicios ya no puede cargar código de un servidor externo | Permitía jsDelivr, que usaba la opción de la foto |
 | v47 | 26.12.2026 | Creador de ejercicios paso a paso: primero «A mano» o «Con IA». Botón «Abrir ChatGPT» con la petición preparada. Se quita «Rellenar desde una foto» | Todo a la vista al entrar: tres textos, tres botones (IA, foto, ejercicio existente) y el formulario entero |
 | v46 | 26.12.2026 | La IA escribe en el idioma de la página; el dictado sigue tras una pausa | Usaba el campo «Idioma» del formulario; el dictado se paraba solo |
 | v45 | 26.12.2026 | Botón «Dictar» | Solo se podía escribir |

@@ -9,6 +9,7 @@ const lang = process.argv[2] || "en"; let fails = 0; const ok = (c, m) => { if (
   const is = async (want, m) => { const s = await seen(); ok(s === want, m + (s === want ? "" : ": " + s)); };
   await is("start-choices", "it opens with the choice and nothing else");
   ok(await p.evaluate(() => !document.querySelector("[id*=photo]")), "the photo option is gone");
+  ok(await p.evaluate(() => { const c = document.querySelector("meta[http-equiv=Content-Security-Policy]").content; return !/https:/.test(c.match(/script-src[^;]*/)[0]); }), "the page can only run code of PlayPivot");
   await p.click("#manual-btn"); await is("ex-form,step-back-btn", "by hand: the form, with the court still folded");
   ok(await p.evaluate((l) => !document.getElementById("ex-more").open && els.language.value === l, lang), "the extra fields are folded and the language is the one of the page");
   await p.click("#jump-diagram-btn"); await is("ex-form,step-back-btn,tab-diagram", "the next step opens the court");
