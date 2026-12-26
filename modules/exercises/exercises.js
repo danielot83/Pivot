@@ -11,7 +11,7 @@
  *   4. "Fill in with AI": filling the form
  *   5. Opening the helper cards
  *   6. Fill in from a photo
- *  6b. Create with AI directly
+ *  6b. Create with AI directly, and dictating the idea
  *   7. Start from an existing exercise
  *   8. Tick-lists
  *   9. Drawing tools and diagram tabs
@@ -531,7 +531,7 @@
     if (btn.disabled) return;
     if (idea.length < 5) { showMessage(AI_ERRORS.idea, "error"); return; }
     if ((els.name.value.trim() || els.description.value.trim()) && !(await pivotConfirm(_t("Replace what is written in the form with the AI's exercise?")))) return;
-    btn.disabled = true; status.textContent = "Writing the exercise… it can take up to a minute.";
+    aiStopMic(); btn.disabled = true; status.textContent = "Writing the exercise… it can take up to a minute.";
     try {
       const { data, error } = await supabaseClient.functions.invoke("exercise-ai", { body: { idea, lang: document.getElementById("ex-language").value } });
       if (error || !data || !data.exercise) {
@@ -544,6 +544,36 @@
     } catch (e) { showMessage("The AI couldn't write the exercise — try again in a moment.", "error"); }
     finally { btn.disabled = false; status.textContent = ""; }
   });
+
+  // Dictating: the browser itself turns the voice into text (some send the sound to their maker, so it says so).
+  // PlayPivot keeps no sound. Browsers that cannot do it do not show the button. The words are added to the text.
+  const AiSpeech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let aiMic = null;
+  function aiStopMic() { if (aiMic) { const m = aiMic; aiMic = null; m.onresult = m.onend = m.onerror = null; try { m.abort(); } catch (e) { /* already stopped */ } aiMicLook(false); } }
+  function aiMicLook(on) {
+    const b = document.getElementById("ai-mic-btn");
+    b.textContent = on ? "⏹ Stop" : "🎤 Dictate"; b.setAttribute("aria-pressed", String(on)); document.getElementById("ai-mic-lang").disabled = on;
+    document.getElementById("ai-status").textContent = on ? "Listening… speak now. Your browser turns the voice into text." : "";
+  }
+  if (AiSpeech) {
+    const langEl = document.getElementById("ai-mic-lang"), KEY = "pivot_mic_lang", options = [...langEl.options].map((o) => o.value);
+    document.getElementById("ai-voice").style.display = "inline-flex";
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) { /* blocked: the language of the page */ }
+    langEl.value = options.includes(saved) ? saved : options.find((o) => o.startsWith(document.documentElement.lang)) || options[0];
+    langEl.addEventListener("change", () => { try { localStorage.setItem(KEY, langEl.value); } catch (e) { /* only for this time */ } });
+    document.getElementById("ai-mic-btn").addEventListener("click", () => {
+      if (aiMic) { aiMic.stop(); return; }   // onend tidies up, after the last words
+      const box = document.getElementById("ai-idea"), before = box.value.trim(), mic = new AiSpeech();
+      mic.lang = langEl.value; mic.continuous = true; mic.interimResults = true;
+      mic.onresult = (e) => { box.value = [before, [...e.results].map((r) => r[0].transcript.trim()).join(" ")].filter(Boolean).join(" ").slice(0, box.maxLength); };
+      mic.onend = () => { aiMic = null; aiMicLook(false); };
+      mic.onerror = (e) => {
+        if (e.error === "aborted") return;
+        showMessage(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The browser doesn't let PlayPivot use the microphone — allow it next to the page address." : e.error === "audio-capture" ? "No microphone was found." : e.error === "no-speech" ? "Nothing was heard — try again, closer to the microphone." : "The browser couldn't turn the voice into text — try again, or type it.", "error");
+      };
+      try { mic.start(); aiMic = mic; aiMicLook(true); } catch (e) { showMessage("The browser couldn't turn the voice into text — try again, or type it.", "error"); }
+    });
+  }
 
   // ============================================================================
   // 7. START FROM AN EXISTING EXERCISE

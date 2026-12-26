@@ -163,7 +163,13 @@
             <label for="ai-idea" style="display:block; font-weight:600; font-size:14px; margin-bottom:6px;">What is the exercise about?</label>
             <textarea id="ai-idea" maxlength="1500" placeholder="e.g. 3 against 2 fast break for U14, 12 players, ending with a layup" style="width:100%; min-height:90px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit;"></textarea>
             <p class="hint" style="margin:6px 0 10px;">The idea is sent to OpenAI. Don't write names or personal data. The court diagram is still drawn by you.</p>
-            <button type="button" class="btn btn-primary" id="ai-create-btn">✨ Create the exercise</button>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button type="button" class="btn btn-primary" id="ai-create-btn">✨ Create the exercise</button>
+              <span id="ai-voice" style="display:none; gap:8px; align-items:center;">
+                <button type="button" class="btn btn-secondary" id="ai-mic-btn" aria-pressed="false">🎤 Dictate</button>
+                <select id="ai-mic-lang" aria-label="Language you speak" title="Language you speak" data-i18n-skip style="padding:8px; border:1px solid var(--line); border-radius:6px; font-size:14px;"><option value="en-US">English</option><option value="fr-FR">Français</option><option value="es-ES">Español</option></select>
+              </span>
+            </div>
             <p class="hint" id="ai-status" role="status" style="margin:8px 0 0;"></p>
             <hr style="border:0; border-top:1px solid var(--line); margin:16px 0 0;" />
           </div>

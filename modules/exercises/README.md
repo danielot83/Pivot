@@ -26,6 +26,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Automatic draft | ✅ Result checked |
 | Exercises of other clubs can be seen but not changed | ✅ Result checked |
 | Create with AI directly (platform account only; function `exercise-ai` of Supabase, copy in `database/functions/`) | ✅ Result checked with a pretend OpenAI |
+| Dictate the idea with the microphone (the browser turns it into text) | ✅ Result checked with a pretend microphone; try a real one by hand |
 | Fill in with AI (copy the prompt, paste the answer) and start from an existing exercise | 🖱️ Clicked, no errors |
 | Fill in from a photo (reads the text inside the browser) | 🔌 Not checked |
 | PDF, and opening an exercise from a link (?id=) | ✅ Result checked |

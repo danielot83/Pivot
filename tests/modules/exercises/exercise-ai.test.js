@@ -33,5 +33,19 @@ const EX = { is_exercise: true, name: "Fast break", difficulty: 2, categories: [
   await p.evaluate(() => { __CALLS.length = 0; window.pivotConfirm = async () => false; }); await p.click("#ai-create-btn"); await p.waitForTimeout(150); ok(await p.evaluate(() => __CALLS.length === 0 && els.name.value === "Fast break"), "it asks before replacing what is written");
   await p.evaluate(() => { window.pivotConfirm = async () => true; __ANSWER = { data: null, error: { context: new Response('{"error":"credit"}') } }; }); await p.click("#ai-create-btn"); await p.waitForTimeout(250);
   ok(await p.evaluate(() => document.getElementById("msg").className.includes("error") && els.name.value === "Fast break" && !document.getElementById("ai-create-btn").disabled), "without credit: it says so and keeps the form " + await p.evaluate(() => document.getElementById("msg").textContent));
+  // ---- Dictating
+  const h2 = await open("exercises", lang, { keepInit: true }), q = h2.page;
+  await q.addInitScript(() => { window.__MICS = []; window.SpeechRecognition = class { constructor() { __MICS.push(this); } start() { this.on = true; } stop() { this.on = false; this.onend && this.onend(); } abort() { this.on = false; } say(...t) { this.onresult({ results: t.map((x) => [{ transcript: x }]) }); } }; });
+  await q.reload(); await q.waitForTimeout(500); await q.evaluate(() => { document.getElementById("ai-card").style.display = document.getElementById("ai-direct").style.display = "block"; });
+  ok(await q.evaluate((l) => document.getElementById("ai-mic-lang").value.startsWith(l), lang), "it listens in the language of the page at first");
+  await q.fill("#ai-idea", "U14."); await q.selectOption("#ai-mic-lang", "es-ES"); await q.click("#ai-mic-btn");
+  const heard = await q.evaluate(() => { const m = __MICS[0]; m.say("tres"); m.say("tres contra", " dos"); return [m.lang, document.getElementById("ai-idea").value, document.getElementById("ai-mic-btn").getAttribute("aria-pressed")].join("|"); });
+  ok(heard === "es-ES|U14. tres contra dos|true", "the words are added to what was written, without repeating them: " + heard);
+  await q.click("#ai-mic-btn"); ok(await q.evaluate(() => !__MICS[0].on && document.getElementById("ai-mic-btn").getAttribute("aria-pressed") === "false" && document.getElementById("ai-idea").value === "U14. tres contra dos"), "the same button stops it and the text stays");
+  await q.click("#ai-mic-btn"); await q.evaluate(() => { __MICS[1].onerror({ error: "not-allowed" }); __MICS[1].onend(); }); ok(await q.evaluate(() => document.getElementById("msg").className.includes("error") && document.getElementById("ai-idea").value === "U14. tres contra dos"), "without permission: it explains it and loses nothing");
+  await q.click("#ai-mic-btn"); await q.evaluate(() => { supabaseClient.functions = { invoke: async () => ({ data: null, error: {} }) }; window.pivotConfirm = async () => true; }); await q.click("#ai-create-btn"); await q.waitForTimeout(150); ok(await q.evaluate(() => !__MICS[2].on), "creating the exercise turns the microphone off");
+  await q.reload(); await q.waitForTimeout(400); ok(await q.evaluate(() => document.getElementById("ai-mic-lang").value === "es-ES"), "it remembers the language you speak");
+  ok(await p.evaluate(() => !(window.SpeechRecognition || window.webkitSpeechRecognition) === (document.getElementById("ai-voice").style.display === "none")), "a browser that cannot do it does not show the button");
+  ok(!h2.errors.length, "dictating: no errors " + h2.errors.join(" | ")); await h2.close();
   ok(!h.errors.length, "no errors " + h.errors.join(" | ")); await h.close(); process.exit(fails ? 1 : 0);
 })();
