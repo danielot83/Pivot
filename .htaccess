@@ -1,0 +1,26 @@
+# Rules for the web server (Apache at Infomaniak). They are read on every visit: a mistake here closes the whole site.
+# Test: tests/shared/server-rules.test.js runs them in a real Apache.
+
+# What the browser must refuse, also when the code of the page does not run.
+<IfModule mod_headers.c>
+  # PlayPivot cannot be shown inside another website (hidden frames that steal clicks).
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Content-Security-Policy "frame-ancestors 'self'"
+  # A file is only what the server says it is.
+  Header set X-Content-Type-Options "nosniff"
+  # Other sites only see that the visit comes from playpivot.app, not the full address.
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Microphone and camera only for PlayPivot itself; it never asks where you are.
+  Header set Permissions-Policy "microphone=(self), camera=(self), geolocation=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # The list of published files is only for the publishing tool.
+  RewriteRule (^|/)\.ftp-deploy - [F,L]
+  # http goes to https. For now only the address /CNAME, which nobody visits: if the server hides whether a visit
+  # came by https, this rule would go round in circles and close the site. Once seen working, it can cover everything.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^CNAME$ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+</IfModule>
