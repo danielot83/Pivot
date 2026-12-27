@@ -1,7 +1,7 @@
 // Lo que entra y sale en archivos, con la página arrancada de verdad: Excel de Plantilla y Asistencia (ida y vuelta), informe de Temporada, PDFs, GIF y equipos de ejemplo.
 // Uso: node tests/shared/files.test.js [en|fr|es]
-const { open } = require("../helpers/harness"), { ok, same, writes } = require("../helpers/checks"), { pagePath, needLib } = require("../helpers/paths"), club = require("../helpers/full-club");
-const XLSX = require(needLib("xlsx")), lang = process.argv[2] || "en";
+const { open } = require("../helpers/harness"), { ok, same, writes } = require("../helpers/checks"), { pagePath } = require("../helpers/paths"), club = require("../helpers/full-club");
+const XLSX = require("../../shared/vendor/xlsx.full.min.js"), lang = process.argv[2] || "en";
 async function start(name, query = "") {
   const h = await open("index", lang, { keepInit: true, realXlsx: true }), { page } = h; await page.unroute("**/login.html*"); await page.addInitScript(club, "admin");
   page.on("dialog", (d) => d.accept()); h.files = []; page.on("download", async (d) => h.files.push([d.suggestedFilename(), await d.path()]));
@@ -17,6 +17,7 @@ const put = async (page, buffer) => { await page.setInputFiles("#import-file-inp
 const confirm = async (page) => { const n = await page.evaluate(() => { const b = document.getElementById("import-target-confirm"); if (b) b.click(); return !!b; }); await page.waitForTimeout(300);
   await page.evaluate(() => { const c = document.getElementById("data-notice-check"); if (c) { c.click(); document.getElementById("data-notice-ok").click(); } }); await page.waitForTimeout(300); return n; };
 (async () => {
+  ok(XLSX.version.split(".")[1] >= 20, "Excel: librería sin los fallos conocidos de la 0.18.5 (" + XLSX.version + ")");
   // Plantilla: exportar y volver a importar el mismo archivo devuelve los mismos datos
   let h = await start("roster"), p = h.page;
   await p.evaluate(() => { localStorage.setItem("pivot_roster_columns", JSON.stringify(COLUMN_DEFS.map((c) => c.key))); visibleColumns = COLUMN_DEFS.map((c) => c.key); }); // con todas las columnas a la vista
