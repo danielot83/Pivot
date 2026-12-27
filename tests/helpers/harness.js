@@ -1,7 +1,7 @@
 // Carga una página en un idioma (sin Supabase real) y devuelve el navegador/página.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
-const { ROOT: defRoot, needLib, pagePath } = require("./paths");
+const { ROOT: defRoot, pagePath } = require("./paths");
 const mime = (f) => f.endsWith(".css") ? "text/css" : f.endsWith(".js") ? "application/javascript" : f.endsWith(".html") ? "text/html" : f.endsWith(".png") ? "image/png" : "application/octet-stream";
 const SUPA_STUB = `
  window.__DB = window.__DB || {};
@@ -40,15 +40,15 @@ async function open(pageName, lang, opts = {}) {
   if (!opts.customDialogs) await page.addInitScript(() => { window.__PIVOT_NATIVE_DIALOGS = true; }); // las pruebas antiguas usan los diálogos nativos (page.on("dialog"))
   if (pageName === "login" || opts.noSession) await page.addInitScript(() => { window.__NOSESSION = true; });
   if (pageName !== "login") await page.route("**/login.html*", (r) => (r.request().isNavigationRequest() ? r.abort() : r.continue()));
-  // Librerías externas: nada sale a internet. jspdf y xlsx son las de node_modules (npm install); el resto, simuladas.
+  // Librerías externas: nada sale a internet. jspdf y xlsx son las de shared/vendor, las mismas que se publican; el resto, simuladas.
   // Supabase, analítica o cualquier otro servidor: cortado (las pruebas no deben tocar nada real).
   await page.route((u) => (u.hostname !== "localhost" || u.pathname.includes("/shared/vendor/")) && /^https?:$/.test(u.protocol), (route) => {
     const u = route.request().url();
     const js = (body) => route.fulfill({ contentType: "application/javascript", headers: { "Access-Control-Allow-Origin": "*" }, body });
     if (!u.includes("cdn.jsdelivr.net") && !u.includes("/shared/vendor/")) return route.abort();
     if (u.includes("supabase")) return js(SUPA_STUB);
-    if (u.includes("jspdf")) return js(fs.readFileSync(needLib("jspdf/dist/jspdf.umd.min.js"), "utf8"));
-    if (u.includes("xlsx") && opts.realXlsx) return js(fs.readFileSync(needLib("xlsx/dist/xlsx.full.min.js"), "utf8") + ";(function(){var w=XLSX.writeFile;XLSX.writeFile=function(wb,name){window.__xlsx=name;window.__xlsxData=wb;};})();");
+    if (u.includes("jspdf")) return js(fs.readFileSync(path.join(defRoot, "shared/vendor/jspdf.umd.min.js"), "utf8"));
+    if (u.includes("xlsx") && opts.realXlsx) return js(fs.readFileSync(path.join(defRoot, "shared/vendor/xlsx.full.min.js"), "utf8") + ";(function(){var w=XLSX.writeFile;XLSX.writeFile=function(wb,name){window.__xlsx=name;window.__xlsxData=wb;};})();");
     if (u.includes("xlsx")) return js("window.XLSX={utils:{aoa_to_sheet:(a)=>({aoa:a}),book_new:()=>({SheetNames:[],Sheets:{}}),book_append_sheet(wb,ws,n){wb.SheetNames.push(n);wb.Sheets[n]=ws;},sheet_to_json(){return []}},writeFile(wb,name){window.__xlsx=name;window.__xlsxData=wb;}};");
     return js("");
   });
