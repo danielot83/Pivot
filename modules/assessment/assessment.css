@@ -198,3 +198,4 @@
   .bulk-bad { color: #991b1b; font-weight: 700; }
   .bulk-skip { color: var(--muted); }
   .bulk-summary { font-size: 13px; margin: 8px 0 12px; line-height: 1.6; }
+  @media (max-width: 640px) { #chart-container { gap: 6px !important; padding: 0 !important; } #chart-container > * { flex: 1 1 0; min-width: 0; } #chart-container > * > * { font-size: 9.5px !important; } }

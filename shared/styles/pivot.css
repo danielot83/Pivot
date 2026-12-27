@@ -92,3 +92,34 @@
 .conv-row:hover, .new-msg-person-row:hover { background: var(--paper); }
 .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
 .nav-btn:hover { border-color: var(--accent); }
+
+/* ===== STEP BY STEP ===== The bar and buttons of shared/navigation/steps.js. */
+.pv-step-off, .pv-away, .pv-step-idle, .pv-steps [hidden], .pv-steps-foot [hidden] { display: none !important; }
+.pv-steps, .pv-steps-foot { display: none; }
+.pv-by-steps > .pv-steps { display: block; margin: 0 0 18px; }
+.pv-by-steps .pv-steps-foot { display: flex; gap: 10px; justify-content: space-between; margin: 20px 0 14px; }
+.pv-by-steps .pv-steps-foot .pv-steps-next { margin-left: auto; border-color: var(--accent); color: var(--accent-deep); font-weight: 700; filter: none; }
+.pv-steps-foot .btn:first-child { white-space: nowrap; }
+.pv-by-steps .pv-steps-again, .pv-by-steps .pv-steps-not { display: none; }
+.pv-steps-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.pv-steps-title { font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
+.pv-steps-link { background: none; border: 0; padding: 8px 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--accent-deep); cursor: pointer; }
+.pv-steps-link:hover { text-decoration: underline; }
+.pv-steps-all { margin-left: auto; font-weight: 400; color: var(--muted); }
+.pv-steps-again { display: block; margin: 0 0 10px auto; }
+.pv-steps-list { display: flex; gap: 6px; }
+.pv-step { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pv-step:hover { border-color: var(--accent); }
+.pv-step-n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--line); color: var(--ink); font-size: 12px; line-height: 22px; text-align: center; }
+.pv-step.on { background: var(--accent-tint); border-color: var(--accent); color: var(--ink); }
+.pv-step.on .pv-step-n { background: var(--accent); color: #fff; }
+.pv-more { margin-top: 4px; }
+.pv-more > summary { padding: 8px 0; font-size: 13.5px; font-weight: 600; color: var(--accent-deep); cursor: pointer; }
+/* On a phone the steps are their numbers, and the name of the open one goes below. */
+@media (max-width: 640px) {
+  .pv-steps-list { flex-wrap: wrap; }
+  .pv-step { padding: 6px; }
+  .pv-step-name { display: none; }
+  .pv-steps-list::after { content: attr(data-now); flex: 1 0 100%; padding-top: 4px; font-size: 15px; font-weight: 700; text-align: center; }
+  .pv-steps-title { order: 3; flex: 1 0 100%; }
+}

@@ -53,7 +53,7 @@ const watch = () => {
 async function crawl(spec) {
   const [name, extra] = spec.split(":"), role = extra || ROUND.role;
   const seen = {}, bad = [], nav = new Set(); const dead = [], gone = {}; let n = 0;
-  const h = await open("index", lang, { keepInit: true, customDialogs: true, realXlsx: true, viewport: ROUND.viewport, noSession: name === "login" }), { page } = h;
+  const h = await open("index", lang, { keepInit: true, customDialogs: true, realXlsx: true, steps: true, viewport: ROUND.viewport, noSession: name === "login" }), { page } = h;
   await page.unroute("**/login.html*"); await page.addInitScript(club, role); await page.addInitScript(watch);
   const base = page.url().replace(/[^/]*$/, ""), url = base + pagePath(name) + (name === "module" ? "?m=roster" : "");
   let left = 0, down = 0, free = true;

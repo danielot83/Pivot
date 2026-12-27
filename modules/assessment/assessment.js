@@ -108,6 +108,20 @@
 
   function clearMessage() { els.msg.className = "msg"; els.msg.textContent = ""; }
 
+  // One assessment, step by step (shared/navigation/steps.js): the details, one step per sector and the comments
+  const assessTitle = () => { const o = els.playerSelect.options[els.playerSelect.selectedIndex]; return [o && els.playerSelect.value ? o.textContent.trim() : "", formatDateDisplay(els.date.value)].filter(Boolean).join(" · "); };
+  const assessSteps = pivotSteps({
+    area: "#form-area", away: ".team-bar-card:has(#tsc-selected-card), .player-card, #eval-card, #history-title, #history-card", before: "#assess-save-bar", back: "Past assessments",
+    title: assessTitle, ignore: "#assess-ai", state: () => currentRatings, close: () => { els.formArea.style.display = "none"; },
+    steps: [
+      { name: "Date", parts: ["#assess-info", "#assess-ai", "#assess-mode"] },
+      ...SECTOR_ORDER.map((s, i) => ({ name: CRITERIA[s].label, parts: ["#criteria-card", `#sectors-container .sector-card:nth-child(${i + 1})`] })),
+      { name: "Comments", parts: [".comments-card", "#form-area .sector-card:has(#chart-container)"] },
+    ],
+  });
+  // The extra details stay folded while they are empty
+  const foldMore = () => { document.getElementById("assess-more").open = [els.location, els.heightPlayer, els.heightFather, els.heightMother].some((f) => f.value); };
+
   // ============================================================================
   // 4. TEAM AND SEASON PICKER
   // Selector bar, team card, and edit or delete the team.
@@ -539,6 +553,7 @@
     fillFormFromRatings();
     applyAdvancedVisibility();
     updateAssessMode();
+    foldMore(); assessSteps.open(null, 0);
   }
 
   async function openExisting(id) {
@@ -561,7 +576,8 @@
     fillFormFromRatings();
     applyAdvancedVisibility();
     updateAssessMode();
-    els.formArea.scrollIntoView({ behavior: "smooth", block: "start" });
+    foldMore(); assessSteps.open(id, 1);
+    if (!assessSteps.on()) els.formArea.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ============================================================================

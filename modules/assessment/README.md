@@ -20,6 +20,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 | Function | Status |
 |---|---|
+| Step by step (date, one step per sector, comments), or everything at once; the choice is remembered | ✅ Result checked |
 | Create, edit and delete an assessment; warns if there is already one on that date | ✅ Result checked |
 | Averages per sector and radar | ✅ Result checked |
 | Basic or all criteria, history | 🖱️ Clicked, no errors |

@@ -135,6 +135,22 @@
   let lastTreeRows = [];
   let allMatchesCache = []; // tous les matchs de l'équipe sélectionnée, pour le popup d'import
 
+  // One match, step by step (shared/navigation/steps.js)
+  const matchTitle = () => [els.matchOpponent.value.trim() ? "vs " + els.matchOpponent.value.trim() : currentMatchId ? "" : _t("New match"), formatDateDisplay(els.matchDate.value)].filter(Boolean).join(" · ");
+  const matchSteps = pivotSteps({
+    area: "#match-area", away: ".team-bar-card:has(#tsc-selected-card), .team-bar-card:has(#matches-table)", before: "#match-save-bar", back: "All matches",
+    title: matchTitle, state: () => [statsByPlayer, opponentStats], close: () => { els.matchArea.classList.remove("open"); currentMatchId = null; loadMatchesList(); },
+    onStep: (i) => { els.matchArea.dataset.step = i; renderTableHeads(); renderCallupTable(); },   // each step shows its own columns
+    steps: [
+      { name: "The match", parts: ["#match-info"] },
+      { name: "Who plays", parts: ["#callup-section", "#callup-help-present", ".callup-legend", "#add-own-player-btn", "#add-own-player-help"] },
+      { name: "Result and stats", parts: ["#callup-section", "#match-result", "#callup-help-stats", "#live-btn", "#periods-grid-btn", "#callup-columns-btn", ".menu-wrap:has(#import-stats-btn)", ".pv-step-ai"] },
+      { name: "The opponent", parts: ["#opponent-section"] },
+    ],
+  });
+  // The extra details stay folded while they are empty
+  const foldMore = () => { document.getElementById("match-more").open = [els.matchComments, els.matchNumber, els.matchReferee, els.matchCoach1, els.matchCoach2, els.matchCoach3].some((f) => f.value); };
+
   // ============================================================================
   // 3. COLUMNS OF OUR OWN TABLE
   // Which columns exist, which are shown and in what order. Remembered in this browser.
@@ -207,6 +223,13 @@
   function saveCallupColumnOrder(order) { localStorage.setItem("pivot_match_column_order", JSON.stringify(order)); }
   let callupColumnOrder = loadCallupColumnOrder();
 
+  // On screen, step by step: "Who plays" shows who comes and "Result and stats" the numbers. PDF and Excel use them all.
+  const WHO_COLUMNS = ["called_up", "present", "started"];
+  function callupColumnsNow() {
+    const cols = orderedVisibleCallupColumns(), step = matchSteps.step();
+    if (step === 1) return [...cols.filter((c) => c.key === "number" || c.key === "player"), ...cols.filter((c) => WHO_COLUMNS.includes(c.key))];   // the name first: on a phone it is always seen
+    return step === 2 ? cols.filter((c) => !WHO_COLUMNS.includes(c.key)) : cols;
+  }
   function orderedVisibleCallupColumns() {
     const defs = callupColumnDefs();
     return callupColumnOrder.map((k) => defs.find((c) => c.key === k)).filter((c) => c && visibleCallupColumns.includes(c.key));
@@ -606,7 +629,7 @@
   function renderTableHeads() {
     // A petición de Dani: botón "all" junto a la cabecera "Called up" para
     // marcar/desmarcar a todo el equipo de una vez, en vez de fila a fila.
-    els.callupHead.innerHTML = orderedVisibleCallupColumns().map((c) => {
+    els.callupHead.innerHTML = callupColumnsNow().map((c) => {
       if (c.key === "called_up") {
         return `<th>${escapeHtml(c.label)} <button type="button" id="callup-select-all-btn" class="callup-select-all-btn" title="Select or clear everyone">all</button></th>`;
       }
@@ -777,7 +800,6 @@
     }
     els.matchesCard.querySelectorAll("tr.row-selected").forEach((r) => r.classList.remove("row-selected"));
     rowEl.classList.add("row-selected");
-    els.matchArea.classList.add("open");
     openMatch(matchId);
   }
 
@@ -807,11 +829,12 @@
     renderOpponentStats();
     els.matchesCard.querySelectorAll("tr.row-selected").forEach((r) => r.classList.remove("row-selected"));
     els.matchArea.classList.add("open");
-    els.matchArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (!matchSteps.on()) els.matchArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
     document.getElementById("save-match-btn").style.display = "inline-block";
     document.getElementById("delete-match-btn").style.display = "none";
     [els.matchDate, els.matchOpponent, els.matchLocation, els.matchComments, els.matchHomeAway, els.matchNumber, els.matchReferee, els.matchCoach1, els.matchCoach2, els.matchCoach3, els.matchTeamScore, els.matchOpponentScore, els.matchVisibility, els.matchLanguage]
       .forEach((el) => (el.disabled = false));
+    foldMore(); matchSteps.open(null, 0);
   }
 
   async function openMatch(id) {
@@ -883,6 +906,8 @@
     [els.matchDate, els.matchOpponent, els.matchLocation, els.matchComments, els.matchHomeAway, els.matchNumber, els.matchReferee, els.matchCoach1, els.matchCoach2, els.matchCoach3, els.matchTeamScore, els.matchOpponentScore, els.matchVisibility, els.matchLanguage]
       .forEach((el) => (el.disabled = !owned));
     if (!owned) showMessage("This match belongs to another club — you can look, but not edit or save changes.", "success");
+    els.matchArea.classList.add("open"); foldMore();
+    matchSteps.open(id, match.date > pivotToday() ? 0 : 2); // still to be played: its details; already played: the numbers
     await loadMatchesList();
   }
 
@@ -1196,7 +1221,7 @@
 
   function renderCallupTable() {
     els.callupBody.innerHTML = "";
-    const cols = orderedVisibleCallupColumns();
+    const cols = callupColumnsNow();
     // teamPlayers (roster actual) + matchGhostPlayers (jugaron este
     // partido pero ya no están en el roster) -- ver el comentario de
     // matchGhostPlayers más arriba.
@@ -1253,7 +1278,7 @@
   }
   function renderCallupTotalRow() {
     if (!els.callupTotalRow) return;
-    const cols = orderedVisibleCallupColumns();
+    const cols = callupColumnsNow();
     const dataRows = teamPlayers.concat(matchGhostPlayers).map((p) => statsByPlayer[p.id]);
     els.callupTotalRow.innerHTML = buildTotalRowCells(cols, dataRows);
   }
@@ -2974,6 +2999,8 @@
       });
       if (statsErr) throw statsErr;
 
+      matchSteps.saved(matchId); // also draws "Present" again: from the first save on, it can be marked
+      if (!matchSteps.on()) renderCallupTable();
       showMessage("Match saved.", "success");
       await loadMatchesList();
       await loadSeasonSummary();

@@ -43,6 +43,7 @@ const PIVOT_PARTS = {
     ["Filters and arrows above the table", "#att-viewbar"],
   ],
   "assessment.html": [
+    ["Step by step", ".pv-steps, .pv-steps-foot"],
     ["“Tracking” tab", "#atab-track"], ["“Compare” tab", "#atab-cmp"], ["Fill in with AI", ".side-card:has(#ai-toggle-link), #ai-tracking-toggle-btn"], ["Heights", ".heights-row"],
     ["Sector averages, at a glance", "#form-area .sector-card:has(#chart-container)"], ["Comments", ".comments-card"], ["Export", ".menu-wrap:has(#excel-btn), .menu-wrap:has(#download-tracking-template-btn), #cmp-export-menu"], ["Import", ".menu-wrap:has(#import-tracking-btn)"],
   ],
@@ -51,6 +52,7 @@ const PIVOT_PARTS = {
     ["Session feedback", "#fb-card"], ["What to look at", "#tips-card"], ["Season report", "#report-card"],
   ],
   "match.html": [
+    ["Step by step", ".pv-steps, .pv-steps-foot"],
     ["Live counter", "#live-btn"], ["Periods grid", "#periods-grid-btn"], ["Choose columns", "#callup-columns-btn, #opponent-columns-btn"], ["Explanation of the letters", ".callup-legend"], ["Opponent stats", "#opponent-section"],
     ["Export", ".menu-wrap:has(#export-pdf-btn)"], ["Import and fill with AI", ".menu-wrap:has(#import-stats-btn)"],
   ],
@@ -70,11 +72,13 @@ const PIVOT_PARTS = {
     ["Notebooks", ".toolbar > div:has(#notebooks-picker-btn), #new-notebook-btn"],
   ],
   "training.html": [
+    ["Step by step", ".pv-steps, .pv-steps-foot"],
     ["Export whole book (PDF)", "#export-book-btn, #export-book-btn + .hint"], ["Coaches", ".field:has(> #tr-coach1), .field:has(> #tr-coach2), .field:has(> #tr-coach3)"], ["Filters", ".team-bar-card:has(#notebook-filter)"],
     ["Add pause, match or free text", "#add-pause-btn, #add-match-btn, #add-freetext-btn"], ["Summary", ".side-card:has(#tr-cat-panel)"], ["Attendance", ".side-card:has(#attendance-body)"], ["Post-session feedback", ".side-card:has(#feedback-section)"],
     ["Duplicate session", "#duplicate-training-btn"], ["Court mode", "#court-mode-btn"], ["Export", ".menu-wrap:has(#export-menu-btn)"],
   ],
   "play_design.html": [
+    ["Step by step", ".pv-steps, .pv-steps-foot"],
     ["Duplicate a saved play", "div:has(> #start-from-play-btn)"], ["Animate whole sequence", "#animate-btn, .field:has(> #anim-speed)"], ["Download animation (GIF)", "#download-gif-btn, #download-gif-combined-btn"], ["Download video (for mobile)", "#download-video-btn"], ["Note for this step", ".field:has(> #step-note)"], ["Export PDF", "#export-pdf-btn"],
   ],
   "play_library.html": [
@@ -115,6 +119,7 @@ function pivotLayoutApply() {
     const tabs = [...bar.querySelectorAll("button")], open = tabs.find((b) => b.classList.contains("active"));
     if (open && getComputedStyle(open).display === "none") { const first = tabs.find((b) => getComputedStyle(b).display !== "none"); if (first) first.click(); }
   });
+  document.dispatchEvent(new Event("pivot-layout"));   // for shared/navigation/steps.js
 }
 pivotLayoutApply();
 
@@ -152,6 +157,13 @@ async function pivotLayoutSave() {
     const { error } = await supabaseClient.from("user_layout").upsert({ user_id: pivotLayout.owner, layout: pivotLayout.hidden, updated_at: new Date().toISOString() });
     return !error;
   } catch (e) { pivotLayoutKeep(); return false; }
+}
+
+// Hides or shows one part from the page itself, without the window
+function pivotLayoutSet(page, name, hide) {
+  const now = new Set(pivotLayout.hidden[page] || []); if (hide) now.add(name); else now.delete(name);
+  pivotLayout.hidden = { ...pivotLayout.hidden, [page]: [...now] };
+  pivotLayoutKeep(); pivotLayoutApply(); return pivotLayoutSave();
 }
 
 // ============================================================================

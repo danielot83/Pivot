@@ -116,6 +116,27 @@
   let sessionRating = 0;
   let expandedRowIdx = null; // quelle ligne du plan a son éditeur time/points/variants ouvert
 
+  // One session, step by step (shared/navigation/steps.js)
+  const trainingTitle = () => [els.title.value.trim() || (currentTrainingId ? _t("Training") : _t("New session")), formatDateDisplay(els.date.value)].filter(Boolean).join(" · ");
+  const trainingSteps = pivotSteps({
+    area: "#training-area", away: ".team-bar-card:has(#tsc-selected-card), .team-bar-card:has(#trainings-table)", before: "#session-save-bar", back: "All sessions",
+    title: trainingTitle, ignore: "#exercise-filters, .summary-add-row, .menu-wrap", state: () => [sessionExercises, sessionRating, sessionAnswers, checkedValues("tr-main-objective-options")],
+    close: () => { els.trainingArea.style.display = "none"; currentTrainingId = null; loadTrainingsList(); },
+    onStep: (i) => { if (i === 3) openFeedback(true); },
+    steps: [
+      { name: "The session", parts: ["#session-info", "#duplicate-training-btn"] },
+      { name: "Exercises", parts: ["#exercise-filters", "#exercise-lists"] },
+      { name: "Summary", parts: ["#session-summary"] },
+      { name: "Attendance and feedback", parts: ["#session-attendance", "#session-feedback"] },
+    ],
+  });
+  // The extra details stay folded while they are empty (the number is given by PlayPivot)
+  const foldMore = () => { document.getElementById("session-more").open = [els.category, els.players, els.coach1, els.coach2, els.coach3].some((f) => f.value); };
+  function openFeedback(open) {
+    document.getElementById("feedback-section").style.display = open ? "block" : "none";
+    document.getElementById("feedback-toggle-link").textContent = open ? "▾ Post-session feedback (fill in after it happened)" : "▸ Post-session feedback (fill in after it happened)";
+  }
+
   // ============================================================================
   // 3. SESSION OBJECTIVE AND RATING
   // Message bar, main-objective list and the 0-5 stars of the session.
@@ -166,9 +187,7 @@
   document.getElementById("feedback-toggle-link").addEventListener("click", (e) => {
     e.preventDefault();
     const section = document.getElementById("feedback-section");
-    const open = section.style.display === "block";
-    section.style.display = open ? "none" : "block";
-    e.target.textContent = open ? "▸ Post-session feedback (fill in after it happened)" : "▾ Post-session feedback (fill in after it happened)";
+    openFeedback(section.style.display !== "block");
   });
 
   // ============================================================================
@@ -876,8 +895,7 @@
     sessionRating = 0; els.comments.value = ""; els.nextNotes.value = "";
     renderRatingStars();
     sessionAnswers = {}; renderFeedbackQuestions();
-    document.getElementById("feedback-section").style.display = "none";
-    document.getElementById("feedback-toggle-link").textContent = "▸ Post-session feedback (fill in after it happened)";
+    openFeedback(false);
     sessionExercises = [];
     // A petición de Dani: una sesión nueva empieza con la asistencia vacía
     // (sin marcar), igual que Match day y que el propio módulo Attendance --
@@ -891,6 +909,7 @@
     [els.title, els.date, els.number, els.category, els.mainObjectiveBtn, els.planned, els.players, els.coach1, els.coach2, els.coach3, els.visibility, els.language]
       .forEach((el) => (el.disabled = false));
     document.querySelectorAll("#tr-main-objective-options input").forEach((cb) => (cb.disabled = false));
+    foldMore(); trainingSteps.open(null, 0);
   }
 
   async function openTraining(id) {
@@ -932,8 +951,7 @@
     sessionRating = training.rating || 0; renderRatingStars();
     els.comments.value = training.comments || ""; els.nextNotes.value = training.next_training_notes || "";
     const hasFeedback = sessionRating > 0 || (training.comments || "").trim() || (training.next_training_notes || "").trim();
-    document.getElementById("feedback-section").style.display = hasFeedback ? "block" : "none";
-    document.getElementById("feedback-toggle-link").textContent = hasFeedback ? "▾ Post-session feedback (fill in after it happened)" : "▸ Post-session feedback (fill in after it happened)";
+    openFeedback(hasFeedback);
 
     sessionExercises = (exRows || []).map((r) => ({
       id: r.id, exercise_id: r.exercise_id, is_pause: !!r.is_pause, is_match: !!r.is_match, match_format: r.match_format || "5v5",
@@ -959,6 +977,7 @@
       .forEach((el) => (el.disabled = !owned));
     document.querySelectorAll("#tr-main-objective-options input").forEach((cb) => (cb.disabled = !owned));
     if (!owned) showMessage("This session belongs to another club — you can look, but not edit or save changes.", "success");
+    foldMore(); trainingSteps.open(id, training.date < pivotToday() ? 3 : 1); // already held: how it went; still to come: its exercises
     await loadTrainingsList();
   }
 
@@ -1531,6 +1550,7 @@
     [els.title, els.date, els.number, els.category, els.mainObjectiveBtn, els.planned, els.players, els.coach1, els.coach2, els.coach3, els.visibility, els.language].forEach((el) => (el.disabled = false));
     document.querySelectorAll("#tr-main-objective-options input").forEach((cb) => (cb.disabled = false));
     document.querySelectorAll(".session-row.active, #session-list .active").forEach((r) => r.classList.remove("active"));
+    foldMore(); trainingSteps.open("copy", 0);
     showMessage(_t("Session duplicated. Adjust the date and details, then press “Save session”."), "success");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1685,6 +1705,7 @@
       // La asistencia ya no se guarda aquí -- cada clic en la casilla P/A/E/L
       // escribe al momento en la tabla "attendance" (ver cycleAttendanceStatus).
 
+      if (!feedbackWarn) trainingSteps.saved(trainingId);
       if (feedbackWarn) showMessage(_t("Session saved, but the feedback couldn't be saved: {msg}", { msg: feedbackWarn }), "error");
       else showMessage("Session saved.", "success");
       await loadTrainingsList();

@@ -159,13 +159,15 @@
     </div>
   </div>
 
+  <!-- ===== THE OPEN PLAY ===== Step by step it is seen only once a play is started or opened. -->
+  <div id="play-area">
     <!-- ===== DRAWING ===== Steps, tools and court. -->
     <div class="side-card" id="tools-card">
-      <h2 style="margin-bottom:10px; text-transform:none; font-size:14.5px; letter-spacing:0; color:var(--ink); font-weight:700;">Steps &amp; drawing tools</h2>
+      <h2 class="pv-steps-not" style="margin-bottom:10px; text-transform:none; font-size:14.5px; letter-spacing:0; color:var(--ink); font-weight:700;">Steps &amp; drawing tools</h2>
       <div class="branch-crumbs" id="branch-crumbs"></div>
       <div class="step-tabs" id="step-tabs"></div>
       <div class="branch-tabs-row" id="branch-tabs"></div>
-      <div class="field-row">
+      <div class="field-row" id="step-fields">
         <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
           <label for="step-court-type" style="margin:0;">This step's court</label>
           <select id="step-court-type" style="width:110px;"><option value="half">Half court</option><option value="full">Full court</option></select>
@@ -193,12 +195,12 @@
              la muestra/oculta. -->
         <button class="btn btn-secondary" id="download-gif-combined-btn" style="display:none;">⬇ Download ALL options in one GIF</button>
       </div>
-      <p class="hint-text" style="margin-top:0;">Sending it to a phone? Galleries and WhatsApp often show a GIF as a still picture — send the video instead.</p>
+      <p class="hint-text" id="video-hint" style="margin-top:0;">Sending it to a phone? Galleries and WhatsApp often show a GIF as a still picture — send the video instead.</p>
 
       <div class="tool-group" id="tools-row1"></div>
       <div class="tool-group" id="tools-row2"></div>
       <div class="tool-group" id="tools-row3"></div>
-      <div class="toolbar">
+      <div class="toolbar" id="draw-bar">
         <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
           <label for="color-select" style="margin:0;">Color</label>
           <select id="color-select" style="width:100px;">
@@ -214,7 +216,7 @@
       </div>
     </div>
 
-    <div class="court-card">
+    <div class="court-card" id="court-card">
       <canvas id="court-canvas"></canvas>
       <div class="step-note-display" id="step-note-display"></div>
     </div>
@@ -227,6 +229,9 @@
       <div class="field-row">
         <div class="field" style="flex:2;"><label for="play-name">Play name</label><input id="play-name" type="text" placeholder="e.g. Horns flare" /></div>
         <div class="field"><label for="play-category">Category</label><input id="play-category" type="text" placeholder="e.g. Attack, Defense, Out of bounds" /></div>
+      </div>
+      <details class="pv-more" id="play-more"><summary>Who can see it, and language</summary>
+      <div class="field-row">
         <div class="field"><label for="play-visibility">Who can see it?</label>
           <select id="play-visibility">
             <option value="private">🔒 Only me</option>
@@ -243,25 +248,18 @@
           </select>
         </div>
       </div>
-      <!-- A petición de Dani, 2026-09-30 ("deberíamos poner un aviso de
-           revisa la confidencialidad... esto es común para todos"):
-           recordatorio de que el valor por defecto (👥 Whole club) comparte
-           con todo el club. Fuera de .field-row (que usa align-items:end,
-           mismo motivo por el que Training builder ya sacó este mismo
-           aviso de dentro del campo -- meterlo dentro desalinearía "Play
-           name"/"Category"/"Language" respecto a "Who can see it?"). Mismo
-           texto corto en Exercise creator, Player assessment, Training
-           builder y Library (notebooks). -->
       <p class="hint" style="margin:-6px 0 0; font-size:11.5px;">Shared with your whole club by default — pick 🔒 Only me above if you'd rather keep it private.</p>
+      </details>
     </div>
 
 
-    <div class="toolbar" style="margin-top:14px;">
+    <div class="toolbar" id="play-save-bar" style="margin-top:14px;">
       <button class="btn btn-primary" id="save-play-btn">Save play</button>
       <button class="btn btn-secondary" id="export-pdf-btn">Export PDF (all steps)</button>
       <div class="spacer"></div>
       <button class="btn btn-danger" id="delete-play-btn" style="display:none;">Delete this play</button>
     </div>
+  </div>
 
     <div style="margin-top:32px; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
       <span style="font-size:14px; color:var(--muted);">🐛 Found a bug or something not working right?</span>
@@ -296,6 +294,7 @@
 <script src="../../shared/navigation/edit-team.js"></script>
 <script src="../../shared/core/page-common.js"></script>
 <script src="../../shared/navigation/team-page.js"></script>
+<script src="../../shared/navigation/steps.js"></script>
 <script src="./play_design.js"></script>
 
 <script src="../help/help.js"></script>

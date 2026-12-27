@@ -196,7 +196,7 @@ const waitDrawer = (p) => p.waitForSelector("#pvh-drawer:not([hidden]) .pvh-row,
       lastTreeRows = [{ season: "2026-2027", team: "Senior", team_category: null, team_gender: "Female" }];
       await loadExerciseOptions(); await loadTeamPlayers(); await loadTrainingsList();
     });
-    await p.click("#new-training-btn"); await p.waitForTimeout(700);
+    await p.click("#new-training-btn"); await p.waitForTimeout(700); await p.evaluate(() => { document.getElementById("session-more").open = true; });   // the second ⓘ is inside "More details"
     await p.waitForSelector("#training-area .pvh-tip", { state: "attached", timeout: 9000 });
     const lay = await p.evaluate(() => {
       const rows = [...document.querySelectorAll("#training-area .session-fields")].map((row) => [...row.querySelectorAll(".field")].filter((f) => f.offsetHeight).map((f) => ({ l: Math.round(f.querySelector("label").getBoundingClientRect().top), c: Math.round(f.querySelector("input,select,button:not(.pvh-tip)").getBoundingClientRect().top), tipInLabel: [...f.querySelectorAll(".pvh-tip")].every((t) => t.parentElement.tagName === "LABEL") })));

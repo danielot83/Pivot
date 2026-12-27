@@ -38,6 +38,7 @@ async function open(pageName, lang, opts = {}) {
   const page = await ctx.newPage();
   await page.addInitScript((l) => { try { localStorage.setItem("pivot_lang", l); } catch (e) {} }, lang);
   if (!opts.customDialogs) await page.addInitScript(() => { window.__PIVOT_NATIVE_DIALOGS = true; }); // las pruebas antiguas usan los diálogos nativos (page.on("dialog"))
+  if (!opts.steps) await page.addInitScript(() => { window.__PIVOT_ALL_AT_ONCE = true; }); // la página entera, sin pasos; las pruebas de los pasos y el robot usan { steps: true }
   if (pageName === "login" || opts.noSession) await page.addInitScript(() => { window.__NOSESSION = true; });
   if (pageName !== "login") await page.route("**/login.html*", (r) => (r.request().isNavigationRequest() ? r.abort() : r.continue()));
   // Librerías externas: nada sale a internet. jspdf y xlsx son las de shared/vendor, las mismas que se publican; el resto, simuladas.

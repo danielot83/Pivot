@@ -98,6 +98,19 @@
   // qué array (step.points o step.actions) borrarlo.
   let selectedElement = null;
 
+  // One play, step by step (shared/navigation/steps.js). The court is drawn again on each step: hidden, it has no size.
+  const playSteps = pivotSteps({
+    area: "#play-area", away: ".team-bar-card:has(#tsc-selected-card), .side-card:has(#new-play-btn), .team-bar-card:has(#plays-tree)", before: "#play-save-bar", back: "All plays", idle: true,
+    title: () => els.playName.value.trim() || (currentPlayId ? "" : _t("New play")), ignore: ".toolbar", state: () => steps,
+    close: () => { newPlay({ quiet: true }); loadPlaysList(); },
+    onStep: (i) => { document.getElementById("play-area").dataset.step = i; resizeCanvasForStep(); render(); },
+    steps: [
+      { name: "Draw", parts: ["#tools-card", "#step-fields", "#tools-row1", "#tools-row2", "#tools-row3", "#draw-bar", "#court-card", "#step-hint"] },
+      { name: "Name and save", parts: ["#details-card"] },
+      { name: "Watch and share", parts: ["#tools-card", "#court-card", "#download-gif-btn", "#download-video-btn", "#download-gif-combined-btn", "#video-hint", "#export-pdf-btn"] },
+    ],
+  });
+
   // ============================================================================
   // 2. BRANCHES AND ANIMATION SETTINGS
   // A play is a list of steps; a step can split into options. branchPath says which option is on
@@ -1806,14 +1819,15 @@
     document.getElementById("save-play-btn").style.display = "inline-block";
     [els.playName, els.playCategory, els.playVisibility, els.playLanguage].forEach((el) => (el.disabled = false));
     if (quiet) return;
-    showMessage("New blank play — pick a tool and draw on the court, then Save when ready.", "success");
+    playSteps.open(null, 0);
+    if (!playSteps.on()) showMessage("New blank play — pick a tool and draw on the court, then Save when ready.", "success");
     scrollToStage();
   }
 
   // Lleva la vista a las herramientas + pista (en tablet/móvil quedaban fuera de pantalla).
   function scrollToStage() {
     const t = document.getElementById("tools-card");
-    if (t) setTimeout(() => t.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    if (t && !playSteps.on()) setTimeout(() => t.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
   async function openPlay(id) {
@@ -1854,6 +1868,7 @@
     document.getElementById("save-play-btn").style.display = owned ? "inline-block" : "none";
     [els.playName, els.playCategory, els.playVisibility, els.playLanguage].forEach((el) => (el.disabled = !owned));
     if (!owned) showMessage("This play belongs to another club — you can look, but not edit or save changes.", "success");
+    playSteps.open(id, 0);
     scrollToStage();
     await loadPlaysList();
   }
@@ -1888,6 +1903,7 @@
     document.getElementById("delete-play-btn").style.display = "none";
     document.getElementById("save-play-btn").style.display = "inline-block";
     [els.playName, els.playCategory, els.playVisibility, els.playLanguage].forEach((el) => (el.disabled = false));
+    playSteps.open("copy", 0);
     showMessage(_t('Started a new play from "{name}" — edit freely, the original is untouched until you hit Save.', { name: data.name }), "success");
     await loadPlaysList();
   }
@@ -1901,7 +1917,7 @@
     if (saveBtn.disabled) return;
     if (!currentOrgId) { showMessage("Join or create a club first.", "error"); return; }
     const name = els.playName.value.trim();
-    if (!name) { showMessage("Give the play a name first.", "error"); return; }
+    if (!name) { playSteps.show(els.playName); els.playName.focus(); showMessage("Give the play a name first.", "error"); return; }
     commitNoteField();
     const payload = {
       organization_id: currentOrgId,
@@ -1939,6 +1955,7 @@
         if (!error) { currentPlayId = data.id; currentTranslationGroupId = data.translation_group_id; }
       }
       if (error) throw error;
+      playSteps.saved(currentPlayId);
       showMessage("Play saved.", "success");
       document.getElementById("delete-play-btn").style.display = canDelete() ? "inline-block" : "none";
       await loadPlaysList();
@@ -1953,7 +1970,7 @@
     if (!await pivotConfirm("Delete this play? This can't be undone.")) return;
     const { error } = await supabaseClient.from("plays").delete().eq("id", id);
     if (error) { showMessage(error.message, "error"); return; }
-    if (id === currentPlayId) newPlay({ quiet: true });
+    if (id === currentPlayId) { newPlay({ quiet: true }); playSteps.closed(); }
     showMessage("Play deleted.", "success");
     await loadPlaysList();
   }

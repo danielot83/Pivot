@@ -596,6 +596,7 @@
     while (n && n !== document.body) {
       if (n.classList && n.classList.contains("menu-wrap") && !n.classList.contains("open")) { n.classList.add("open"); opened.push(function (x) { return function () { x.classList.remove("open"); }; }(n)); }
       if (n.tagName === "DETAILS" && !n.open) { n.open = true; }
+      if (n.classList && n.classList.contains("pv-step-off") && window.pivotShowPart) window.pivotShowPart(n);
       if (n.getAttribute && n.hasAttribute("data-stab")) {
         var tab = document.querySelector('.stab[data-tab="' + n.getAttribute("data-stab") + '"]');
         if (tab && !tab.classList.contains("active")) tab.click();

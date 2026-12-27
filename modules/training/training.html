@@ -171,15 +171,11 @@
            párrafo normal y se ve con una letra distinta -- eso es lo que
            Dani señaló como "la letra que no es la misma". -->
       <!-- ===== SESSION DETAILS ===== Date, number, objective and so on. -->
-      <div class="team-bar-card">
+      <div class="team-bar-card" id="session-info">
         <h2>Session details</h2>
         <div class="toolbar session-fields">
           <div class="field"><label for="tr-title">Session title</label><input id="tr-title" type="text" placeholder="e.g. Tuesday practice" /></div>
           <div class="field"><label for="tr-date">Date</label><input id="tr-date" type="date" /></div>
-          <div class="field field-fixed"><label for="tr-number">Session #</label><input id="tr-number" type="number" style="width:70px;" /></div>
-          <div class="field"><label for="tr-category">Category</label>
-            <select id="tr-category"><option value="">—</option></select>
-          </div>
           <!-- Nuevo, a petición de Dani: "puedes meter ahí objetivo principal,
                que sea un desplegable" -- reutiliza la misma lista de enfoques
                (Warm-up, Shooting, Defense...) que ya usan los ejercicios, en
@@ -198,11 +194,13 @@
           </div>
           <div class="field field-fixed"><label for="tr-planned">Planned length (min)</label><input id="tr-planned" type="number" style="width:90px;" value="90" /></div>
         </div>
+        <details class="pv-more" id="session-more"><summary>More details: number, category, coaches, who can see it</summary>
         <div class="toolbar session-fields">
+          <div class="field field-fixed"><label for="tr-number">Session #</label><input id="tr-number" type="number" style="width:70px;" /></div>
+          <div class="field"><label for="tr-category">Category</label>
+            <select id="tr-category"><option value="">—</option></select>
+          </div>
           <div class="field field-fixed"><label for="tr-players">Players expected</label><input id="tr-players" type="number" style="width:90px;" /></div>
-          <div class="field field-fixed"><label for="tr-coach1">Coach 1</label><input id="tr-coach1" type="text" style="width:130px;" /></div>
-          <div class="field field-fixed"><label for="tr-coach2">Coach 2</label><input id="tr-coach2" type="text" style="width:130px;" /></div>
-          <div class="field field-fixed"><label for="tr-coach3">Coach 3</label><input id="tr-coach3" type="text" style="width:130px;" /></div>
           <div class="field"><label for="tr-visibility">Who can see it?</label>
             <select id="tr-visibility">
               <option value="private">🔒 Only me</option>
@@ -222,6 +220,11 @@
             </select>
           </div>
         </div>
+        <div class="toolbar session-fields">
+          <div class="field field-fixed"><label for="tr-coach1">Coach 1</label><input id="tr-coach1" type="text" style="width:130px;" /></div>
+          <div class="field field-fixed"><label for="tr-coach2">Coach 2</label><input id="tr-coach2" type="text" style="width:130px;" /></div>
+          <div class="field field-fixed"><label for="tr-coach3">Coach 3</label><input id="tr-coach3" type="text" style="width:130px;" /></div>
+        </div>
         <!-- El aviso de "Who can see it?" se saca de dentro del field y se pone
              debajo de toda la fila -- estaba dentro del recuadro estrecho de
              "Who can see it?" y, al ser más alto que los demás campos, con
@@ -232,15 +235,16 @@
              confidencialidad... en cada módulo con contenido compartible"),
              igual que en assessment.html/exercises.html/library.html/play_design.html. -->
         <p class="hint" style="margin:-8px 0 0; font-size:11px;">Shared with your whole club by default — pick 🔒 Only me above if you'd rather keep it private. "Who can see it?" has no "Community" option here — attendance names real players.</p>
+        </details>
       </div>
 
-      <p class="section-label">Exercises in this session</p>
+      <p class="section-label pv-steps-not">Exercises in this session</p>
       <!-- A petición de Dani, 2026-09-29 ("otro cuadro aqui library
            exercise"): los filtros de "Add from library" vivían sueltos,
            igual que los campos de arriba -- misma caja .team-bar-card, para
            que el título tenga la misma letra que el resto. -->
       <!-- ===== ADD EXERCISES ===== Filters and results from the library. -->
-      <div class="team-bar-card">
+      <div class="team-bar-card" id="exercise-filters">
         <h2>Filters</h2>
         <!-- Filtros para "Add from library" -- mismo módulo de filtros que
              Library (a petición de Dani), en vez del que había antes: se
@@ -248,13 +252,18 @@
              desplegable cerrado ("All ▾"), igual que en Library. -->
         <div class="filters-row">
           <div class="field">
-            <label for="notebook-filter">Filter by notebook</label>
-            <select id="notebook-filter"><option value="">All exercises</option></select>
-          </div>
-          <div class="field">
             <label for="add-exercise-search">Search</label>
             <input id="add-exercise-search" type="text" placeholder="Name, tag, description…" />
           </div>
+          <div class="field">
+            <label for="notebook-filter">Filter by notebook</label>
+            <select id="notebook-filter"><option value="">All exercises</option></select>
+          </div>
+          <div class="checkbox-field" style="align-self:center;"><input type="checkbox" id="add-exercise-favorites-filter" /><label for="add-exercise-favorites-filter">Favorites only</label></div>
+          <button class="reset-btn" id="add-exercise-reset-filters-btn">Reset filters</button>
+        </div>
+        <details class="pv-more" id="more-filters"><summary>More filters</summary>
+        <div class="filters-row">
           <div class="field">
             <label for="add-exercise-difficulty-filter">Difficulty</label>
             <select id="add-exercise-difficulty-filter"><option value="">All</option><option value="1">★☆☆</option><option value="2">★★☆</option><option value="3">★★★</option></select>
@@ -291,9 +300,8 @@
               <div class="multiselect" id="add-exercise-age-filter"></div>
             </div>
           </div>
-          <div class="checkbox-field" style="align-self:center;"><input type="checkbox" id="add-exercise-favorites-filter" /><label for="add-exercise-favorites-filter">Favorites only</label></div>
-          <button class="reset-btn" id="add-exercise-reset-filters-btn">Reset filters</button>
         </div>
+        </details>
       </div>
 
       <!-- Dos columnas -- a petición de Dani: "Add from library" a la
@@ -303,7 +311,7 @@
            librería y sesión"): cada columna es ahora su propia tarjeta
            (.side-card, mismo patrón que ya usaba "Post-session feedback")
            en vez de dos bloques sin separación visual. -->
-      <div class="add-exercise-cols">
+      <div class="add-exercise-cols" id="exercise-lists">
         <div class="side-card">
           <!-- A petición de Dani: en vez de un desplegable con solo el nombre
                ("es difícil, aunque tengas los filtros, no sé exactamente lo que
@@ -370,8 +378,8 @@
            (tr-cat-summary/tr-mat-summary/tr-obj-summary) se quedan como
            fuente de verdad, ocultos -- guardado, carga de sesión y PDF no
            cambian, ver syncSummaryChecklists()/toggleSummaryItem() más abajo. -->
-      <div class="side-card">
-      <p class="section-label">Summary <span style="font-weight:400; color:var(--muted); text-transform:none; font-size:12px;">— detected from the exercises above, tick what applies</span></p>
+      <div class="side-card" id="session-summary">
+      <p class="section-label">Summary <span style="font-weight:400; color:var(--muted); text-transform:none; font-size:12px;">— detected from the exercises of the session, tick what applies</span></p>
       <div class="toolbar" style="align-items:flex-start;">
         <div class="field" style="flex:1;">
           <label class="field-label">Categories worked</label>
@@ -413,7 +421,7 @@
       </div>
       </div>
 
-      <div class="side-card">
+      <div class="side-card" id="session-attendance">
       <p class="section-label">Attendance</p>
       <table>
         <thead><tr><th>Present</th><th>Player</th></tr></thead>
@@ -421,7 +429,7 @@
       </table>
       </div>
 
-      <div class="side-card" style="margin-top:16px;">
+      <div class="side-card" id="session-feedback" style="margin-top:16px;">
         <a href="#" id="feedback-toggle-link" style="font-size:13px; font-weight:600; color:var(--accent-deep); text-decoration:none;">▸ Post-session feedback (fill in after it happened)</a>
         <!-- ===== HOW IT WENT ===== Questions after the session. -->
         <div id="feedback-section" style="display:none; margin-top:12px;">
@@ -438,7 +446,7 @@
         </div>
       </div>
 
-      <div class="toolbar" style="margin-top:16px;">
+      <div class="toolbar" id="session-save-bar" style="margin-top:16px;">
         <button class="btn btn-primary" id="save-training-btn">Save session</button>
         <button class="btn btn-secondary" id="duplicate-training-btn" type="button">⧉ Duplicate session</button>
         <button class="btn btn-secondary" id="court-mode-btn" type="button">🏟 Court mode</button>
@@ -492,6 +500,7 @@
 <script src="../../shared/player-card/player-card.js"></script>
 <script src="../../shared/player-card/player-private.js"></script>
 <script src="../../shared/navigation/team-page.js"></script>
+<script src="../../shared/navigation/steps.js"></script>
 <script src="./training.js"></script>
 
 <script src="../../shared/navigation/menu-dropdown.js"></script>

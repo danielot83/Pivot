@@ -152,41 +152,20 @@
   <!-- ===== THE SELECTED MATCH ===== Everything below belongs to one match; hidden until one is opened. -->
   <div id="match-area" class="match-detail">
 
-      <p class="tsc-step-label" style="margin-top:0;">5. Match details</p>
+      <p class="tsc-step-label pv-steps-not" style="margin-top:0;">5. Match details</p>
 
       <div class="match-detail-col">
-        <div class="team-bar-card">
+        <div class="team-bar-card" id="match-info">
           <p class="tsc-step-label">General info</p>
-          <!-- Nuevo, a petición de Dani: sitio para anotar algo como "Final",
-               "Semifinal", "Cuartos"... (un torneo) o cualquier otra nota
-               corta sobre el partido. Texto libre, no un desplegable -- cada
-               torneo llama a sus fases de forma distinta. -->
-          <div class="field" style="max-width:280px; margin-bottom:12px;">
-            <label for="match-comments">Comments</label>
-            <input id="match-comments" type="text" placeholder="e.g. Final, Semifinal, Friendly…" />
-          </div>
           <div class="toolbar">
             <div class="field"><label for="match-date">Date</label><input id="match-date" type="date" /></div>
             <div class="field"><label for="match-opponent">Opponent</label><input id="match-opponent" type="text" /></div>
-            <div class="field"><label for="match-location">Location</label><input id="match-location" type="text" placeholder="Optional" /></div>
             <div class="field">
               <label for="match-home-away">Home/Away</label>
               <select id="match-home-away"><option value="home">Home</option><option value="away">Away</option></select>
             </div>
-            <div class="field"><label for="match-number">Match #</label><input id="match-number" type="number" style="width:70px;" /></div>
-            <div class="field"><label for="match-referee">Referee</label><input id="match-referee" type="text" style="width:150px;" /></div>
-            <!-- A petición de Dani: varios coaches, igual que ya tiene Training builder. -->
-            <div class="field"><label for="match-coach1">Coach 1</label><input id="match-coach1" type="text" style="width:130px;" /></div>
-            <div class="field"><label for="match-coach2">Coach 2</label><input id="match-coach2" type="text" style="width:130px;" /></div>
-            <div class="field"><label for="match-coach3">Coach 3</label><input id="match-coach3" type="text" style="width:130px;" /></div>
-            <div class="field"><label for="match-team-score">Score (us)</label><input id="match-team-score" type="number" style="width:70px;" /></div>
-            <div class="field"><label for="match-opponent-score">Score (them)</label><input id="match-opponent-score" type="number" style="width:70px;" /></div>
-            <!-- Oculto a petición de Dani: "creo que debería estar en Settings,
-                 solo" -- de momento se queda escondido con su valor "team" de
-                 siempre (mismo comportamiento de antes, nada cambia para nadie
-                 que ya tuviera partidos guardados). Si Dani quiere de verdad un
-                 valor por defecto configurable por club en Settings, es un
-                 paso aparte, todavía no pedido en firme. -->
+            <div class="field"><label for="match-location">Location</label><input id="match-location" type="text" placeholder="Optional" /></div>
+            <!-- Hidden: the match is always shared with the club, in the language of the page. -->
             <div class="field" style="display:none;"><label for="match-visibility">Who can see it?</label>
               <select id="match-visibility">
                 <option value="private">🔒 Only me</option>
@@ -195,13 +174,6 @@
               </select>
               <p class="hint" style="margin:2px 0 0; font-size:12px;">No "PlayPivot Community" option here on purpose — player stats always name real players.</p>
             </div>
-            <!-- Oculto por ahora, a petición de Dani -- este campo es la misma
-                 infraestructura de "traducciones" que exercises/plays/trainings
-                 usan para que un club comparta un ejercicio en varios idiomas
-                 con la comunidad. Un partido no se comparte así (es un
-                 registro privado de un juego real), así que aquí no hacía
-                 nada útil. No se ha tocado la base de datos: el partido se
-                 sigue guardando con language="en" por defecto. -->
             <div class="field" style="display:none;"><label for="match-language">Language</label>
               <select id="match-language">
                 <option value="en">English</option>
@@ -209,6 +181,28 @@
                 <option value="es">Español</option>
               </select>
             </div>
+          </div>
+          <details class="pv-more" id="match-more"><summary>More details: phase, match number, referee, coaches</summary>
+          <div class="toolbar">
+          <div class="field" style="max-width:280px;">
+            <label for="match-comments">Comments</label>
+            <input id="match-comments" type="text" placeholder="e.g. Final, Semifinal, Friendly…" />
+          </div>
+            <div class="field"><label for="match-number">Match #</label><input id="match-number" type="number" style="width:70px;" /></div>
+            <div class="field"><label for="match-referee">Referee</label><input id="match-referee" type="text" style="width:150px;" /></div>
+            <div class="field"><label for="match-coach1">Coach 1</label><input id="match-coach1" type="text" style="width:130px;" /></div>
+            <div class="field"><label for="match-coach2">Coach 2</label><input id="match-coach2" type="text" style="width:130px;" /></div>
+            <div class="field"><label for="match-coach3">Coach 3</label><input id="match-coach3" type="text" style="width:130px;" /></div>
+          </div>
+          </details>
+        </div>
+
+        <!-- ===== FINAL SCORE ===== -->
+        <div class="team-bar-card" id="match-result">
+          <p class="tsc-step-label">Final score</p>
+          <div class="toolbar">
+            <div class="field"><label for="match-team-score">Score (us)</label><input id="match-team-score" type="number" style="width:70px;" /></div>
+            <div class="field"><label for="match-opponent-score">Score (them)</label><input id="match-opponent-score" type="number" style="width:70px;" /></div>
           </div>
         </div>
 
@@ -226,8 +220,8 @@
               <div class="columns-panel" id="callup-columns-panel"></div>
             </div>
           </div>
-          <p class="sub" style="margin-top:-6px;">Click any stat cell to edit. "Columns ▾" shows/hides and reorders columns (just for you), and — for admins/coaches — adds or removes your club's own custom stats (steals, turnovers, +/-…).</p>
-          <p class="hint" style="margin:2px 0 10px;">"Called up" is yours to tick — the button above the column selects/clears everyone at once. Click "Present" to cycle through it, same options as Attendance — it's the same record, mark it here or there and it shows up in both. Present only becomes clickable once the match has been saved at least once.</p>
+          <p class="sub" id="callup-help-stats" style="margin-top:-6px;">Click any stat cell to edit. "Columns ▾" shows/hides and reorders columns (just for you), and — for admins/coaches — adds or removes your club's own custom stats (steals, turnovers, +/-…).</p>
+          <p class="hint" id="callup-help-present" style="margin:2px 0 10px;">"Called up" is yours to tick — the button above the column selects/clears everyone at once. Click "Present" to cycle through it, same options as Attendance — it's the same record, mark it here or there and it shows up in both. Present only becomes clickable once the match has been saved at least once.</p>
           <!-- Leyenda, a petición de Dani ("para ver que son las cosas") --
                explica de un vistazo lo que significan las casillas/el botón
                Present de la tabla. Movida aquí, justo pegada a la tabla (antes
@@ -245,13 +239,15 @@
             <span><button type="button" class="present-badge present-unknown" tabindex="-1" style="border:none; margin-right:4px; vertical-align:middle; pointer-events:none;">—</button>Not marked yet</span>
             <span><input type="checkbox" tabindex="-1" style="margin-right:4px; vertical-align:middle; pointer-events:none;"> Starter</span>
           </div>
+          <div class="wide-table">
           <table>
             <thead><tr id="callup-head"></tr></thead>
             <tbody id="callup-body"></tbody>
             <tfoot><tr id="callup-total-row"></tr></tfoot>
           </table>
-          <button class="btn btn-secondary" id="add-own-player-btn" style="margin-top:-12px;">+ Add player</button>
-          <p class="hint" style="margin-top:6px;">For someone not on this team's roster — a guest, or a call-up for just this match. Won't show up in your normal Roster list, but their stats here still count.</p>
+          </div>
+          <button class="btn btn-secondary" id="add-own-player-btn">+ Add player</button>
+          <p class="hint" id="add-own-player-help" style="margin-top:6px;">For someone not on this team's roster — a guest, or a call-up for just this match. Won't show up in your normal Roster list, but their stats here still count.</p>
         </div>
 
         <!-- Dani (voz, ronda 35): "hay que meter el numero de los oponentes...
@@ -271,12 +267,14 @@
               <div class="columns-panel" id="opponent-columns-panel"></div>
             </div>
           </div>
+          <div class="wide-table">
           <table>
             <thead><tr id="opponent-stats-head"></tr></thead>
             <tbody id="opponent-stats-body"></tbody>
             <tfoot><tr id="opponent-total-row"></tr></tfoot>
           </table>
-          <button class="btn btn-secondary" id="add-opponent-row-btn" style="margin-top:-12px;">+ Add opponent player</button>
+          </div>
+          <button class="btn btn-secondary" id="add-opponent-row-btn">+ Add opponent player</button>
         </div>
 
         <!-- Save/export/delete -- a petición de Dani, movido aquí abajo del
@@ -284,7 +282,7 @@
              rellena todo -- info general, convocatoria, stats, rival -- y se
              guarda una sola vez al final, sin tener que subir de nuevo hasta
              arriba. Mismo criterio que ya usa Training builder. -->
-        <div class="toolbar side-card" style="margin-top:16px;">
+        <div class="toolbar side-card" id="match-save-bar" style="margin-top:16px;">
           <button class="btn btn-primary" id="save-match-btn">Save match details</button>
           <!-- Dani, ronda 34: "que cada equipo tuviera su modelo que
                funcione" -- esta plantilla se arma en el momento, con el
@@ -309,7 +307,7 @@
         </div>
 
         <!-- ===== FILL IN WITH AI ===== Text to copy and box to paste the answer. -->
-        <div class="side-card" id="ai-match-card" style="display:none; margin-top:16px;">
+        <div class="side-card pv-step-ai" id="ai-match-card" style="display:none; margin-top:16px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
             <p class="tsc-step-label" style="margin:0;">Fill in with AI</p>
             <a href="#" id="ai-match-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap;">❔ What this does</a>
@@ -370,6 +368,7 @@
 <script src="../../shared/player-card/player-card.js"></script>
 <script src="../../shared/player-card/player-private.js"></script>
 <script src="../../shared/navigation/team-page.js"></script>
+<script src="../../shared/navigation/steps.js"></script>
 <script src="./match.js"></script>
 
 <script src="../../shared/navigation/menu-dropdown.js"></script>

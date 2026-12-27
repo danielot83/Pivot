@@ -1,53 +1,53 @@
 @ match-create | match | rel=match-info,match-callup
 [en]
 Create a match
-Pick the team, then add the match; its details open right below.
+Pick the team, add the match and follow the steps: the match, who plays, result and stats, the opponent.
 - Pick the season and team in the tree at the top.
 - [#new-match-btn] Click **+ New match**, or click an existing row in the list to open it.
 - Fill in the general info (see "Fill in the general info").
-- [#save-match-btn] Click **Save match details** at the very bottom to save everything in one go.
+- [#save-match-btn] Click **Save match details**, in any step, to save everything in one go. **← All matches** goes back to the list.
 - In the list, a small badge shows W / L / D once there is a score (green win, red loss, yellow draw).
 ? new match, nuevo partido, nouveau match, create match, add match, fixture
 [fr]
 Créer un match
-Choisissez l'équipe, puis ajoutez le match ; ses détails s'ouvrent juste en dessous.
+Choisissez l'équipe, ajoutez le match et suivez les étapes : le match, qui joue, résultat et stats, l'adversaire.
 - Choisissez la saison et l'équipe dans l'arbre en haut.
 - [#new-match-btn] Cliquez sur **+ Nouveau match**, ou sur une ligne existante de la liste pour l'ouvrir.
 - Remplissez les infos générales (voir « Remplir les infos générales »).
-- [#save-match-btn] Cliquez sur **Enregistrer les détails du match** tout en bas pour tout enregistrer d'un coup.
+- [#save-match-btn] Cliquez sur **Enregistrer les détails du match**, à n'importe quelle étape, pour tout enregistrer d'un coup. **← Tous les matchs** revient à la liste.
 - Dans la liste, un petit badge V / D / N apparaît dès qu'il y a un score (vert victoire, rouge défaite, jaune nul).
 ? nouveau match, new match, crear partido, ajouter match, rencontre
 [es]
 Crear un partido
-Elige el equipo y añade el partido; sus detalles se abren justo debajo.
+Elige el equipo, añade el partido y sigue los pasos: el partido, quién juega, resultado y estadísticas, el rival.
 - Elige temporada y equipo en el árbol de arriba.
 - [#new-match-btn] Pulsa **+ Nuevo partido**, o haz clic en una fila existente de la lista para abrirla.
 - Rellena la información general (mira «Rellenar la información general»).
-- [#save-match-btn] Pulsa **Guardar detalles del partido** al final del todo para guardar todo de una vez.
+- [#save-match-btn] Pulsa **Guardar detalles del partido**, en cualquier paso, para guardar todo de una vez. **← Todos los partidos** vuelve a la lista.
 - En la lista, una insignia G / P / E aparece cuando hay marcador (verde victoria, roja derrota, amarilla empate).
 ? nuevo partido, new match, nouveau match, crear partido, añadir partido
 
 @ match-info | match | rel=match-create,match-callup
 [en]
 Fill in the general info
-Date, opponent, place, score and notes for the match.
-- Fill in date, opponent, location, home/away, match number, referee, up to 3 coaches and the score.
+Date, opponent, place and notes for the match, and the final score.
+- Fill in date, opponent, home/away and location. Match number, referee and up to 3 coaches are in **More details**. The score is in the step **Result and stats**.
 - Use **Comments** for a short note such as "Final", "Semifinal" or "Friendly". It also shows next to the match in the list.
 - [#match-visibility] Choose who can see the match (**Only me**, **Whole club**…): see "Who can see what".
 - [#save-match-btn] Nothing is saved until you click **Save match details**.
 ? general info, información general, infos générales, date, rival, opponent, score, marcador, comments, referee, árbitro
 [fr]
 Remplir les infos générales
-Date, adversaire, lieu, score et notes du match.
-- Renseignez la date, l'adversaire, le lieu, domicile/extérieur, le numéro du match, l'arbitre, jusqu'à 3 entraîneurs et le score.
+Date, adversaire, lieu et notes du match, et le score final.
+- Renseignez la date, l'adversaire, domicile/extérieur et le lieu. Le numéro du match, l'arbitre et jusqu'à 3 entraîneurs sont dans **Plus de détails**. Le score est à l'étape **Résultat et stats**.
 - Utilisez **Commentaires** pour une courte note comme « Finale », « Demi-finale » ou « Amical ». Elle s'affiche aussi à côté du match dans la liste.
 - [#match-visibility] Choisissez qui peut voir le match (**Moi seul**, **Tout le club**…) : voir « Qui peut voir quoi ».
 - [#save-match-btn] Rien n'est enregistré avant de cliquer sur **Enregistrer les détails du match**.
 ? infos générales, date, adversaire, score, commentaires, arbitre, lieu
 [es]
 Rellenar la información general
-Fecha, rival, lugar, marcador y notas del partido.
-- Rellena fecha, rival, lugar, local/visitante, número de partido, árbitro, hasta 3 entrenadores y el marcador.
+Fecha, rival, lugar y notas del partido, y el marcador final.
+- Rellena fecha, rival, local/visitante y lugar. El número de partido, el árbitro y hasta 3 entrenadores están en **Más detalles**. El marcador está en el paso **Resultado y estadísticas**.
 - Usa **Comentarios** para una nota corta como «Final», «Semifinal» o «Amistoso». También sale junto al partido en la lista.
 - [#match-visibility] Elige quién puede ver el partido (**Solo yo**, **Todo el club**…): mira «Quién puede ver qué».
 - [#save-match-btn] No se guarda nada hasta pulsar **Guardar detalles del partido**.
@@ -57,7 +57,7 @@ Fecha, rival, lugar, marcador y notas del partido.
 [en]
 Call up players, starters and attendance
 Who is on the roster for this match, who starts, who was there.
-- [#callup-select-all-btn] In **Call-up & stats**, tick **Called up** for those on the match roster. The **all** button next to the heading selects or clears everyone.
+- [#callup-select-all-btn] In the step **Who plays**, tick **Called up** for those on the match roster. The **all** button next to the heading selects or clears everyone.
 - Tick **Starter** for the five who start.
 - Click **Present** to cycle through the same states as Attendance (Present, Absent, Excused, Late, Coach, Table official).
 - It is the same record as in Attendance: mark it in either place and both update.
@@ -66,7 +66,7 @@ Who is on the roster for this match, who starts, who was there.
 [fr]
 Convoquer, titulaires et présences
 Qui est sur la feuille de match, qui commence, qui était là.
-- [#callup-select-all-btn] Dans **Convocation et stats**, cochez **Convoqué** pour ceux de la feuille de match. Le bouton **tous** à côté du titre sélectionne ou vide tout le monde.
+- [#callup-select-all-btn] À l'étape **Qui joue**, cochez **Convoqué** pour ceux de la feuille de match. Le bouton **tous** à côté du titre sélectionne ou vide tout le monde.
 - Cochez **Titulaire** pour les cinq qui commencent.
 - Cliquez sur **Présent** pour passer par les mêmes états que les Présences (Présent, Absent, Excusé, En retard, Entraîneur, Officiel de table).
 - C'est le même enregistrement que dans Présences : marquez-le à un endroit, les deux se mettent à jour.
@@ -75,7 +75,7 @@ Qui est sur la feuille de match, qui commence, qui était là.
 [es]
 Convocar, titulares y asistencia
 Quién está en la lista del partido, quién sale de titular, quién estuvo.
-- [#callup-select-all-btn] En **Convocatoria y estadísticas**, marca **Convocado** para los de la lista del partido. El botón **todos** junto al título selecciona o vacía a todo el mundo.
+- [#callup-select-all-btn] En el paso **Quién juega**, marca **Convocado** para los de la lista del partido. El botón **todos** junto al título selecciona o vacía a todo el mundo.
 - Marca **Titular** para los cinco que empiezan.
 - Pulsa **Presente** para pasar por los mismos estados que Asistencia (Presente, Ausente, Justificado, Tarde, Entrenador, Oficial de mesa).
 - Es el mismo registro que en Asistencia: márcalo en un sitio y se actualizan los dos.
@@ -86,7 +86,7 @@ Quién está en la lista del partido, quién sale de titular, quién estuvo.
 [en]
 Enter the player stats by hand
 Click a cell and type: minutes, points, rebounds, assists, fouls and your own columns.
-- In **Call-up & stats**, click any stat cell and type the value.
+- In the step **Result and stats**, click any stat cell and type the value.
 - [#callup-columns-btn] **Columns ▾** shows, hides and reorders the columns (just for you, remembered).
 - [#callup-add-field-btn] To add your club's own stat (steals, turnovers, +/-…) use the **+ Add** field next to Columns. It is shared with the whole club.
 - The **TOTAL** row adds up each visible numeric column for the team.
@@ -95,7 +95,7 @@ Click a cell and type: minutes, points, rebounds, assists, fouls and your own co
 [fr]
 Saisir les stats des joueurs à la main
 Cliquez dans une cellule et tapez : minutes, points, rebonds, passes, fautes et vos propres colonnes.
-- Dans **Convocation et stats**, cliquez sur une cellule de stat et saisissez la valeur.
+- À l'étape **Résultat et stats**, cliquez sur une cellule de stat et saisissez la valeur.
 - [#callup-columns-btn] **Colonnes ▾** affiche, masque et réordonne les colonnes (juste pour vous, mémorisé).
 - [#callup-add-field-btn] Pour ajouter une stat propre à votre club (interceptions, pertes de balle, +/-…) utilisez le champ **+ Ajouter** à côté de Colonnes. Elle est partagée avec tout le club.
 - La ligne **TOTAL** additionne chaque colonne numérique visible pour l'équipe.
@@ -104,7 +104,7 @@ Cliquez dans une cellule et tapez : minutes, points, rebonds, passes, fautes et 
 [es]
 Introducir las estadísticas de los jugadores a mano
 Haz clic en una celda y escribe: minutos, puntos, rebotes, asistencias, faltas y tus propias columnas.
-- En **Convocatoria y estadísticas**, haz clic en cualquier celda de estadística y escribe el valor.
+- En el paso **Resultado y estadísticas**, haz clic en cualquier celda de estadística y escribe el valor.
 - [#callup-columns-btn] **Columnas ▾** muestra, oculta y reordena las columnas (solo para ti, se recuerda).
 - [#callup-add-field-btn] Para añadir una estadística propia del club (robos, pérdidas, +/-…) usa el campo **+ Añadir** junto a Columnas. Se comparte con todo el club.
 - La fila **TOTAL** suma cada columna numérica visible del equipo.
@@ -115,7 +115,7 @@ Haz clic en una celda y escribe: minutos, puntos, rebotes, asistencias, faltas y
 [en]
 Record the opponent's stats (optional)
 There is no roster for the rival, so you type their names and numbers.
-- Scroll to **Opponent stats**.
+- Go to the step **The opponent**.
 - [#add-opponent-row-btn] Click **+ Add opponent player** and type name and jersey number (optional).
 - [#opponent-columns-btn] It has the same columns as your team, its own **Columns ▾** and its own TOTAL row.
 - If you import a file with both teams, the rows that match nobody on your roster are saved here automatically.
@@ -123,7 +123,7 @@ There is no roster for the rival, so you type their names and numbers.
 [fr]
 Saisir les stats de l'adversaire (facultatif)
 Il n'y a pas d'effectif pour l'adversaire : vous tapez leurs noms et numéros.
-- Descendez à **Stats de l'adversaire**.
+- Allez à l'étape **L'adversaire**.
 - [#add-opponent-row-btn] Cliquez sur **+ Ajouter un joueur adverse** et saisissez nom et numéro de maillot (facultatif).
 - [#opponent-columns-btn] Mêmes colonnes que votre équipe, avec ses propres **Colonnes ▾** et sa propre ligne TOTAL.
 - Si vous importez un fichier avec les deux équipes, les lignes qui ne correspondent à personne dans votre effectif sont enregistrées ici automatiquement.
@@ -131,7 +131,7 @@ Il n'y a pas d'effectif pour l'adversaire : vous tapez leurs noms et numéros.
 [es]
 Registrar las estadísticas del rival (opcional)
 No hay plantilla del rival, así que escribes sus nombres y dorsales.
-- Baja hasta **Estadísticas del rival**.
+- Ve al paso **El rival**.
 - [#add-opponent-row-btn] Pulsa **+ Añadir jugador rival** y escribe nombre y dorsal (opcional).
 - [#opponent-columns-btn] Tiene las mismas columnas que tu equipo, sus propias **Columnas ▾** y su propia fila TOTAL.
 - Si importas un archivo con los dos equipos, las filas que no coinciden con nadie de tu plantilla se guardan aquí solas.

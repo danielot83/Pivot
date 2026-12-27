@@ -20,6 +20,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 | Function | Status |
 |---|---|
+| Step by step (the session, exercises, summary, attendance and feedback), or everything at once; the choice is remembered | ✅ Result checked |
 | Create, edit and delete a session; a double click saves once; opening and saving loses nothing | ✅ Result checked |
 | Plan in order: exercises, pauses, matches and free text, with minutes | ✅ Result checked |
 | Add from the library, with filters and preview | 🖱️ Clicked, no errors |

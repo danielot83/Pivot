@@ -135,28 +135,6 @@
     </div>
   </div>
 
-  <!-- Criteria: antes vivía en una columna izquierda fija, aparte -- subida aquí
-       arriba, primera tarjeta después de Teams & Seasons, a petición de Dani
-       ("la parte de criteria arriba"). Mismo contenido, solo cambia el envoltorio
-       (de .side-card, pensado para una columna estrecha, a .team-bar-card, igual
-       que el resto de tarjetas de la página ahora que todo es una sola columna). -->
-  <!-- ===== WHAT A FORM CONTAINS ===== Basic or all criteria. -->
-  <div class="team-bar-card">
-    <h2 class="pv-card-title">Criteria</h2>
-    <label class="toggle-row">
-      <input type="checkbox" id="advanced-toggle" />
-      <span>Show advanced criteria too (18 more, tactical/IQ-focused)</span>
-    </label>
-    <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); line-height:1.7;">
-      <strong style="color:var(--ink); font-size:12px;">What each score means</strong><br>
-      <strong>1</strong> — Needs a lot of work<br>
-      <strong>2</strong> — Below what's expected<br>
-      <strong>3</strong> — Meets expectations<br>
-      <strong>4</strong> — Above what's expected<br>
-      <strong>5</strong> — Excellent for this level
-    </div>
-  </div>
-
   <!-- Datos de ejemplo quitados de en medio a petición de Dani ("quitar example
        data") -- mismo patrón que training.html: el contenedor se deja en el DOM
        (oculto) para no tocar renderExampleDataCard(), reactivar es quitar este
@@ -205,8 +183,12 @@
            existe una evaluación de este jugador en la fecha elegida, botón para abrirla y modificarla. -->
       <p id="assess-mode" class="assess-mode"></p>
       <div id="assess-dup" class="assess-dup"></div>
+      <div class="team-bar-card" id="assess-info">
       <div class="toolbar">
         <div class="field"><label for="date">Date</label><input id="date" type="date" /></div>
+      </div>
+      <details class="pv-more" id="assess-more"><summary>More details: place, heights, who can see it, language</summary>
+      <div class="toolbar" style="margin-top:8px;">
         <div class="field"><label for="location">Location</label><input id="location" type="text" placeholder="Optional" /></div>
         <div class="field"><label for="assess-visibility">Who can see it?</label>
           <select id="assess-visibility">
@@ -232,7 +214,15 @@
         </div>
       </div>
 
-      <div class="side-card" style="margin-bottom:16px;">
+      <div class="heights-row">
+        <div class="field"><label for="height_player">Player height (cm)</label><input id="height_player" type="text" /></div>
+        <div class="field"><label for="height_father">Father's height (cm)</label><input id="height_father" type="text" /></div>
+        <div class="field"><label for="height_mother">Mother's height (cm)</label><input id="height_mother" type="text" /></div>
+      </div>
+      </details>
+      </div>
+
+      <div class="side-card" id="assess-ai" style="margin-bottom:16px;">
         <a href="#" id="ai-toggle-link" style="font-size:13px; font-weight:600; color:var(--accent-deep); text-decoration:none;">▸ Fill in with AI</a>
         <!-- ===== FILL IN WITH AI ===== Text to copy and box to paste the answer. -->
         <div id="ai-section" style="display:none; margin-top:12px;">
@@ -245,10 +235,21 @@
         </div>
       </div>
 
-      <div class="heights-row">
-        <div class="field"><label for="height_player">Player height (cm)</label><input id="height_player" type="text" /></div>
-        <div class="field"><label for="height_father">Father's height (cm)</label><input id="height_father" type="text" /></div>
-        <div class="field"><label for="height_mother">Mother's height (cm)</label><input id="height_mother" type="text" /></div>
+      <!-- ===== WHICH CRITERIA ===== Basic or all, and what a score means. -->
+      <div class="side-card" id="criteria-card" style="margin-bottom:14px;">
+        <label class="toggle-row">
+          <input type="checkbox" id="advanced-toggle" />
+          <span>Show advanced criteria too (18 more, tactical/IQ-focused)</span>
+        </label>
+        <details class="pv-more" id="score-meaning"><summary>What each score means</summary>
+          <div style="font-size:13px; color:var(--muted); line-height:1.7;">
+            <strong>1</strong> — Needs a lot of work<br>
+            <strong>2</strong> — Below what's expected<br>
+            <strong>3</strong> — Meets expectations<br>
+            <strong>4</strong> — Above what's expected<br>
+            <strong>5</strong> — Excellent for this level
+          </div>
+        </details>
       </div>
 
       <div id="sectors-container"></div>
@@ -270,16 +271,16 @@
         <textarea id="to_improve"></textarea>
       </div>
 
-      <div class="toolbar">
+      <div class="toolbar" id="assess-save-bar">
         <button class="btn btn-primary" id="save-btn">Save assessment</button>
         <button class="btn btn-secondary" id="pdf-btn">Generate PDF</button>
-        <button class="btn btn-secondary" id="cancel-btn">Cancel</button>
+        <button class="btn btn-secondary pv-steps-not" id="cancel-btn">Cancel</button>
         <div class="spacer"></div>
         <button class="btn btn-secondary" id="delete-btn" style="display:none">Delete</button>
       </div>
     </div>
 
-    <h2 class="pv-section-title">Past assessments</h2>
+    <h2 class="pv-section-title" id="history-title">Past assessments</h2>
     <!-- ===== PAST ASSESSMENTS ===== Radar and list. -->
     <div class="history-card" id="history-card">
       <div class="empty-state" id="history-empty">Pick a player above to see their assessment history.</div>
@@ -487,6 +488,7 @@
 <script src="../../shared/player-card/player-card.js"></script>
 <script src="../../shared/player-card/player-private.js"></script>
 <script src="../../shared/navigation/team-page.js"></script>
+<script src="../../shared/navigation/steps.js"></script>
 <script src="../../shared/basketball/assessment-criteria.js"></script>
 <script src="./assessment.js"></script>
 

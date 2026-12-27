@@ -20,6 +20,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 | Function | Status |
 |---|---|
+| Step by step (draw, name and save, watch and share), or everything at once; the choice is remembered | ✅ Result checked |
 | Create, edit and delete a play; a double click saves once | ✅ Result checked |
 | Draw, move and connect; a new step starts where the previous one ended | ✅ Result checked |
 | Start from a saved play without touching the original | ✅ Result checked |

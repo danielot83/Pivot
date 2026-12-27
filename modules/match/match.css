@@ -216,3 +216,8 @@
   .callup-legend span { display: inline-flex; align-items: center; white-space: nowrap; }
   .callup-select-all-btn { margin-left: 6px; padding: 1px 8px; font-size: 10.5px; font-weight: 600; text-transform: none; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--accent-deep); cursor: pointer; }
   .callup-select-all-btn:hover { background: var(--accent-tint); }
+  /* Many columns: the table slides, not the page. */
+  .wide-table { overflow-x: auto; }
+  .wide-table > table { margin-bottom: 12px; }
+  #match-area.pv-by-steps { padding: 4px 0 20px; border: 0; }
+  #match-area[data-step="1"] #callup-total-row { display: none; }   /* "Who plays" has nothing to add up */

@@ -41,6 +41,7 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 | `i18n/` | Translation to French and Spanish | ✅ Result checked |
 | `navigation/sidebar.js` | The side menu: change a link here and it changes on every page | ✅ Result checked |
 | `navigation/team-page.js` | Choosing a team, its card, deleting it, example teams | ✅ Result checked |
+| `navigation/steps.js` | Long forms step by step (match, session, assessment, play), and "See everything at once" | ✅ Result checked |
 | `navigation/sidebar-widgets.js` | Top bar, phone menu, requests bell and messages | ✅ Result checked |
 | `navigation/org-switcher.js` | Change club, for people in several clubs | ✅ Result checked |
 | `navigation/team-tree.js` | Season and team picker, new team, team logos, reading players from Excel | ✅ Result checked |
