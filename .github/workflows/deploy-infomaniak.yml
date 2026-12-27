@@ -21,6 +21,8 @@ jobs:
       - name: Subir todo por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
+          # Cifrado: la contraseña y los archivos no viajan a la vista. Si el servidor no lo acepta, no se publica nada.
+          protocol: ftps
           server: ${{ secrets.INFOMANIAK_FTP_SERVER }}
           username: ${{ secrets.INFOMANIAK_FTP_USERNAME }}
           password: ${{ secrets.INFOMANIAK_FTP_PASSWORD }}
