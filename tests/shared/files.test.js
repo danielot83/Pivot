@@ -12,7 +12,7 @@ const end = async (h, name) => { ok(!h.errors.length, name + ": sin errores " + 
 const click = async (page, sel, ms = 500) => { await page.evaluate((s) => document.querySelector(s).click(), sel); await page.waitForTimeout(ms); };
 const sheet = (page) => page.evaluate(() => { const wb = window.__xlsxData; return wb && wb.SheetNames.map((n) => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "" })); });
 const bytes = (page) => page.evaluate(() => XLSX.write(window.__xlsxData, { type: "base64", bookType: "xlsx" }));
-const book = (rows) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "x"); return XLSX.write(wb, { type: "buffer", bookType: "xlsx" }); };
+const book = (rows) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "x"); return Buffer.from(XLSX.write(wb, { type: "base64", bookType: "xlsx" }), "base64"); };
 const put = async (page, buffer) => { await page.setInputFiles("#import-file-input", { name: "a.xlsx", mimeType: "application/octet-stream", buffer }); await page.waitForTimeout(500); };
 const confirm = async (page) => { const n = await page.evaluate(() => { const b = document.getElementById("import-target-confirm"); if (b) b.click(); return !!b; }); await page.waitForTimeout(300);
   await page.evaluate(() => { const c = document.getElementById("data-notice-check"); if (c) { c.click(); document.getElementById("data-notice-ok").click(); } }); await page.waitForTimeout(300); return n; };
