@@ -29,7 +29,6 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Add a guest player | ✅ Result checked |
 | Import stats from Excel, matching players and leaving the rest untouched | ✅ Result checked |
 | Fill in with AI: copy the prompt and paste the answer | 🖱️ Clicked, no errors |
-| Fill in from a photo (reads the text inside the browser) | 🔌 Not checked |
 | PDF of the match, blank PDF sheet and Excel template | ✅ Result checked |
 | Matches shared by other clubs can be seen but not changed | ✅ Result checked |
 | Example teams | ✅ Result checked |

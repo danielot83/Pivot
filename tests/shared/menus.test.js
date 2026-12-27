@@ -4,9 +4,9 @@ const lang = process.argv[2] || "en";
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const T = {
-  en: { exp: "⬇ Export ▾", imp: "⬆ Import ▾", pdf: "PDF", excel: "Excel", from: "From Excel", photo: "From a photo", ai: "Fill with AI", tpl: "Excel template", blank: "Blank sheet (PDF)", paste: "Paste a table" },
-  fr: { exp: "⬇ Exporter ▾", imp: "⬆ Importer ▾", pdf: "PDF", excel: "Excel", from: "Depuis Excel", photo: "Depuis une photo", ai: "Remplir avec l'IA", tpl: "Modèle Excel", blank: "Feuille vierge (PDF)", paste: "Coller un tableau" },
-  es: { exp: "⬇ Exportar ▾", imp: "⬆ Importar ▾", pdf: "PDF", excel: "Excel", from: "Desde Excel", photo: "Desde una foto", ai: "Rellenar con IA", tpl: "Plantilla Excel", blank: "Hoja en blanco (PDF)", paste: "Pegar una tabla" },
+  en: { exp: "⬇ Export ▾", imp: "⬆ Import ▾", pdf: "PDF", excel: "Excel", from: "From Excel", ai: "Fill with AI", tpl: "Excel template", blank: "Blank sheet (PDF)", paste: "Paste a table" },
+  fr: { exp: "⬇ Exporter ▾", imp: "⬆ Importer ▾", pdf: "PDF", excel: "Excel", from: "Depuis Excel", ai: "Remplir avec l'IA", tpl: "Modèle Excel", blank: "Feuille vierge (PDF)", paste: "Coller un tableau" },
+  es: { exp: "⬇ Exportar ▾", imp: "⬆ Importar ▾", pdf: "PDF", excel: "Excel", from: "Desde Excel", ai: "Rellenar con IA", tpl: "Plantilla Excel", blank: "Hoja en blanco (PDF)", paste: "Pegar una tabla" },
 }[lang];
 const norm = (s) => s.replace(/\s+/g, " ").replace(/[’]/g, "'").trim();
 (async () => {
@@ -14,7 +14,7 @@ const norm = (s) => s.replace(/\s+/g, " ").replace(/[’]/g, "'").trim();
   const spec = {
     roster: [[T.exp, [T.excel, T.pdf]], [T.imp, [T.from]]],
     attendance: [[T.exp, [T.excel, T.pdf]], [T.imp, [T.from]]],
-    match: [[T.exp, [T.pdf, T.blank, T.tpl]], [T.imp, [T.from, T.photo, T.ai]]],
+    match: [[T.exp, [T.pdf, T.blank, T.tpl]], [T.imp, [T.from, T.ai]]],
     season: [[T.exp, [T.pdf, T.excel]]],
   };
   for (const page of Object.keys(spec)) {

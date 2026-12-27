@@ -192,7 +192,7 @@ Para minibasket y hojas donde cada jugador tiene una marca por periodo.
 - [#pg-apply] Pulsa **Aplicar a la tabla**. Los totales van a «Periodos jugados» y «Periodos como cambio».
 ? periodos, périodes, minibasket, x, cambio, cuadrícula
 
-@ match-import-excel | match | rel=match-import-photo,match-ai,trouble-import
+@ match-import-excel | match | rel=match-ai,trouble-import
 [en]
 Import stats from Excel (and the template)
 Fill the stats in a spreadsheet, then load them in one go.
@@ -221,33 +221,7 @@ Rellena las estadísticas en una hoja de cálculo y cárgalas de golpe.
 - Una fila con solo el nombre se lee como «no jugó». Para un cero real, escribe 0 en Periodos jugados.
 ? importar, import, importer, excel, plantilla, template, modèle, estadísticas
 
-@ match-import-photo | match | rel=match-ai,match-import-excel
-[en]
-Import stats from a photo of the sheet
-Read a paper scoresheet on your own device; nothing is sent anywhere.
-- [#import-photo-btn] Click **⬆ Import ▾** → **From a photo**.
-- Take or choose a photo of the sheet and pick its language.
-- Click **Read this photo** and review the table PlayPivot builds: add or remove rows and columns if needed.
-- Click **Import these rows**. For a hard photo (handwriting, a federation sheet) try "Fill with AI" instead.
-? photo, foto, ocr, paper, papel, scoresheet, acta, imagen, camera, cámara
-[fr]
-Importer les stats depuis une photo de la feuille
-Lisez une feuille de marque papier sur votre appareil ; rien n'est envoyé ailleurs.
-- [#import-photo-btn] Cliquez sur **⬆ Importer ▾** → **Depuis une photo**.
-- Prenez ou choisissez une photo de la feuille et indiquez sa langue.
-- Cliquez sur **Lire cette photo** et vérifiez le tableau construit : ajoutez ou supprimez des lignes et colonnes si besoin.
-- Cliquez sur **Importer ces lignes**. Pour une photo difficile (écriture à la main, feuille de fédération), essayez plutôt « Remplir avec l'IA ».
-? photo, ocr, papier, feuille de marque, image, caméra
-[es]
-Importar estadísticas desde una foto del acta
-Lee un acta en papel en tu propio dispositivo; no se envía nada a ningún sitio.
-- [#import-photo-btn] Pulsa **⬆ Importar ▾** → **Desde una foto**.
-- Haz o elige una foto del acta e indica su idioma.
-- Pulsa **Leer esta foto** y revisa la tabla que construye: añade o quita filas y columnas si hace falta.
-- Pulsa **Importar estas filas**. Si la foto es difícil (letra a mano, acta federativa) prueba mejor «Rellenar con IA».
-? foto, acta, ocr, papel, imagen, cámara, hoja
-
-@ match-ai | match | rel=match-import-photo,glossary-ai-prompt
+@ match-ai | match | rel=match-import-excel,glossary-ai-prompt
 [en]
 Fill a match with an AI chat (photo or PDF)
 For hard sheets: handwriting, busy tables or a federation "running score" grid.

@@ -2,7 +2,7 @@
  * modules/match/match.js
  *
  * Match day: create a match, choose who is called up, enter stats by hand, live, or from Excel, an AI
- * answer or a photo, record the opponent, and print the match sheet.
+ * answer, record the opponent, and print the match sheet.
  *
  * Contents of this file (search for the title):
  *   1. Connection, helpers and page elements
@@ -33,12 +33,11 @@
  *  26. Import: writing it into the match
  *  27. Excel: button, template and file
  *  28. "Fill in with AI"
- *  29. From a photo
- *  30. Editing a cell
- *  31. Save and delete
- *  32. Season summary
- *  33. Export to PDF
- *  34. Buttons, log out and page start
+ *  29. Editing a cell
+ *  30. Save and delete
+ *  31. Season summary
+ *  32. Export to PDF
+ *  33. Buttons, log out and page start
  */
 
   // ============================================================================
@@ -2819,7 +2818,6 @@
         <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;"><strong>Steps:</strong> click "📋 Copy this prompt", open any AI chat that can read images and PDFs, paste the prompt, attach your photo or PDF of the scoresheet, and send it. The AI works step by step (the sheet and teams, then the players and their numbers, then the points, then fouls): at each step it shows what it found, asks about anything unclear (overtime, unclear jersey numbers, which player scored a basket…) and waits — answer or reply OK in the chat. Questions about players come with the players of that team as lettered options (A, B, C…), so you can answer with just a letter, or several in one line (for example "1 A, 2 C, 3 B"). It is told not to guess and never to give you an empty file. Then it sends its final reply: copy the AI's whole final reply and paste it into the box below "Fill in with AI" here, and click "Fill from AI reply".</p>
         <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;">Privacy: the sheet usually has players' names (often minors). Only send what you are allowed to send, cover what isn't needed, and check the AI's result before importing. PlayPivot never sends anything to an AI itself — you do. <a href="../legal/privacy.html#ai" target="_blank" rel="noopener noreferrer" style="color:var(--accent-deep);">Terms of Use &amp; Privacy Policy</a></p>
         <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;"><strong>Prefer getting a finished Excel file back instead of pasting text?</strong> If your AI chat can also create and edit files — ChatGPT or Claude, on a paid plan — also attach the file from "⬇️ Download Excel template" (above "Fill in with AI") when you send the prompt. The prompt already asks the AI to fill that exact file's cells in directly and reply with the completed .xlsx, so instead of pasting anything here, you just download that file from the AI chat and upload it with "Import stats from Excel". If your chat can't create files, or you didn't attach the template, it falls back to the text table — paste that one here as usual.</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;"><strong>Why this instead of "Import from a photo"?</strong> that one reads letters off the image (OCR) without understanding what it's looking at — it struggles with handwriting and busy tables. An AI chat actually understands a box score, so it's usually much more reliable on a hard photo, and it can also read an official federation PDF straight from the file, including the "running score" grid some of those use instead of a simple table (the prompt tells it exactly how to read that grid, point by point), and it figures out which team on the sheet is yours by name, not by assuming it's always listed first. Review its reply (or the filled Excel file) before importing it, the same way you'd check anyone else's work — if the sheet had a running-score grid, check the "NOTES:" line at the end too, the AI is told to flag it there if its count doesn't add up to the final score.</p>
         <p class="hint" style="margin:0 0 16px;">You can reopen this anytime with "❔ What this does", next to "Fill in with AI".</p>
         <button class="btn btn-primary" id="ai-match-guide-close-btn" style="width:100%;">Got it</button>
       </div>`;
@@ -2836,321 +2834,7 @@
   });
 
   // ============================================================================
-  // 29. FROM A PHOTO
-  // Reads a photo of a score sheet in the browser, rebuilds the table and lets the user correct it
-  // before importing.
-  // ============================================================================
-
-  // -----------------------------------------------------------------------
-  // "Import from a photo" -- hoja de partido manuscrita o de un formato
-  // no soportado por el Excel de siempre. Dani, ronda 31: mismo criterio
-  // que ya usa "Fill in from a photo" en Exercise creator -- OCR con
-  // Tesseract.js, enteramente en el navegador, SIN IA ni servidor propio
-  // (para no arriesgarse a que el uso de otro club le dispare la
-  // factura). A diferencia de una foto de ejercicio (texto libre que cae
-  // en un solo campo), aquí hace falta reconstruir una TABLA -- mucho
-  // menos fiable, sobre todo con letra a mano -- así que el resultado
-  // SIEMPRE pasa por una tabla editable de revisión antes de guardar
-  // nada; nunca se importa directamente.
-  // -----------------------------------------------------------------------
-  let matchPhotoTesseractLoadPromise = null;
-  function loadTesseractForMatch() {
-    if (window.Tesseract) return Promise.resolve();
-    if (!matchPhotoTesseractLoadPromise) {
-      matchPhotoTesseractLoadPromise = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-        // The browser refuses the file if it is not exactly this one.
-        script.integrity = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"; script.crossOrigin = "anonymous";
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error("Couldn't load the text-reading library — check your internet connection and try again."));
-        document.head.appendChild(script);
-      });
-    }
-    return matchPhotoTesseractLoadPromise;
-  }
-
-  function openPhotoImportGuideModal() {
-    const overlay = document.createElement("div");
-    overlay.style.cssText = "position:fixed; inset:0; background:rgba(20,20,22,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;";
-    overlay.innerHTML = `
-      <div style="background:var(--card); border-radius:12px; max-width:460px; width:100%; padding:24px 26px; max-height:85vh; overflow-y:auto;">
-        <h3 style="margin:0 0 6px; font-size:17px;">Import from a photo — what it actually does</h3>
-        <p class="hint" style="margin:0 0 14px;">This is NOT AI — it's plain text recognition (OCR), running on your own device. No account, no setup, no internet service reading your match sheets.</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 10px;"><strong>What it does:</strong> reads the photo, guesses where the rows and columns of your stats table are, and shows you an editable grid so you can check and fix anything — nothing is imported until you review it and click "Import these rows".</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 14px;"><strong>What it doesn't do:</strong> it's much less reliable with handwriting than with printed text, and it can't always tell where one column ends and the next begins on a busy sheet. Expect to fix some cells by hand, especially on a handwritten sheet — that's the technology's limit, not a bug. It also never guesses what a column means — you confirm that yourself for each one, right below the grid.</p>
-        <p style="font-size:14.5px; line-height:1.7; margin:0 0 16px;"><strong>Tips for a better read:</strong> good light, the sheet held flat and filling the frame, and as straight-on an angle as possible all make a real difference.</p>
-        <p class="hint" style="margin:0 0 16px;">You can reopen this anytime with "❔ What this does", next to "Import from a photo".</p>
-        <button class="btn btn-primary" id="photo-import-guide-close-btn" style="width:100%;">Got it</button>
-      </div>`;
-    document.body.appendChild(overlay);
-    const close = () => overlay.remove();
-    overlay.querySelector("#photo-import-guide-close-btn").addEventListener("click", close);
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
-    try { localStorage.setItem(`pivot_photo_import_guide_seen_${currentOrgId || "x"}`, "1"); } catch (e) { /* no pasa nada si el almacenamiento está bloqueado */ }
-  }
-
-  document.getElementById("photo-import-guide-link").addEventListener("click", (e) => {
-    e.preventDefault();
-    openPhotoImportGuideModal();
-  });
-
-  // Agrupa un array de objetos en clusters 1D (mismo eje que se le pida --
-  // Y para filas, X para columnas de una fila, o X global para columnas
-  // de toda la tabla): separa en un cluster nuevo cuando el hueco con el
-  // siguiente valor supera el umbral dado.
-  function cluster1D(items, getValue, threshold) {
-    const sorted = [...items].sort((a, b) => getValue(a) - getValue(b));
-    const clusters = [];
-    let current = [];
-    let last = null;
-    sorted.forEach((item) => {
-      const v = getValue(item);
-      if (last !== null && v - last > threshold) { clusters.push(current); current = []; }
-      current.push(item);
-      last = v;
-    });
-    if (current.length) clusters.push(current);
-    return clusters;
-  }
-
-  // A partir de las palabras reconocidas por Tesseract (cada una con su
-  // caja x0/y0/x1/y1), reconstruye una tabla aproximada: agrupa palabras
-  // en filas por su centro Y, dentro de cada fila agrupa palabras
-  // cercanas en una misma celda (hueco pequeño = misma celda, p.ej.
-  // "John Smith"), y finalmente alinea las celdas de TODAS las filas en
-  // columnas comunes agrupando sus bordes izquierdos por todo el
-  // documento -- así una hoja con líneas de tabla impresas (columnas
-  // siempre en la misma posición) se reconstruye razonablemente bien.
-  // Es un método aproximado a propósito: el resultado siempre se revisa
-  // y se corrige a mano en una tabla editable antes de importar nada.
-  function buildGridFromOcrWords(words, imageWidth, imageHeight) {
-    const valid = (words || []).filter((w) => w.text && w.text.trim() && w.bbox);
-    if (valid.length === 0) return [];
-    const heights = valid.map((w) => w.bbox.y1 - w.bbox.y0).sort((a, b) => a - b);
-    const medianHeight = heights[Math.floor(heights.length / 2)] || 20;
-    const rowThreshold = Math.max(medianHeight * 0.7, imageHeight * 0.01);
-    const rowClusters = cluster1D(valid, (w) => (w.bbox.y0 + w.bbox.y1) / 2, rowThreshold)
-      .sort((a, b) => {
-        const avgA = a.reduce((s, w) => s + (w.bbox.y0 + w.bbox.y1) / 2, 0) / a.length;
-        const avgB = b.reduce((s, w) => s + (w.bbox.y0 + w.bbox.y1) / 2, 0) / b.length;
-        return avgA - avgB;
-      });
-
-    const cellGapThreshold = imageWidth * 0.02;
-    const rows = rowClusters.map((rowWords) => {
-      const sorted = [...rowWords].sort((a, b) => a.bbox.x0 - b.bbox.x0);
-      const cells = [];
-      let current = null;
-      sorted.forEach((w) => {
-        if (current && w.bbox.x0 - current.x1 <= cellGapThreshold) {
-          current.text += " " + w.text;
-          current.x1 = Math.max(current.x1, w.bbox.x1);
-        } else {
-          current = { text: w.text, x0: w.bbox.x0, x1: w.bbox.x1 };
-          cells.push(current);
-        }
-      });
-      return cells;
-    });
-
-    const allCells = [];
-    rows.forEach((cells, rowIdx) => cells.forEach((c) => allCells.push({ ...c, rowIdx })));
-    if (allCells.length === 0) return [];
-    const colThreshold = imageWidth * 0.05;
-    const colClusters = cluster1D(allCells, (c) => c.x0, colThreshold).sort((a, b) => {
-      const avgA = a.reduce((s, c) => s + c.x0, 0) / a.length;
-      const avgB = b.reduce((s, c) => s + c.x0, 0) / b.length;
-      return avgA - avgB;
-    });
-    const numCols = Math.max(colClusters.length, 1);
-
-    const grid = rows.map(() => new Array(numCols).fill(""));
-    colClusters.forEach((cluster, colIdx) => {
-      cluster.forEach((c) => { grid[c.rowIdx][colIdx] = c.text; });
-    });
-    // Filas totalmente vacías (ruido reconocido fuera de la tabla) fuera.
-    return grid.filter((row) => row.some((cell) => cell.trim()));
-  }
-
-  const PHOTO_COLUMN_MEANING_OPTIONS = [
-    { value: "", label: "— Ignore this column —" },
-    { value: "player_name", label: "Player name" },
-    { value: "minutes", label: "Minutes" },
-    { value: "points", label: "Points (total)" },
-    { value: "rebounds", label: "Rebounds" },
-    { value: "assists", label: "Assists" },
-    { value: "fouls", label: "Fouls" },
-    { value: "periods_played", label: "Periods played" },
-    { value: "periods_sub", label: "Periods as sub (dot)" },
-    { value: "made_1", label: "1-point shots made" },
-    { value: "made_2", label: "2-point shots made" },
-    { value: "made_3", label: "3-point shots made" },
-    { value: "jersey_number", label: "Jersey number (backup match if the name doesn't)" },
-  ];
-  function photoColumnMeaningOptions() {
-    return [...PHOTO_COLUMN_MEANING_OPTIONS, ...matchFields.map((f) => ({ value: "custom:" + f.key, label: f.label }))];
-  }
-
-  let photoGridRows = [];
-  let photoColumnMeaning = [];
-
-  function renderPhotoGrid() {
-    const wrap = document.getElementById("photo-grid-wrap");
-    if (!wrap) return;
-    const numCols = photoColumnMeaning.length;
-    const options = photoColumnMeaningOptions();
-    let html = '<table style="border-collapse:collapse; width:100%;"><thead><tr>';
-    for (let c = 0; c < numCols; c++) {
-      html += `<th style="padding:6px; border-bottom:1px solid var(--line); min-width:120px; text-align:left;">
-        <select data-col-meaning="${c}" style="width:100%; font-size:12.5px; padding:4px;">
-          ${options.map((o) => `<option value="${o.value}" ${photoColumnMeaning[c] === o.value ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}
-        </select>
-        <button type="button" data-del-col="${c}" title="Remove this column" style="margin-top:4px; border:none; background:none; color:var(--muted); cursor:pointer; font-size:12px; padding:0;">✕ column</button>
-      </th>`;
-    }
-    html += "<th></th></tr></thead><tbody>";
-    photoGridRows.forEach((row, r) => {
-      html += "<tr>";
-      for (let c = 0; c < numCols; c++) {
-        html += `<td style="padding:2px; border-bottom:1px solid var(--line);"><input data-row="${r}" data-col="${c}" value="${escapeHtml(row[c] || "")}" style="width:100%; border:1px solid transparent; padding:4px; font-size:13px;"></td>`;
-      }
-      html += `<td style="padding:2px; border-bottom:1px solid var(--line); white-space:nowrap;"><button type="button" data-del-row="${r}" title="Remove this row" style="border:none; background:none; color:var(--muted); cursor:pointer;">✕</button></td></tr>`;
-    });
-    html += "</tbody></table>";
-    wrap.innerHTML = html;
-
-    wrap.querySelectorAll("[data-col-meaning]").forEach((sel) => {
-      sel.addEventListener("change", () => { photoColumnMeaning[parseInt(sel.dataset.colMeaning, 10)] = sel.value; });
-    });
-    wrap.querySelectorAll("input[data-row][data-col]").forEach((inp) => {
-      inp.addEventListener("change", () => { photoGridRows[parseInt(inp.dataset.row, 10)][parseInt(inp.dataset.col, 10)] = inp.value; });
-    });
-    wrap.querySelectorAll("[data-del-row]").forEach((btn) => {
-      btn.addEventListener("click", () => { photoGridRows.splice(parseInt(btn.dataset.delRow, 10), 1); renderPhotoGrid(); });
-    });
-    wrap.querySelectorAll("[data-del-col]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = parseInt(btn.dataset.delCol, 10);
-        photoColumnMeaning.splice(idx, 1);
-        photoGridRows.forEach((r) => r.splice(idx, 1));
-        renderPhotoGrid();
-      });
-    });
-  }
-
-  function openPhotoReviewModal() {
-    const overlay = document.createElement("div");
-    overlay.style.cssText = "position:fixed; inset:0; background:rgba(20,20,22,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;";
-    overlay.innerHTML = `
-      <div style="background:var(--card); border-radius:12px; max-width:920px; width:100%; max-height:88vh; overflow-y:auto; padding:22px 24px;">
-        <h3 style="margin:0 0 4px; font-size:17px;">Check what was read from the photo</h3>
-        <p class="hint" style="margin:0 0 14px;">Fix any wrong cell, add or remove rows/columns if the table came out wrong, and pick what each column means in its dropdown. Nothing is saved until you click "Import these rows".</p>
-        <div id="photo-grid-wrap" style="overflow-x:auto; border:1px solid var(--line); border-radius:8px;"></div>
-        <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
-          <button class="btn btn-secondary" id="photo-add-row-btn" type="button">+ Add row</button>
-          <button class="btn btn-secondary" id="photo-add-col-btn" type="button">+ Add column</button>
-          <div class="spacer"></div>
-          <button class="btn btn-secondary" id="photo-review-cancel-btn" type="button">Cancel</button>
-          <button class="btn btn-primary" id="photo-review-confirm-btn" type="button">Import these rows</button>
-        </div>
-        <p id="photo-review-msg" class="hint" style="margin-top:10px; color:var(--accent-deep);"></p>
-      </div>`;
-    document.body.appendChild(overlay);
-    renderPhotoGrid();
-    overlay.querySelector("#photo-add-row-btn").addEventListener("click", () => {
-      photoGridRows.push(new Array(photoColumnMeaning.length).fill(""));
-      renderPhotoGrid();
-    });
-    overlay.querySelector("#photo-add-col-btn").addEventListener("click", () => {
-      photoColumnMeaning.push("");
-      photoGridRows.forEach((r) => r.push(""));
-      renderPhotoGrid();
-    });
-    overlay.querySelector("#photo-review-cancel-btn").addEventListener("click", () => overlay.remove());
-    overlay.querySelector("#photo-review-confirm-btn").addEventListener("click", async () => {
-      const fieldMap = {};
-      photoColumnMeaning.forEach((v, idx) => { if (v) fieldMap[idx] = v; });
-      const msgEl = overlay.querySelector("#photo-review-msg");
-      if (!Object.values(fieldMap).includes("player_name")) {
-        msgEl.textContent = 'Pick which column is "Player name" before importing.';
-        return;
-      }
-      const dataRows = photoGridRows.map((row) => row.map((cell) => (cell || "").trim()));
-      const rawRows = rawStatsFromFieldMap(fieldMap, dataRows);
-      const nfP = matchOwnRowsNameFirst(rawRows);
-      const playerRows = nfP.matchedRows;
-      if (playerRows.length === 0) {
-        msgEl.textContent = nfP.stillUnmatched.length > 0
-          ? `Found ${nfP.stillUnmatched.length} row(s), but none matched a name in ${currentTeam}'s roster — fix the name column and try again.`
-          : "No usable rows yet — check the player name column.";
-        return;
-      }
-      overlay.remove();
-      await importParsedStatsIntoMatch(playerRows, [], undefined, nfP.stillUnmatched.map((r) => String(r.raw_name || "").trim()), nfP.fuzzyNotes, nfP.numberNotes);
-    });
-  }
-
-  document.getElementById("import-photo-btn").addEventListener("click", () => {
-    if (!currentTeam) { showMessage("Pick a team first.", "error"); return; }
-    if (isUnsavedNewMatchOpen()) { warnSaveMatchFirst(); return; }
-    document.getElementById("import-photo-file-input").click();
-  });
-
-  document.getElementById("import-photo-file-input").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-
-    let seen = true;
-    try { seen = localStorage.getItem(`pivot_photo_import_guide_seen_${currentOrgId || "x"}`) === "1"; } catch (err) { /* no pasa nada */ }
-    if (!seen) openPhotoImportGuideModal();
-
-    const lang = document.getElementById("import-photo-lang-select").value;
-    showMessage("Reading the photo…", "success");
-    try {
-      const imgDims = await new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => { resolve({ width: img.naturalWidth, height: img.naturalHeight }); URL.revokeObjectURL(url); };
-        img.onerror = () => { reject(new Error("Couldn't open that photo.")); URL.revokeObjectURL(url); };
-        img.src = url;
-      });
-      await loadTesseractForMatch();
-      const worker = await window.Tesseract.createWorker(lang, 1, {
-        logger: (m) => {
-          if (m.status === "recognizing text" && typeof m.progress === "number") {
-            showMessage(`Reading the photo… ${Math.round(m.progress * 100)}%`, "success");
-          }
-        },
-      });
-      let result;
-      try { result = await worker.recognize(file); }
-      finally { await worker.terminate(); }
-      const words = (result && result.data && result.data.words) || [];
-      if (words.length === 0) throw new Error("Couldn't find any readable text in that photo.");
-      const grid = buildGridFromOcrWords(words, imgDims.width, imgDims.height);
-      if (grid.length === 0) throw new Error("Couldn't make out a table in that photo — try a clearer, flatter photo, held straight-on.");
-
-      const numCols = Math.max(...grid.map((r) => r.length));
-      photoGridRows = grid.map((r) => { const row = [...r]; while (row.length < numCols) row.push(""); return row; });
-      // Adivina qué significa cada columna a partir de la primera fila leída
-      // (probablemente la cabecera de la hoja) -- solo un punto de partida
-      // pensado para ahorrar clics; se puede cambiar en cualquier
-      // desplegable antes de importar, y por defecto la primera columna
-      // se asume que es el nombre (lo más habitual en estas hojas).
-      const guessMap = deriveFieldMapFromHeaders(photoGridRows[0] || []);
-      photoColumnMeaning = new Array(numCols).fill("").map((_, idx) => guessMap[idx] || (idx === 0 ? "player_name" : ""));
-      showMessage("Photo read — check the table below before importing.", "success");
-      openPhotoReviewModal();
-    } catch (err) {
-      console.error("Photo import OCR error:", err);
-      showMessage(err.message || "Couldn't read that photo.", "error");
-    }
-  });
-
-  // ============================================================================
-  // 30. EDITING A CELL
+  // 29. EDITING A CELL
   // Turns a cell into a field and keeps the value until the match is saved.
   // ============================================================================
 
@@ -3198,7 +2882,7 @@
   }
 
   // ============================================================================
-  // 31. SAVE AND DELETE
+  // 30. SAVE AND DELETE
   // Saves the match, its stats and the opponent in one database step, so it cannot be left half
   // saved.
   // ============================================================================
@@ -3311,7 +2995,7 @@
   }
 
   // ============================================================================
-  // 32. SEASON SUMMARY
+  // 31. SEASON SUMMARY
   // Adds up the stats of the season per player. The block is hidden on the page for now.
   // ============================================================================
 
@@ -3366,7 +3050,7 @@
   }
 
   // ============================================================================
-  // 33. EXPORT TO PDF
+  // 32. EXPORT TO PDF
   // One engine for both PDFs: the filled sheet and the blank one to print before the game.
   // ============================================================================
 
@@ -3655,7 +3339,7 @@
   }
 
   // ============================================================================
-  // 34. BUTTONS, LOG OUT AND PAGE START
+  // 33. BUTTONS, LOG OUT AND PAGE START
   // Connects the buttons and starts the page.
   // ============================================================================
 

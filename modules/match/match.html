@@ -10,14 +10,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../../shared/images/favicon-180.png" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" />
 <link rel="preconnect" href="https://eeucbnhqsnfitzwzghtg.supabase.co" crossorigin />
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
-  script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+  script-src 'self' 'unsafe-inline';
   style-src 'self' 'unsafe-inline';
   img-src 'self' data: blob: https://eeucbnhqsnfitzwzghtg.supabase.co;
-  connect-src 'self' https://eeucbnhqsnfitzwzghtg.supabase.co https://cdn.jsdelivr.net;
+  connect-src 'self' https://eeucbnhqsnfitzwzghtg.supabase.co;
   object-src 'none'; base-uri 'none'; form-action 'none'" />
 <script src="../../shared/core/security-guard.js"></script>
 <script src="../../shared/core/routes.js"></script>
@@ -292,58 +291,7 @@
                roster real del equipo que tengas abierto (siempre al día,
                no un archivo fijo que se desactualiza), lista para
                rellenar a mano y volver a subir con el botón de arriba. -->
-          <!-- Dani (voz, ronda 35): "para las fotos asi... quiza podriamos
-               poner algo igual que en los ejercicios para que extraiga
-               toda esa informacion via IA" -- mismo patrón que "Fill in
-               with AI" de Exercise creator: PlayPivot NO llama a ninguna
-               IA por su cuenta (sin servidor propio, sin coste, sin
-               límite de cuenta) -- copiás este prompt a un chat de IA que
-               lea imágenes y PDFs (ChatGPT, Claude...), le adjuntás la
-               foto O el PDF ahí, y pegás la respuesta acá. La respuesta
-               pasa por EXACTAMENTE el mismo motor que ya lee un Excel
-               (mismas cabeceras, mismos alias) -- mucho más fiable que el
-               OCR de "Import from a photo" con una foto difícil (letra a
-               mano, tabla compleja), porque la IA SÍ entiende lo que está
-               mirando, no solo reconoce letras sueltas.
-               Ronda 37 (Dani, voz): "esta es la oficial de u14... se
-               podria poner algo para explicar a la IA como hacerlo y un
-               modelo. para que se rellene directamente... asi vale para
-               todos" -- un PDF real de una hoja OFICIAL de federación (no
-               foto, no Excel) no trae puntos/rebotes/asistencias en una
-               columna como las fotos normales: en vez de eso trae una
-               cuadrícula de "running score" (una casilla por punto, por
-               equipo) que un árbitro de mesa llena con un código estándar
-               FIBA (raya = 2 puntos, punto relleno = tiro libre, dorsal
-               rodeado con un círculo = triple). En vez de construir un
-               lector dedicado solo para ESTE formato de ESTA federación
-               (no generalizaría a otras ligas/países), se le explica ese
-               código a la IA directamente en el prompt de abajo -- así
-               cualquier chat de IA que sepa leer esa convención (es un
-               estándar real, no inventado para PlayPivot) puede
-               traducirla a la misma tabla de siempre, sin tocar el motor
-               de import. Incluye un autochequeo: se le pide a la IA que
-               sume los puntos que leyó y los compare contra el marcador
-               final impreso en la hoja, y que avise en "NOTES:" si no
-               cuadra, en vez de inventar un número que sí cuadre.
-               Ronda 39 (Dani, voz, tras probar la ronda 38): dos ajustes.
-               (1) "uno de los equipos es Palinzards pero no siempre será...
-               tenemos que hacer un prompt mucho más genérico" -- el prompt
-               asumía que el propio equipo siempre es "Team A" en la hoja
-               ORIGINAL, pero eso lo decide la convención de cada liga/
-               federación, no nosotros -- ahora el prompt le dice a la IA
-               que encuentre el propio equipo por NOMBRE (no por posición en
-               la hoja) y que en SU respuesta siempre lo ponga bajo "ÉQUIPE
-               A", sea cual sea el orden de la hoja original.
-               (2) "deberíamos de mandarle un Excel para que lo rellene...
-               si es el mismo Excel, simplemente que rellene ese" -- ahora el
-               prompt ofrece, como opción PREFERIDA (si el chat de IA puede
-               crear/editar archivos -- ChatGPT y Claude.ai lo soportan en
-               sus planes de pago, confirmado con una búsqueda), adjuntar
-               también la plantilla .xlsx de "Download Excel template" y
-               pedirle a la IA que la rellene y devuelva el archivo
-               completo, para resubirlo con "Import stats from Excel" --
-               la tabla de texto de siempre queda como alternativa, para
-               planes gratuitos o chats sin esa función. -->
+          <!-- A sheet on paper: the person's own AI chat reads it, and its answer goes through the same import as Excel. -->
           <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬇ Export ▾</button>
             <div class="menu-panel">
           <button class="btn btn-secondary menu-item" id="export-pdf-btn">PDF</button>
@@ -353,16 +301,9 @@
           <div class="menu-wrap"><button type="button" class="btn btn-secondary" data-menu-toggle aria-expanded="false">⬆ Import ▾</button>
             <div class="menu-panel">
           <button class="btn btn-secondary menu-item" id="import-stats-btn" title="Reads player stats (yours and the opponent's, if the sheet has both), marks Present for who's in the file and Absent for the rest of the roster, and, if the file has a general-info block (competition, date, location, referee, teams, final score), fills in empty General info fields too -- never overwrites something already filled in, except the date.">From Excel</button>
-          <button class="btn btn-secondary menu-item" id="import-photo-btn">From a photo</button>
-              <div class="menu-row"><select id="import-photo-lang-select" title="Sheet text is mostly in" style="padding:8px 6px; border:1px solid var(--line); border-radius:6px; font-size:13px;">
-            <option value="eng">EN</option>
-            <option value="fra">FR</option>
-            <option value="spa">ES</option>
-          </select> <a href="#" id="photo-import-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; align-self:center;">❔ What this does</a></div>
           <button type="button" class="btn btn-secondary menu-item" id="ai-match-toggle-btn">Fill with AI</button>
             </div></div>
           <input type="file" id="import-stats-file-input" accept=".xlsx,.xls" style="display:none" />
-          <input type="file" id="import-photo-file-input" accept="image/*" capture="environment" style="display:none" />
           <div class="spacer"></div>
           <button class="btn btn-secondary" id="delete-match-btn" style="display:none; color:#991b1b;">Delete this match</button>
         </div>
