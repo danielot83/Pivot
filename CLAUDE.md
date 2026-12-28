@@ -81,6 +81,6 @@ For changing parts use `_t("Remove {name}?", { name })`, not pieces joined with 
 
 - Work on a branch. Ask the owner before each push to `main`, and say in plain words what will change.
 - Every published version has a line in `docs/CHANGES.md`: what changed and how it was before, in Spanish. One change, one commit, so that each can be undone alone with `git revert`.
-- After publishing, check that the live site has the new `CACHE` number and that its pages open.
+- After publishing, check that the live site has the new `CACHE` number and run `npm run live` (files, pages and server rules).
 - Never touch real data in Supabase. Never delete files on the server without asking.
 - Keep the branch `backup-24.12.2026`.

@@ -24,4 +24,10 @@ sql -f database/migrations/step103_personal_data_and_layout.sql >/dev/null 2>&1 
 sql -f database/migrations/step104_personal_data_only_some_clubs.sql >/dev/null 2>&1 && echo "ok   | step104 can be run twice" || { echo "FAIL step104 twice"; bad=1; }
 sql -f database/migrations/step105_phone_code_for_personal_data.sql >/dev/null 2>&1 && echo "ok   | step105 can be run twice" || { echo "FAIL step105 twice"; bad=1; }
 sql -f tests/database/permissions.sql > "$T/out" 2>&1; cat "$T/out"
+# The check that the owner runs in the real database: all OK, and it sees doors opened on purpose
+C=database/diagnostics/security_check.sql; out=$(sql -t -f $C 2>&1)
+[ "$(grep -c '^ ok' <<<"$out")" -ge 8 ] && ! grep -qE 'LOOK|ERROR' <<<"$out" && echo "ok   | security_check: nothing to look at" || { echo "FAIL security_check: $out"; bad=1; }
+sql -c "create table public.door(a int); create view public.door2 as select 1 x; create policy door3 on public.players for select using (true); create policy door4 on public.players for delete using (true); insert into storage.buckets (id, name, public) values ('door5', 'door5', true)" >/dev/null 2>&1
+sql -f database/migrations/step104_personal_data_only_some_clubs.sql >/dev/null 2>&1   # takes the code from the phone away
+out=$(sql -t -f $C 2>&1); for d in 'protection: door' door2 door3 door4 door5 step105; do grep -q "LOOK.*$d" <<<"$out" || { echo "FAIL security_check does not see $d"; bad=1; }; done; echo "ok   | security_check: looked for 6 open doors"
 [ -z "${bad:-}" ] && ! grep -qE 'FAIL|ERROR' "$T/out" && [ "$(grep -c '^ok' "$T/out")" -ge 83 ] && echo "ALL OK" || { echo "THERE ARE FAILURES"; exit 1; }

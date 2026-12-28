@@ -1,6 +1,6 @@
 -- security_check.sql: ONLY LOOKS, changes nothing and shows no personal data.
 -- Run it in Supabase -> SQL Editor. It tells whether the real database has the holes closed by
--- step102, and whether something is open that the files of this folder do not know about.
+-- step102 to step105, and whether something is open that the files of this folder do not know about.
 -- Every line should say "ok". A line with "LOOK" needs attention.
 with old_rules(t, p) as (values
   ('memberships', 'a club admin manages their club''s members'),
@@ -21,5 +21,15 @@ checks as (
   union all
   select 6, 'view that skips the rules: ' || c.relname, false from pg_class c join pg_namespace s on s.oid = c.relnamespace where s.nspname = 'public' and c.relkind = 'v' and not coalesce(c.reloptions::text like '%security_invoker=%', false)
   union all
-  select 7, 'photos are private: ' || id, not public from storage.buckets where id like '%photos%')
+  select 7, 'photos are private: ' || id, not public from storage.buckets where id like '%photos%'
+  union all
+  select 8, 'files open to everybody: ' || id, false from storage.buckets where public and id <> 'logos' and id not like '%photos%'
+  union all
+  select 9, 'function with special powers and no fixed path: ' || p.proname, false from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.prosecdef and coalesce(p.proconfig::text, '') not like '%search_path%'
+  union all
+  select 10, 'personal data: only in some clubs (step104)', to_regclass('public.private_data_clubs') is not null
+  union all
+  select 11, 'personal data: closed to visitors', not coalesce(has_table_privilege('anon', to_regclass('public.player_private'), 'select'), true)
+  union all
+  select 12, 'personal data: ask for the code from the phone (step105)', exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.proname = 'private_data_access' and p.prosrc like '%phone_code_is_fresh%'))
 select case when fine then 'ok' else 'LOOK' end as result, what from checks order by fine, n, what;

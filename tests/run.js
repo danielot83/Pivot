@@ -8,12 +8,13 @@ const { spawn } = require("child_process"), fs = require("fs"), path = require("
 const HERE = __dirname, LANGS = ["en", "fr", "es"], LIMIT = 150000;
 const args = process.argv.slice(2), only = args.filter((a) => LANGS.includes(a)), words = args.filter((a) => !LANGS.includes(a));
 // Estas ya recorren los tres idiomas (o ninguno) por su cuenta: se lanzan una sola vez.
-const ONCE = /attendance-export|match-template|sidebar|language-switch|writes-same|old-addresses|installed-app|secure-address|smoke.(links|duplicates)\.test/;
+const ONCE = /attendance-export|match-template|sidebar|language-switch|writes-same|old-addresses|installed-app|secure-address|smoke.(links|duplicates|security|live)\.test/;
 const all = [];
+const LIVE = /smoke.live\.test/;   // la web publicada: necesita red, solo con «npm run live»
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== "archive") walk(f); } else if (/\.test\.js$/.test(e.name)) all.push(f); } })(HERE);
 const rel = (f) => path.relative(HERE, f).split(path.sep).join("/");
 const SLOW = /buttons\.test/; // el robot que pulsa todos los botones: de 4 a 6 minutos por idioma, solo si se pide («npm run buttons»)
-const pick = all.filter((f) => (words.length ? words.some((w) => rel(f).includes(w)) && (!SLOW.test(f) || words.some((w) => w.includes("buttons"))) : !SLOW.test(f)));
+const pick = all.filter((f) => (words.length ? words.some((w) => rel(f).includes(w)) && (!SLOW.test(f) || words.some((w) => w.includes("buttons"))) : !SLOW.test(f))).filter((f) => !LIVE.test(f) || words.some((w) => w.includes("live")));
 const jobs = [];
 for (const f of pick) for (const l of ONCE.test(f) ? [only[0] || "en"] : only.length ? only : LANGS) jobs.push({ name: rel(f) + (ONCE.test(f) ? "" : " " + l), cmd: process.execPath, args: [f, l] });
 if (!words.length || words.includes("smoke")) jobs.push({ name: "smoke/check_static.py", cmd: process.env.PYTHON || (process.platform === "win32" ? "python" : "python3"), args: [path.join(HERE, "smoke", "check_static.py")] });

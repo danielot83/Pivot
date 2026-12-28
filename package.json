@@ -5,7 +5,8 @@
   "scripts": {
     "smoke": "node tests/run.js smoke",
     "test": "node tests/run.js",
-    "buttons": "node tests/run.js smoke/buttons"
+    "buttons": "node tests/run.js smoke/buttons",
+    "live": "node tests/smoke/live.test.js"
   },
   "devDependencies": {
     "acorn": "*",
