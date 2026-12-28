@@ -20,6 +20,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 | Function | Status |
 |---|---|
+| The code from the phone to go in, once on each device; without it, back to Log in | ✅ Result checked |
 | Passwords of 12 characters, a random one on request, short old ones asked to change; 30 days without use asks again | ✅ Result checked |
 | Log in, with a clear message when something is wrong | ✅ Result checked |
 | Sign up: new club, joining a team, asking for a new team, or without a club | ✅ Result checked |

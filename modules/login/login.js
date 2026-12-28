@@ -323,7 +323,7 @@
     showScreen("reset-password-screen");
   }
 
-  document.getElementById("later-link").addEventListener("click", () => { window.location.href = wantsChange ? "../settings/settings.html#account" : "../dashboard/dashboard.html"; });
+  document.getElementById("later-link").addEventListener("click", () => { if (wantsChange) window.location.href = "../settings/settings.html#account"; else goIn(); });
 
   // The browser shows its own question ("Save password?"). Whatever happens here, the password is already changed.
   async function rememberPassword(email, password) {
@@ -357,7 +357,6 @@
     }
   });
 
-  const goIn = () => { window.location.href = "../dashboard/dashboard.html"; };
   document.getElementById("done-go").addEventListener("click", goIn);
   document.getElementById("done-copy").addEventListener("click", () => pivotCopyPassword(document.getElementById("done-password"), document.getElementById("done-note")));
 
@@ -412,7 +411,20 @@
   // s'occupe que de la connexion elle-même.
   function showLoggedInState() {
     recovery.end();
-    window.location.href = "../dashboard/dashboard.html";
+    goIn();
+  }
+
+  // Everybody gives the code from their phone, once on each device. Without it the database shows nothing (step106).
+  let asking = false;
+  async function goIn() {
+    if (asking) return;
+    asking = true;
+    const { data } = await supabaseClient.auth.getSession(), yes = !data.session || pivotHasPhoneCode(data.session) || (await pivotPhoneCode({ entering: true }));
+    asking = false;
+    if (yes) { window.location.href = "../dashboard/dashboard.html"; return; }
+    await supabaseClient.auth.signOut({ scope: "local" });   // the window was closed: nobody stays half in
+    showScreen("auth-screen"); setMode("login"); els.password.value = "";
+    showMessage("To go in you need the code from your phone. Log in again when you have it with you.", "error");
   }
 
   els.submitBtn.addEventListener("click", async () => {

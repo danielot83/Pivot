@@ -1,6 +1,6 @@
 -- security_check.sql: ONLY LOOKS, changes nothing and shows no personal data.
 -- Run it in Supabase -> SQL Editor. It tells whether the real database has the holes closed by
--- step102 to step105, and whether something is open that the files of this folder do not know about.
+-- step102 to step106, and whether something is open that the files of this folder do not know about.
 -- Every line should say "ok". A line with "LOOK" needs attention.
 with old_rules(t, p) as (values
   ('memberships', 'a club admin manages their club''s members'),
@@ -31,5 +31,7 @@ checks as (
   union all
   select 11, 'personal data: closed to visitors', not coalesce(has_table_privilege('anon', to_regclass('public.player_private'), 'select'), true)
   union all
-  select 12, 'personal data: ask for the code from the phone (step105)', exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.proname = 'private_data_access' and p.prosrc like '%phone_code_is_fresh%'))
+  select 12, 'personal data: ask for the code from the phone (step105)', exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.proname = 'private_data_access' and p.prosrc like '%phone_code_is_fresh%')
+  union all
+  select 13, 'the code from the phone is needed to go in (step106)', exists (select 1 from pg_roles where rolname = 'authenticator' and rolconfig::text like '%require_phone_code%') and exists (select 1 from pg_policies where schemaname = 'storage' and policyname = 'phone code needed'))
 select case when fine then 'ok' else 'LOOK' end as result, what from checks order by fine, n, what;

@@ -8,6 +8,7 @@ Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la w
 
 | Versión | Fecha | Qué cambió | Cómo era antes |
 |---|---|---|---|
+| v58 | sin publicar | Todos dan un código del móvil al entrar, una vez en cada aparato. Lo exige también la base de datos con el SQL step106, que se ejecuta después de publicar | Bastaba la contraseña; el código solo protegía los datos personales |
 | v57 | 28.12.2026 | Para recuperar la contraseña llega un código de números, que se escribe en PlayPivot. El texto del correo está en `database/email-templates/` y se pone a mano en Supabase. La ventana del código del móvil explica que los 6 números están en Google o Microsoft Authenticator | Llegaba un enlace, y algunos correos de trabajo lo gastaban al revisarlo |
 | v56 | 28.12.2026 | Olvidar la contraseña tiene sus propias pantallas: pedir el correo, definir la nueva y, si la propone PlayPivot, guardarla antes de entrar. Ofrece guardarla en el dispositivo. Si el enlace del correo ya no vale, lo dice y deja pedir otro | Con un enlace usado o caducado salía «Iniciar sesión» sin explicar nada; el navegador no siempre ofrecía guardar la contraseña |
 | v55 | 28.12.2026 | La contraseña automática lleva también símbolos, y su botón se llama «Que la proponga PlayPivot». Al escribir una propia, la app dice si faltan mayúsculas, minúsculas o números | Solo letras y números, con el botón «Crear una por mí»; la app solo pedía 12 caracteres y Supabase la rechazaba con un error |

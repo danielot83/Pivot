@@ -3,7 +3,7 @@
  *
  * Small browser protections, loaded first on every page: hides the site when another site shows it
  * inside a frame, moves to the secure address (https), closes the session of a
- * device that has not been used for 30 days, deletes local drafts on log-out, and offers pivotToday() (today's date in local
+ * device that has not been used for 30 days, asks for the code from the phone when it is missing (pivotHasPhoneCode), deletes local drafts on log-out, and offers pivotToday() (today's date in local
  * time).
  */
 // PlayPivot — pequeñas defensas del lado del navegador (se carga en <head>, antes que nada).
@@ -44,6 +44,16 @@
     window.pivotSessionExpired = sessionStorage.getItem("pivot_session_expired") === "1";
     if (/login\.html$/.test(location.pathname)) sessionStorage.removeItem("pivot_session_expired");
   } catch (e) { window.pivotSessionExpired = false; }
+
+  // Everybody gives a code from their phone when they log in (step106). Whoever is in with only the password goes back to the
+  // Log in page, which asks for it. This saves an empty page; the lock is in the database.
+  window.pivotHasPhoneCode = function (session) {
+    try { return JSON.parse(atob(session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal === "aal2"; } catch (e) { return false; }
+  };
+  try {
+    var saved = Object.keys(localStorage).filter(function (k) { return /^sb-.+-auth-token$/.test(k); }).map(function (k) { return JSON.parse(localStorage.getItem(k)); })[0];
+    if (saved && saved.access_token && /\/modules\/(?!login|legal|help|landing)[\w-]+\//.test(location.pathname) && !window.pivotHasPhoneCode(saved)) location.replace("../login/login.html");
+  } catch (e) { /* a session that can't be read: Supabase will say */ }
 
   function clearVolatile() {
     try {

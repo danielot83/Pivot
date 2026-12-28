@@ -34,11 +34,11 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 | `core/pivot-dialog.js` | Confirm, ask and warn windows; notices that close by themselves | ✅ Result checked |
 | `core/routes.js` | Which folder each page lives in; keeps the old addresses working | ✅ Result checked |
 | `core/password.js` | Rule for a new password (12, capital and small letters, numbers) and "Let PlayPivot suggest one" | ✅ Result checked |
-| `core/phone-code.js` | Second lock: a code from the phone, with its first set-up. Used by the personal data and to change the password | ✅ Result checked with an invented Supabase |
+| `core/phone-code.js` | Second lock: a code from the phone, with its first set-up. Used to go in, by the personal data and to change the password | ✅ Result checked with an invented Supabase |
 | `core/sw-register.js, sw.js (root)` | Works without internet | ✅ Result checked |
 | `core/data-notice.js` | Notice about minors' data before saving real players | 🖱️ Used, no errors |
 | `core/terms-version.js` | Current version of the terms | ✅ Result checked |
-| `core/security-guard.js` | Protection against being shown inside another site; clears drafts on log-out; today's date | 🖱️ Used, no errors |
+| `core/security-guard.js` | Protection against being shown inside another site; 30 days without use log out; without the code from the phone, back to Log in; clears drafts on log-out; today's date | 🖱️ Used, no errors |
 | `core/analytics.js` | Visit statistics (Matomo) | 🔌 Not checked (needs the real server) |
 | `i18n/` | Translation to French and Spanish | ✅ Result checked |
 | `navigation/sidebar.js` | The side menu: change a link here and it changes on every page | ✅ Result checked |

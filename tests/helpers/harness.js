@@ -6,7 +6,7 @@ const mime = (f) => f.endsWith(".css") ? "text/css" : f.endsWith(".js") ? "appli
 const SUPA_STUB = `
  window.__DB = window.__DB || {};
  window.supabase = { createClient: () => ({
-  auth: { getSession: async()=>({data:{session: window.__NOSESSION ? null : {user:{id:"u1"}}}}), getUser: async()=>({data:{user:{id:"u1"}}}), onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}), signOut: async()=>({}) },
+  auth: { getSession: async()=>({data:{session: window.__NOSESSION ? null : {user:{id:"u1"},access_token:window.__AAL1?"":"x.eyJhYWwiOiJhYWwyIn0.x"}}}), getUser: async()=>({data:{user:{id:"u1"}}}), onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}), signOut: async()=>({}) },
   storage: { from: () => ({ getPublicUrl: ()=>({data:{publicUrl:""}}), upload: async()=>({}) }) },
   rpc(name, args) { if (args !== undefined) (window.__WRITES=window.__WRITES||[]).push(["rpc", name, JSON.parse(JSON.stringify(args))]); const r = this.from("rpc:" + name); return r; },
   from(table) { const f={eq:[],is:[],in:[],neq:[]}; let range=null; let single=false;

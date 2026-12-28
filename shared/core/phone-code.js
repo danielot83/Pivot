@@ -1,14 +1,14 @@
 /*
  * shared/core/phone-code.js
  *
- * The second lock: a code of 6 numbers from an app on the person's phone. Used for the personal data of the players
- * (player-private.js) and to change the password of somebody who has it. The first time it helps to set the phone up.
- * Supabase keeps and checks the codes; the database decides what needs them (step105).
+ * The second lock: a code of 6 numbers from an app on the person's phone. Used to go in (login.js), for the personal data of
+ * the players (player-private.js) and to change the password. The first time it helps to set the phone up.
+ * Supabase keeps and checks the codes; the database decides what needs them (step105, step106).
  *
- * Offers: pivotPhoneCode() → true when a right code was given, false if the person closed the window.
+ * Offers: pivotPhoneCode({ entering }) → true when a right code was given, false if the person closed the window.
  * The colours have a second value because the Log in page does not load pivot.css.
  */
-async function pivotPhoneCode() {
+async function pivotPhoneCode({ entering } = {}) {
   const mfa = supabaseClient.auth.mfa, e = escapeHtml, before = document.activeElement;
   const ov = document.createElement("div"); ov.id = "phone-code"; ov.setAttribute("data-i18n-skip", "");
   ov.innerHTML = `<style>
@@ -40,7 +40,7 @@ async function pivotPhoneCode() {
     const ask = (factorId, setup) => {
       const code = `<label for="phone-code-input">${e(_t("The 6 numbers of the Authenticator app"))}</label><input id="phone-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>`;
       q(".what").innerHTML = setup
-        ? `<p>${e(_t("The photo and the personal data of the players are behind a second lock. You set it up only once."))}</p><ol>
+        ? `<p>${e(_t(entering ? "To protect your account, PlayPivot also asks for a code from your phone. You set it up only once, in two minutes." : "The photo and the personal data of the players are behind a second lock. You set it up only once."))}</p><ol>
             <li>${e(_t("On your phone, install a code app: Google Authenticator or Microsoft Authenticator. They are free."))}</li>
             <li>${e(_t("In that app, add an account and scan this picture:"))}<img alt="${e(_t("QR code"))}"><a class="uri">${e(_t("Are you on that phone? Open the code app from here"))}</a><br>${e(_t("Or type this key in the app:"))} <code></code></li>
             <li>${e(_t("Write here the numbers that the app shows. They change every 30 seconds."))}</li></ol>${code}`
@@ -49,6 +49,7 @@ async function pivotPhoneCode() {
             <li>${e(_t("Look for PlayPivot in it."))}</li>
             <li>${e(_t("Write here the numbers that the app shows. They change every 30 seconds."))}</li></ol>
             <p>${e(_t("The code does not come by SMS or e-mail: it is only in that app."))}</p>${code}`;
+      if (entering) q("form").insertAdjacentHTML("beforeend", `<small>${e(_t("This device will not ask again, unless you log out or do not use it for 30 days."))}</small>`);
       q("form").insertAdjacentHTML("beforeend", `<small>${e(_t(setup ? "Keep that app. If you change your phone, move its accounts to the new one first." : "Lost your phone? Write to PlayPivot, so that you can set up another."))}</small>`);
       if (setup) { q("img").src = setup.qr_code; q("code").textContent = setup.secret; if (/^otpauth:/.test(setup.uri)) q(".uri").href = setup.uri; else q(".uri").remove(); }
       q(".row").insertAdjacentHTML("beforeend", `<button type="submit">${e(_t("Check"))}</button>`);
