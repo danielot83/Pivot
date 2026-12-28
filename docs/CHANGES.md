@@ -8,6 +8,7 @@ Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la w
 
 | Versión | Fecha | Qué cambió | Cómo era antes |
 |---|---|---|---|
+| v53 | sin publicar | Los datos personales del jugador (foto, AVS, dirección, correo) piden un código del móvil, una vez al día por aparato. Lo activa el SQL step105; para quitarlo, ejecutar otra vez step104 | Se abrían después de aceptar el aviso, solo con la contraseña |
 | v52 | sin publicar | Contraseñas de 12 caracteres como mínimo, con botón «Crear una por mí» (aleatoria). Se cambia desde Ajustes. Quien tiene una corta entra igual y se le propone cambiarla. Un aparato sin usar 30 días pide entrar de nuevo | Bastaban 6 caracteres; solo se cambiaba con «¿Olvidaste tu contraseña?»; la sesión no caducaba |
 | v51 | sin publicar | Reglas de seguridad del servidor (`.htaccess`): otra web no puede mostrar PlayPivot dentro de la suya, y la lista de archivos publicados queda cerrada. Se conservan las dos reglas que tenía Infomaniak | En el servidor solo estaban las reglas de Infomaniak: comprimir los archivos y cerrar `.git` |
 | v50 | 28.12.2026 | Partido, entrenamiento, evaluación y jugada se rellenan paso a paso. «Ver todo a la vez» (o «Paso a paso» en Personalizar) devuelve la página entera. Avisa al volver a la lista con cambios sin guardar | Todos los campos a la vez, debajo de la lista; al abrir otro partido lo no guardado se perdía sin avisar |

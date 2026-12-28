@@ -108,6 +108,8 @@ select public.t_line(1, 'personal data: a club admin adds the club to the list',
 select public.t_line(1, 'personal data: a club admin reads the list', 'select 1 from public.private_data_clubs', 'no');
 insert into public.memberships (organization_id, user_id, role, status) values ('a0000000-0000-0000-0000-000000000001', public.u(9), 'admin', 'active');
 \i database/migrations/step104_personal_data_only_some_clubs.sql
+\i database/migrations/step105_phone_code_for_personal_data.sql
+select set_config('request.jwt.claims', json_build_object('aal','aal2','amr',json_build_array(json_build_object('method','password','timestamp',extract(epoch from now())::bigint),json_build_object('method','totp','timestamp',extract(epoch from now())::bigint)))::text, false) \gset
 delete from public.memberships where user_id = public.u(9);
 select case when string_agg(organization_id::text, ',') = 'a0000000-0000-0000-0000-000000000001' then 'ok  ' else 'FAIL' end || ' | personal data: step104 opens only the club of the platform owner' from public.private_data_clubs;
 select public.t_line(1, 'personal data: closed for the admin before accepting', 'select 1 from public.player_private', 'no');
@@ -120,6 +122,22 @@ select public.t_line(3, 'personal data: coach before accepting', 'select 1 from 
 select case when public.t_accept(3, 'd0000000-0000-0000-0000-00000000000a') = 'open' then 'ok  ' else 'FAIL' end || ' | personal data: the coach accepts';
 select case when public.t_accept(3, 'd0000000-0000-0000-0000-00000000000b') = 'no' then 'ok  ' else 'FAIL' end || ' | personal data: not for a player of another team';
 select public.t_line(3, 'personal data: coach reads own team', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'yes');
+-- The code from the phone (step105): without a fresh one nothing opens, also after accepting.
+select set_config('request.jwt.claims', '{}', false) \gset
+select public.t_line(3, 'phone code: no code', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'no');
+select public.t_line(3, 'phone code: editing without it', $q$update public.player_private set address='x' where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'no');
+begin; select set_config('request.jwt.claim.sub', public.u(3)::text, true) \gset
+select case when public.private_data_access('d0000000-0000-0000-0000-00000000000a') = 'code' then 'ok  ' else 'FAIL' end || ' | phone code: the app is told to ask for it'; rollback;
+select set_config('request.jwt.claims', json_build_object('aal','aal2','amr',json_build_array(json_build_object('method','password','timestamp',extract(epoch from now())::bigint),json_build_object('method','totp','timestamp',extract(epoch from now())::bigint - 90000)))::text, false) \gset
+select public.t_line(3, 'phone code: a code from yesterday', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'no');
+select set_config('request.jwt.claims', json_build_object('aal','aal1','amr',json_build_array(json_build_object('method','password','timestamp',extract(epoch from now())::bigint),json_build_object('method','password','timestamp',extract(epoch from now())::bigint)))::text, false) \gset
+select public.t_line(3, 'phone code: only a password', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'no');
+select set_config('request.jwt.claims', json_build_object('aal','aal1','amr',json_build_array(json_build_object('method','password','timestamp',extract(epoch from now())::bigint),json_build_object('method','totp','timestamp',extract(epoch from now())::bigint)))::text, false) \gset
+select public.t_line(3, 'phone code: a session without the second level', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'no');
+select set_config('request.jwt.claims', '{"aal":"aal2","amr":["totp"]}', false) \gset
+select public.t_line(3, 'phone code: strange data in the session', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'no');
+select set_config('request.jwt.claims', json_build_object('aal','aal2','amr',json_build_array(json_build_object('method','password','timestamp',extract(epoch from now())::bigint),json_build_object('method','totp','timestamp',extract(epoch from now())::bigint)))::text, false) \gset
+select public.t_line(3, 'phone code: a fresh code', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'yes');
 select public.t_line(3, 'personal data: coach edits own team', $q$update public.player_private set address='x' where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'yes');
 select public.t_line(3, 'personal data: coach reads another team', $q$select 1 from public.player_private where player_id='d0000000-0000-0000-0000-00000000000b'$q$, 'no');
 select public.t_line(3, 'personal data: coach moves a row to another team', $q$update public.player_private set player_id='d0000000-0000-0000-0000-00000000000b' where player_id='d0000000-0000-0000-0000-00000000000a'$q$, 'no');

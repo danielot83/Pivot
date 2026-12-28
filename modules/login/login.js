@@ -293,7 +293,11 @@
     const saveBtn = document.getElementById("save-new-password-btn");
     saveBtn.disabled = true;
     try {
-      const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+      let { error } = await supabaseClient.auth.updateUser({ password: p1 });
+      if (error && error.code === "insufficient_aal") {   // somebody with a phone code: Supabase asks for it before changing the password
+        if (!(await pivotPhoneCode())) { saveBtn.disabled = false; return; }
+        ({ error } = await supabaseClient.auth.updateUser({ password: p1 }));
+      }
       if (error) throw error;
       recovery.end();
       showResetMsg("Password updated — taking you in…", "success");

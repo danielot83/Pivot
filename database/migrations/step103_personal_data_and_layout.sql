@@ -5,7 +5,7 @@
 --    Only the coaches and admins of the player's own team can open it. The platform account cannot.
 --    The photo is kept small inside the row, so deleting the player deletes it too and there is no file with a link.
 -- It deletes and changes nothing that exists. It can be run more than once; run step104 again after it. It needs step102.
-
+-- If step105 (phone code) is in use, run it again after this one.
 begin;
 
 -- 1. What each person hides ----------------------------------------------------------------------

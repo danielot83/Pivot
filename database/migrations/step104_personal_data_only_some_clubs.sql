@@ -3,7 +3,7 @@
 -- The list starts with the clubs where the platform owner is an admin of the whole club. Nobody can change it from
 -- the app, not even a club admin. It deletes nothing, and it can be run more than once. It needs step103.
 -- To open it for every club one day:  insert into public.private_data_clubs select id from public.organizations on conflict do nothing;
-
+-- If step105 (phone code) is in use, run it again after this one.
 begin;
 
 create table if not exists public.private_data_clubs (

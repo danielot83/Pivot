@@ -6,7 +6,8 @@
  * the check (step103), so hiding a button is never the only lock. If step103 has not been run, nothing is shown.
  * The photo is cut to a small square here, which also removes the place and date the camera wrote in it.
  * The licence number can be edited here too, but it is the one of the roster (players.license_number), not a copy.
- * Needs team-tree.js (picture).
+ * With step105 the database also asks, once a day on each device, for a code from the phone (phone-code.js).
+ * Needs team-tree.js (picture) and core/phone-code.js.
  *
  * Contents of this file (search for the title):
  *   1. Notice to accept
@@ -104,9 +105,21 @@ function pivotPrivateSection(box, player, onData, onLicense) {
       open.disabled = true;
       const { data, error } = await supabaseClient.rpc("accept_private_data", { p_player: playerId, p_version: PIVOT_PRIVATE_VERSION });
       open.disabled = false;
-      if (error || data !== "open") { say(_t("Couldn't save that — try again.")); return; }
-      read();
+      if (error || !["open", "code"].includes(data)) { say(_t("Couldn't save that — try again.")); return; }
+      if (data === "code") { locked(); unlock(); } else read();
     });
+  };
+
+  // Accepted, but without a code from the phone in the last day
+  const locked = () => {
+    box.innerHTML = title + `<p class="pc-note">${e(_t("Photo, AVS number, address and e-mail. To open them you need a code from your phone, once a day."))}</p><p><button type="button" class="btn btn-secondary" id="pp-code">${e(_t("Open with the code"))}</button></p><p class="pc-error" role="alert"></p>`;
+    box.querySelector("#pp-code").addEventListener("click", unlock);
+  };
+  const unlock = async () => {
+    if (!(await pivotPhoneCode()) || !box.isConnected) return;
+    const { data: status, error } = await supabaseClient.rpc("private_data_access", { p_player: playerId });
+    if (!error && status === "open") read();
+    else say(_t("The code is right, but this part didn't open. Log out, log in and try again."));
   };
 
   const show = () => {
@@ -176,6 +189,7 @@ function pivotPrivateSection(box, player, onData, onLicense) {
       const { data: status, error } = await supabaseClient.rpc("private_data_access", { p_player: playerId });
       if (error) { console.warn("Personal data:", error.message); return; }   // step103 not run yet: the card works without this part
       if (status === "open") await read();
+      else if (status === "code") locked();
       else if (["accept", "turn_on", "needs_admin"].includes(status)) closed(status);
     } catch (err) { console.warn("Personal data:", err); }
   })();
