@@ -11,7 +11,7 @@
  *   4. Page elements and messages
  *   5. Log in or sign up
  *   6. Choosing a club and a team
- *   7. Forgotten password
+ *   7. Forgotten password and new password
  *   8. Create the account or log in
  *   9. Already logged in
  *  10. Enter key
@@ -46,6 +46,9 @@
     end() { this.here = false; try { sessionStorage.removeItem(RECOVERY_KEY); } catch (e) {} },
   };
   if (/[#&]type=recovery(&|$)/.test(window.location.hash)) recovery.start();
+  // A link already used or too old comes back with an error. Some mail programs open links on their own to check them.
+  const linkFailed = /[#&]error(_code)?=/.test(window.location.hash);
+  if (linkFailed) history.replaceState(null, "", window.location.pathname + window.location.search);
 
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -100,7 +103,7 @@
 
   // Tools for a new password: only when signing up, and on the "new password" screen.
   const signupHelp = pivotPasswordHelp(els.password);
-  pivotPasswordHelp(document.getElementById("new-password"), document.getElementById("new-password-confirm"));
+  const newHelp = pivotPasswordHelp(document.getElementById("new-password"), document.getElementById("new-password-confirm"));
   signupHelp.show(false);
 
   function clearMessage() {
@@ -235,61 +238,85 @@
   els.toggleLink.addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
 
   // ============================================================================
-  // 7. FORGOTTEN PASSWORD
-  // Sends the reset e-mail, shows the "new password" screen and saves the new password.
+  // 7. FORGOTTEN PASSWORD AND NEW PASSWORD
+  // Three screens: ask for the e-mail, choose the new password, and keep the one suggested by PlayPivot.
   // ============================================================================
 
-  // -----------------------------------------------------------------------
-  // Recuperar contraseña -- pide el email, Supabase manda un enlace que
-  // vuelve aquí mismo con una sesión de recuperación (ver más abajo,
-  // "PASSWORD_RECOVERY").
-  // -----------------------------------------------------------------------
-  document.getElementById("forgot-password-link").addEventListener("click", async () => {
-    const typed = els.email.value.trim();
-    const email = typed || prompt(_t("Which email is your account under?"));
-    if (!email) return;
+  const SCREENS = ["auth-screen", "forgot-screen", "reset-password-screen", "password-done"];
+  const showScreen = (id) => SCREENS.forEach((s) => { document.getElementById(s).style.display = s === id ? "block" : "none"; });
+  function say(id, text, type) {
+    const box = document.getElementById(id);
+    box.textContent = (type === "error" ? "⚠ " : "✓ ") + _t(text);
+    box.className = "msg " + type;
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  // Supabase answers in English; these are the answers people really get
+  const reason = (err, other) => ({
+    same_password: _t("That is the password you already had. Choose a different one."),
+    over_email_send_rate_limit: _t("Too many e-mails in a short time. Wait a while and try again."),
+  })[err.code] || err.message || other;
+
+  function showForgotScreen(linkFailed) {
+    showScreen("forgot-screen");
+    document.getElementById("forgot-email").value = els.email.value.trim();
+    document.getElementById("forgot-msg").className = "msg";
+    if (linkFailed) say("forgot-msg", "That link no longer works: it was already used, or it is too old. Ask for a new one here.", "error");
+  }
+  document.getElementById("forgot-password-link").addEventListener("click", () => showForgotScreen());
+  document.getElementById("back-to-login").addEventListener("click", () => showScreen("auth-screen"));
+
+  // Supabase sends a link that comes back to this page with a session that is only for choosing the new password.
+  document.getElementById("forgot-screen").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("send-link-btn"), email = document.getElementById("forgot-email").value.trim();
+    if (btn.disabled) return;
+    if (!email) { say("forgot-msg", "Write the email of your account.", "error"); return; }
+    btn.disabled = true;
     try {
-      const redirectTo = MAIL_LANDING;
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: MAIL_LANDING });
       if (error) throw error;
-      showMessage(_t("If {email} has an account, a reset link is on its way — check your inbox.", { email }), "success");
+      els.email.value = email;
+      say("forgot-msg", _t("If {email} has an account, a reset link is on its way — check your inbox.", { email }), "success");
+      btn.textContent = _t("Send it again");
     } catch (err) {
-      showMessage(err.message || "Couldn't send that right now.", "error");
-    }
+      say("forgot-msg", reason(err, "Couldn't send that right now."), "error");
+    } finally { btn.disabled = false; }
   });
 
-  // Quelqu'un arrive ici via le lien de l'email -- Supabase émet cet
-  // événement et donne une session valable juste pour changer le mot de
-  // passe, rien d'autre.
-  supabaseClient.auth.onAuthStateChange((event) => {
-    if (event === "PASSWORD_RECOVERY") showResetScreen();
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") showResetScreen("link", session && session.user);
   });
 
   // why: "link" (came from the e-mail: a new password must be chosen), "change" (asked for it in Settings) or "short" (their
   // old password is too short). The last two can be left for later.
-  function showResetScreen(why = "link") {
+  function showResetScreen(why = "link", user = null) {
     if (why === "link") recovery.start();
     document.getElementById("later-row").style.display = why === "link" ? "none" : "block";
     document.getElementById("later-link").textContent = why === "short" ? _t("Not now") : _t("Cancel");
     if (why === "short") document.getElementById("reset-sub").textContent = _t("Your password is short. For your safety, choose one with at least {n} characters.", { n: PIVOT_PASSWORD_MIN });
-    document.getElementById("auth-screen").style.display = "none";
-    document.getElementById("reset-password-screen").style.display = "block";
+    const email = (user && user.email) || els.email.value.trim();
+    document.getElementById("reset-email").value = email;
+    document.getElementById("reset-account").style.display = email ? "block" : "none";
+    // Chrome, Edge and Android can be asked to save it. The others (Safari, Firefox) offer it on their own.
+    document.getElementById("remember-row").style.display = email && window.PasswordCredential ? "flex" : "none";
+    showScreen("reset-password-screen");
   }
 
   document.getElementById("later-link").addEventListener("click", () => { window.location.href = wantsChange ? "../settings/settings.html#account" : "../dashboard/dashboard.html"; });
 
-  document.getElementById("save-new-password-btn").addEventListener("click", async () => {
-    const resetMsg = document.getElementById("reset-msg");
-    const showResetMsg = (text, type) => {
-      resetMsg.textContent = (type === "error" ? "⚠ " : "✓ ") + _t(text);
-      resetMsg.className = "msg " + type;
-      resetMsg.scrollIntoView({ behavior: "smooth", block: "center" });
-    };
-    const p1 = document.getElementById("new-password").value;
-    const p2 = document.getElementById("new-password-confirm").value;
-    if (pivotPasswordProblem(p1)) { showResetMsg(pivotPasswordProblem(p1), "error"); return; }
-    if (p1 !== p2) { showResetMsg("Those two don't match.", "error"); return; }
+  // The browser shows its own question ("Save password?"). Whatever happens here, the password is already changed.
+  async function rememberPassword(email, password) {
+    if (!email || !window.PasswordCredential || !document.getElementById("remember-password").checked) return;
+    try { await navigator.credentials.store(new PasswordCredential({ id: email, name: email, password })); } catch (e) { /* the browser said no */ }
+  }
+
+  document.getElementById("reset-password-screen").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const p1 = document.getElementById("new-password").value, p2 = document.getElementById("new-password-confirm").value;
     const saveBtn = document.getElementById("save-new-password-btn");
+    if (saveBtn.disabled) return;
+    if (pivotPasswordProblem(p1)) { say("reset-msg", pivotPasswordProblem(p1), "error"); return; }
+    if (p1 !== p2) { say("reset-msg", "Those two don't match.", "error"); return; }
     saveBtn.disabled = true;
     try {
       let { error } = await supabaseClient.auth.updateUser({ password: p1 });
@@ -299,13 +326,19 @@
       }
       if (error) throw error;
       recovery.end();
-      showResetMsg("Password updated — taking you in…", "success");
-      setTimeout(() => { window.location.href = "../dashboard/dashboard.html"; }, 1200);
+      rememberPassword(document.getElementById("reset-email").value, p1);
+      if (newHelp.suggested()) { document.getElementById("done-password").value = p1; showScreen("password-done"); return; }
+      say("reset-msg", "Password updated — taking you in…", "success");
+      setTimeout(goIn, 1200);
     } catch (err) {
       saveBtn.disabled = false;
-      showResetMsg(err.message || "Couldn't update that right now.", "error");
+      say("reset-msg", reason(err, "Couldn't update that right now."), "error");
     }
   });
+
+  const goIn = () => { window.location.href = "../dashboard/dashboard.html"; };
+  document.getElementById("done-go").addEventListener("click", goIn);
+  document.getElementById("done-copy").addEventListener("click", () => pivotCopyPassword(document.getElementById("done-password"), document.getElementById("done-note")));
 
   // ============================================================================
   // 8. CREATE THE ACCOUNT OR LOG IN
@@ -424,7 +457,7 @@
       } else {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        if (password.length < PIVOT_PASSWORD_MIN) showResetScreen("short");   // they are in; nobody is left out for an old password
+        if (password.length < PIVOT_PASSWORD_MIN) showResetScreen("short", data.user);   // they are in; nobody is left out for an old password
         else await showLoggedInState(data.user);
       }
     } catch (err) {
@@ -443,12 +476,12 @@
   // If already logged in (session remembered by the browser), skip
   // straight to the "logged in" screen when the page loads.
   supabaseClient.auth.getSession().then(({ data }) => {
-    if (!data.session) {   // enlace caducado o ya usado: queda la pantalla de entrar
-      recovery.end();
+    if (linkFailed || (!data.session && recovery.pending())) { recovery.end(); showForgotScreen(true); return; }
+    if (!data.session) {
       if (window.pivotSessionExpired) els.sub.textContent = _t("You had not used PlayPivot for 30 days, so please log in again.");
       return;
     }
-    if (recovery.pending()) showResetScreen(); else if (wantsChange) showResetScreen("change"); else showLoggedInState(data.session.user);
+    if (recovery.pending()) showResetScreen("link", data.session.user); else if (wantsChange) showResetScreen("change", data.session.user); else showLoggedInState(data.session.user);
   });
 
   // ============================================================================
@@ -457,7 +490,7 @@
   // ============================================================================
 
   // Convenience only, added on top of the logic above and touching none of it:
-  // pressing Enter inside a field submits the screen you are on.
+  // pressing Enter inside a field submits the screen you are on. The other two screens are real forms and do it on their own.
   (function () {
     function submitOn(fieldIds, buttonId) {
       fieldIds.forEach(function (id) {
@@ -472,5 +505,4 @@
       });
     }
     submitOn(["email", "password", "full_name", "club_name"], "submit-btn");
-    submitOn(["new-password", "new-password-confirm"], "save-new-password-btn");
   })();

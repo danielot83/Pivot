@@ -122,18 +122,46 @@
       <div class="msg" id="msg"></div>
     </div>
 
-    <!-- screen: setting a new password, only shown after clicking the reset link in the email -->
-    <!-- ===== NEW PASSWORD ===== Opened by the link in the e-mail. -->
-    <div id="reset-password-screen" style="display:none;">
-      <h1>Set a new password</h1>
-      <p class="sub" id="reset-sub">Choose a new password for your account.</p>
+    <!-- ===== FORGOTTEN PASSWORD ===== Asks for the e-mail with the link. Also shown when that link no longer works. -->
+    <form id="forgot-screen" style="display:none" novalidate>
+      <h1>Recover your password</h1>
+      <p class="sub">We send you an e-mail with a link. Open it and choose your new password.</p>
+      <div class="msg" id="forgot-msg" role="status"></div>
+      <label for="forgot-email">Email</label>
+      <input id="forgot-email" type="email" placeholder="you@example.com" autocomplete="username" />
+      <button id="send-link-btn" type="submit">Send me the link</button>
+      <p class="hint">Use only the last e-mail we sent: each link works once, and for a short time. If it doesn't arrive, look in spam.</p>
+      <div class="toggle"><a id="back-to-login">Back to log in</a></div>
+    </form>
+
+    <!-- ===== NEW PASSWORD ===== Opened by the link in the e-mail, or from Settings. It is a form with the e-mail in it, so that
+         phones and browsers know which account the password belongs to and offer to remember it. -->
+    <form id="reset-password-screen" style="display:none" novalidate>
+      <h1>Define your new password</h1>
+      <p class="sub" id="reset-sub">Write it twice, or let PlayPivot suggest one.</p>
+      <div id="reset-account" style="display:none">
+        <label for="reset-email">Your account</label>
+        <input id="reset-email" type="email" autocomplete="username" readonly />
+      </div>
       <label for="new-password">New password</label>
       <input id="new-password" type="password" placeholder="••••••••" autocomplete="new-password" />
-      <label for="new-password-confirm">Confirm new password</label>
+      <label for="new-password-confirm">Repeat the new password</label>
       <input id="new-password-confirm" type="password" placeholder="••••••••" autocomplete="new-password" />
-      <button id="save-new-password-btn">Save new password</button>
+      <label class="radio-option" id="remember-row" style="display:none; margin-top:16px"><input type="checkbox" id="remember-password" checked /><span>Save it on this device. Not on a shared computer.</span></label>
+      <button id="save-new-password-btn" type="submit">Save new password</button>
       <div class="toggle" id="later-row" style="display:none"><a id="later-link">Not now</a></div>
-      <div class="msg" id="reset-msg"></div>
+      <div class="msg" id="reset-msg" role="status"></div>
+    </form>
+
+    <!-- ===== PASSWORD SAVED ===== Only after a password suggested by PlayPivot: the last chance to keep it. -->
+    <div id="password-done" style="display:none">
+      <h1>Your new password is ready</h1>
+      <p class="sub">Before going in, make sure you have it in a safe place. You will need it the next time.</p>
+      <label for="done-password">New password</label>
+      <input id="done-password" type="text" readonly />
+      <div class="pw-tools"><button type="button" class="pw-btn" id="done-copy">Copy</button></div>
+      <p class="hint" id="done-note" role="status"></p>
+      <button type="button" id="done-go">I have it: go in</button>
     </div>
   </div>
 

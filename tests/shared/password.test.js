@@ -26,7 +26,11 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m);
   await p.click("#reset-password-screen .pw-btn >> nth=0");
   const two = await p.evaluate(() => ["new-password", "new-password-confirm"].map((i) => [document.getElementById(i).value, document.getElementById(i).type]));
   ok(two[0][0].length === 12 && two[0][0] === two[1][0] && two[0][1] === "text", "“Let PlayPivot suggest one” fills both fields and shows it");
+  went = []; await p.evaluate(() => { window.__K = []; window.PasswordCredential = function (o) { Object.assign(this, o); }; Object.defineProperty(navigator, "credentials", { value: { store: async (c) => { __K.push([c.id, c.password]); } }, configurable: true }); });
   await p.click("#save-new-password-btn"); await wait(); ok((await p.evaluate(() => __A.filter((a) => a[0] === "new").map((a) => a[1]).join())) === two[0][0], "and that one is saved");
+  ok(JSON.stringify(await p.evaluate(() => __K)) === JSON.stringify([["a@b.ch", two[0][0]]]), "the device is asked to remember it, with the account");
+  await wait(1400); ok(!went.length && await seen("#password-done") && (await p.inputValue("#done-password")) === two[0][0], "a suggested one is shown once more, without leaving the page");
+  await p.click("#done-go"); await wait(); ok(went.length === 1 && /dashboard/.test(went[0]), "and then it goes in");
   // signing up
   await p.goto(base + "?x=1"); await wait(500); await p.evaluate(() => { window.__NOSESSION = true; }); await fake(); went = [];
   const start = async () => { await p.evaluate(() => { document.getElementById("auth-screen").style.display = "block"; document.getElementById("reset-password-screen").style.display = "none"; setMode("signup"); document.getElementById("terms_accept_check").checked = true; }); await p.click('input[value="none"]'); await p.fill("#email", "a@b.ch"); };

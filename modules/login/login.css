@@ -164,7 +164,7 @@
   .login-foot a:hover { color: #fff; text-decoration: underline; }
 
   @media (max-width: 480px) {
-    body { padding: 28px 16px; }
+    body { padding: 60px 16px 28px; }   /* room for the language buttons */
     .card { padding: 26px 20px 28px; }
   }
 /* Tools under a new password */

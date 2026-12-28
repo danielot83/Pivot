@@ -21,7 +21,7 @@ none(find(page, /<(script|iframe)[^>]*src="(https?:)?\/\//), "no script or windo
 none(files.filter(page).filter((f) => { const t = text.get(f), i = t.indexOf("security-guard.js"), j = t.search(/<script/); return i < 0 || t.slice(j, i).split("<script").length > 2; }), "the small protections load first");
 none(find(code, /\beval\(|new Function\(|\.srcdoc\s*=|setTimeout\(\s*["'`]/), "no code made out of text");
 none(files.filter(code).flatMap((f) => (text.get(f).match(/<a\b[^>]*target="_blank"[^>]*>/g) || []).filter((a) => !/noopener/.test(a)).map((a) => f + " " + a.slice(0, 80))), "links to a new tab cannot control PlayPivot");
-none(find((f) => code(f) && /\.js$/.test(f), /(^|[^\w.])(alert|confirm|prompt)\(/).filter((x) => !/pivot-dialog|login\.js/.test(x)), "questions use the windows of PlayPivot");
+none(find((f) => code(f) && /\.js$/.test(f), /(^|[^\w.])(alert|confirm|prompt)\(/).filter((x) => !/pivot-dialog/.test(x)), "questions use the windows of PlayPivot");
 // 3. The server and the copy for "no connection"
 const rules = read(".htaccess"), want = { "no frames": "frame-ancestors 'self'", "no guessing of files": "nosniff", "closed .git": "RedirectMatch 404 /\\.git", "closed list of files": "\\.ftp-deploy", "https": "RewriteRule ^ https://" };
 none(Object.keys(want).filter((k) => !rules.includes(want[k])), "the rules of the server are complete");

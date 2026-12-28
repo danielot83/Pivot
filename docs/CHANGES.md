@@ -8,6 +8,7 @@ Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la w
 
 | Versión | Fecha | Qué cambió | Cómo era antes |
 |---|---|---|---|
+| v56 | sin publicar | Olvidar la contraseña tiene sus propias pantallas: pedir el correo, definir la nueva y, si la propone PlayPivot, guardarla antes de entrar. Ofrece guardarla en el dispositivo. Si el enlace del correo ya no vale, lo dice y deja pedir otro | Con un enlace usado o caducado salía «Iniciar sesión» sin explicar nada; el navegador no siempre ofrecía guardar la contraseña |
 | v55 | 28.12.2026 | La contraseña automática lleva también símbolos, y su botón se llama «Que la proponga PlayPivot». Al escribir una propia, la app dice si faltan mayúsculas, minúsculas o números | Solo letras y números, con el botón «Crear una por mí»; la app solo pedía 12 caracteres y Supabase la rechazaba con un error |
 | v54 | 28.12.2026 | Toda visita por `http` pasa a `https` en el servidor. Al dibujar, las preguntas (número del jugador, quitar un punto) usan la ventana de PlayPivot. Pruebas nuevas: seguridad, web publicada y revisión de la base de datos | Solo lo hacía la propia página; al dibujar salía la ventana gris del navegador |
 | v53 | 28.12.2026 | Los datos personales del jugador (foto, AVS, dirección, correo) piden un código del móvil, una vez al día por aparato. Lo activa el SQL step105; para quitarlo, ejecutar otra vez step104 | Se abrían después de aceptar el aviso, solo con la contraseña |

@@ -6,7 +6,8 @@
  * Supabase has the same rule (Authentication, Email): 12 characters, "Lowercase, uppercase letters and digits". Keep both the
  * same. The random ones also have a symbol, so they are valid if Supabase asks for symbols one day.
  *
- * Offers: PIVOT_PASSWORD_MIN · pivotPasswordProblem(text) → what is wrong, or "" · pivotMakePassword() · pivotPasswordHelp(field, repeat) → { show(yes) }
+ * Offers: PIVOT_PASSWORD_MIN · pivotPasswordProblem(text) → what is wrong, or "" · pivotMakePassword() · pivotPasswordHelp(field, repeat) → { show(yes), suggested() }
+ *         pivotCopyPassword(field, note)
  */
 const PIVOT_PASSWORD_MIN = 12;
 
@@ -27,23 +28,26 @@ function pivotMakePassword(length = PIVOT_PASSWORD_MIN) {
   }
 }
 
+async function pivotCopyPassword(field, note) {
+  try { await navigator.clipboard.writeText(field.value); note.textContent = _t("Copied. Paste it in a safe place."); return true; }
+  catch (e) { field.select(); note.textContent = _t("Couldn't copy it — select it and copy it by hand."); return false; }
+}
+
 // Under a field for a NEW password: the rule, "Let PlayPivot suggest one", "Show" and "Copy". repeat: the second field, if there is one.
 function pivotPasswordHelp(field, repeat) {
   const box = document.createElement("div"); box.className = "pw-help";
   box.innerHTML = `<p class="hint">${escapeHtml(_t("At least {n} characters, with capital letters, small letters and numbers.", { n: PIVOT_PASSWORD_MIN }))}</p><div class="pw-tools"></div><p class="hint pw-note" role="status"></p>`;
+  let suggestion = "";
   const tools = box.querySelector(".pw-tools"), note = box.querySelector(".pw-note"), both = [field, repeat].filter(Boolean);
   const button = (text, act) => { const b = document.createElement("button"); b.type = "button"; b.className = "pw-btn"; b.textContent = _t(text); b.addEventListener("click", act); tools.appendChild(b); return b; };
   const see = (yes) => { both.forEach((f) => { f.type = yes ? "text" : "password"; }); eye.textContent = _t(yes ? "Hide" : "Show"); };
   button("Let PlayPivot suggest one", () => {
-    const word = pivotMakePassword(); both.forEach((f) => { f.value = word; }); see(true); copy.hidden = false;
+    const word = suggestion = pivotMakePassword(); both.forEach((f) => { f.value = word; }); see(true); copy.hidden = false;
     note.textContent = _t("Save it now: let your phone or browser remember it, or copy it to a safe place.");
   });
   const eye = button("Show", () => see(field.type === "password"));
-  const copy = button("Copy", async () => {
-    try { await navigator.clipboard.writeText(field.value); note.textContent = _t("Copied. Paste it in a safe place."); }
-    catch (e) { see(true); field.select(); note.textContent = _t("Couldn't copy it — select it and copy it by hand."); }
-  });
+  const copy = button("Copy", async () => { if (!(await pivotCopyPassword(field, note))) see(true); });
   copy.hidden = true;
   (repeat || field).insertAdjacentElement("afterend", box);
-  return { show(yes) { box.hidden = !yes; if (!yes) { see(false); copy.hidden = true; note.textContent = ""; } } };
+  return { suggested: () => !!suggestion && field.value === suggestion, show(yes) { box.hidden = !yes; if (!yes) { see(false); copy.hidden = true; note.textContent = ""; } } };
 }
