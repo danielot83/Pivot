@@ -24,7 +24,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Log in, with a clear message when something is wrong | ✅ Result checked |
 | Sign up: new club, joining a team, asking for a new team, or without a club | ✅ Result checked |
 | The terms must be accepted | ✅ Result checked |
-| Forgotten password: its own screen, a link already used says so, new password, saving it on the device | ✅ Result checked |
+| Forgotten password: a code by e-mail, a link already used says so, new password, saving it on the device | ✅ Result checked |
 | The question of the browser "Save password?" | 🔌 Not checked |
 | Delivery of the e-mails (sent by Supabase) | 🔌 Not checked |
 

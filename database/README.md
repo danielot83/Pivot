@@ -2,6 +2,7 @@
 
 - `migrations/` — cambios de la base, por número de `step`. Se ejecutan en Supabase → SQL Editor, en orden.
 - `functions/` — código que corre en Supabase → Edge Functions. Se copia allí a mano; las claves van en sus secretos, nunca aquí.
+- `email-templates/` — textos de los correos que envía Supabase. Se pegan a mano en Authentication → Emails.
 - `diagnostics/` — solo consultan, no cambian nada. `security_check.sql` dice si la base real tiene los permisos bien cerrados.
 - Antes de dar un cambio al dueño: `bash tests/database/run.sh`.
 - `maintenance/` — acciones sueltas de administración.

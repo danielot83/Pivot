@@ -239,7 +239,7 @@
 
   // ============================================================================
   // 7. FORGOTTEN PASSWORD AND NEW PASSWORD
-  // Three screens: ask for the e-mail, choose the new password, and keep the one suggested by PlayPivot.
+  // Three screens: ask for the code by e-mail, choose the new password, and keep the one suggested by PlayPivot.
   // ============================================================================
 
   const SCREENS = ["auth-screen", "forgot-screen", "reset-password-screen", "password-done"];
@@ -252,36 +252,57 @@
   }
   // Supabase answers in English; these are the answers people really get
   const reason = (err, other) => ({
+    otp_expired: _t("That code is not right, or it is too old. Use the one in the last e-mail."),
     same_password: _t("That is the password you already had. Choose a different one."),
     over_email_send_rate_limit: _t("Too many e-mails in a short time. Wait a while and try again."),
   })[err.code] || err.message || other;
 
+  // Two steps on the same screen: send the e-mail, and then write the code it brings.
+  let codeSent = false;
+  function askForCode(yes) {
+    codeSent = yes;
+    document.getElementById("code-field").style.display = document.getElementById("again-row").style.display = yes ? "block" : "none";
+    document.getElementById("forgot-code").value = "";
+    document.getElementById("send-link-btn").textContent = yes ? _t("Continue") : _t("Send me the code");
+  }
   function showForgotScreen(linkFailed) {
-    showScreen("forgot-screen");
+    showScreen("forgot-screen"); askForCode(false);
     document.getElementById("forgot-email").value = els.email.value.trim();
     document.getElementById("forgot-msg").className = "msg";
-    if (linkFailed) say("forgot-msg", "That link no longer works: it was already used, or it is too old. Ask for a new one here.", "error");
+    if (linkFailed) say("forgot-msg", "That link no longer works: it was already used, or it is too old. If you were confirming a new account, go back and log in. If not, ask for a code here.", "error");
   }
   document.getElementById("forgot-password-link").addEventListener("click", () => showForgotScreen());
   document.getElementById("back-to-login").addEventListener("click", () => showScreen("auth-screen"));
+  document.getElementById("forgot-email").addEventListener("input", () => { if (codeSent) askForCode(false); });   // the code is of the other e-mail
 
-  // Supabase sends a link that comes back to this page with a session that is only for choosing the new password.
-  document.getElementById("forgot-screen").addEventListener("submit", async (e) => {
-    e.preventDefault();
+  // A code and not a link: the mail of many companies and schools opens the links to check them, and each one works only once.
+  // The e-mail is written in Supabase (database/email-templates/). A link, if it still brings one, also opens the next screen.
+  async function sendCode(email) {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: MAIL_LANDING });
+    if (error) throw error;
+    els.email.value = email;
+    askForCode(true);
+    say("forgot-msg", _t("If {email} has an account, a code is on its way — check your inbox.", { email }), "success");
+    document.getElementById("forgot-code").focus({ preventScroll: true });
+  }
+  async function checkCode(email) {
+    const token = document.getElementById("forgot-code").value.replace(/\D/g, "");
+    if (token.length < 6) { say("forgot-msg", "Write the code from the e-mail.", "error"); return; }
+    const { data, error } = await supabaseClient.auth.verifyOtp({ email, token, type: "recovery" });
+    if (error) throw error;
+    showResetScreen("link", data.user);
+  }
+  async function forgotStep(again) {
     const btn = document.getElementById("send-link-btn"), email = document.getElementById("forgot-email").value.trim();
     if (btn.disabled) return;
     if (!email) { say("forgot-msg", "Write the email of your account.", "error"); return; }
     btn.disabled = true;
-    try {
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: MAIL_LANDING });
-      if (error) throw error;
-      els.email.value = email;
-      say("forgot-msg", _t("If {email} has an account, a reset link is on its way — check your inbox.", { email }), "success");
-      btn.textContent = _t("Send it again");
-    } catch (err) {
-      say("forgot-msg", reason(err, "Couldn't send that right now."), "error");
-    } finally { btn.disabled = false; }
-  });
+    try { await (codeSent && !again ? checkCode(email) : sendCode(email)); }
+    catch (err) { say("forgot-msg", reason(err, "Couldn't send that right now."), "error"); }
+    finally { btn.disabled = false; }
+  }
+  document.getElementById("forgot-screen").addEventListener("submit", (e) => { e.preventDefault(); forgotStep(false); });
+  document.getElementById("send-again").addEventListener("click", () => forgotStep(true));
 
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") showResetScreen("link", session && session.user);
