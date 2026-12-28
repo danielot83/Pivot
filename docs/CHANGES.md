@@ -8,6 +8,7 @@ Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la w
 
 | Versión | Fecha | Qué cambió | Cómo era antes |
 |---|---|---|---|
+| v55 | sin publicar | La contraseña automática lleva también símbolos. Al escribir una propia, la app dice si faltan mayúsculas, minúsculas o números | Solo letras y números; la app solo pedía 12 caracteres y Supabase la rechazaba con un error |
 | v54 | 28.12.2026 | Toda visita por `http` pasa a `https` en el servidor. Al dibujar, las preguntas (número del jugador, quitar un punto) usan la ventana de PlayPivot. Pruebas nuevas: seguridad, web publicada y revisión de la base de datos | Solo lo hacía la propia página; al dibujar salía la ventana gris del navegador |
 | v53 | 28.12.2026 | Los datos personales del jugador (foto, AVS, dirección, correo) piden un código del móvil, una vez al día por aparato. Lo activa el SQL step105; para quitarlo, ejecutar otra vez step104 | Se abrían después de aceptar el aviso, solo con la contraseña |
 | v52 | 28.12.2026 | Contraseñas de 12 caracteres como mínimo, con botón «Crear una por mí» (aleatoria). Se cambia desde Ajustes. Quien tiene una corta entra igual y se le propone cambiarla. Un aparato sin usar 30 días pide entrar de nuevo | Bastaban 6 caracteres; solo se cambiaba con «¿Olvidaste tu contraseña?»; la sesión no caducaba |

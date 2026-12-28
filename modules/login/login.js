@@ -102,7 +102,6 @@
   const signupHelp = pivotPasswordHelp(els.password);
   pivotPasswordHelp(document.getElementById("new-password"), document.getElementById("new-password-confirm"));
   signupHelp.show(false);
-  const SHORT_PASSWORD = () => _t("The password needs at least {n} characters.", { n: PIVOT_PASSWORD_MIN });
 
   function clearMessage() {
     els.msg.className = "msg";
@@ -288,7 +287,7 @@
     };
     const p1 = document.getElementById("new-password").value;
     const p2 = document.getElementById("new-password-confirm").value;
-    if (p1.length < PIVOT_PASSWORD_MIN) { showResetMsg(SHORT_PASSWORD(), "error"); return; }
+    if (pivotPasswordProblem(p1)) { showResetMsg(pivotPasswordProblem(p1), "error"); return; }
     if (p1 !== p2) { showResetMsg("Those two don't match.", "error"); return; }
     const saveBtn = document.getElementById("save-new-password-btn");
     saveBtn.disabled = true;
@@ -376,7 +375,7 @@
       return;
     }
 
-    if (mode === "signup" && password.length < PIVOT_PASSWORD_MIN) { showMessage(SHORT_PASSWORD(), "error"); return; }
+    if (mode === "signup" && pivotPasswordProblem(password)) { showMessage(pivotPasswordProblem(password), "error"); return; }
 
     els.submitBtn.disabled = true;
     try {

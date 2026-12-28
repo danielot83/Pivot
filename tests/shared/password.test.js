@@ -11,8 +11,8 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m);
   // the random password
   const words = await p.evaluate(() => Array.from({ length: 3000 }, () => pivotMakePassword()));
   const count = {}; words.join("").split("").forEach((c) => (count[c] = (count[c] || 0) + 1)); const n = Object.values(count);
-  ok(words.every((w) => w.length === 12 && /[A-Z]/.test(w) && /[a-z]/.test(w) && /\d/.test(w) && !/[0O1lI]/.test(w)) && new Set(words).size === 3000, "random: 12, with capital and small letters and numbers, never twice the same");
-  ok(n.length === 57 && Math.min(...n) > 480 && Math.max(...n) < 950, "every sign comes out about as often as the others " + n.length + " " + Math.min(...n) + "-" + Math.max(...n));
+  ok(words.every((w) => w.length === 12 && /[A-Z]/.test(w) && /[a-z]/.test(w) && /\d/.test(w) && /[!#%*+=?-]/.test(w) && !/[0O1lI]/.test(w)) && new Set(words).size === 3000, "random: 12, with capital and small letters, numbers and symbols, never twice the same");
+  ok(n.length === 65 && Math.min(...n) > 400 && Math.max(...n) < 950, "every sign comes out about as often as the others " + n.length + " " + Math.min(...n) + "-" + Math.max(...n));
   // log in: no tools; an old short password still works and is offered a change
   ok(!(await seen(".pw-help")), "the log in form has no password tools");
   await p.fill("#email", "a@b.ch"); await p.fill("#password", "short1"); await p.click("#submit-btn"); await wait();
@@ -21,6 +21,8 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m);
   // changing it
   await p.fill("#new-password", "elevenchars"); await p.fill("#new-password-confirm", "elevenchars"); await p.click("#save-new-password-btn"); await wait();
   ok(await bad() && !(await p.evaluate(() => __A.some((a) => a[0] === "new"))), "11 characters are not enough");
+  for (const w of ["alllowercase1", "ALLCAPITALS123", "NoNumbersHere"]) { await p.fill("#new-password", w); await p.fill("#new-password-confirm", w); await p.click("#save-new-password-btn"); await wait(120); ok(await bad() && !(await p.evaluate(() => __A.some((a) => a[0] === "new"))), "Supabase would refuse it, so it is said before: " + w); }
+  ok(await p.evaluate(() => pivotPasswordProblem("WithoutSymbols1") === "" && !/[^\w]/.test("WithoutSymbols1")), "a written one does not need symbols");
   await p.click("#reset-password-screen .pw-btn >> nth=0");
   const two = await p.evaluate(() => ["new-password", "new-password-confirm"].map((i) => [document.getElementById(i).value, document.getElementById(i).type]));
   ok(two[0][0].length === 12 && two[0][0] === two[1][0] && two[0][1] === "text", "“Create one for me” fills both fields and shows it");
