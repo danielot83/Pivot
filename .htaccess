@@ -26,9 +26,10 @@ RedirectMatch 404 /\.git
   RewriteEngine On
   # The list of published files is only for the publishing tool.
   RewriteRule (^|/)\.ftp-deploy - [F,L]
-  # http goes to https. For now only the address /CNAME, which nobody visits: if the server hides whether a visit
-  # came by https, this rule would go round in circles and close the site. Once seen working, it can cover everything.
+  # http goes to https. The two conditions stop it from going round in circles when the server hides how the visit came.
+  # /.well-known is left out: the certificate is renewed through it.
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-  RewriteRule ^CNAME$ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
 </IfModule>
