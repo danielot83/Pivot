@@ -167,3 +167,10 @@
     body { padding: 28px 16px; }
     .card { padding: 26px 20px 28px; }
   }
+/* Tools under a new password */
+.pw-help .hint { margin: 6px 0 0; }
+.pw-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.pw-tools .pw-btn { width: auto; margin: 0; padding: 8px 14px; background: transparent; color: var(--accent-deep); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 700; box-shadow: none; }
+.pw-tools .pw-btn:hover { border-color: var(--accent); }
+.pw-tools .pw-btn[hidden], .pw-help[hidden] { display: none; }
+.pw-note:empty { display: none; }

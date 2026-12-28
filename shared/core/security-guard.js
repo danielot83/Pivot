@@ -2,7 +2,8 @@
  * shared/core/security-guard.js
  *
  * Small browser protections, loaded first on every page: hides the site when another site shows it
- * inside a frame, moves to the secure address (https), deletes local drafts on log-out, and offers pivotToday() (today's date in local
+ * inside a frame, moves to the secure address (https), closes the session of a
+ * device that has not been used for 30 days, deletes local drafts on log-out, and offers pivotToday() (today's date in local
  * time).
  */
 // PlayPivot — pequeñas defensas del lado del navegador (se carga en <head>, antes que nada).
@@ -20,6 +21,29 @@
       try { window.top.location = window.self.location; } catch (e) { /* sandbox: se queda oculto */ }
     }
   } catch (e) { document.documentElement.style.display = "none"; }
+
+  // A forgotten phone or computer does not stay open for ever. This runs before the connection is created, so taking the
+  // saved session away is enough. The log in page reads pivotSessionExpired to say why.
+  var SEEN = "pivot_last_seen", LIMIT = 30 * 24 * 60 * 60 * 1000;
+  function checkSession() {
+    try {
+      var keys = Object.keys(localStorage).filter(function (k) { return /^sb-.+-auth-token$/.test(k); });
+      if (!keys.length) { localStorage.removeItem(SEEN); return; }
+      var seen = Number(localStorage.getItem(SEEN));
+      if (seen && Date.now() - seen > LIMIT) {
+        keys.forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem(SEEN);
+        sessionStorage.setItem("pivot_session_expired", "1");
+        return true;
+      }
+      localStorage.setItem(SEEN, String(Date.now()));
+    } catch (e) { /* no storage: there is no saved session either */ }
+  }
+  checkSession();
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && checkSession()) location.reload(); });
+  try {
+    window.pivotSessionExpired = sessionStorage.getItem("pivot_session_expired") === "1";
+    if (/login\.html$/.test(location.pathname)) sessionStorage.removeItem("pivot_session_expired");
+  } catch (e) { window.pivotSessionExpired = false; }
 
   function clearVolatile() {
     try {

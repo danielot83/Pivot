@@ -20,6 +20,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 
 | Function | Status |
 |---|---|
+| "Change my password", which opens the Log in page | ✅ Result checked |
 | Members: role, team limit, block and remove | ✅ Result checked |
 | Change the sharing level of everything at once | ✅ Result checked |
 | Export language and sections of the exercise PDF | ✅ Result checked |

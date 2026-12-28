@@ -15,6 +15,8 @@
  *   8. Create the account or log in
  *   9. Already logged in
  *  10. Enter key
+ *
+ * Address with ?change=1: a person already logged in changes their password (button in Settings).
  */
   // -----------------------------------------------------------------------
   // Connection to YOUR real Supabase project (project ref: eeucbnhqsnfitzwzghtg)
@@ -63,6 +65,7 @@
   // ============================================================================
 
   let mode = "login"; // or "signup"
+  const wantsChange = /[?&]change=1(&|$)/.test(window.location.search);
 
   const els = {
     title: document.getElementById("form-title"),
@@ -95,6 +98,12 @@
     els.msg.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
+  // Tools for a new password: only when signing up, and on the "new password" screen.
+  const signupHelp = pivotPasswordHelp(els.password);
+  pivotPasswordHelp(document.getElementById("new-password"), document.getElementById("new-password-confirm"));
+  signupHelp.show(false);
+  const SHORT_PASSWORD = () => _t("The password needs at least {n} characters.", { n: PIVOT_PASSWORD_MIN });
+
   function clearMessage() {
     els.msg.className = "msg";
     els.msg.textContent = "";
@@ -109,6 +118,8 @@
     document.getElementById("terms-version-inline").textContent = " " + _t("(version {v})", { v: TERMS_VERSION });
     mode = newMode;
     clearMessage();
+    signupHelp.show(mode === "signup");
+    els.password.autocomplete = mode === "signup" ? "new-password" : "current-password";   // the browser offers to save it
     if (mode === "login") {
       els.title.textContent = "Log in";
       els.sub.textContent = "Access your PlayPivot workspace.";
@@ -255,11 +266,18 @@
     if (event === "PASSWORD_RECOVERY") showResetScreen();
   });
 
-  function showResetScreen() {
-    recovery.start();
+  // why: "link" (came from the e-mail: a new password must be chosen), "change" (asked for it in Settings) or "short" (their
+  // old password is too short). The last two can be left for later.
+  function showResetScreen(why = "link") {
+    if (why === "link") recovery.start();
+    document.getElementById("later-row").style.display = why === "link" ? "none" : "block";
+    document.getElementById("later-link").textContent = why === "short" ? _t("Not now") : _t("Cancel");
+    if (why === "short") document.getElementById("reset-sub").textContent = _t("Your password is short. For your safety, choose one with at least {n} characters.", { n: PIVOT_PASSWORD_MIN });
     document.getElementById("auth-screen").style.display = "none";
     document.getElementById("reset-password-screen").style.display = "block";
   }
+
+  document.getElementById("later-link").addEventListener("click", () => { window.location.href = wantsChange ? "../settings/settings.html#account" : "../dashboard/dashboard.html"; });
 
   document.getElementById("save-new-password-btn").addEventListener("click", async () => {
     const resetMsg = document.getElementById("reset-msg");
@@ -270,7 +288,7 @@
     };
     const p1 = document.getElementById("new-password").value;
     const p2 = document.getElementById("new-password-confirm").value;
-    if (!p1 || p1.length < 6) { showResetMsg("Password needs to be at least 6 characters.", "error"); return; }
+    if (p1.length < PIVOT_PASSWORD_MIN) { showResetMsg(SHORT_PASSWORD(), "error"); return; }
     if (p1 !== p2) { showResetMsg("Those two don't match.", "error"); return; }
     const saveBtn = document.getElementById("save-new-password-btn");
     saveBtn.disabled = true;
@@ -354,6 +372,8 @@
       return;
     }
 
+    if (mode === "signup" && password.length < PIVOT_PASSWORD_MIN) { showMessage(SHORT_PASSWORD(), "error"); return; }
+
     els.submitBtn.disabled = true;
     try {
       if (mode === "signup") {
@@ -401,7 +421,8 @@
       } else {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        await showLoggedInState(data.user);
+        if (password.length < PIVOT_PASSWORD_MIN) showResetScreen("short");   // they are in; nobody is left out for an old password
+        else await showLoggedInState(data.user);
       }
     } catch (err) {
       showMessage(err.message || "Something went wrong.", "error");
@@ -419,8 +440,12 @@
   // If already logged in (session remembered by the browser), skip
   // straight to the "logged in" screen when the page loads.
   supabaseClient.auth.getSession().then(({ data }) => {
-    if (!data.session) { recovery.end(); return; }   // enlace caducado o ya usado: queda la pantalla de entrar
-    if (recovery.pending()) showResetScreen(); else showLoggedInState(data.session.user);
+    if (!data.session) {   // enlace caducado o ya usado: queda la pantalla de entrar
+      recovery.end();
+      if (window.pivotSessionExpired) els.sub.textContent = _t("You had not used PlayPivot for 30 days, so please log in again.");
+      return;
+    }
+    if (recovery.pending()) showResetScreen(); else if (wantsChange) showResetScreen("change"); else showLoggedInState(data.session.user);
   });
 
   // ============================================================================

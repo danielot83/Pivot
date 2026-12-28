@@ -28,6 +28,7 @@ The app is plain HTML, CSS and JavaScript, with no build step. Data is in Supaba
 | A new part of a page that people may want to hide | one line in `PIVOT_PARTS` in `shared/customize/customize.js` |
 | Name of a player on screen (with the icon that opens the card), the card and its PDF | `shared/player-card/`; write the name with `pivotPlayerName(id, name)` |
 | Connection, dates, messages, the user's club | `shared/core/page-common.js` |
+| Passwords: shortest allowed, random ones | `shared/core/password.js` (Supabase has the same number in its settings) |
 | Confirm and question windows | `shared/core/pivot-dialog.js` (never `alert` or `confirm`) |
 | PDF | `shared/pdf/` |
 | Library written by others | `shared/vendor/` (never loaded from another server) |

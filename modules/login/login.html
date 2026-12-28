@@ -126,12 +126,13 @@
     <!-- ===== NEW PASSWORD ===== Opened by the link in the e-mail. -->
     <div id="reset-password-screen" style="display:none;">
       <h1>Set a new password</h1>
-      <p class="sub">Choose a new password for your account.</p>
+      <p class="sub" id="reset-sub">Choose a new password for your account.</p>
       <label for="new-password">New password</label>
       <input id="new-password" type="password" placeholder="••••••••" autocomplete="new-password" />
       <label for="new-password-confirm">Confirm new password</label>
       <input id="new-password-confirm" type="password" placeholder="••••••••" autocomplete="new-password" />
       <button id="save-new-password-btn">Save new password</button>
+      <div class="toggle" id="later-row" style="display:none"><a id="later-link">Not now</a></div>
       <div class="msg" id="reset-msg"></div>
     </div>
   </div>
@@ -152,6 +153,7 @@
      por sí solo al cargarse (solo define funciones), seguro de incluir
      aquí aunque el resto del fichero no se use en esta página. -->
 <script src="../../shared/navigation/team-tree.js"></script>
+<script src="../../shared/core/password.js"></script>
 <script src="./login.js"></script>
 
 </body>
