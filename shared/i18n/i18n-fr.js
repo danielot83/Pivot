@@ -613,7 +613,7 @@ window.PIVOT_I18N_DICT["fr"] = {
 "Create exercise": "Créer un exercice",
 "Create my account": "Créer mon compte",
 "Create one": "Créez-en un",
-"Create one for me": "En créer un pour moi",
+"Let PlayPivot suggest one": "Laisser PlayPivot en proposer un",
 "Create or pick your first exercises": "Créez ou choisissez vos premiers exercices",
 "Create the season and copy": "Créer la saison et copier",
 "Create your team and add your players": "Créez votre équipe et ajoutez vos joueurs",

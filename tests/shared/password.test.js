@@ -25,7 +25,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m);
   ok(await p.evaluate(() => pivotPasswordProblem("WithoutSymbols1") === "" && !/[^\w]/.test("WithoutSymbols1")), "a written one does not need symbols");
   await p.click("#reset-password-screen .pw-btn >> nth=0");
   const two = await p.evaluate(() => ["new-password", "new-password-confirm"].map((i) => [document.getElementById(i).value, document.getElementById(i).type]));
-  ok(two[0][0].length === 12 && two[0][0] === two[1][0] && two[0][1] === "text", "“Create one for me” fills both fields and shows it");
+  ok(two[0][0].length === 12 && two[0][0] === two[1][0] && two[0][1] === "text", "“Let PlayPivot suggest one” fills both fields and shows it");
   await p.click("#save-new-password-btn"); await wait(); ok((await p.evaluate(() => __A.filter((a) => a[0] === "new").map((a) => a[1]).join())) === two[0][0], "and that one is saved");
   // signing up
   await p.goto(base + "?x=1"); await wait(500); await p.evaluate(() => { window.__NOSESSION = true; }); await fake(); went = [];
