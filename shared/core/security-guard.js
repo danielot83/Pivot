@@ -52,7 +52,7 @@
   };
   try {
     var saved = Object.keys(localStorage).filter(function (k) { return /^sb-.+-auth-token$/.test(k); }).map(function (k) { return JSON.parse(localStorage.getItem(k)); })[0];
-    if (saved && saved.access_token && /\/modules\/(?!login|legal|help|landing)[\w-]+\//.test(location.pathname) && !window.pivotHasPhoneCode(saved)) location.replace("../login/login.html");
+    if (saved && saved.access_token && /\/modules\/(?!login|legal|help|landing)[\w-]+\//.test(location.pathname) && !window.pivotHasPhoneCode(saved)) location.replace(location.pathname.replace(/\/modules\/.*/, "/modules/login/login.html"));
   } catch (e) { /* a session that can't be read: Supabase will say */ }
 
   function clearVolatile() {
