@@ -11,5 +11,3 @@ Do not edit them. To update one, replace the file, change this table and run all
 | `xlsx.full.min.js` | xlsx 0.20.3 | Excel | Apache-2.0 |
 | `gif.js`, `gif.worker.js` | gif.js 0.2.0 | GIF of a play | MIT |
 
-The photo reader (tesseract.js 5.1.1) is large and still comes from jsDelivr, only when somebody reads a photo.
-Its first file has a fingerprint in `match.js`: the browser refuses it if it changes.

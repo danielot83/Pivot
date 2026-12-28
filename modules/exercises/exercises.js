@@ -763,7 +763,7 @@
     exerciseDirty = true; render();
   }
   els.canvas.addEventListener("mousedown", onDown); els.canvas.addEventListener("touchstart", onDown);
-  function onDown(e) {
+  async function onDown(e) {
     e.preventDefault();
     const { x, y } = eventToFraction(e);
     if (activeTool === "select") {
@@ -780,7 +780,7 @@
     }
     if (activeTool === "text") { placeTextAt(x, y); return; }
     if (["player","defender","coach","cone","ball","post","handoff"].includes(activeTool)) {
-      const el = { type: activeTool, x, y, color: els.colorSelect.value };
+      const el = { type: activeTool, x, y, color: els.colorSelect.value }, court = currentElements();   // the court of the click, also after the question
       // BUG arreglado (Dani, voz, 2026-10-04: "cuando clicas jugadores...
       // uno te dice el jugador o el número y el otro no te dice nada"):
       // Play design SÍ preguntaba el número al colocar un jugador/defensor
@@ -792,12 +792,12 @@
       // nada), igual que allí.
       if (activeTool === "player" || activeTool === "defender") {
         const counterKey = activeTool === "player" ? "nextPlayerNum" : "nextDefenderNum";
-        const label = prompt("Number/label for this " + activeTool + ":", String(pointCounters[counterKey]));
+        const label = await pivotPrompt(_t(el.type === "player" ? "Number/label for this player:" : "Number/label for this defender:"), String(pointCounters[counterKey]));
         if (label === null) return; // cancelado -- no se coloca nada
         el.label = label.trim();
         pointCounters[counterKey]++;
       }
-      currentElements().push(el);
+      court.push(el);
       render();
       return;
     }
@@ -847,7 +847,7 @@
       return;
     }
     if (el && (el.type === "player" || el.type === "defender")) {
-      const label = prompt("Label for this player:", el.label || "");
+      const label = await pivotPrompt(_t("Label for this player:"), el.label || "");
       if (label !== null) { el.label = label.trim(); render(); }
     }
   });

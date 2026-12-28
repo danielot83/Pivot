@@ -752,7 +752,7 @@
 
   els.canvas.addEventListener("mousedown", onPointerDown);
   els.canvas.addEventListener("touchstart", onPointerDown);
-  function onPointerDown(e) {
+  async function onPointerDown(e) {
     e.preventDefault();
     const { x, y } = eventToFraction(e);
     const step = currentStep();
@@ -791,7 +791,7 @@
         // recommencer à 1, alors que visuellement ce sont deux groupes
         // séparés (couleur/contour différents).
         const counter = activeTool === "player" ? "nextPlayerNum" : "nextDefenderNum";
-        const label = prompt(_t(activeTool === "player" ? "Number/label for this player:" : "Number/label for this defender:"), String(pointCounters[counter]));
+        const label = await pivotPrompt(_t(activeTool === "player" ? "Number/label for this player:" : "Number/label for this defender:"), String(pointCounters[counter]));
         if (label === null) return; // annulé
         el.label = label.trim();
         pointCounters[counter]++;
@@ -887,15 +887,15 @@
       render();
     }
   }
-  els.canvas.addEventListener("dblclick", (e) => {
+  els.canvas.addEventListener("dblclick", async (e) => {
     const { x, y } = eventToFraction(e);
     const p = pointAt(x, y);
     if (p && (p.type === "player" || p.type === "defender")) {
-      const label = prompt("Label for this point:", p.label || "");
+      const label = await pivotPrompt(_t("Label for this point:"), p.label || "");
       if (label !== null) { p.label = label.trim(); render(); }
     } else if (p) {
-      if (confirm("Remove this point from the step?")) {
-        const step = currentStep();
+      const step = currentStep();
+      if (await pivotConfirm(_t("Remove this point from the step?"), { danger: true })) {
         step.points = step.points.filter((pt) => pt.id !== p.id);
         render();
       }
