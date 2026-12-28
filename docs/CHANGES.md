@@ -8,6 +8,7 @@ Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la w
 
 | Versión | Fecha | Qué cambió | Cómo era antes |
 |---|---|---|---|
+| v51 | sin publicar | Reglas de seguridad del servidor (`.htaccess`): otra web no puede mostrar PlayPivot dentro de la suya, y la lista de archivos publicados queda cerrada. Se conservan las dos reglas que tenía Infomaniak | En el servidor solo estaban las reglas de Infomaniak: comprimir los archivos y cerrar `.git` |
 | v50 | 28.12.2026 | Partido, entrenamiento, evaluación y jugada se rellenan paso a paso. «Ver todo a la vez» (o «Paso a paso» en Personalizar) devuelve la página entera. Avisa al volver a la lista con cambios sin guardar | Todos los campos a la vez, debajo de la lista; al abrir otro partido lo no guardado se perdía sin avisar |
 | v49 | 28.12.2026 | Partido: se quita «Importar → Desde una foto». Siguen «Desde Excel» y «Rellenar con IA» (con la foto en tu propio ChatGPT) | Leía la foto en el propio aparato con un programa de otro servidor; con letra a mano fallaba |
 | v48 | 27.12.2026 | Seguridad: publicación cifrada, librerías de PDF (4.2.1) y Excel (0.20.3) sin los fallos conocidos y el Creador de ejercicios sin código de fuera | Publicación sin cifrar, librerías de PDF 2.5.1 y Excel 0.18.5, y el Creador permitía jsDelivr |
