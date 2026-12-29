@@ -1161,6 +1161,7 @@ window.PIVOT_I18N_DICT["fr"] = {
 "Match added": "Match ajouté",
 "Match day": "Jour de match",
 "Match day tracks how many periods each player started on the bench, and Stats shows it.": "Jour de match suit combien de périodes chaque joueur commence sur le banc, et Statistiques l'affiche.",
+"Match details": "Détails du match",
 "Match reports contain real player stats, so \"PlayPivot Community\" isn't offered here on purpose.": "Les rapports de match contiennent de vraies statistiques de joueurs, donc « Communauté PlayPivot » n'est volontairement pas proposé ici.",
 "Match reports sharing": "Partage des rapports de match",
 "Match saved.": "Match enregistré.",

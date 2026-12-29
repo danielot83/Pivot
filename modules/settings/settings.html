@@ -76,7 +76,7 @@
 </div>
 
 <div class="wrap">
-  <h1 style="display:flex; align-items:center; justify-content:space-between;">
+  <h1>
     Settings
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
@@ -132,7 +132,7 @@
   <!-- ===== ORGANISATION CHART ===== Who runs the club. -->
   <div class="card" id="org-chart-card" data-stab="club" style="display:none">
     <details id="org-chart-details">
-      <summary style="cursor:pointer; font-size:17px; font-weight:700; color:var(--ink);">Team org chart</summary>
+      <summary class="pv-card-title" style="cursor:pointer; margin:0;">Team org chart</summary>
       <p class="hint" style="margin:10px 0;">Who directs your team, and their role. Visible to everyone in the club — to change something here, use Members above.</p>
       <p id="org-chart-scope-notice" style="display:none; font-size:12.5px; color:var(--accent-deep); background:var(--accent-tint); padding:8px 10px; border-radius:6px; margin-bottom:10px;"></p>
       <div id="org-chart-list"></div>
@@ -271,15 +271,15 @@
 </div>
 
 
-<div style="max-width:1080px; margin:0 auto; padding:0 32px;">
-      <div style="margin-top:32px; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-        <span style="font-size:14px; color:var(--muted);">🐛 Found a bug or something not working right?</span>
+<div class="page-contact-frame">
+      <div class="page-contact">
+        <span>🐛 Found a bug or something not working right?</span>
         <button class="nav-btn" id="contact-support-btn" title="Send a message straight to the PlayPivot admin">💬 Contact us</button>
       </div>
     </div>
 
 <!-- ===== FOOTER ===== -->
-<footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:14.5px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
+<footer class="page-foot">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
   <a href="../legal/privacy.html#use" style="color:var(--muted); text-decoration:none;">Terms of Use</a>

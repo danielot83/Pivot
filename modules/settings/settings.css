@@ -1,12 +1,7 @@
 /* Settings: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
-  h1, h2 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
-  .nav-btn:hover { border-color: var(--accent); }
+  .hint { margin: 0 0 14px; }
+  .wrap > .card, .wrap > .stab-bar, .wrap > .msg { max-width: 760px; }   /* forms: shorter lines are easier to read */
 
-  .wrap { max-width: 640px; margin: 0 auto; padding: 32px 24px 60px; }
-  h1 { font-size: 23px; margin: 0 0 4px; }
-  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
 
   /* Dani (voz, 2026-10-04): "cuando des a salvar, que te vuelve para
      arriba" -- antes .msg vivia arriba del todo de la pagina y
@@ -36,10 +31,6 @@
   .sharing-row select { grid-area: select; width: 100%; }
   .sharing-row .apply-bulk-btn { grid-area: btn; }
   @media (max-width: 760px) { .sharing-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "status" "select" "btn"; } .sharing-row .apply-bulk-btn { justify-self: start; } }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 24px; margin-bottom: 20px; }
-  .card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 4px; }
-  .card h2 .hint { text-transform: none; letter-spacing: 0; }
-  .hint { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
 
   .logo-row { display: flex; align-items: center; gap: 20px; }
   .logo-preview {
@@ -64,20 +55,12 @@
   .member-actions button:hover { color: var(--accent); }
 
   /* ===== TOOLBARS AND BUTTONS ===== */
-  .btn { padding: 9px 16px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-deep); }
-  .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
-  .btn-secondary:hover { border-color: var(--accent); }
-  .btn:disabled { opacity: 0.5; cursor: default; }
   input[type="file"] { font-size: 13px; }
 
   /* Faltaba del todo -- estos dos campos (asociación de club) se veían con
      el tamaño de letra por defecto del navegador, distinto del resto de la
      app. Mismo tamaño que en Roster/el resto de páginas. */
   /* ===== FORM FIELDS ===== */
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .checkbox-field label { font-size: 13px; }
   .field input, .field select, .field textarea { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; font-family: inherit; }
 

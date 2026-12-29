@@ -81,7 +81,7 @@
 
 <div class="content-col">
 
-  <h1 style="display:flex; align-items:center; gap:10px;">
+  <h1>
     Play design
     <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
   </h1>
@@ -135,7 +135,7 @@
 
   <!-- ===== START ===== New play, or copy of a saved one. -->
   <div class="side-card">
-    <h2 style="margin-bottom:6px; text-transform:none; font-size:15px; letter-spacing:0; color:var(--ink); font-weight:700;">New play</h2>
+    <h2>New play</h2>
     <p class="hint" style="margin:0 0 10px;">Starts a blank play for the team selected above, or pick up where an existing one left off.</p>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-primary" id="new-play-btn">+ New play</button>
@@ -163,7 +163,7 @@
   <div id="play-area">
     <!-- ===== DRAWING ===== Steps, tools and court. -->
     <div class="side-card" id="tools-card">
-      <h2 class="pv-steps-not" style="margin-bottom:10px; text-transform:none; font-size:14.5px; letter-spacing:0; color:var(--ink); font-weight:700;">Steps &amp; drawing tools</h2>
+      <h2 class="pv-steps-not">Steps &amp; drawing tools</h2>
       <div class="branch-crumbs" id="branch-crumbs"></div>
       <div class="step-tabs" id="step-tabs"></div>
       <div class="branch-tabs-row" id="branch-tabs"></div>
@@ -225,7 +225,7 @@
     <!-- Detalles de la jugada: ahora DESPUÉS de la pista (antes estaban encima y la pista quedaba a 2 pantallas) -->
     <!-- ===== PLAY DETAILS ===== Name, category, sharing and save. -->
     <div class="side-card" id="details-card" style="margin-top:14px;">
-      <h2 style="margin-bottom:10px; text-transform:none; font-size:14.5px; letter-spacing:0; color:var(--ink); font-weight:700;">Play details</h2>
+      <h2>Play details</h2>
       <div class="field-row">
         <div class="field" style="flex:2;"><label for="play-name">Play name</label><input id="play-name" type="text" placeholder="e.g. Horns flare" /></div>
         <div class="field"><label for="play-category">Category</label><input id="play-category" type="text" placeholder="e.g. Attack, Defense, Out of bounds" /></div>
@@ -261,8 +261,8 @@
     </div>
   </div>
 
-    <div style="margin-top:32px; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-      <span style="font-size:14px; color:var(--muted);">🐛 Found a bug or something not working right?</span>
+    <div class="page-contact">
+      <span>🐛 Found a bug or something not working right?</span>
       <button class="nav-btn" id="contact-support-btn" title="Send a message straight to the PlayPivot admin">💬 Contact us</button>
     </div>
 
@@ -271,7 +271,7 @@
 </div><!-- /wrap -->
 
 <!-- ===== FOOTER ===== -->
-<footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
+<footer class="page-foot">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
   <a href="../legal/privacy.html#use" style="color:var(--muted); text-decoration:none;">Terms of Use</a>

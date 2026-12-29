@@ -1,6 +1,4 @@
 /* Help page: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
-  h1, h2 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
   /* ---------------------------------------------------------------------
      App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
@@ -10,11 +8,7 @@
 
   /* ===== TOP BAR ===== Bell, messages and club logo. */
 
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 32px 60px; }
-  .hint { font-size: 14px; color: var(--muted); }
 
-  h1 { font-size: 23px; margin: 0 0 4px; }
-  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 20px; max-width: 640px; }
 
   /* ===== HOW IT WORKS ===== */
 

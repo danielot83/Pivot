@@ -72,7 +72,7 @@
 <!-- ===== TOP BAR ===== Requests (bell), messages and club logo. -->
 <div class="topbar" style="align-items:center;">
     <div>
-      <h1 style="display:flex; align-items:center; gap:8px;">
+      <h1>
         <span id="greeting">Welcome</span>
         <button id="help-btn" title="How does this work?" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;">?</button>
       </h1>
@@ -154,7 +154,7 @@
 
   <!-- ===== WHAT'S NEW ===== Texts are in dashboard.js (NEWS). -->
   <details class="panel-card news-card" id="news-card" style="display:none; margin:0 0 14px;">
-    <summary><span>What's new</span><span class="news-new" id="news-new-badge" style="display:none;">New</span></summary>
+    <summary class="pv-card-title" style="margin:0;"><span>What's new</span><span class="news-new" id="news-new-badge" style="display:none;">New</span></summary>
     <div id="news-list" style="margin-top:8px;"></div>
   </details>
   <p class="hint" id="dm-restore" style="display:none;"><span id="dm-restore-text"></span> <button type="button" id="dm-restore-btn">Show them again</button></p>
@@ -200,7 +200,7 @@
 
   <div class="panel-card" style="margin:8px 0;">
     <details id="dash-org-chart-details">
-      <summary style="cursor:pointer; font-size:17px; font-weight:700; color:var(--ink);">Team org chart</summary>
+      <summary class="pv-card-title" style="cursor:pointer; margin:0;">Team org chart</summary>
       <p class="hint" style="margin:10px 0; color:var(--muted); font-size:13.5px;">Who directs your team, and their role. To change something here, use Settings → Members.</p>
       <p id="dash-org-chart-scope-notice" style="display:none; font-size:12.5px; color:var(--accent-deep); background:var(--accent-tint); padding:8px 10px; border-radius:6px; margin-bottom:10px;"></p>
       <div id="dash-org-chart-list"></div>
@@ -242,8 +242,8 @@
     <div class="grid" id="modules-grid"></div>
   </div>
 
-  <div style="margin-top:40px; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-    <span style="font-size:14px; color:var(--muted);">🐛 Found a bug or something not working right?</span>
+  <div class="page-contact">
+    <span>🐛 Found a bug or something not working right?</span>
     <button class="nav-btn" id="contact-support-btn" title="Send a message straight to the PlayPivot admin">💬 Contact us</button>
   </div>
 
@@ -251,7 +251,7 @@
   </div><!-- /wrap -->
 
   <!-- ===== FOOTER ===== -->
-  <footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted);">
+  <footer class="page-foot">
     <span>© 2026 PlayPivot. All rights reserved.</span>
     <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
     <a href="../legal/privacy.html#use" style="color:var(--muted); text-decoration:none;">Terms of Use</a>

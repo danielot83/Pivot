@@ -138,7 +138,7 @@
 
   <div class="team-bar-card">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-      <p class="tsc-step-label" style="margin:0;">4. Matches</p>
+      <h2 style="margin:0;">Matches</h2>
     </div>
     <button class="btn btn-primary" id="new-match-btn" style="margin-bottom:12px;">+ New match</button>
     <table class="date-table" id="matches-table">
@@ -152,11 +152,11 @@
   <!-- ===== THE SELECTED MATCH ===== Everything below belongs to one match; hidden until one is opened. -->
   <div id="match-area" class="match-detail">
 
-      <p class="tsc-step-label pv-steps-not" style="margin-top:0;">5. Match details</p>
+      <h2 class="pv-section-title pv-steps-not">Match details</h2>
 
       <div class="match-detail-col">
         <div class="team-bar-card" id="match-info">
-          <p class="tsc-step-label">General info</p>
+          <h2>General info</h2>
           <div class="toolbar">
             <div class="field"><label for="match-date">Date</label><input id="match-date" type="date" /></div>
             <div class="field"><label for="match-opponent">Opponent</label><input id="match-opponent" type="text" /></div>
@@ -199,7 +199,7 @@
 
         <!-- ===== FINAL SCORE ===== -->
         <div class="team-bar-card" id="match-result">
-          <p class="tsc-step-label">Final score</p>
+          <h2>Final score</h2>
           <div class="toolbar">
             <div class="field"><label for="match-team-score">Score (us)</label><input id="match-team-score" type="number" style="width:70px;" /></div>
             <div class="field"><label for="match-opponent-score">Score (them)</label><input id="match-opponent-score" type="number" style="width:70px;" /></div>
@@ -212,7 +212,7 @@
         <!-- ===== OUR TEAM ===== Who is called up and their stats. -->
         <div id="callup-section" class="side-card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <p class="tsc-step-label" style="margin-bottom:2px; margin-top:0;">Call-up &amp; stats</p>
+            <h2 style="margin:0 0 2px;">Call-up &amp; stats</h2>
             <div class="columns-menu">
               <button class="btn btn-secondary" id="live-btn" type="button">⏱ Live counter</button>
               <button class="btn btn-secondary" id="periods-grid-btn" type="button">▦ Periods grid</button>
@@ -220,7 +220,7 @@
               <div class="columns-panel" id="callup-columns-panel"></div>
             </div>
           </div>
-          <p class="sub" id="callup-help-stats" style="margin-top:-6px;">Click any stat cell to edit. "Columns ▾" shows/hides and reorders columns (just for you), and — for admins/coaches — adds or removes your club's own custom stats (steals, turnovers, +/-…).</p>
+          <p class="sub" id="callup-help-stats" style="margin-top:8px;">Click any stat cell to edit. "Columns ▾" shows/hides and reorders columns (just for you), and — for admins/coaches — adds or removes your club's own custom stats (steals, turnovers, +/-…).</p>
           <p class="hint" id="callup-help-present" style="margin:2px 0 10px;">"Called up" is yours to tick — the button above the column selects/clears everyone at once. Click "Present" to cycle through it, same options as Attendance — it's the same record, mark it here or there and it shows up in both. Present only becomes clickable once the match has been saved at least once.</p>
           <!-- Leyenda, a petición de Dani ("para ver que son las cosas") --
                explica de un vistazo lo que significan las casillas/el botón
@@ -261,7 +261,7 @@
         <!-- ===== OPPONENT ===== The other team's players and stats. -->
         <div id="opponent-section" class="side-card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <p class="tsc-step-label" style="margin-bottom:2px; margin-top:0;">Opponent stats <span style="font-weight:400; color:var(--muted); font-size:13px; text-transform:none;">(optional — no roster on file for them, so names and numbers are typed in)</span></p>
+            <h2 style="margin:0 0 8px;">Opponent stats <span class="hint">(optional — no roster on file for them, so names and numbers are typed in)</span></h2>
             <div class="columns-menu">
               <button class="btn btn-secondary" id="opponent-columns-btn">Columns ▾</button>
               <div class="columns-panel" id="opponent-columns-panel"></div>
@@ -309,7 +309,7 @@
         <!-- ===== FILL IN WITH AI ===== Text to copy and box to paste the answer. -->
         <div class="side-card pv-step-ai" id="ai-match-card" style="display:none; margin-top:16px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <p class="tsc-step-label" style="margin:0;">Fill in with AI</p>
+            <h2 style="margin:0;">Fill in with AI</h2>
             <a href="#" id="ai-match-guide-link" style="font-size:12.5px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap;">❔ What this does</a>
           </div>
           <p class="hint" style="margin:10px 0;">Copy this prompt into any AI chat that can read images and PDFs (ChatGPT, Claude…), attach your photo or PDF of the scoresheet there — including an official federation match sheet, like the ones with a "running score" grid instead of a simple table, the prompt explains how to read those too — then paste its reply below. Tip: if your AI chat can also create/edit files (ChatGPT or Claude, paid plans), also attach the file from "⬇️ Download Excel template" above — the prompt asks the AI to fill that file in directly and hand it back, so you can skip pasting text and just re-upload the finished .xlsx with "Import stats from Excel" instead. How it works: the AI goes step by step — first the sheet and the teams, then the players and their numbers, then the points, then fouls — and at each step it shows what it found, asks about anything unclear and waits for your answer or an OK in the AI chat. When a question is about a player (who scored a basket, which number someone wears…), it gives you the players of that team as lettered options, so you can answer with just a letter, or several in one line (for example "1 A, 2 C, 3 B"). It is told never to guess and never to hand over an empty file; only after the last check does it give you the final table or Excel to bring back here. PlayPivot doesn't send anything anywhere by itself — you copy and paste between the two tabs, same as "Fill in with AI" in Exercise creator.</p>
@@ -335,15 +335,15 @@
     <div class="empty-state" id="summary-empty" style="display:none">No matches recorded yet for this team.</div>
   </div>
 
-  <div style="margin-top:32px; padding-top:16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-    <span style="font-size:14px; color:var(--muted);">🐛 Found a bug or something not working right?</span>
+  <div class="page-contact">
+    <span>🐛 Found a bug or something not working right?</span>
     <button class="nav-btn" id="contact-support-btn" title="Send a message straight to the PlayPivot admin">💬 Contact us</button>
   </div>
 
 </div><!-- /wrap -->
 
 <!-- ===== FOOTER ===== -->
-<footer style="margin-top:24px; padding:20px 32px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:flex-end; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted); max-width:1080px; margin-left:auto; margin-right:auto;">
+<footer class="page-foot">
   <span>© 2026 PlayPivot. All rights reserved.</span>
   <a href="../legal/privacy.html" style="color:var(--muted); text-decoration:none;">Privacy Policy</a>
   <a href="../legal/privacy.html#use" style="color:var(--muted); text-decoration:none;">Terms of Use</a>

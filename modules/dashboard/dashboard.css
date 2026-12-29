@@ -1,6 +1,4 @@
 /* Dashboard: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
-  h1, h2, h3 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
   /* ---------------------------------------------------------------------
      App shell: sidebar (fixed on desktop/tablet, off-canvas on mobile)
@@ -49,18 +47,8 @@
   }
   .pivot-toast-close { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 17px; line-height: 1; padding: 0; margin-left: auto; }
   /* ------------------------------------------------------------------- */
-  .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
   /* ===== TOOLBARS AND BUTTONS ===== */
-  .btn { padding: 9px 16px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-deep); }
-  .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
-  .btn-secondary:hover { border-color: var(--accent); }
-  .nav-btn:hover { border-color: var(--accent); }
 
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 32px 60px; }
-  h1 { font-size: 23px; margin: 0 0 4px; }
-  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
   /* Dani (voz, 2026-10-04): "cuando des a salvar, que te vuelve para
      arriba" -- antes .msg vivia arriba del todo de la pagina y
      showMessage() hacia scrollIntoView, asi que CUALQUIER mensaje (hasta
@@ -74,7 +62,6 @@
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
 
-  .section-label { font-size: 14.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 32px 0 14px; }
   .section-label:first-of-type { margin-top: 0; }
 
   /* ===== NUMBER CARDS ===== */
@@ -84,16 +71,16 @@
 
   /* ===== GETTING STARTED, UP NEXT, TO DO AND NEWS ===== */
   /* Lo próximo / Pendiente (2026-11-06, revisión global) */
-  .upnext-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; margin: 0 0 14px; }
+  .upnext-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; margin: 0 0 20px; }
   @media (max-width: 800px) { .upnext-row { grid-template-columns: minmax(0, 1fr); } }
-  .upnext-row .panel-card { min-width: 0; }
+  .upnext-row .panel-card { min-width: 0; margin-bottom: 0; }
   .gs-step { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); font-size: 14.5px; }
   .gs-step:last-of-type { border-bottom: none; }
   .gs-tick { flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; }
   .gs-step.done .gs-tick { background: #16a34a; border-color: #16a34a; }
   .gs-step.done .gs-label { color: var(--muted); text-decoration: line-through; }
   a.gs-step:hover .gs-label { color: var(--accent); }
-  .news-card summary { cursor: pointer; font-weight: 700; font-size: 14.5px; display: flex; align-items: center; gap: 10px; list-style: none; }
+  .news-card summary { cursor: pointer; display: flex; align-items: center; gap: 10px; list-style: none; }
   .news-card summary::-webkit-details-marker { display: none; }
   .news-card summary::before { content: "▸"; color: var(--muted); }
   .news-card[open] summary::before { content: "▾"; }
@@ -142,10 +129,8 @@
      "start" y cada tarjeta se ajustaba a su propio contenido, así que
      Recent activity (con pocos items) se quedaba mucho más baja. */
   .dashboard-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 8px; align-items: stretch; }
-  .dashboard-row-2 .panel-card { display: flex; flex-direction: column; }
+  .dashboard-row-2 .panel-card { margin-bottom: 0; display: flex; flex-direction: column; }
   @media (max-width: 800px) { .dashboard-row-2 { grid-template-columns: minmax(0, 1fr); } }
-  .panel-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
-  .panel-card h2 { font-size: 14.5px; margin: 0 0 14px; }
   /* ===== RECENT ACTIVITY ===== */
   .activity-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
   .activity-row:last-child { border-bottom: none; padding-bottom: 0; }

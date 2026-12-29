@@ -20,7 +20,7 @@ The app is plain HTML, CSS and JavaScript, with no build step. Data is in Supaba
 | One page only: what it does | `modules/<module>/<page>.js`, in the section it belongs to |
 | **Two pages or more** | `shared/`, never copied |
 | Side menu (links, order, names) | `shared/navigation/sidebar.js` |
-| Colours, titles, cards, tabs, the font | `shared/styles/pivot.css` |
+| Colours, titles, buttons, cards, fields, tabs, the font (never a copy in a page) | `shared/styles/pivot.css` |
 | Menu, top bar and page frame | `shared/styles/layout.css` |
 | Phone only, on every page | `shared/styles/pivot-mobile.css` |
 | Choosing, showing or deleting a team | `shared/navigation/team-page.js` |
@@ -75,6 +75,7 @@ For changing parts use `_t("Remove {name}?", { name })`, not pieces joined with 
 5. Update the `README.md` of the module, `shared/README.md` if a shared file is new, and `docs/UNUSED.md` if something is no longer used or still copied.
 
 `tests/smoke/duplicates.test.js` fails if a function is copied into a second file. Move it to `shared/`; do not add it to the list of exceptions.
+`tests/smoke/same-look.test.js` fails if a page copies a common style or its head, margins or cards differ from the others.
 `tests/smoke/first-look.test.js` fails if a page opens with a notice, asks for a team that is already chosen, or shows English in another language.
 
 ## 6. Publishing

@@ -22,7 +22,7 @@ npx playwright install chromium
 Las de PDF (`roster-pdf`, `pdf-sheets`, `stats-export`) necesitan además `pdftotext` (poppler).
 
 ## Carpetas
-- `smoke/` — ¿abre todo sin errores? `first-look` mira lo que se ve al entrar en cada página; `duplicates` avisa si se copia código; `bad-connection` corta la conexión y comprueba que nada a medio leer se guarda encima; `hostile-text` mete código malicioso en todos los textos; `security` busca claves olvidadas, código de fuera y puertas abiertas; `live` mira la web publicada (con `npm run live`).
+- `smoke/` — ¿abre todo sin errores? `first-look` mira lo que se ve al entrar en cada página; `same-look` mira que todas las páginas tengan el mismo aspecto; `duplicates` avisa si se copia código; `bad-connection` corta la conexión y comprueba que nada a medio leer se guarda encima; `hostile-text` mete código malicioso en todos los textos; `security` busca claves olvidadas, código de fuera y puertas abiertas; `live` mira la web publicada (con `npm run live`).
 - `database/` — crea una copia vacía de la base en este ordenador y la ataca con cuentas inventadas: `bash tests/database/run.sh` (necesita PostgreSQL; no toca Supabase).
 - `modules/<módulo>/` — pruebas de cada módulo.
 - `shared/` — lo común: diálogos, menús, menú lateral, idiomas, fichas PDF, y exportar e importar archivos.

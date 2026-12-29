@@ -1,11 +1,5 @@
 /* Player assessment: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
-  h1, h2, h3 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
-  .nav-btn:hover { border-color: var(--accent); }
 
-  h1 { font-size: 23px; margin: 8px 0 4px; }
-  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
 
   /* Dani (voz, 2026-10-04): "cuando des a salvar, que te vuelve para
      arriba" -- antes .msg vivia arriba del todo de la pagina y
@@ -21,7 +15,6 @@
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
 
   /* -------- barre latérale : arbre + critères -------- */
-  .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   /* ===== SEASON AND TEAM TREE ===== */
   .tree-season { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
   .tree-season:first-child { margin-top: 0; }
@@ -45,15 +38,8 @@
   /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 16px; }
   /* ===== FORM FIELDS ===== */
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .field input, .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; min-width: 140px; }
   .spacer { flex: 1; }
-  .btn { padding: 8px 15px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-deep); }
-  .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
-  .btn-secondary:hover { border-color: var(--accent); }
 
   /* ===== ASSESSMENT FORM ===== */
   .heights-row { display: flex; gap: 10px; margin-bottom: 14px; }
@@ -90,7 +76,6 @@
   .assess-mode { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
   .assess-dup { margin: 0 0 12px; padding: 8px 12px; border: 1px solid #f0c78a; background: #fff7ea; border-radius: 8px; font-size: 13px; display: none; align-items: center; gap: 10px; flex-wrap: wrap; }
   /* ===== "NOTHING HERE YET" TEXTS ===== */
-  .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
 
 
   /* ---------------------------------------------------------------------
@@ -120,7 +105,6 @@
      interconectado con las otras páginas via localStorage).
      --------------------------------------------------------------------- */
   /* ===== TEAM AND SEASON PICKER ===== */
-  .team-bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
   .team-bar-card .tree-new {
     font-size: 14px; color: var(--accent-deep); background: none; border: 1px dashed var(--accent-deep); border-radius: 100px;
     cursor: pointer; padding: 7px 14px; text-align: left; width: auto;

@@ -43,17 +43,49 @@
 .pv-card-head + .pv-card-help { margin-top: -4px; }
 .pv-card-title + .pv-card-help { margin-top: -8px; }
 
+/* ===== COMMON PIECES ===== Page, titles, buttons, cards and fields: the same on every page. A page only writes what is
+   really different there, never a copy of these. */
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.5; }
+h1, h2, h3 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font-family: inherit; }   /* browsers give them another letter */
+.wrap, .layout { max-width: 1080px; margin: 0 auto; padding: 20px 32px 60px; }
+h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 23px; margin: 0 0 4px; }   /* "?" and Customize right after the title */
+.layout > h1 + p.sub { margin-top: -16px; }
+p.sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+.hint { font-size: 14px; color: var(--muted); }
+.btn { padding: 8px 14px; border: none; border-radius: 6px; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-deep); }
+.btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
+.btn-secondary:hover { border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.team-bar-card, .side-card, .panel-card, .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 20px; }
+.team-bar-card, .card { padding: 22px 24px; }
+.side-card, .panel-card { padding: 18px 20px; }
+.list-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 14px; }
+@media (max-width: 700px) {
+  .wrap, .layout { padding: 16px 16px 48px; }
+  h1 { font-size: 20px; }
+  .team-bar-card, .side-card, .panel-card, .card { padding: 16px; }
+}
+
 /* ===== TEAM AND SEASON PICKER ===== */
 /* --- Título de tarjeta único para las tarjetas ya existentes (antes cada página lo repetía: 12 px o 13,5 px). --- */
-.team-bar-card h2, .side-card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
+.team-bar-card h2, .side-card h2, .panel-card h2, .card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 12px; }
 
 /* --- Barra de acciones: siempre el mismo orden y separación. ------------- */
 .pv-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .pv-actions .spacer { flex: 1 1 auto; }
 
 /* --- Título suelto (sección que no está dentro de una tarjeta). ---------- */
-.pv-section-title { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+.pv-section-title, .section-label { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 13.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 24px 0 10px; }
+.section-label:first-child { margin-top: 0; }
+h2 .hint, .section-label .hint { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.card-head-row h2 { margin: 0; }
 
 /* ===== TABS ===== */
 /* --- Pestañas (Ajustes, Estadísticas y Evaluación usan estas mismas clases). -- */

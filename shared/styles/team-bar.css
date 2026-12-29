@@ -14,7 +14,8 @@
 }
 .team-bar-card:has(> .tsc-cols) > .tsc-cols { order: 1; flex: 1 1 440px; min-width: 0; gap: 16px; }
 .team-bar-card:has(> .tsc-cols) > .tsc-header { order: 2; flex: 0 0 auto; margin: 0; }
-.team-bar-card:has(> .tsc-cols) > #tsc-step3-wrap { order: 3; flex: 1 1 100%; margin-top: 0 !important; }
+.team-bar-card:has(> .tsc-cols) > #tsc-step3-wrap,
+.team-bar-card:has(> .tsc-cols) > .tsc-selected-card { order: 3; flex: 1 1 100%; margin-top: 0 !important; }
 .team-bar-card:has(> .tsc-cols) .tsc-header-icon,
 .team-bar-card:has(> .tsc-cols) .tsc-header > div:not([style]) { display: none; }
 .team-bar-card:has(> .tsc-cols) .tsc-header > div[style*="flex:1"] { display: none; }
@@ -41,5 +42,5 @@
   .team-bar-card:has(> .tsc-cols) > .tsc-cols { flex-basis: 100%; }
   .team-bar-card:has(> .tsc-cols) > .tsc-header { order: 3; flex: 1 1 100%; }
   .team-bar-card:has(> .tsc-cols) > .tsc-header .tree-new { width: 100%; }
-  .team-bar-card:has(> .tsc-cols) > #tsc-step3-wrap { order: 2; }
+  .team-bar-card:has(> .tsc-cols) > #tsc-step3-wrap, .team-bar-card:has(> .tsc-cols) > .tsc-selected-card { order: 2; }
 }

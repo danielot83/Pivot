@@ -8,6 +8,7 @@ Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la w
 
 | Versión | Fecha | Qué cambió | Cómo era antes |
 |---|---|---|---|
+| v61 | sin publicar | Todas las páginas con el mismo aspecto: «?» y «Personalizar» junto al título, mismos márgenes, tarjetas, títulos, botones y pie; en Plan de temporada y Estadísticas primero se elige el equipo, como en las demás; en el móvil, más sitio | Cada página tenía su copia de estos estilos, un poco distinta; en Día de partido los títulos llevaban números sueltos («4. Partidos») |
 | v60 | sin publicar | Entrenamientos, valoración: «Preguntar a la IA» (solo la cuenta de la plataforma) propone qué ejercicios repetir, cambiar o probar la próxima vez, según lo marcado; no lee los comentarios. Usa la misma función `exercise-ai` | Las ideas para el siguiente entreno se escribían a mano |
 | v59 | sin publicar | Entrenamientos: «Prepararlo con IA» (solo la cuenta de la plataforma) monta la sesión con los ejercicios de la biblioteca, pausas, partido y minutos. Hay que copiar otra vez en Supabase la función `exercise-ai`. En el móvil, el paso «Ejercicios» ya no se sale de la pantalla y el plan se ve entero | Las sesiones se montaban ejercicio a ejercicio; la IA solo hacía ejercicios |
 | v58 | 29.12.2026 | Todos dan un código del móvil al entrar, una vez en cada aparato. Lo exige también la base de datos con el SQL step106, que se ejecuta después de publicar | Bastaba la contraseña; el código solo protegía los datos personales |

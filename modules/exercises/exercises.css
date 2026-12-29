@@ -1,13 +1,7 @@
 /* Exercise creator: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
-  h1, h2, h3 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
-  .nav-btn:hover { border-color: var(--accent); }
 
-  .layout { display: flex; flex-direction: column; gap: 20px; max-width: 1080px; margin: 0 auto; padding: 24px; }
+  .layout { display: flex; flex-direction: column; gap: 20px; }
 
-  h1 { font-size: 23px; margin: 0 0 4px; display:flex; align-items:center; justify-content:space-between; }
-  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
   /* Faltaba esta regla -- ".hint" se usaba 12 veces en esta página (los
      textos explicativos de "Fill in with AI"/"Fill in from a photo"/
      "Start from existing exercise", entre otros) pero nunca tuvo un tamaño
@@ -16,7 +10,6 @@
      de ahí que unos textos se vieran más grandes que otros sin motivo. A
      petición de Dani ("no tienen el mismo formato"). Mismo valor que usan
      match.html/roster.html/attendance.html/play_design.html para ".hint". */
-  .hint { font-size: 14px; color: var(--muted); }
   /* Dani (voz, 2026-10-04): "cuando des a salvar, que te vuelve para
      arriba" -- antes .msg vivia arriba del todo de la pagina y
      showMessage() hacia scrollIntoView, asi que CUALQUIER mensaje (hasta
@@ -51,12 +44,9 @@
   details.more { margin: 14px 0; }
   details.more > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted); padding: 4px 0; margin-bottom: 8px; }
 
-  .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
 
   /* ===== FORM FIELDS ===== */
   .field-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .checkbox-field label { font-size: 13px; }
   .field input, .field select, .field textarea { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; font-family: inherit; }
   .checkbox-field { display: flex; align-items: center; gap: 6px; }
@@ -68,13 +58,6 @@
 
   /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
-  .btn { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-deep); }
-  .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
-  .btn-secondary:hover { border-color: var(--accent); }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .btn:disabled:hover { border-color: var(--line); }
   /* ===== DRAWING TOOLS ===== */
   .tool-group { display: flex; flex-wrap: wrap; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px; margin-bottom: 6px; }
   .tool-btn { padding: 5px 9px; border: none; background: none; border-radius: 6px; cursor: pointer; font-size: 11.5px; color: var(--muted); white-space: nowrap; }

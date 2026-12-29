@@ -1,12 +1,7 @@
 /* Compare players: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
-  h1, h2, h3 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
-  .nav-btn:hover { border-color: var(--accent); }
+  .hint { margin: 0 0 14px; }
+  .field { margin-bottom: 12px; }
 
-  .wrap { max-width: 900px; margin: 0 auto; padding: 24px; }
-  h1 { font-size: 23px; margin: 8px 0 4px; display:flex; align-items:center; justify-content:space-between; }
-  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
   /* Dani (voz, 2026-10-04): "cuando des a salvar, que te vuelve para
      arriba" -- antes .msg vivia arriba del todo de la pagina y
      showMessage() hacia scrollIntoView, asi que CUALQUIER mensaje (hasta
@@ -19,10 +14,6 @@
   .msg { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; display: none; border-left: 4px solid transparent; z-index: 400; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-bottom: 16px; }
-  .card h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin: 0 0 4px; }
-  .card h2 .hint { text-transform: none; letter-spacing: 0; }
-  .hint { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
 
   /* ===== CHOOSING PLAYERS ===== */
   .picker-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
@@ -31,8 +22,6 @@
   .player-chip .swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
   /* ===== FORM FIELDS ===== */
-  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-  .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; max-width: 400px; }
 
   /* ===== ASSESSMENT FORM ===== */
@@ -53,7 +42,6 @@
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
   th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
   /* ===== "NOTHING HERE YET" TEXTS ===== */
-  .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
   .stats-grid .stat-card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .stats-grid .stat-card .num { font-size: 21px; font-weight: 700; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -68,11 +56,10 @@
   .tab-btn { padding: 8px 16px; border-radius: 100px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
   .tab-btn:hover { border-color: var(--accent); }
   .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; max-width: 1080px; margin: 0 auto; padding: 24px; align-items: start; }
+  .layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
   .layout > div:first-child { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
   @media (max-width: 900px) { .layout > div:first-child { position: static; max-height: none; } }
-  .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   /* ===== SEASON AND TEAM TREE ===== */
   .tree-season { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
   .tree-season:first-child { margin-top: 0; }

@@ -1,12 +1,9 @@
 /* Library: design only (colours, sizes, positions). What several pages share is in shared/styles/. */
-  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; font-size: 14px; }
-  h1, h2, h3 { font-family: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  .nav-btn { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 6px; font-size: 13.5px; cursor: pointer; filter: grayscale(0.85); }
-  .nav-btn:hover { border-color: var(--accent); }
+  .field { margin-bottom: 12px; }
 
   /* -------- una sola columna: filtros arriba, librería debajo (antes
      eran 2 columnas lado a lado) -------- */
-  .layout { display: flex; flex-direction: column; gap: 20px; max-width: 1080px; margin: 0 auto; padding: 24px; }
+  .layout { display: flex; flex-direction: column; gap: 20px; }
   /* Antes flex-wrap: el número de campos por fila dependía del ancho
      exacto de cada uno (Search más ancho, Category/Age más estrechos), así
      que el resultado era asimétrico según el viewport (p.ej. 5 arriba y 3
@@ -35,8 +32,6 @@
   .filters-row .checkbox-field { margin-bottom: 0; }
   .filters-row .reset-btn { width: auto; padding: 8px 16px; align-self: center; }
 
-  h1 { font-size: 23px; margin: 0 0 4px; display:flex; align-items:center; justify-content:space-between; }
-  p.sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
   /* Dani (voz, 2026-10-04): "cuando des a salvar, que te vuelve para
      arriba" -- antes .msg vivia arriba del todo de la pagina y
      showMessage() hacia scrollIntoView, asi que CUALQUIER mensaje (hasta
@@ -50,9 +45,7 @@
   .msg.error { background: #fef2f2; color: #991b1b; display: block; border-left-color: #dc2626; box-shadow: 0 1px 4px rgba(220,38,38,0.15); }
   .msg.success { background: #f0fdf4; color: #166534; display: block; border-left-color: #16a34a; }
 
-  .side-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   /* ===== FORM FIELDS ===== */
-  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
   .field label, .field-label { font-size: 13px; font-weight: 600; color: var(--muted); }
   .field-label { display: block; margin-bottom: 4px; }
   .field input, .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; width: 100%; }
@@ -94,17 +87,10 @@
   .item-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px; border-radius: 6px; font-size: 12.5px; cursor: pointer; }
   .item-row:hover { background: var(--paper); }
   .item-row.active { background: var(--accent-tint); color: var(--accent-deep); font-weight: 600; }
-  .section-label { font-size: 13px; font-weight: 600; margin: 20px 0 10px; }
 
   /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .btn { padding: 8px 14px; border-radius: 6px; font-size: 14.5px; font-weight: 600; border: none; cursor: pointer; }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-deep); }
-  .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); filter: grayscale(0.85); }
-  .btn-secondary:hover { border-color: var(--accent); }
 
-  .list-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--line); }
   .list-row:last-child { border-bottom: none; }
   .list-row:hover { background: var(--paper); }
@@ -135,7 +121,6 @@
   .diagram-thumb canvas { border: 1px solid var(--line); border-radius: 6px; display: block; }
   .diagram-thumb span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
   /* ===== "NOTHING HERE YET" TEXTS ===== */
-  .empty-state { text-align: center; padding: 24px 20px; color: var(--muted); font-size: 13px; }
 
   /* ===== DETAIL WINDOW ===== */
   .detail-overlay { position: fixed; inset: 0; background: rgba(20,20,22,0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }

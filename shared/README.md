@@ -2,7 +2,7 @@
 
 | Carpeta | Qué hay |
 |---|---|
-| `styles/` | `pivot.css` (colores, tarjetas, diálogos), `pivot-mobile.css`, `team-bar.css`, `layout.css` (menú lateral y barra de arriba) |
+| `styles/` | `pivot.css` (colores y las piezas comunes: título, botones, tarjetas, campos y diálogos; ninguna página lleva su copia), `pivot-mobile.css`, `team-bar.css`, `layout.css` (menú lateral y barra de arriba) |
 | `navigation/` | Menú lateral y avisos (`sidebar-widgets.js`), club (`org-switcher.js`), equipos (`team-tree.js`, `edit-team.js`), menús desplegables, lista de módulos |
 | `i18n/` | `i18n.js` y los diccionarios francés y español (se añaden textos con `tools/i18n/add_i18n.py`) |
 | `pdf/` | `lazy-libs.js` (carga Excel y PDF bajo demanda), piezas comunes, fichas A4 y fuente |
