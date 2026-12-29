@@ -233,7 +233,13 @@
      estirón en la propia lista con scroll, en vez de dejar un hueco en
      blanco al final de la tarjeta. */
   .add-exercise-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  @media (max-width: 700px) { .add-exercise-cols { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) {
+    .add-exercise-cols { grid-template-columns: minmax(0, 1fr); }   /* never wider than the phone */
+    .add-exercise-cols .side-card { padding: 14px 10px; }
+    .add-exercise-cols table td, .add-exercise-cols table th { padding-left: 4px; padding-right: 4px; }
+    .add-exercise-cols .list-row { padding: 9px 8px; }
+    .add-exercise-cols .side-card:last-child .scroll-area { max-height: none; }   /* the whole plan, without a second scroll */
+  }
   .add-exercise-cols .side-card { display: flex; flex-direction: column; }
   .add-exercise-cols .scroll-area { flex: 1; min-height: 0; max-height: 420px; overflow-y: auto; }
 
