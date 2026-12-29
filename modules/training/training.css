@@ -384,3 +384,6 @@
   #session-ai textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 15px; resize: vertical; }
   .ai-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
   #ai-mic-lang { padding: 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }
+  #ai-next { margin: 0 0 10px; }
+  .ai-next-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ai-next-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }

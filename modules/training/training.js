@@ -21,7 +21,7 @@
  *  14. Session summary
  *  15. Session plan table
  *  16. Adding pauses, matches and text
- *      16b. Prepare with AI
+ *      16b. Prepare with AI, and what to do next time
  *  17. Attendance of the session
  *  18. Planned and real duration
  *  19. Exercise preview and adding it
@@ -371,6 +371,17 @@
   // (el texto se guarda igual que siempre, sin cambios en la base de datos).
   // ---------------------------------------------------------------------------
   const IDEA_ACTIONS = ["Repeat it", "Make it easier", "Make it harder", "Adjust it", "Spend more time on it", "Spend less time on it", "Try a new one", "Drop it"];
+  // One idea is one line of the box, whoever thought of it: the coach or the AI (16b)
+  function addIdeaLine(themes, exName, action, n) {
+    const parts = [];
+    if (themes.length) parts.push(_t("Work on") + ": " + themes.map((c) => _t(c)).join(", "));
+    if (exName) parts.push(_t("Exercise") + ": " + exName);
+    if (action) parts.push(_t(action));
+    if (n) parts.push(n);
+    const cur = els.nextNotes.value.replace(/\s+$/, "");
+    els.nextNotes.value = (cur ? cur + "\n" : "") + "• " + parts.join(" · ");
+    els.nextNotes.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   function openIdeaDialog() {
     if (document.getElementById("idea-overlay")) return;
     const T = (k, v) => (typeof _t === "function" ? _t(k, v) : k);
@@ -455,15 +466,7 @@
       const exId = sel.value, exName = exId ? (sel.options[sel.selectedIndex].textContent || "") : "";
       const n = note.value.replace(/\s+/g, " ").trim();
       if (!themes.size && !exId && !n) { err.style.display = "block"; return; }
-      const parts = [];
-      if (themes.size) parts.push(T("Work on") + ": " + CATEGORIES.filter((c) => themes.has(c)).map((c) => T(c)).join(", "));
-      if (exId) parts.push(T("Exercise") + ": " + exName);
-      if (action) parts.push(T(action));
-      if (n) parts.push(n);
-      const line = "• " + parts.join(" · ");
-      const cur = els.nextNotes.value.replace(/\s+$/, "");
-      els.nextNotes.value = (cur ? cur + "\n" : "") + line;
-      els.nextNotes.dispatchEvent(new Event("input", { bubbles: true }));
+      addIdeaLine(CATEGORIES.filter((c) => themes.has(c)), exName, action, n);
       close();
       els.nextNotes.scrollIntoView({ block: "nearest" });
     });
@@ -1336,19 +1339,28 @@
   });
 
   // ============================================================================
-  // 16b. PREPARE WITH AI
+  // 16b. PREPARE WITH AI, AND WHAT TO DO NEXT TIME
   // The coach says what to work on and the AI answers with a plan: exercises of the library (it only knows their numbers in
   // the list that is sent), pauses, matches and texts, with minutes. Nothing is saved until "Save session".
   // ============================================================================
   const AI_MAX_EXERCISES = 150;
   const aiStopMic = pivotDictate({ box: "ai-idea", button: "ai-mic-btn", lang: "ai-mic-lang", status: "ai-status" });
-  function showAi() { document.getElementById("session-ai").style.display = isPlatformController && currentTrainingOwned ? "" : "none"; }
+  function showAi() {
+    const mine = isPlatformController && currentTrainingOwned, box = document.getElementById("ai-next");
+    document.getElementById("session-ai").style.display = document.getElementById("ai-next-btn").style.display = mine ? "" : "none";
+    box.style.display = "none"; box.innerHTML = "";
+  }
 
   // First the ones of this age and the ones of the club: a large library does not fit whole
   function aiExercises() {
-    const near = (ex) => ((ex.age || []).some((a) => a === currentTeamCategory) ? 2 : 0) + (ex.organization_id === currentOrgId ? 1 : 0);
+    const here = new Set(sessionExercises.map((se) => se.exercise_id));
+    const near = (ex) => (here.has(ex.id) ? 4 : 0) + ((ex.age || []).some((a) => a === currentTeamCategory) ? 2 : 0) + (ex.organization_id === currentOrgId ? 1 : 0);
     return allExercises.slice().sort((a, b) => near(b) - near(a)).slice(0, AI_MAX_EXERCISES);
   }
+  const aiLibrary = (list) => ({
+    lang: document.documentElement.lang, minutes: Math.min(240, Math.max(10, parseInt(els.planned.value, 10) || 90)), age: currentTeamCategory || "",
+    exercises: list.map((ex) => [ex.name, (ex.categories || []).join(", "), (ex.age || []).join(", "), ex.difficulty || 0, ex.summary || ""]),
+  });
   function aiPlanToSession(plan, sent) {
     const minutes = (b) => Math.min(120, Math.max(1, Math.round(b.minutes) || 5));
     return (plan.blocks || []).map((b) => {
@@ -1367,11 +1379,8 @@
     try {
       if (sessionExercises.length && !(await pivotConfirm(_t("Replace what is in this session with the plan of the AI?"), { danger: true }))) return;
       aiStopMic(); status.textContent = "Preparing the session… it can take up to a minute.";
-      const before = sessionExercises, sent = aiExercises(), planned = parseInt(els.planned.value, 10) || 90;
-      const { training, problem } = await pivotAskAi({
-        kind: "training", idea, lang: document.documentElement.lang, minutes: Math.min(240, Math.max(10, planned)), age: currentTeamCategory || "",
-        exercises: sent.map((ex) => [ex.name, (ex.categories || []).join(", "), (ex.age || []).join(", "), ex.difficulty || 0, ex.summary || ""]),
-      }, "training", { topic: "That doesn't look like a training session — say what you want to work on.", idea: "Say first what you want to work on." });
+      const before = sessionExercises, sent = aiExercises();
+      const { training, problem } = await pivotAskAi({ kind: "training", idea, ...aiLibrary(sent) }, "training", { topic: "That doesn't look like a training session — say what you want to work on.", idea: "Say first what you want to work on." });
       if (problem) { showMessage(problem, "error"); return; }
       if (sessionExercises !== before) { showMessage("You opened another session, so the plan of the AI was not used.", "error"); return; }
       const rows = aiPlanToSession(training, sent);
@@ -1382,6 +1391,36 @@
       renderSessionTable(); updateDurationBanner(); syncSummaryChecklists(); renderFeedbackExercises();
       showMessage("The session is prepared. Check it, change what you want, and save.", "success");
     } finally { btn.disabled = false; status.textContent = ""; }
+  });
+
+  // After the session: it proposes what to do next time. Only what was marked with buttons is sent; the comments and the
+  // short notes may have names of players, so they stay here.
+  document.getElementById("ai-next-btn").addEventListener("click", async () => {
+    const btn = document.getElementById("ai-next-btn"), box = document.getElementById("ai-next");
+    if (btn.disabled) return;
+    const { answers, rows } = collectFeedback();
+    if (!rows.length) { showMessage("Mark first how each exercise went: worked, adjust or drop.", "error"); return; }
+    btn.disabled = true;
+    box.style.display = ""; box.innerHTML = `<p class="hint">${_t("Thinking about the next session… it can take up to a minute.")}</p>`;
+    const before = sessionExercises, sent = aiExercises(), number = (id) => sent.findIndex((ex) => ex.id === id) + 1;
+    const { v, ...marked } = answers;
+    const { next, problem } = await pivotAskAi({
+      kind: "next", ...aiLibrary(sent), objectives: checkedValues("tr-main-objective-options"), answers: marked,
+      done: sessionExercises.filter((se) => number(se.exercise_id)).map((se) => ({ n: number(se.exercise_id), minutes: se.duration_minutes || 0, verdict: se.fb ? se.fb.verdict : "", reasons: se.fb ? se.fb.reasons || [] : [] })),
+    }, "next", { idea: "The AI function in Supabase is an older one — copy the new one there." });
+    btn.disabled = false;
+    if (sessionExercises !== before) return;   // another session is open now: its box was already emptied
+    const ideas = (next || []).filter((x) => sent[x.exercise - 1] && IDEA_ACTIONS.includes(x.action));
+    box.innerHTML = "";
+    if (!ideas.length) { box.style.display = "none"; showMessage(problem || "The AI couldn't write it — try again in a moment.", "error"); return; }
+    ideas.forEach((x) => {
+      const name = sent[x.exercise - 1].name, why = String(x.why || "").replace(/\s+/g, " ").trim().slice(0, 200), row = document.createElement("div");
+      row.className = "ai-next-row"; row.setAttribute("data-i18n-skip", "");
+      row.innerHTML = `<div><strong>${escapeHtml(name)}</strong> · ${_t(x.action)}<br><span class="hint">${escapeHtml(why)}</span></div><button type="button" class="btn btn-secondary">${_t("Add")}</button>`;
+      row.querySelector("button").addEventListener("click", (e) => { e.target.disabled = true; e.target.textContent = "✓"; addIdeaLine([], name, x.action, why); });
+      box.append(row);
+    });
+    box.insertAdjacentHTML("beforeend", `<p class="hint">${_t("The AI only sees what you marked with the buttons, not your comments.")}</p>`);
   });
 
   // ============================================================================

@@ -25,6 +25,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Plan in order: exercises, pauses, matches and free text, with minutes | ✅ Result checked |
 | Add from the library, with filters and preview | 🖱️ Clicked, no errors |
 | Prepare the session with AI, with the exercises of the library (platform account only; function `exercise-ai`) | ✅ Result checked with a pretend OpenAI |
+| After the session, the AI proposes what to do next time from what was marked with buttons, never the comments (same account and function) | ✅ Result checked with a pretend OpenAI |
 | Session summary (categories, material, objectives) taken from the exercises | ✅ Result checked |
 | Attendance of the session | ✅ Result checked |
 | Session ideas and post-session feedback | ✅ Result checked |

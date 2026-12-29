@@ -8,6 +8,7 @@ Una línea por cada versión publicada, la más nueva arriba. GitHub guarda la w
 
 | Versión | Fecha | Qué cambió | Cómo era antes |
 |---|---|---|---|
+| v60 | sin publicar | Entrenamientos, valoración: «Preguntar a la IA» (solo la cuenta de la plataforma) propone qué ejercicios repetir, cambiar o probar la próxima vez, según lo marcado; no lee los comentarios. Usa la misma función `exercise-ai` | Las ideas para el siguiente entreno se escribían a mano |
 | v59 | sin publicar | Entrenamientos: «Prepararlo con IA» (solo la cuenta de la plataforma) monta la sesión con los ejercicios de la biblioteca, pausas, partido y minutos. Hay que copiar otra vez en Supabase la función `exercise-ai`. En el móvil, el paso «Ejercicios» ya no se sale de la pantalla y el plan se ve entero | Las sesiones se montaban ejercicio a ejercicio; la IA solo hacía ejercicios |
 | v58 | 29.12.2026 | Todos dan un código del móvil al entrar, una vez en cada aparato. Lo exige también la base de datos con el SQL step106, que se ejecuta después de publicar | Bastaba la contraseña; el código solo protegía los datos personales |
 | v57 | 28.12.2026 | Para recuperar la contraseña llega un código de números, que se escribe en PlayPivot. El texto del correo está en `database/email-templates/` y se pone a mano en Supabase. La ventana del código del móvil explica que los 6 números están en Google o Microsoft Authenticator | Llegaba un enlace, y algunos correos de trabajo lo gastaban al revisarlo |

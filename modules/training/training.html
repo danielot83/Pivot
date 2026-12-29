@@ -457,7 +457,9 @@
           <div class="field" id="fb-q-wrap" style="margin-bottom:12px;"><label>Quick questions</label><div id="fb-questions"></div></div>
           <div class="field" id="fb-ex-wrap" style="margin-bottom:12px;"><label>How did each exercise go?</label><div id="fb-exercises"></div></div>
           <div class="field" style="margin-bottom:12px;"><label for="tr-comments">Comments</label><textarea id="tr-comments" rows="3" style="width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-family:inherit;"></textarea></div>
-          <div class="field"><div class="idea-head"><label for="tr-next" style="margin:0;">Ideas for next time</label><button type="button" class="btn btn-secondary" id="add-idea-btn">＋ Add an idea</button></div><textarea id="tr-next" rows="3" style="width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-family:inherit;"></textarea></div>
+          <div class="field"><div class="idea-head"><label for="tr-next" style="margin:0;">Ideas for next time</label><div class="pv-actions"><button type="button" class="btn btn-secondary" id="ai-next-btn" style="display:none">✨ Ask the AI</button><button type="button" class="btn btn-secondary" id="add-idea-btn">＋ Add an idea</button></div></div>
+            <!-- What the AI proposes: only the platform account. Nothing goes to the box until "Add". -->
+            <div id="ai-next" role="status" style="display:none"></div><textarea id="tr-next" rows="3" style="width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-family:inherit;"></textarea></div>
         </div>
       </div>
 
