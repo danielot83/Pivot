@@ -382,10 +382,7 @@
   // only this. Shown to the platform account alone; the function checks it again.
   // ============================================================================
   // The exercise is written in the language of the page, and the field "Language" of the form follows it.
-  const AI_ERRORS = {
-    not_allowed: "Your account can't use this AI button.", key: "The OpenAI key is missing or not right — check it in Supabase.", credit: "There is no credit left in the OpenAI account.",
-    busy: "The AI is busy — wait a minute and try again.", model: "The AI model isn't available for this key.", topic: "That doesn't look like an exercise — describe what the players do.", idea: "Describe the exercise in a few words first.",
-  };
+  const AI_ERRORS = { topic: "That doesn't look like an exercise — describe what the players do.", idea: "Describe the exercise in a few words first." };
   document.getElementById("ai-create-btn").addEventListener("click", async () => {
     const btn = document.getElementById("ai-create-btn"), status = document.getElementById("ai-status"), idea = document.getElementById("ai-idea").value.trim();
     if (btn.disabled) return;
@@ -395,67 +392,16 @@
     const lang = pageLang();
     aiStopMic(); status.textContent = "Writing the exercise… it can take up to a minute.";
     try {
-      const { data, error } = await supabaseClient.functions.invoke("exercise-ai", { body: { idea, lang } });
-      if (error || !data || !data.exercise) {
-        let why = ""; try { why = (await error.context.json()).error; } catch (e) { /* no answer from the function: general message */ }
-        showMessage(AI_ERRORS[why] || "The AI couldn't write the exercise — try again in a moment.", "error"); return;
-      }
-      const x = data.exercise;
+      const { exercise: x, problem } = await pivotAskAi({ idea, lang }, "exercise", AI_ERRORS);
+      if (problem) { showMessage(problem, "error"); return; }
       applyParsedData({ ...x, tags: (x.tags || []).join("; "), summary: (x.summary || "").slice(0, 240), objectives: (x.objectives || []).slice(0, 4) });
       els.language.value = lang;
       showForm(true);
       showMessage("The AI has filled in the form. Check it, draw the diagram if you want one, and save.", "success");
-    } catch (e) { showMessage("The AI couldn't write the exercise — try again in a moment.", "error"); }
-    finally { btn.disabled = false; status.textContent = ""; }
+    } finally { btn.disabled = false; status.textContent = ""; }
   });
 
-  // Dictating: the browser itself turns the voice into text (some send the sound to their maker, so it says so).
-  // PlayPivot keeps no sound. Browsers that cannot do it do not show the button. The words are added to the text.
-  // Browsers stop by themselves after a pause, so it starts again until "Stop", a minute of silence or a hidden page.
-  const AiSpeech = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const AI_SILENCE = 60000;
-  let aiMic = null, aiMicTimer = null;
-  function aiStopMic() {
-    clearTimeout(aiMicTimer);
-    if (aiMic) { const m = aiMic; aiMic = null; m.onresult = m.onend = m.onerror = null; try { m.abort(); } catch (e) { /* already stopped */ } aiMicLook(false); }
-  }
-  function aiMicLook(on) {
-    const b = document.getElementById("ai-mic-btn");
-    b.textContent = on ? "⏹ Stop" : "🎤 Dictate"; b.setAttribute("aria-pressed", String(on)); document.getElementById("ai-mic-lang").disabled = on;
-    document.getElementById("ai-status").textContent = on ? "Listening… speak now. Your browser turns the voice into text." : "";
-  }
-  if (AiSpeech) {
-    const langEl = document.getElementById("ai-mic-lang"), KEY = "pivot_mic_lang", options = [...langEl.options].map((o) => o.value);
-    let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) { /* blocked: the language of the page */ }
-    langEl.value = options.includes(saved) ? saved : options.find((o) => o.startsWith(document.documentElement.lang)) || options[0];
-    langEl.addEventListener("change", () => { try { localStorage.setItem(KEY, langEl.value); } catch (e) { /* only for this time */ } });
-    let wanted = false, lastWords = 0;
-    const listen = () => {
-      const box = document.getElementById("ai-idea"), before = box.value.trim(), mic = new AiSpeech();
-      mic.lang = langEl.value; mic.continuous = true; mic.interimResults = true;
-      mic.onresult = (e) => { lastWords = Date.now(); box.value = [before, [...e.results].map((r) => r[0].transcript.trim()).join(" ")].filter(Boolean).join(" ").slice(0, box.maxLength); };
-      mic.onend = () => {
-        if (wanted && !document.hidden && Date.now() - lastWords < AI_SILENCE) { aiMicTimer = setTimeout(listen, 300); return; }
-        aiMic = null; aiMicLook(false);
-      };
-      mic.onerror = (e) => {
-        if (e.error === "aborted" || e.error === "no-speech") return;   // a pause: onend decides if it goes on
-        wanted = false;
-        showMessage(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The browser doesn't let PlayPivot use the microphone — allow it next to the page address." : e.error === "audio-capture" ? "No microphone was found." : "The browser couldn't turn the voice into text — try again, or type it.", "error");
-      };
-      try { mic.start(); aiMic = mic; aiMicLook(true); }
-      catch (e) { aiMic = null; aiMicLook(false); showMessage("The browser couldn't turn the voice into text — try again, or type it.", "error"); }
-    };
-    document.getElementById("ai-mic-btn").addEventListener("click", () => {
-      if (aiMic) {   // the last words still arrive before onend; between two starts there is nothing to wait for
-        wanted = false; clearTimeout(aiMicTimer);
-        const m = aiMic; try { m.stop(); } catch (e) { /* already stopped */ }
-        setTimeout(() => { if (aiMic === m) aiStopMic(); }, 1500);
-        return;
-      }
-      wanted = true; lastWords = Date.now(); listen();
-    });
-  }
+  const aiStopMic = pivotDictate({ box: "ai-idea", button: "ai-mic-btn", lang: "ai-mic-lang", status: "ai-status" });
 
   // ============================================================================
   // 7. START FROM AN EXISTING EXERCISE
@@ -974,7 +920,7 @@
   // -----------------------------------------------------------------------
   async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
     const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
-    currentUserId = me.userId; isPlatformController = me.isPlatformController; document.getElementById("ai-direct").style.display = isPlatformController ? "flex" : "none"; if (AiSpeech && isPlatformController) document.getElementById("ai-voice").style.display = "flex"; myOrgIds = me.orgIds; myRole = me.role;
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; document.getElementById("ai-direct").style.display = isPlatformController ? "flex" : "none"; if (pivotCanDictate && isPlatformController) document.getElementById("ai-voice").style.display = "flex"; myOrgIds = me.orgIds; myRole = me.role;
     if (!me.orgId) return null;
     currentOrgId = me.orgId;
     return currentOrgId;

@@ -34,6 +34,7 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 | `core/pivot-dialog.js` | Confirm, ask and warn windows; notices that close by themselves | ✅ Result checked |
 | `core/routes.js` | Which folder each page lives in; keeps the old addresses working | ✅ Result checked |
 | `core/password.js` | Rule for a new password (12, capital and small letters, numbers) and "Let PlayPivot suggest one" | ✅ Result checked |
+| `core/ai.js` | Asking the AI function of Supabase, and dictating with the microphone | ✅ Result checked with a pretend OpenAI and microphone |
 | `core/phone-code.js` | Second lock: a code from the phone, with its first set-up. Used to go in, by the personal data and to change the password | ✅ Result checked with an invented Supabase |
 | `core/sw-register.js, sw.js (root)` | Works without internet | ✅ Result checked |
 | `core/data-notice.js` | Notice about minors' data before saving real players | 🖱️ Used, no errors |

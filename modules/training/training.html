@@ -239,6 +239,21 @@
       </div>
 
       <p class="section-label pv-steps-not">Exercises in this session</p>
+      <!-- ===== PREPARE WITH AI ===== Only the platform account sees it (it pays). It writes a plan with the exercises of the library. -->
+      <div class="team-bar-card" id="session-ai" style="display:none">
+        <h2>✨ Prepare it with AI</h2>
+        <p class="hint" style="margin:0 0 8px;">Say what you want to work on. The AI picks exercises from your library and shares out the minutes. You can change everything afterwards.</p>
+        <textarea id="ai-idea" rows="3" maxlength="1500" aria-label="What do you want to work on?" placeholder="e.g. 12 players, fast break and layups, finish with a game"></textarea>
+        <div class="ai-row">
+          <button type="button" class="btn btn-primary" id="ai-plan-btn">✨ Prepare the session</button>
+          <span id="ai-voice" style="display:none">
+            <button type="button" class="btn btn-secondary" id="ai-mic-btn" aria-pressed="false">🎤 Dictate</button>
+            <select id="ai-mic-lang" aria-label="Language you speak" title="Language you speak" data-i18n-skip><option value="en-US">English</option><option value="fr-FR">Français</option><option value="es-ES">Español</option></select>
+          </span>
+        </div>
+        <p class="hint" id="ai-status" role="status" style="margin:8px 0 0;"></p>
+        <p class="hint" style="margin:8px 0 0;">Don't write names or personal data. Only your text, the age group and the exercises are sent, never the players.</p>
+      </div>
       <!-- A petición de Dani, 2026-09-29 ("otro cuadro aqui library
            exercise"): los filtros de "Add from library" vivían sueltos,
            igual que los campos de arriba -- misma caja .team-bar-card, para
@@ -502,6 +517,7 @@
 <script src="../../shared/player-card/player-private.js"></script>
 <script src="../../shared/navigation/team-page.js"></script>
 <script src="../../shared/navigation/steps.js"></script>
+<script src="../../shared/core/ai.js"></script>
 <script src="./training.js"></script>
 
 <script src="../../shared/navigation/menu-dropdown.js"></script>

@@ -379,3 +379,8 @@
     font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 5px 8px; border-radius: 6px; flex-shrink: 0;
   }
   .tree-folder-leaf-action:hover { background: rgba(0,0,0,0.06); }
+
+  /* ===== PREPARE WITH AI ===== */
+  #session-ai textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 15px; resize: vertical; }
+  .ai-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  #ai-mic-lang { padding: 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }

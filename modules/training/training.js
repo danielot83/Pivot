@@ -21,6 +21,7 @@
  *  14. Session summary
  *  15. Session plan table
  *  16. Adding pauses, matches and text
+ *      16b. Prepare with AI
  *  17. Attendance of the session
  *  18. Planned and real duration
  *  19. Exercise preview and adding it
@@ -125,7 +126,7 @@
     onStep: (i) => { if (i === 3) openFeedback(true); },
     steps: [
       { name: "The session", parts: ["#session-info", "#duplicate-training-btn"] },
-      { name: "Exercises", parts: ["#exercise-filters", "#exercise-lists"] },
+      { name: "Exercises", parts: ["#session-ai", "#exercise-filters", "#exercise-lists"] },
       { name: "Summary", parts: ["#session-summary"] },
       { name: "Attendance and feedback", parts: ["#session-attendance", "#session-feedback"] },
     ],
@@ -353,7 +354,7 @@
 
   async function loadMyOrganization() { // lo hace shared/core/page-common.js; aquí solo se guarda lo que usa esta página
     const me = await pivotLoadMyClub(els.orgName, els.orgLogo);
-    currentUserId = me.userId; isPlatformController = me.isPlatformController; myOrgIds = me.orgIds; myRole = me.role;
+    currentUserId = me.userId; isPlatformController = me.isPlatformController; if (isPlatformController) document.getElementById("ai-voice").style.display = pivotCanDictate ? "inline" : "none"; myOrgIds = me.orgIds; myRole = me.role;
     if (!me.orgId) return null;
     currentOrgId = me.orgId;
     return currentOrgId;
@@ -909,7 +910,7 @@
     [els.title, els.date, els.number, els.category, els.mainObjectiveBtn, els.planned, els.players, els.coach1, els.coach2, els.coach3, els.visibility, els.language]
       .forEach((el) => (el.disabled = false));
     document.querySelectorAll("#tr-main-objective-options input").forEach((cb) => (cb.disabled = false));
-    foldMore(); trainingSteps.open(null, 0);
+    showAi(); foldMore(); trainingSteps.open(null, 0);
   }
 
   async function openTraining(id) {
@@ -976,6 +977,7 @@
     [els.title, els.date, els.number, els.category, els.mainObjectiveBtn, els.planned, els.players, els.coach1, els.coach2, els.coach3, els.visibility, els.language]
       .forEach((el) => (el.disabled = !owned));
     document.querySelectorAll("#tr-main-objective-options input").forEach((cb) => (cb.disabled = !owned));
+    showAi();
     if (!owned) showMessage("This session belongs to another club — you can look, but not edit or save changes.", "success");
     foldMore(); trainingSteps.open(id, training.date < pivotToday() ? 3 : 1); // already held: how it went; still to come: its exercises
     await loadTrainingsList();
@@ -1331,6 +1333,55 @@
     const inputs = document.querySelectorAll(".freetext-label-input");
     const last = inputs[inputs.length - 1];
     if (last) last.focus();
+  });
+
+  // ============================================================================
+  // 16b. PREPARE WITH AI
+  // The coach says what to work on and the AI answers with a plan: exercises of the library (it only knows their numbers in
+  // the list that is sent), pauses, matches and texts, with minutes. Nothing is saved until "Save session".
+  // ============================================================================
+  const AI_MAX_EXERCISES = 150;
+  const aiStopMic = pivotDictate({ box: "ai-idea", button: "ai-mic-btn", lang: "ai-mic-lang", status: "ai-status" });
+  function showAi() { document.getElementById("session-ai").style.display = isPlatformController && currentTrainingOwned ? "" : "none"; }
+
+  // First the ones of this age and the ones of the club: a large library does not fit whole
+  function aiExercises() {
+    const near = (ex) => ((ex.age || []).some((a) => a === currentTeamCategory) ? 2 : 0) + (ex.organization_id === currentOrgId ? 1 : 0);
+    return allExercises.slice().sort((a, b) => near(b) - near(a)).slice(0, AI_MAX_EXERCISES);
+  }
+  function aiPlanToSession(plan, sent) {
+    const minutes = (b) => Math.min(120, Math.max(1, Math.round(b.minutes) || 5));
+    return (plan.blocks || []).map((b) => {
+      const text = String(b.text || "").trim().slice(0, 300), ex = b.kind === "exercise" ? sent[b.exercise - 1] : null, row = { duration_minutes: minutes(b), minutes_manual: true };
+      if (ex) return { ...row, exercise_id: ex.id, name: ex.name, key_points: text ? [text] : [], session_variants: "" };
+      if (b.kind === "pause") return { ...row, is_pause: true, name: "Pause" };
+      if (b.kind === "match") return { ...row, is_match: true, name: "Match", match_format: (/[345]v[345]/.exec(text) || ["5v5"])[0] };
+      return text ? { ...row, is_freetext: true, name: text } : null;   // an exercise that is not in the list becomes its text
+    }).filter(Boolean);
+  }
+  document.getElementById("ai-plan-btn").addEventListener("click", async () => {
+    const btn = document.getElementById("ai-plan-btn"), status = document.getElementById("ai-status"), idea = document.getElementById("ai-idea").value.trim();
+    if (btn.disabled) return;
+    if (idea.length < 5) { showMessage("Say first what you want to work on.", "error"); return; }
+    btn.disabled = true;   // before asking: a double click must not pay twice
+    try {
+      if (sessionExercises.length && !(await pivotConfirm(_t("Replace what is in this session with the plan of the AI?"), { danger: true }))) return;
+      aiStopMic(); status.textContent = "Preparing the session… it can take up to a minute.";
+      const before = sessionExercises, sent = aiExercises(), planned = parseInt(els.planned.value, 10) || 90;
+      const { training, problem } = await pivotAskAi({
+        kind: "training", idea, lang: document.documentElement.lang, minutes: Math.min(240, Math.max(10, planned)), age: currentTeamCategory || "",
+        exercises: sent.map((ex) => [ex.name, (ex.categories || []).join(", "), (ex.age || []).join(", "), ex.difficulty || 0, ex.summary || ""]),
+      }, "training", { topic: "That doesn't look like a training session — say what you want to work on.", idea: "Say first what you want to work on." });
+      if (problem) { showMessage(problem, "error"); return; }
+      if (sessionExercises !== before) { showMessage("You opened another session, so the plan of the AI was not used.", "error"); return; }
+      const rows = aiPlanToSession(training, sent);
+      if (!rows.length) { showMessage("The AI couldn't write it — try again in a moment.", "error"); return; }
+      sessionExercises = rows; expandedRowIdx = null;
+      if (!els.title.value.trim()) els.title.value = String(training.title || "").slice(0, 120);
+      if (!checkedValues("tr-main-objective-options").length) { document.querySelectorAll("#tr-main-objective-options input").forEach((cb) => (cb.checked = (training.objectives || []).includes(cb.value))); updateMainObjectiveLabel(); }
+      renderSessionTable(); updateDurationBanner(); syncSummaryChecklists(); renderFeedbackExercises();
+      showMessage("The session is prepared. Check it, change what you want, and save.", "success");
+    } finally { btn.disabled = false; status.textContent = ""; }
   });
 
   // ============================================================================
