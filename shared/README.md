@@ -26,7 +26,8 @@ Code used by several modules: a change here affects all of them. Checked on 2026
 | File | What it does | Status |
 |---|---|---|
 | `basketball/assessment-criteria.js` | The 36 assessment criteria and the average of a sector | ✅ Result checked |
-| `basketball/court-diagram.js` | Draws the court, players and movements for exercises and plays | ✅ Result checked |
+| `basketball/court-diagram.js` | Draws the court (measures of the FIBA rules, logo of the team in the centre, name on one side), players and movements, on screen and as a picture for the PDF | ✅ Result checked |
+| `basketball/court-editor.js`, `court-editor.css` | Drawing with the mouse or the finger, the same in exercises and plays: numbers by themselves, card of each element, move, undo | ✅ Result checked |
 | `basketball/exercise-categories.js` | Exercise categories and their icons | ✅ Result checked |
 | `basketball/example-data.js` | Example teams (Bulls, Celtics) | ✅ Result checked |
 | `basketball/stat-measured.js` | Tells a real zero from "nobody wrote it down" | ✅ Result checked |

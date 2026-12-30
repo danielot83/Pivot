@@ -19,7 +19,7 @@ const { open } = require("../../helpers/harness"), { ok, same, writes, commonChe
   await page.evaluate(() => document.getElementById("copy-step-btn").click()); await page.waitForTimeout(100);
   same(brief(await page.evaluate(() => diagram.court_2)), ["player 1 @0.4,0.4", "ball @0.43,0.4", "defender 1 @0.7,0.3", "cone @0.5,0.8"], "copiar al siguiente: quien se movía aparece ya en su destino, con el balón");
   await c.drag("select", 0.7, 0.3, 0.6, 0.2); same(brief(await page.evaluate(() => diagram.court_2))[2], "defender 1 @0.6,0.2", "arrastrar mueve al jugador");
-  await page.evaluate(() => document.getElementById("undo-btn").click()); ok((await page.evaluate(() => diagram.court_2.length)) === 3, "deshacer quita lo último");
+  await page.evaluate(() => document.getElementById("undo-btn").click()); same(brief(await page.evaluate(() => diagram.court_2))[2], "defender 1 @0.7,0.3", "deshacer devuelve al jugador a su sitio");
   // Borrador, antes de guardar
   await page.evaluate(() => { els.name.value = "Nuevo"; els.objectives.value = "A\n\n B "; els.tags.value = "x; y;"; els.language.value = "es"; els.favorite.checked = true; scheduleDraftSave(); }); await page.waitForTimeout(1700);
   ok(await page.evaluate(() => { const d = JSON.parse(localStorage.getItem(draftKey())); return d && d.name === "Nuevo" && d.diagram.court_1.length === 5; }), "guarda un borrador con el dibujo");
@@ -31,7 +31,7 @@ const { open } = require("../../helpers/harness"), { ok, same, writes, commonChe
   // Abrir uno guardado
   await page.evaluate(() => { openExercise("a"); els.name.value = "Viejo 2"; });
   const u = await save(); same([u.length, u[0][0], u[0][2].name, u[0][2].version, u[0][2].translation_group_id, "created_by" in u[0][2], u[0][3]], [1, "update", "Viejo 2", 5, "ga", false, { id: "a" }], "editar: solo ese, sube la versión y no cambia el autor");
-  await c.click("player", 0.8, 0.8); ok(brief(await page.evaluate(() => diagram.court_1))[1].startsWith("player 4"), "la numeración sigue donde estaba");
+  await c.click("player", 0.8, 0.8); ok(brief(await page.evaluate(() => diagram.court_1))[1].startsWith("player 1"), "el número es el primero libre (ya hay un 3)");
   same(await page.evaluate(() => { openExercise("z"); return [document.getElementById("save-ex-btn").style.display, els.name.disabled, document.getElementById("delete-ex-btn").style.display]; }), ["none", true, "none"], "el de otro club se mira pero no se edita");
   const del = async () => { await page.evaluate(() => { openExercise("a"); document.getElementById("delete-ex-btn").click(); }); await page.waitForTimeout(150); return writes(page); };
   answer = false; same(await del(), [], "borrar: si dices que no, nada"); answer = true; same(await del(), [["delete", "exercises", null, { id: "a" }]], "borrar: solo ese");

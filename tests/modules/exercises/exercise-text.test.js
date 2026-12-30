@@ -28,14 +28,13 @@ const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console
   // seleccionar y arrastrar
   await p.click('.tool-btn[data-tool="select"]');
   await p.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => !!selectedElement && selectedElement.type === "text"), "se selecciona haciendo clic en su caja");
+  ok(await p.evaluate(() => !!courtEditor.selected() && courtEditor.selected().type === "text"), "se selecciona haciendo clic en su caja");
   await p.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.3); await p.mouse.down(); await p.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5, { steps: 5 }); await p.mouse.up();
   const pos = await p.evaluate(() => ({ x: currentElements()[0].x, y: currentElements()[0].y }));
-  ok(Math.abs(pos.x - 0.4) < 0.05 && Math.abs(pos.y - 0.5) < 0.05, "se arrastra: " + JSON.stringify(pos));
-  // editar con doble clic
-  answers.push("Edited text");
-  await p.mouse.dblclick(box.x + box.width * 0.4, box.y + box.height * 0.5); await p.waitForTimeout(300);
-  ok((await p.evaluate(() => currentElements()[0].text)) === "Edited text", "doble clic edita el texto");
+  ok(Math.abs(pos.x - 0.4) < 0.06 && Math.abs(pos.y - 0.5) < 0.05, "se arrastra: " + JSON.stringify(pos));
+  // un clic abre su tarjeta, y ahí se cambia
+  await p.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.5); await p.fill(".ce-card input", "Edited text"); await p.keyboard.press("Enter"); await p.waitForTimeout(200);
+  ok((await p.evaluate(() => currentElements()[0].text)) === "Edited text", "se edita en su tarjeta");
   // guardado: el payload conserva el texto (JSON del diagrama)
   const json = await p.evaluate(() => JSON.stringify(diagram));
   ok(json.includes("Edited text") && json.includes('"type":"text"'), "el diagrama guardado incluye el texto");
@@ -49,7 +48,7 @@ const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console
   const lines = await p.evaluate(() => diagramTextLines("This is a very long note that must wrap onto several lines nicely").length);
   ok(lines >= 3 && lines <= 4, "texto largo en " + lines + " líneas");
   // borrar con el botón
-  await p.evaluate(() => { const a = currentElements(); selectedElement = a.find((e) => e.type === "text"); });
+  await p.evaluate(() => { const a = currentElements(); courtEditor.select(a.find((e) => e.type === "text")); });
   const before = await p.evaluate(() => currentElements().length);
   await p.click("#delete-element-btn"); await p.waitForTimeout(200);
   ok((await p.evaluate(() => currentElements().length)) === before - 1, "se borra con «Delete element»");

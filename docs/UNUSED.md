@@ -34,7 +34,6 @@ These still exist and the code still fills some of them, but nobody can see them
 - `importFromExcel` and `buildFieldMap` (Roster and Attendance): similar, but each one saves different data.
 - `loadPdfSections`, `buildMultiselect`, `loadNotebooks`, `loadExercises` (Library, Exercise creator, Training): 2 to 4 copies, small.
 - `loadTree` and `loadMyOrganization` (most pages): a few lines that connect the page with the shared code.
-- `eventToFraction` and `distToSegment` (Exercise creator and Play design): two small calculations of the court.
 - `openEditTeamDialog` (6 pages): only the call; the dialog itself is shared.
 - The connection of the Log in page: it must read the password link before connecting.
 - Styles that are the same in some pages but not in all (buttons, cards, tables).

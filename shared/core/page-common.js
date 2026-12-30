@@ -106,6 +106,7 @@ async function pivotLoadMyClub(orgNameEl, orgLogoEl) {
   orgLogoEl.onload = () => { orgLogoEl.style.display = "inline-block"; };
   orgLogoEl.onerror = () => { orgLogoEl.style.display = "none"; };
   orgLogoEl.src = `${SUPABASE_URL}/storage/v1/object/public/logos/${me.orgId}/logo.png?t=${Date.now()}`;
+  if (typeof pivotCourtTeam === "function") pivotCourtTeam({ orgId: me.orgId, club: orgNameEl.textContent });   // logo and name on the court
   return me;
 }
 

@@ -241,15 +241,7 @@
     const canvas = document.createElement("canvas");
     wrap.appendChild(canvas);
     const courtType = step.courtType || "half";
-    const [origW, origH] = CANVAS_SIZES[courtType];
-    const maxW = 260;
-    const scale = Math.min(1, maxW / origW);
-    const cssW = origW * scale, cssH = origH * scale;
-    const ctx = setupHiDPICanvas(canvas, cssW, cssH);
-    const toPx = (x, y) => [x * cssW, y * cssH];
-    drawCourtBackground(ctx, canvas, courtType, cssW, cssH);
-    (step.actions || []).forEach((a) => drawDiagramElement(ctx, toPx, canvas, a));
-    (step.points || []).forEach((pt) => drawPointElement(ctx, toPx, pt));
+    pivotDrawCourt(canvas, courtType, (step.actions || []).concat(step.points || []), 300);
   }
 
   // ============================================================================

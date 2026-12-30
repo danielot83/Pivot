@@ -23,7 +23,7 @@ const { open } = require("../../helpers/harness"), { ok, same, writes, commonChe
   const p = w[0][2]; same([p.organization_id, p.created_by, p.team, p.season, p.name, p.category, p.diagram.steps.length, p.diagram.steps[1].branches.length, p.diagram.steps[0].actions.length], ["o1", "u1", "Senior", "2026-2027", "Mía", "Zona", 2, 1, 2], "guarda equipo, temporada, pasos y variante");
   // Abrir, editar, duplicar
   await page.evaluate(() => openPlay("p1")); await page.waitForTimeout(150);
-  await c.click("player", 0.6, 0.6); ok(brief((await st()).p)[1].startsWith("player 6"), "la numeración sigue donde estaba");
+  await c.click("player", 0.6, 0.6); ok(brief((await st()).p)[1].startsWith("player 1"), "el número es el primero libre (ya hay un 5)");
   const u = await save(); same([u.length, u[0][0], u[0][2].team, u[0][2].season, "created_by" in u[0][2], u[0][2].diagram.steps[0].note, u[0][3]], [1, "update", "U14", "2025-2026", false, "Salida", { id: "p1" }], "editar: solo esa, sin cambiarle equipo, temporada ni autor");
   await page.evaluate(() => startFromPlay("p1")); await page.waitForTimeout(150);
   const d = await save(); same([d.length, d[0][0], d[0][2].name, d[0][2].team], [1, "insert", "Horns (copy)", "Senior"], "partir de otra: crea una nueva en el equipo actual, la original no se toca");

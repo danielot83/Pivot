@@ -526,19 +526,8 @@
     thumbEl.dataset.done = "1";
     try {
       const stepId = thumbEl.dataset.step;
-      const courtType = COURT_TYPES[stepId];
-      const [origW, origH] = CANVAS_SIZES[courtType];
-      const scale = Math.min(80 / origW, 56 / origH);
-      const cssW = Math.round(origW * scale), cssH = Math.round(origH * scale);
-      const canvas = thumbEl.querySelector("canvas");
-      const ctx = setupHiDPICanvas(canvas, cssW, cssH);
-      // Se dibuja a tamaño real de la pista y se reduce: así los jugadores,
-      // conos y flechas conservan su proporción en la miniatura.
-      const ratio = window.devicePixelRatio || 1;
-      ctx.setTransform(ratio * scale, 0, 0, ratio * scale, 0, 0);
-      const toPx = (x, y) => [x * origW, y * origH];
-      drawCourtBackground(ctx, canvas, courtType, origW, origH);
-      ((e.diagram || {})[stepId] || []).forEach((el) => drawDiagramElement(ctx, toPx, canvas, el, 1));
+      const courtType = pivotExerciseCourt(e, stepId), [w, h] = CANVAS_SIZES[courtType];
+      pivotDrawCourt(thumbEl.querySelector("canvas"), courtType, (e.diagram || {})[stepId], w * Math.min(80 / w, 56 / h));
     } catch (err) { thumbEl.classList.add("empty"); thumbEl.textContent = "🏀"; }
   }
   function queueRowThumb(thumbEl, e) {
@@ -891,16 +880,7 @@
     });
     document.querySelectorAll(".diagram-thumb canvas").forEach((canvas) => {
       const stepId = canvas.dataset.step;
-      const courtType = COURT_TYPES[stepId];
-      const [origW, origH] = CANVAS_SIZES[courtType];
-      // Miniatura pequeña -- la misma proporción real de la pista, solo
-      // que a un tamaño que quepa varias en el panel de detalle.
-      const scale = 130 / origW;
-      const cssW = origW * scale, cssH = origH * scale;
-      const ctx = setupHiDPICanvas(canvas, cssW, cssH);
-      const toPx = (x, y) => [x * cssW, y * cssH];
-      drawCourtBackground(ctx, canvas, courtType, cssW, cssH);
-      ((e.diagram || {})[stepId] || []).forEach((el) => drawDiagramElement(ctx, toPx, canvas, el, 1));
+      pivotDrawCourt(canvas, pivotExerciseCourt(e, stepId), (e.diagram || {})[stepId], 150);
     });
     document.querySelectorAll(".version-pill").forEach((btn) => btn.addEventListener("click", () => selectExercise(btn.dataset.id)));
     if (owned) {

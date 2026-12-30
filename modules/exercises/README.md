@@ -22,7 +22,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 |---|---|
 | Create, edit and delete an exercise; a double click saves once | ✅ Result checked |
 | Next number and version calculated automatically | ✅ Result checked |
-| Draw, move, undo, and copy a diagram to the next one | ✅ Result checked |
+| Draw, move, change with a click, undo (`shared/basketball/court-editor.js`), and copy a diagram to the next one | ✅ Result checked |
 | Automatic draft | ✅ Result checked |
 | Exercises of other clubs can be seen but not changed | ✅ Result checked |
 | Create with AI directly (platform account only; function `exercise-ai` of Supabase, copy in `database/functions/`) | ✅ Result checked with a pretend OpenAI |

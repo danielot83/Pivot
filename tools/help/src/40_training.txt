@@ -36,36 +36,36 @@ Draw a court diagram
 Up to 5 independent diagrams per exercise; each can be half, vertical or full court.
 - [#sec-diagram-toggle] Open **Court diagram**. Each of the 5 diagrams has its own **court** dropdown (half, vertical, full).
 - Pick a tool, click the court to place a player, defender, cone or ball, or click-drag to draw a movement, pass, screen or zone.
-- Attackers and defenders are numbered automatically (1, 2, 3…) and counted separately. Double-click one to change its label.
+- Attackers and defenders are numbered automatically (1, 2, 3…) and counted separately: each click puts the next one. Pass over anything on the court to see what it is, and click it to change its number, side, colour or type, or to delete it. Drag it to move it.
 - [#color-select] Use the **colour** picker to tell moves apart (move 1 black, move 2 red).
 - [#copy-step-btn] **Copy to next diagram** duplicates it forward, applying the arrows so the next diagram starts from the result.
 - [#delete-element-btn] **Delete element** removes the selected item (or press Del); **Undo** removes the last action.
 - Cones and balls you place are added to Material automatically when you save.
-- **Free text** writes a short note on the court (up to 80 characters): click where you want it, type it, and double-click the note later to edit it (leave it empty to delete it). It is copied with the diagram when you use Copy to next diagram.
+- **Free text** writes a short note on the court (up to 80 characters): click where you want it, type it, and click the note later to edit it (leave it empty to delete it). It is copied with the diagram when you use Copy to next diagram.
 ? diagram, diagrama, schéma, court, pista, terrain, draw, dibujar, dessiner, arrows, flechas, player, cone, screen, pass
 [fr]
 Dessiner un schéma de terrain
 Jusqu'à 5 schémas indépendants par exercice ; chacun peut être demi-terrain, vertical ou terrain entier.
 - [#sec-diagram-toggle] Ouvrez **Schéma du terrain**. Chacun des 5 schémas a sa propre liste **terrain** (demi, vertical, entier).
 - Choisissez un outil, cliquez sur le terrain pour placer un joueur, défenseur, plot ou ballon, ou glissez pour tracer un déplacement, une passe, un écran ou une zone.
-- Attaquants et défenseurs sont numérotés automatiquement (1, 2, 3…) et comptés séparément. Double-cliquez pour changer l'étiquette.
+- Attaquants et défenseurs sont numérotés automatiquement (1, 2, 3…) et comptés séparément : chaque clic pose le suivant. Passez sur un élément du terrain pour voir ce que c'est, et cliquez dessus pour changer son numéro, son camp, sa couleur ou son type, ou pour le supprimer. Faites-le glisser pour le déplacer.
 - [#color-select] Utilisez le **sélecteur de couleur** pour distinguer les mouvements (mouvement 1 noir, mouvement 2 rouge).
 - [#copy-step-btn] **Copier vers le schéma suivant** le duplique en appliquant les flèches : le suivant part du résultat.
 - [#delete-element-btn] **Supprimer l'élément** retire l'élément sélectionné (ou touche Suppr) ; **Annuler** retire la dernière action.
 - Plots et ballons placés sont ajoutés au Matériel automatiquement à l'enregistrement.
-- **Texte libre** écrit une courte note sur le terrain (80 caractères max.) : cliquez où vous la voulez, saisissez-la, puis double-cliquez dessus plus tard pour la modifier (laissez-la vide pour la supprimer). Elle est copiée avec le schéma via Copier vers le schéma suivant.
+- **Texte libre** écrit une courte note sur le terrain (80 caractères max.) : cliquez où vous la voulez, saisissez-la, puis cliquez dessus plus tard pour la modifier (laissez-la vide pour la supprimer). Elle est copiée avec le schéma via Copier vers le schéma suivant.
 ? schéma, diagramme, terrain, dessiner, flèches, joueur, plot, écran, passe
 [es]
 Dibujar un diagrama de pista
 Hasta 5 diagramas independientes por ejercicio; cada uno puede ser media pista, vertical o pista entera.
 - [#sec-diagram-toggle] Abre **Diagrama de la pista**. Cada uno de los 5 diagramas tiene su propio desplegable de **pista** (media, vertical, entera).
 - Elige una herramienta, haz clic en la pista para colocar un jugador, defensor, cono o balón, o arrastra para dibujar un movimiento, pase, bloqueo o zona.
-- Atacantes y defensores se numeran solos (1, 2, 3…) y se cuentan por separado. Doble clic para cambiar la etiqueta.
+- Atacantes y defensores se numeran solos (1, 2, 3…) y se cuentan por separado: cada clic pone el siguiente. Pasa por encima de algo en la pista para ver qué es, y haz clic para cambiar su número, bando, color o tipo, o para borrarlo. Arrástralo para moverlo.
 - [#color-select] Usa el **selector de color** para distinguir movimientos (movimiento 1 negro, movimiento 2 rojo).
 - [#copy-step-btn] **Copiar al siguiente diagrama** lo duplica aplicando las flechas: el siguiente parte del resultado.
 - [#delete-element-btn] **Eliminar elemento** quita el elemento seleccionado (o la tecla Supr); **Deshacer** quita la última acción.
 - Los conos y balones que colocas se añaden solos a Material al guardar.
-- **Texto libre** escribe una nota corta en la pista (hasta 80 caracteres): haz clic donde la quieras, escríbela y haz doble clic en la nota más tarde para editarla (déjala vacía para borrarla). Se copia con el diagrama al usar Copiar al siguiente diagrama.
+- **Texto libre** escribe una nota corta en la pista (hasta 80 caracteres): haz clic donde la quieras, escríbela y haz clic en la nota más tarde para editarla (déjala vacía para borrarla). Se copia con el diagrama al usar Copiar al siguiente diagrama.
 ? diagrama, pista, dibujar, flechas, jugador, cono, bloqueo, pase, schéma, dessiner
 
 @ ex-ai | exercises | rel=ex-create,glossary-ai-prompt

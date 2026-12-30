@@ -36,7 +36,7 @@ const lang = process.argv[2] || "fr";
   console.log("GIFBTN:", await page.evaluate(() => document.getElementById("download-gif-btn").textContent + " / " + document.getElementById("download-gif-combined-btn").textContent));
   await page.evaluate(() => { activeTool = "player"; });
   await page.evaluate(() => { branchPath = []; currentStepIndex = 1; buildStepTabs(); deleteBranch(1, document.querySelector(".del-branch").dataset.id); });
-  await page.evaluate(() => { branchPath = []; currentStepIndex = 0; buildStepTabs(); selectedElement = null; deleteSelectedElement(); });
+  await page.evaluate(() => { branchPath = []; currentStepIndex = 0; buildStepTabs(); document.getElementById("delete-element-btn").click(); });
   console.log("MSG-del:", await page.evaluate(() => els.msg.textContent));
   console.log("GIFMSG:", await page.evaluate(() => [gifRecordingMessage(1, 3), gifRecordingMessage(2, 5, _t("option {i} of {n}: {label}", { i: 1, n: 2, label: "V" }))].join(" | ")));
   await page.evaluate(async () => { els.playName.value = "My play"; els.playCategory.value = "Out of bounds"; await savePlay(); });

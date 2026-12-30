@@ -1,7 +1,7 @@
 // Avisa si alguien copia código en vez de usar lo común: la misma función (de 5 líneas o más), escrita igual en dos archivos.
 // Las copias de KNOWN ya existían y se explican en docs/UNUSED.md. Al juntar una, quítala de aquí. No añadas ninguna nueva: llévala a shared/.
 const fs = require("fs"), path = require("path"), acorn = require("acorn"), { ROOT } = require("../helpers/paths");
-const KNOWN = new Set(["loadTree", "loadMyOrganization", "loadPdfSections", "eventToFraction", "distToSegment"]);
+const KNOWN = new Set(["loadTree", "loadMyOrganization", "loadPdfSections"]);
 const files = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.js$/.test(f) && !/i18n-|help-(en|fr|es|index)/.test(f)) files.push(f); } };
 walk(path.join(ROOT, "modules")); walk(path.join(ROOT, "shared"));
 const by = {};

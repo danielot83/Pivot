@@ -1,8 +1,9 @@
-// Dibujar con el ratón sobre la pista de un editor. Coordenadas de 0 a 1.
+// Dibujar con el ratón sobre la pista de un editor. Coordenadas de 0 a 1, de línea a línea de la pista.
 module.exports = (page) => {
-  const at = async (x, y) => { const b = await page.locator(await page.evaluate(() => "#" + els.canvas.id)).boundingBox(); return [b.x + x * b.width, b.y + y * b.height]; };
+  const at = async (x, y) => { const b = await page.locator(await page.evaluate(() => "#" + els.canvas.id)).boundingBox(); const [px, py, w, h] = await page.evaluate(([x, y]) => toPx(x, y).concat(cssW, cssH), [x, y]); return [b.x + px / w * b.width, b.y + py / h * b.height]; };
   const tool = (t) => page.evaluate((t) => { activeTool = t; els.canvas.scrollIntoView({ block: "center", behavior: "instant" }); }, t);
   return {
+    at,
     click: async (t, x, y) => { await tool(t); await page.mouse.click(...(await at(x, y))); await page.waitForTimeout(60); },
     drag: async (t, x1, y1, x2, y2) => { await tool(t); await page.mouse.move(...(await at(x1, y1))); await page.mouse.down(); await page.mouse.move(...(await at(x2, y2)), { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(60); },
   };

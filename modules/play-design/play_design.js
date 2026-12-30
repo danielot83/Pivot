@@ -13,21 +13,19 @@
  *   6. Step tabs
  *   7. Options (branches)
  *   8. Step note and court type
- *   9. Mouse and touch: finding elements
- *  10. Mouse and touch: drawing
- *  11. Toolbar, undo and clear
- *  12. Animation and export: shared parts
- *  13. Options in animations
- *  14. Play the animation or save it as GIF
- *  15. One GIF with every option
- *  16. Save as video
- *  17. Club and team picker
- *  18. Saved plays
- *  19. Reading older plays
- *  20. New, open, duplicate, save and delete
- *  21. Export to PDF: drawing the court
- *  22. Export to PDF: pages
- *  23. Buttons, log out and page start
+ *   9. Drawing on the court
+ *  10. Animation and export: shared parts
+ *  11. Options in animations
+ *  12. Play the animation or save it as GIF
+ *  13. One GIF with every option
+ *  14. Save as video
+ *  15. Club and team picker
+ *  16. Saved plays
+ *  17. Reading older plays
+ *  18. New, open, duplicate, save and delete
+ *  19. Export to PDF: drawing the court
+ *  20. Export to PDF: pages
+ *  21. Buttons, log out and page start
  */
 
   // ============================================================================
@@ -58,7 +56,7 @@
     animSpeed: document.getElementById("anim-speed"),
   };
   let ctx = els.canvas.getContext("2d");
-  let cssW = 480, cssH = 460;
+  let cssW = 342, cssH = 347, toPx = courtToPx("half", cssW, cssH);
 
   let currentOrgId = null;
   let currentUserId = null;
@@ -89,14 +87,7 @@
   // et actions -- rien n'est pré-rempli, l'utilisateur ajoute ce qu'il faut.
   let steps = [];
   let currentStepIndex = 0;
-  let dragging = null, drawingFrom = null, draggingBallId = null;
   let animating = false;
-  // A petición de Dani: poder borrar UN elemento suelto (un punto o una
-  // línea/pantalla/zona) con "Move/Select" + un botón, en vez de solo
-  // "Undo last" (el último trazo) o "Clear this step" (todo). Guarda una
-  // referencia { item, kind: "point"|"action" } -- hace falta saber de
-  // qué array (step.points o step.actions) borrarlo.
-  let selectedElement = null;
 
   // One play, step by step (shared/navigation/steps.js). The court is drawn again on each step: hidden, it has no size.
   const playSteps = pivotSteps({
@@ -308,6 +299,7 @@
             // s'il est resté loin derrière.
             const receiver = resolved.find((o) => o.id !== p.id && (o.type === "player" || o.type === "defender") && Math.hypot(o.x - p.x, o.y - p.y) < ATTACH_RADIUS);
             p.carriedBy = receiver ? receiver.id : undefined;
+            if (receiver) courtBallBeside(p, receiver, step.courtType);
           } else if (a.type === "shot" && p.type === "ball") {
             // Après un tir, le ballon est au panier -- personne ne le
             // "porte" plus.
@@ -324,8 +316,6 @@
   // Paints the court, the elements and the selection outline.
   // ============================================================================
 
-  function toPx(x, y) { return [x * cssW, y * cssH]; }
-
   function render() {
     const step = currentStep();
     if (!step) return;
@@ -335,50 +325,20 @@
     // también en las flechas de esa rama") -- los puntos (jugadores/
     // balón/etc.) NO cambian de color, se dibujan igual que siempre.
     const branchColor = currentBranchColor();
-    step.actions.forEach((a) => drawDiagramElement(ctx, toPx, els.canvas, branchColor ? { ...a, color: branchColor } : a));
-    step.points.forEach((p) => drawPointElement(ctx, toPx, p));
-    drawSelectionHighlight();
+    drawDiagramElements(ctx, toPx, els.canvas, step.actions.map((a) => (branchColor ? { ...a, color: branchColor } : a)).concat(step.points));
+    courtEditor.paint(ctx);
     els.stepNote.value = step.note || "";
-  }
-
-  // Aro/línea discontinua alrededor del elemento seleccionado -- mismo
-  // patrón visual que ya usa Exercise creator (exercises.html) para lo
-  // mismo, adaptado a que aquí los puntos y las acciones viven en dos
-  // arrays separados (step.points / step.actions).
-  function drawSelectionHighlight() {
-    if (activeTool !== "select" || !selectedElement) return;
-    const step = currentStep();
-    const el = selectedElement.item;
-    const stillThere = selectedElement.kind === "point" ? step.points.includes(el) : step.actions.includes(el);
-    if (!stillThere) { selectedElement = null; return; }
-    ctx.save();
-    ctx.strokeStyle = "#ec6718";
-    ctx.setLineDash([4, 3]);
-    if (el.points && el.points.length >= 2) {
-      const [x1, y1] = el.points[0], [x2, y2] = el.points[el.points.length - 1];
-      const [px1, py1] = toPx(x1, y1), [px2, py2] = toPx(x2, y2);
-      ctx.lineWidth = 5;
-      ctx.globalAlpha = 0.45;
-      ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
-    } else if (el.type === "zone") {
-      const [x, y] = toPx(el.x, el.y);
-      const [x2, y2] = toPx(el.x + el.w, el.y + el.h);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x - 3, y - 3, (x2 - x) + 6, (y2 - y) + 6);
-    } else if (el.x !== undefined) {
-      const [px, py] = toPx(el.x, el.y);
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
   }
 
   // Separado de resizeCanvasForStep() para poder redimensionar a partir de
   // un step cualquiera (p.ej. de otra rama, durante la animación/GIF de
   // una opción) sin depender de currentStep()/activeSequence().
+  // While a GIF is recorded the frames keep a fixed size: a large screen would make a huge file.
+  let shownCourt = "half", gifFrames = false;
   function resizeCanvasFor(courtType) {
-    [cssW, cssH] = CANVAS_SIZES[courtType];
-    ctx = setupHiDPICanvas(els.canvas, cssW, cssH);
+    shownCourt = courtType;
+    [cssW, cssH] = CANVAS_SIZES[courtType]; toPx = courtToPx(courtType, cssW, cssH);
+    ctx = courtEditor.fit(gifFrames ? 1.6 : 0);
   }
   function resizeCanvasForStep() {
     const step = currentStep();
@@ -400,7 +360,7 @@
     els.stepHint.textContent = (seq.length > 1
       ? _t("Step {n} of {total} — points start where the previous step's moves ended.", { n: currentStepIndex + 1, total: seq.length })
       : _t("Add more steps to build out the full sequence of the play."))
-      + " " + _t('Click anything with "Move/Select", then "🗑 Delete element" (or Backspace) to remove just that one.')
+      + " " + _t("Each click puts the next number: 1, 2, 3… Pass over anything on the court to see what it is, and click it to change or delete it. Drag it to move it.")
       + (isForked ? " " + _t("This step branches into options below — add steps inside an option instead.") : "");
     const row = document.getElementById("step-tabs");
     row.innerHTML = "";
@@ -643,299 +603,28 @@
   });
 
   // ============================================================================
-  // 9. MOUSE AND TOUCH: FINDING ELEMENTS
-  // Which player, ball, line or zone is under the pointer, and deleting it.
+  // 9. DRAWING ON THE COURT
+  // The toolbar, the mouse and the finger are shared with the Exercise creator: shared/basketball/court-editor.js.
   // ============================================================================
+  buildSharedToolbar(["tools-row1", "tools-row2", "tools-row3"], (key) => { activeTool = key; courtEditor.close(); });
 
-  // -----------------------------------------------------------------------
-  // Interaction souris/tactile -- gère les TROIS familles d'outils :
-  // sélection/déplacement, placement de point (clic simple), et tracé de
-  // ligne/écran/zone (clic-glisser). C'est ce qui manquait avant : les
-  // outils de placement (joueur, ballon, cône...) ne faisaient jamais rien.
-  // -----------------------------------------------------------------------
-  const POINT_TOOLS = ["player", "defender", "coach", "ball", "cone", "post", "handoff"];
-
-  function eventToFraction(e) {
-    const rect = els.canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: (clientX - rect.left) / rect.width, y: (clientY - rect.top) / rect.height };
-  }
-  function pointAt(x, y, radius) {
-    const step = currentStep();
-    // Le point le PLUS PROCHE du clic, pas le premier trouvé dans la
-    // liste -- sinon, quand un ballon est collé sur un joueur, on
-    // "attrapait" toujours le même des deux par hasard (l'ordre de
-    // création), même si l'autre était en réalité plus proche du clic.
-    let best = null, bestDist = radius || 0.045;
-    step.points.forEach((p) => {
-      const d = Math.hypot(p.x - x, p.y - y);
-      if (d < bestDist) { best = p; bestDist = d; }
-    });
-    return best;
-  }
-  const pointCounters = { nextPlayerNum: 1, nextDefenderNum: 1 };
-
-  // Distancia de un punto al segmento [x1,y1]-[x2,y2] -- para poder
-  // seleccionar una flecha/pase/pantalla haciendo clic CERCA de la
-  // línea, no solo exactamente sobre uno de sus dos extremos. Mismo
-  // cálculo que ya usa Exercise creator para lo mismo.
-  function distToSegment(px, py, x1, y1, x2, y2) {
-    const dx = x2 - x1, dy = y2 - y1;
-    const lenSq = dx * dx + dy * dy;
-    let t = lenSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lenSq;
-    t = Math.max(0, Math.min(1, t));
-    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-  }
-  // Busca una ACCIÓN (línea de movimiento/pase/tiro, pantalla, o zona)
-  // cerca de (x,y) -- para seleccionarla y poder borrarla. A diferencia
-  // de los puntos, las acciones no se pueden arrastrar aquí (nunca se ha
-  // podido), solo seleccionar.
-  function actionAt(x, y) {
-    const step = currentStep();
-    // BUG arreglado (Dani, voz, 2026-10-04: "el botón de borrar elemento
-    // no funciona"): una zone guarda su esquina superior-izquierda en
-    // a.x/a.y, no su centro -- esto solo la "encontraba" si el clic caía
-    // a menos de 0.06 de esa esquina EXACTA. Clic en el centro (lo
-    // normal) o en cualquier otro punto del rectángulo no encontraba
-    // nada, así que "Delete element" no tenía nada que borrar para una
-    // zone, salvo clicando casi encima de su esquina. Ahora se comprueba
-    // si (x,y) cae DENTRO del rectángulo (con un pequeño margen). Mismo
-    // fix en exercises.html (elementAt).
-    const zoneHit = step.actions.find((a) => {
-      if (a.type !== "zone") return false;
-      const pad = 0.015;
-      return x >= a.x - pad && x <= a.x + a.w + pad && y >= a.y - pad && y <= a.y + a.h + pad;
-    });
-    if (zoneHit) return zoneHit;
-    return step.actions.find((a) => {
-      if (!a.points || a.points.length < 2) return false;
-      const [x1, y1] = a.points[0], [x2, y2] = a.points[a.points.length - 1];
-      return distToSegment(x, y, x1, y1, x2, y2) < 0.02;
-    }) || null;
-  }
-  // Quita del step el elemento actualmente seleccionado (un punto o una
-  // acción) -- desde el botón "🗑 Delete element" o Delete/Backspace.
-  function deleteSelectedElement() {
-    // Dani (2026-10-19): "no estoy seguro que se pueda eliminar un solo
-    // elemento [...] creo que no funcionaba bien". Revisado a fondo: la
-    // selección y el borrado en sí funcionan (y ya estaban probados en
-    // la ronda del 28/9) -- lo que de verdad podía pasar es esto: después
-    // de DIBUJAR algo (con "Arrow", "Pass", etc. activa), la herramienta
-    // activa se queda en esa, NO vuelve sola a "Move/Select". Si en ese
-    // momento se hace clic sobre lo recién dibujado para borrarlo, no se
-    // selecciona nada (el clic se interpreta como "empezar otra línea
-    // nueva", no como "seleccionar"), y el botón "🗑 Delete element" no
-    // hacía nada -- EN SILENCIO, sin ningún aviso, así que parecía que el
-    // botón estaba roto. Ahora avisa qué hacer en vez de no hacer nada.
-    if (!selectedElement) {
-      showMessage('Nothing selected to delete yet — click "Move/Select" above, then click the point/line/screen/zone you want to remove, then try again.', "error");
-      return;
-    }
-    const step = currentStep();
-    if (selectedElement.kind === "point") {
-      const idx = step.points.indexOf(selectedElement.item);
-      if (idx !== -1) step.points.splice(idx, 1);
-    } else {
-      const idx = step.actions.indexOf(selectedElement.item);
-      if (idx !== -1) step.actions.splice(idx, 1);
-    }
-    selectedElement = null;
-    dragging = null;
-    render();
-  }
-
-  // ============================================================================
-  // 10. MOUSE AND TOUCH: DRAWING
-  // Adds, moves and connects elements.
-  // ============================================================================
-
-  els.canvas.addEventListener("mousedown", onPointerDown);
-  els.canvas.addEventListener("touchstart", onPointerDown);
-  async function onPointerDown(e) {
-    e.preventDefault();
-    const { x, y } = eventToFraction(e);
-    const step = currentStep();
-
-    if (activeTool === "select") {
-      const p = pointAt(x, y);
-      if (p) {
-        selectedElement = { item: p, kind: "point" };
-        dragging = p.id;
-        // si un ballon est juste à côté (le joueur "l'a en main"), il
-        // doit suivre le joueur tant qu'on ne dessine pas un vrai pas/tir
-        draggingBallId = null;
-        if (p.type === "player" || p.type === "defender") {
-          const ball = step.points.find((b) => b.type === "ball" && (b.carriedBy === p.id || (b.id !== p.id && Math.hypot(b.x - p.x, b.y - p.y) < ATTACH_RADIUS)));
-          if (ball) draggingBallId = ball.id;
-        }
-        render();
-        return;
-      }
-      // Ningún punto ahí -- ¿una línea/pantalla/zona? Se puede
-      // seleccionar (para borrarla con el botón/Backspace) aunque no se
-      // pueda arrastrar.
-      const action = actionAt(x, y);
-      selectedElement = action ? { item: action, kind: "action" } : null;
-      dragging = null;
-      render();
-      return;
-    }
-    if (POINT_TOOLS.includes(activeTool)) {
-      const id = "p" + Date.now() + Math.floor(Math.random() * 1000);
-      const el = { id, type: activeTool, x, y, color: els.colorSelect.value };
-      if (activeTool === "player" || activeTool === "defender") {
-        // Attaque et défense comptent chacune à partir de 1 -- avant, un
-        // seul compteur partagé faisait que le premier défenseur posé
-        // héritait du prochain numéro de l'attaque (ex: "5") au lieu de
-        // recommencer à 1, alors que visuellement ce sont deux groupes
-        // séparés (couleur/contour différents).
-        const counter = activeTool === "player" ? "nextPlayerNum" : "nextDefenderNum";
-        const label = await pivotPrompt(_t(activeTool === "player" ? "Number/label for this player:" : "Number/label for this defender:"), String(pointCounters[counter]));
-        if (label === null) return; // annulé
-        el.label = label.trim();
-        pointCounters[counter]++;
-      }
-      // Si on pose un ballon juste à côté d'un joueur/défenseur, on note
-      // explicitement "ce joueur le porte" -- ce lien reste vrai même si
-      // plus tard les deux se retrouvent à une distance légèrement
-      // différente (au lieu de le redeviner par la distance à chaque
-      // fois, ce qui était fragile).
-      if (activeTool === "ball") {
-        const carrier = step.points.find((o) => (o.type === "player" || o.type === "defender") && Math.hypot(o.x - x, o.y - y) < ATTACH_RADIUS);
-        if (carrier) el.carriedBy = carrier.id;
-      }
-      step.points.push(el);
-      render();
-      return;
-    }
-    // outils de ligne/écran/zone : clic-glisser
-    // Pour les outils qui représentent un déplacement réel (arrow,
-    // dribble, pass, screen), on est plus tolérant sur la précision du
-    // clic -- sinon, un clic à quelques pixels du joueur/ballon crée une
-    // ligne "orpheline" : elle se voit très bien à l'écran, mais comme
-    // elle n'est rattachée à personne, rien ne bouge à l'étape suivante,
-    // en silence, sans aucun message d'erreur.
-    // "screen" inclus (Dani, 2026-10-19: "en el screen el jugador no
-    // sigue, se queda donde estaba, debería de seguir") -- un screen
-    // también es un jugador desplazándose (a poner la pantalla), así que
-    // debe arrastrar al jugador igual que arrow/dribble, no quedarse
-    // solo como una línea decorativa.
-    const isMovementTool = activeTool === "arrow" || activeTool === "dribble" || activeTool === "pass" || activeTool === "shot" || activeTool === "screen";
-    let startPoint = pointAt(x, y, isMovementTool ? 0.09 : 0.045);
-    // Une PASSE (ou un TIR, qui est en fait une passe vers le panier),
-    // c'est toujours le ballon qui vole -- jamais le joueur qui l'envoie.
-    // Si le clic a "attrapé" le joueur (parce que le ballon est collé
-    // dessus, à quelques pixels près), on redirige vers le ballon :
-    // sinon, selon la précision du clic, c'était parfois le joueur qui
-    // se retrouvait déplacé à la place du ballon.
-    if ((activeTool === "pass" || activeTool === "shot") && startPoint && (startPoint.type === "player" || startPoint.type === "defender")) {
-      const step2 = currentStep();
-      const ball = step2.points.find((b) => b.type === "ball" && (b.carriedBy === startPoint.id || (b.id !== startPoint.id && Math.hypot(b.x - startPoint.x, b.y - startPoint.y) < ATTACH_RADIUS)));
-      if (ball) startPoint = ball;
-    }
-    if (isMovementTool && !startPoint) {
-      showMessage("This line didn't start on a player or ball, so it won't carry over to the next step. Start the drag right on the dot.", "error");
-    }
-    drawingFrom = { x, y, pointId: (startPoint || {}).id };
-  }
-  els.canvas.addEventListener("mousemove", onPointerMove);
-  els.canvas.addEventListener("touchmove", onPointerMove);
-  function onPointerMove(e) {
-    if (!dragging && !drawingFrom) return;
-    e.preventDefault();
-    const { x, y } = eventToFraction(e);
-    const step = currentStep();
-    if (dragging) {
-      const p = step.points.find((pl) => pl.id === dragging);
-      if (p) {
-        const dx = Math.min(0.97, Math.max(0.03, x)) - p.x;
-        const dy = Math.min(0.97, Math.max(0.03, y)) - p.y;
-        p.x += dx; p.y += dy;
-        if (draggingBallId) {
-          const ball = step.points.find((b) => b.id === draggingBallId);
-          if (ball) { ball.x += dx; ball.y += dy; }
-        }
-        render();
-      }
-    } else if (drawingFrom) {
-      render();
-      if (activeTool === "zone") {
-        drawZoneElement(ctx, toPx, els.canvas, { x: Math.min(drawingFrom.x, x), y: Math.min(drawingFrom.y, y), w: Math.abs(x - drawingFrom.x), h: Math.abs(y - drawingFrom.y), color: els.colorSelect.value });
-      } else if (activeTool === "screen") {
-        drawScreenElement(ctx, toPx, { points: [[drawingFrom.x, drawingFrom.y], [x, y]], color: els.colorSelect.value });
-      } else {
-        drawLineElement(ctx, toPx, { type: activeTool, points: [[drawingFrom.x, drawingFrom.y], [x, y]], color: els.colorSelect.value });
-      }
-    }
-  }
-  window.addEventListener("mouseup", onPointerUp);
-  window.addEventListener("touchend", onPointerUp);
-  function onPointerUp(e) {
-    if (dragging) { dragging = null; draggingBallId = null; return; }
-    if (drawingFrom) {
-      const { x, y } = eventToFraction(e.changedTouches ? e.changedTouches[0] : e);
-      const step = currentStep();
-      if (activeTool === "zone") {
-        if (Math.abs(x - drawingFrom.x) > 0.02 && Math.abs(y - drawingFrom.y) > 0.02) {
-          step.actions.push({ type: "zone", x: Math.min(drawingFrom.x, x), y: Math.min(drawingFrom.y, y), w: Math.abs(x - drawingFrom.x), h: Math.abs(y - drawingFrom.y), color: els.colorSelect.value });
-        }
-      } else if (Math.hypot(x - drawingFrom.x, y - drawingFrom.y) > 0.03) {
-        step.actions.push({ type: activeTool, points: [[drawingFrom.x, drawingFrom.y], [x, y]], color: els.colorSelect.value, pointId: drawingFrom.pointId });
-      }
-      drawingFrom = null;
-      render();
-    }
-  }
-  els.canvas.addEventListener("dblclick", async (e) => {
-    const { x, y } = eventToFraction(e);
-    const p = pointAt(x, y);
-    if (p && (p.type === "player" || p.type === "defender")) {
-      const label = await pivotPrompt(_t("Label for this point:"), p.label || "");
-      if (label !== null) { p.label = label.trim(); render(); }
-    } else if (p) {
-      const step = currentStep();
-      if (await pivotConfirm(_t("Remove this point from the step?"), { danger: true })) {
-        step.points = step.points.filter((pt) => pt.id !== p.id);
-        render();
-      }
-    }
+  const NOTHING_DRAWN = [];   // before the first step exists
+  const courtEditor = pivotCourtEditor({
+    canvas: els.canvas, connect: true, render,
+    court: () => shownCourt,
+    points: () => (currentStep() || {}).points || NOTHING_DRAWN,
+    lines: () => (currentStep() || {}).actions || NOTHING_DRAWN,
+    tool: () => activeTool, color: () => els.colorSelect.value,
+    locked: () => animating,
+  });
+  document.getElementById("undo-btn").addEventListener("click", courtEditor.undo);
+  document.getElementById("clear-actions-btn").addEventListener("click", courtEditor.clear);
+  document.getElementById("delete-element-btn").addEventListener("click", () => {
+    if (!courtEditor.remove()) showMessage('Nothing selected to delete yet — click the player, line, screen or zone you want to remove, then try again.', "error");
   });
 
   // ============================================================================
-  // 11. TOOLBAR, UNDO AND CLEAR
-  // The toolbar is shared with the Exercise creator.
-  // ============================================================================
-
-  buildSharedToolbar(["tools-row1", "tools-row2", "tools-row3"], (key) => { activeTool = key; });
-
-  document.getElementById("undo-btn").addEventListener("click", () => {
-    const step = currentStep();
-    if (step.actions.length) step.actions.pop();
-    else step.points.pop();
-    render();
-  });
-  document.getElementById("clear-actions-btn").addEventListener("click", () => {
-    const step = currentStep();
-    step.actions = []; step.points = [];
-    selectedElement = null;
-    render();
-  });
-  document.getElementById("delete-element-btn").addEventListener("click", deleteSelectedElement);
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Delete" && e.key !== "Backspace") return;
-    // No robarle Backspace a un campo de texto normal de la página
-    // (nombre de la jugada, nota del step...) -- mismo criterio que en
-    // Exercise creator para lo mismo.
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (!selectedElement) return;
-    e.preventDefault();
-    deleteSelectedElement();
-  });
-
-  // ============================================================================
-  // 12. ANIMATION AND EXPORT: SHARED PARTS
+  // 10. ANIMATION AND EXPORT: SHARED PARTS
   // Progress messages, waiting state, and the helper file needed to create GIFs.
   // ============================================================================
 
@@ -1056,7 +745,7 @@
   }
 
   // ============================================================================
-  // 13. OPTIONS IN ANIMATIONS
+  // 11. OPTIONS IN ANIMATIONS
   // A GIF cannot branch, so each option becomes its own complete sequence, with its name printed on
   // it.
   // ============================================================================
@@ -1150,7 +839,7 @@
   }
 
   // ============================================================================
-  // 14. PLAY THE ANIMATION OR SAVE IT AS GIF
+  // 12. PLAY THE ANIMATION OR SAVE IT AS GIF
   // Moves the players along their lines and, if asked, records every frame.
   // ============================================================================
 
@@ -1164,12 +853,13 @@
       await runAnimationCore(recordGif);
     } catch (err) {
       console.error("GIF/animation error:", err);
-      animating = false;
+      animating = gifFrames = false; resizeCanvasForStep(); render();
       if (recordGif) { setGifBusy(false); showMessage(_t("Couldn't create the GIF: {msg}", { msg: (err && err.message) || _t("unknown error") }), "error"); }
     }
   }
   async function runAnimationCore(recordGif) {
     const leaves = collectLeafSequences(steps, [], null);
+    gifFrames = !!recordGif; if (gifFrames) resizeCanvasForStep();
     animating = true;
     const speed = parseFloat(els.animSpeed.value) || 1;
 
@@ -1189,8 +879,8 @@
         await animateStep(steps[i], speed, gif);
         await new Promise((r) => setTimeout(r, 350 * speed));
       }
-      animating = false;
-      render();
+      animating = gifFrames = false;
+      resizeCanvasForStep(); render();
       if (gif) {
         showMessage(_t("Encoding the GIF — this takes a while — keep this page open."), "success");
         wireGifProgress(gif, _t("Encoding the GIF (keep this page open)"));
@@ -1260,7 +950,7 @@
         await new Promise((r) => setTimeout(r, 650));
       }
     }
-    animating = false;
+    animating = gifFrames = false;
     resizeCanvasForStep(); render();
     if (recordGif) { setGifBusy(false); showMessage(_t("{n} GIFs downloaded — one per option.", { n: leaves.length }), "success"); }
   }
@@ -1346,7 +1036,7 @@
   }
 
   // ============================================================================
-  // 15. ONE GIF WITH EVERY OPTION
+  // 13. ONE GIF WITH EVERY OPTION
   // All the options one after another in a single file.
   // ============================================================================
 
@@ -1364,7 +1054,7 @@
     try { await runCombinedGifExportCore(); }
     catch (err) {
       console.error("Combined GIF error:", err);
-      animating = false; setGifBusy(false);
+      animating = gifFrames = false; setGifBusy(false);
       showMessage(_t("Couldn't create the combined GIF: {msg}", { msg: (err && err.message) || _t("unknown error") }), "error");
     }
   }
@@ -1372,6 +1062,7 @@
     const leaves = collectLeafSequences(steps, [], null);
     const totalEntries = countGifEntries(leaves);
     let recorded = 0;
+    gifFrames = true; resizeCanvasForStep();
     animating = true;
     const speed = parseFloat(els.animSpeed.value) || 1;
     const workerUrl = await getGifWorkerUrl();
@@ -1392,7 +1083,7 @@
         await new Promise((r) => setTimeout(r, 350 * speed));
       }
     }
-    animating = false;
+    animating = gifFrames = false;
     resizeCanvasForStep(); render();
     showMessage(_t("Encoding the combined GIF — this takes a while — keep this page open."), "success");
     wireGifProgress(gif, _t("Encoding the combined GIF (keep this page open)"));
@@ -1410,7 +1101,7 @@
   document.getElementById("download-gif-combined-btn").addEventListener("click", () => runCombinedGifExport());
 
   // ============================================================================
-  // 16. SAVE AS VIDEO
+  // 14. SAVE AS VIDEO
   // Records the animation in the format this browser supports.
   // ============================================================================
 
@@ -1467,7 +1158,7 @@
       }
       await new Promise((r) => setTimeout(r, 700)); // que el último cuadro se vea un momento antes de cortar
       recording = false; rec.stop(); await stopped;
-      animating = false; resizeCanvasForStep(); render();
+      animating = gifFrames = false; resizeCanvasForStep(); render();
       const type = (rec.mimeType || mime).split(";")[0];
       const blob = new Blob(chunks, { type });
       if (!blob.size) throw new Error(_t("unknown error"));
@@ -1489,7 +1180,7 @@
   document.getElementById("download-video-btn").addEventListener("click", () => runVideoExport());
 
   // ============================================================================
-  // 17. CLUB AND TEAM PICKER
+  // 15. CLUB AND TEAM PICKER
   // Finds the club, draws the selector bar, and edits or deletes the team.
   // ============================================================================
 
@@ -1588,7 +1279,7 @@
   }
 
   // ============================================================================
-  // 18. SAVED PLAYS
+  // 16. SAVED PLAYS
   // List of saved plays and the "duplicate a saved play" list.
   // ============================================================================
 
@@ -1737,7 +1428,7 @@
   }
 
   // ============================================================================
-  // 19. READING OLDER PLAYS
+  // 17. READING OLDER PLAYS
   // Completes plays saved before some features existed, so that they still open.
   // ============================================================================
 
@@ -1776,7 +1467,7 @@
   }
 
   // ============================================================================
-  // 20. NEW, OPEN, DUPLICATE, SAVE AND DELETE
+  // 18. NEW, OPEN, DUPLICATE, SAVE AND DELETE
   // A play belongs to the team it was made for. The Save button is locked while saving.
   // ============================================================================
 
@@ -1812,8 +1503,6 @@
     steps = [newStep()];
     currentStepIndex = 0;
     branchPath = [];
-    pointCounters.nextPlayerNum = 1;
-    pointCounters.nextDefenderNum = 1;
     buildStepTabs(); resizeCanvasForStep(); syncControls(); render();
     document.getElementById("delete-play-btn").style.display = "none";
     document.getElementById("save-play-btn").style.display = "inline-block";
@@ -1844,20 +1533,6 @@
     steps = normalizeSteps(data.diagram && data.diagram.steps);
     currentStepIndex = 0;
     branchPath = [];
-    // Reprend la numérotation là où la jugada l'avait laissée -- sinon,
-    // ouvrir une jugada qui a déjà les joueurs 1 à 5 et en ajouter un
-    // nouveau proposait à nouveau "1", au lieu de "6". walkAllSteps()
-    // también mira dentro de cualquier opción, no solo la secuencia
-    // principal -- un jugador numerado solo dentro de una opción no debía
-    // hacer que el próximo jugador afuera repitiera su número.
-    ["player", "defender"].forEach((kind) => {
-      const key = kind === "player" ? "nextPlayerNum" : "nextDefenderNum";
-      let max = 0;
-      walkAllSteps(steps, (s) => s.points.forEach((p) => {
-        if (p.type === kind) { const n = parseInt(p.label, 10); if (!isNaN(n) && n > max) max = n; }
-      }));
-      pointCounters[key] = max + 1;
-    });
     buildStepTabs(); resizeCanvasForStep(); syncControls(); render();
     document.getElementById("delete-play-btn").style.display = (owned && canDelete()) ? "inline-block" : "none";
     // Une jugada partagée par un autre club se regarde, mais ne s'édite
@@ -1891,14 +1566,6 @@
     steps = normalizeSteps(data.diagram && data.diagram.steps);
     currentStepIndex = 0;
     branchPath = [];
-    ["player", "defender"].forEach((kind) => {
-      const key = kind === "player" ? "nextPlayerNum" : "nextDefenderNum";
-      let max = 0;
-      walkAllSteps(steps, (s) => s.points.forEach((p) => {
-        if (p.type === kind) { const n = parseInt(p.label, 10); if (!isNaN(n) && n > max) max = n; }
-      }));
-      pointCounters[key] = max + 1;
-    });
     buildStepTabs(); resizeCanvasForStep(); syncControls(); render();
     document.getElementById("delete-play-btn").style.display = "none";
     document.getElementById("save-play-btn").style.display = "inline-block";
@@ -1976,188 +1643,18 @@
   }
 
   // ============================================================================
-  // 21. EXPORT TO PDF: DRAWING THE COURT
-  // Draws the same court as on screen, with lines instead of a picture.
+  // 19. EXPORT TO PDF: DRAWING THE COURT
+  // The same picture as on screen, sharp enough to print. Inside an option, the lines have the colour of the option.
   // ============================================================================
-
-  // -----------------------------------------------------------------------
-  // PDF vectoriel : une page par étape, avec sa note en légende
-  // -----------------------------------------------------------------------
-  function hexToRgb(hex) {
-    const n = parseInt(hex.replace("#", ""), 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-
-  // Dessine un arc en petits segments de droite -- jsPDF n'a pas d'arc
-  // paramétrique direct, donc on suit la même logique que la vérification
-  // Python qui a servi à corriger court-diagram.js.
-  function pdfArc(doc, cx, cy, r, a1, a2, n) {
-    n = n || 30;
-    const pts = [];
-    for (let i = 0; i <= n; i++) {
-      const a = a1 + (a2 - a1) * i / n;
-      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
-    }
-    for (let i = 0; i < pts.length - 1; i++) doc.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
-  }
-
-  // Même géométrie exacte que le terrain à l'écran (voir court-diagram.js)
-  // -- pour que le PDF ne soit jamais "différent de ce qu'on voit".
-  function drawPdfHalfCourt(doc, originX, originY, courtW, courtH, basketAtBottom) {
-    const cx = originX + courtW / 2;
-    const keyW = courtW * 0.32, keyH = courtH * 0.38;
-    const keyX = cx - keyW / 2;
-    const keyY = basketAtBottom ? originY + courtH - keyH : originY;
-    doc.rect(keyX, keyY, keyW, keyH);
-
-    const ftY = basketAtBottom ? keyY : keyY + keyH;
-    const ftR = keyW * 0.375;
-    pdfArc(doc, cx, ftY, ftR, 0, Math.PI * 2);
-
-    const basketY = basketAtBottom ? originY + courtH - 7 : originY + 7;
-    const backboardY = basketAtBottom ? basketY - 9 : basketY + 9;
-    doc.line(cx - 15, backboardY, cx + 15, backboardY);
-    pdfArc(doc, cx, basketY, 4, 0, Math.PI * 2, 16);
-
-    const raR = keyW * 0.26;
-    if (basketAtBottom) pdfArc(doc, cx, basketY, raR, Math.PI, 2 * Math.PI);
-    else pdfArc(doc, cx, basketY, raR, 0, Math.PI);
-
-    const r3 = courtW * 0.475;
-    const cornerX = courtW * 0.44;
-    const cornerReach = Math.sqrt(Math.max(r3 * r3 - cornerX * cornerX, 0));
-    const phi = Math.acos(cornerX / r3);
-    if (basketAtBottom) {
-      const baseY = originY + courtH - 3;
-      const straightTopY = basketY - cornerReach;
-      doc.line(cx - cornerX, baseY, cx - cornerX, straightTopY);
-      pdfArc(doc, cx, basketY, r3, Math.PI + phi, 2 * Math.PI - phi);
-      doc.line(cx + cornerX, straightTopY, cx + cornerX, baseY);
-    } else {
-      const baseY = originY + 3;
-      const straightBottomY = basketY + cornerReach;
-      doc.line(cx - cornerX, baseY, cx - cornerX, straightBottomY);
-      pdfArc(doc, cx, basketY, r3, Math.PI - phi, phi, 30); // même sens que le correctif de la diagonale
-      doc.line(cx + cornerX, straightBottomY, cx + cornerX, baseY);
-    }
-  }
-
-  // Même transformation vérifiée que court-diagram.js pour "full" :
-  // un point local (lx,ly) devient (ly, H-lx) une fois tourné à 90°.
-  // On dessine donc drawPdfHalfCourt dans un espace local, puis on
-  // convertit chaque primitive avec cette règle avant de l'envoyer à jsPDF.
-  // Version horizontale directe (basket a gauche ou a droite), sans
-  // passer par une rotation -- plus simple a verifier et moins risque
-  // de refaire l'erreur de transformation.
-  function drawPdfHalfCourtRotated(doc, courtX, top, courtW, courtH, basketAtLeft) {
-    const cy = top + courtH / 2;
-    const keyWidth = courtH * 0.32, keyDepth = (courtW / 2) * 0.38;
-    const keyX = basketAtLeft ? courtX : courtX + courtW - keyDepth;
-    doc.rect(keyX, cy - keyWidth / 2, keyDepth, keyWidth);
-
-    const ftX = basketAtLeft ? keyX + keyDepth : keyX;
-    const ftR = keyWidth * 0.375;
-    pdfArc(doc, ftX, cy, ftR, 0, Math.PI * 2);
-
-    const basketX = basketAtLeft ? courtX + 7 : courtX + courtW - 7;
-    const backboardX = basketAtLeft ? basketX + 9 : basketX - 9;
-    doc.line(backboardX, cy - 15, backboardX, cy + 15);
-    pdfArc(doc, basketX, cy, 4, 0, Math.PI * 2, 16);
-
-    const raR = keyWidth * 0.26;
-    if (basketAtLeft) pdfArc(doc, basketX, cy, raR, -Math.PI / 2, Math.PI / 2);
-    else pdfArc(doc, basketX, cy, raR, Math.PI / 2, Math.PI * 1.5);
-
-    const r3 = courtH * 0.475;
-    const cornerDist = courtH * 0.44;
-    const cornerReach = Math.sqrt(Math.max(r3 * r3 - cornerDist * cornerDist, 0));
-    const phi = Math.acos(cornerDist / r3);
-    const baseX = basketAtLeft ? courtX + 3 : courtX + courtW - 3;
-    if (basketAtLeft) {
-      const straightX = basketX + cornerReach;
-      doc.line(baseX, cy - cornerDist, straightX, cy - cornerDist);
-      pdfArc(doc, basketX, cy, r3, -phi, phi, 30);
-      doc.line(straightX, cy + cornerDist, baseX, cy + cornerDist);
-    } else {
-      const straightX = basketX - cornerReach;
-      doc.line(baseX, cy - cornerDist, straightX, cy - cornerDist);
-      pdfArc(doc, basketX, cy, r3, Math.PI - phi, Math.PI + phi, 30);
-      doc.line(straightX, cy + cornerDist, baseX, cy + cornerDist);
-    }
-  }
-
   function drawStepOnPdf(doc, step, marginX, top, colorOverride) {
-    const isHalf = step.courtType === "half";
-    const courtW = isHalf ? 300 : 460;
-    const courtH = isHalf ? 280 : 240;
-    const courtX = marginX + (495 - courtW) / 2;
-    doc.setDrawColor(190, 190, 195); doc.setLineWidth(0.7);
-    doc.rect(courtX, top, courtW, courtH);
-
-    if (isHalf) {
-      pdfArc(doc, courtX + courtW / 2, top, courtW * 0.22, 0, Math.PI);
-      drawPdfHalfCourt(doc, courtX, top, courtW, courtH, true);
-    } else {
-      doc.line(courtX + courtW / 2, top, courtX + courtW / 2, top + courtH);
-      pdfArc(doc, courtX + courtW / 2, top + courtH / 2, courtH * 0.22, 0, Math.PI * 2);
-      // même rotation que le canvas : les deux moitiés partagent l'axe vertical
-      drawPdfHalfCourtRotated(doc, courtX, top, courtW, courtH, false);
-      drawPdfHalfCourtRotated(doc, courtX, top, courtW, courtH, true);
-    }
-
-    function toPdfXY(x, y) { return [courtX + x * courtW, top + y * courtH]; }
-
-    doc.setLineWidth(1.2);
-    step.actions.forEach((a) => {
-      const pts = a.points || [];
-      if (pts.length < 2) return;
-      const [fx, fy] = toPdfXY(pts[0][0], pts[0][1]);
-      const [tx, ty] = toPdfXY(pts[pts.length - 1][0], pts[pts.length - 1][1]);
-      // Dentro de una opción, las líneas/pantallas/zonas también salen en
-      // el PDF con el color fijo de esa opción (colorOverride) -- misma
-      // idea que en pantalla/GIF, para que una página suelta del PDF ya
-      // deje claro de qué opción es.
-      const [r, g, b] = hexToRgb(colorOverride || a.color || "#1a1a1a");
-      doc.setDrawColor(r, g, b); doc.setFillColor(r, g, b);
-      if (a.type === "pass" || a.type === "fake_pass") doc.setLineDash([3, 2]); else doc.setLineDash([]);
-      doc.line(fx, fy, tx, ty);
-      doc.setLineDash([]);
-      if (a.type !== "zone") {
-        // pointe de flèche -- c'est ce qui manquait complètement avant
-        const angle = Math.atan2(ty - fy, tx - fx);
-        const ah = 6;
-        const p1 = [tx - ah * Math.cos(angle - 0.4), ty - ah * Math.sin(angle - 0.4)];
-        const p2 = [tx - ah * Math.cos(angle + 0.4), ty - ah * Math.sin(angle + 0.4)];
-        doc.triangle(tx, ty, p1[0], p1[1], p2[0], p2[1], "F");
-      }
-    });
-
-    step.points.forEach((p) => {
-      const [px, py] = toPdfXY(p.x, p.y);
-      const [r, g, b] = p.color ? hexToRgb(p.color) : [26, 26, 26];
-      doc.setDrawColor(r, g, b); doc.setFillColor(r, g, b);
-      if (p.type === "player") {
-        doc.circle(px, py, 8, "F");
-        if (p.label) { doc.setTextColor(255, 255, 255); doc.setFontSize(8); doc.setFont("helvetica", "bold"); doc.text(String(p.label).slice(0, 2), px - 3, py + 3); }
-      } else if (p.type === "defender") {
-        doc.setLineWidth(1); doc.circle(px, py, 8, "S");
-        if (p.label) { doc.setTextColor(r, g, b); doc.setFontSize(8); doc.setFont("helvetica", "bold"); doc.text(String(p.label).slice(0, 2), px - 3, py + 3); }
-      } else if (p.type === "ball") {
-        doc.setLineWidth(1); doc.circle(px, py, 5, "S");
-      } else if (p.type === "cone") {
-        doc.triangle(px, py - 6, px + 5, py + 5, px - 5, py + 5, "F");
-      } else if (p.type === "post") {
-        doc.rect(px - 5, py - 5, 10, 10, "F");
-      } else if (p.type === "coach" || p.type === "handoff") {
-        doc.setTextColor(r, g, b); doc.setFontSize(10); doc.setFont("helvetica", "bold");
-        doc.text(p.type === "coach" ? "C" : "#", px - 3, py + 3);
-      }
-    });
-    return top + courtH;
+    const pic = pivotCourtPicture(step.courtType, step.actions.map((a) => (colorOverride ? { ...a, color: colorOverride } : a)).concat(step.points), 4);
+    const w = pic.ar > 1.2 ? 495 : 380, h = w / pic.ar;
+    doc.addImage(pic.url, "PNG", marginX + (495 - w) / 2, top, w, h, undefined, "FAST");
+    return top + h;
   }
 
   // ============================================================================
-  // 22. EXPORT TO PDF: PAGES
+  // 20. EXPORT TO PDF: PAGES
   // One page per step; steps shared by several options are printed once.
   // ============================================================================
 
@@ -2211,7 +1708,7 @@
   }
 
   // ============================================================================
-  // 23. BUTTONS, LOG OUT AND PAGE START
+  // 21. BUTTONS, LOG OUT AND PAGE START
   // Connects the buttons and starts the page (?openPlay=... opens that play).
   // ============================================================================
 

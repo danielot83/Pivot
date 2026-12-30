@@ -16,15 +16,14 @@
  *   8. Tick-lists
  *   9. Drawing tools and diagram tabs
  *  10. Drawing on screen
- *  11. Mouse and touch
- *  12. Undo, clear and copy a diagram
- *  13. Club and exercise list
- *  14. Form: defaults, reset and numbering
- *  15. Automatic draft
- *  16. Open, save and delete
- *  17. Export to PDF and preview
- *  18. Noticing changes and connecting buttons
- *  19. Page start and folding sections
+ *  11. Undo, clear and copy a diagram
+ *  12. Club and exercise list
+ *  13. Form: defaults, reset and numbering
+ *  14. Automatic draft
+ *  15. Open, save and delete
+ *  16. Export to PDF and preview
+ *  17. Noticing changes and connecting buttons
+ *  18. Page start and folding sections
  */
 
   // ============================================================================
@@ -68,7 +67,7 @@
   // The exercise being edited, the drawing tool in use, and the five diagrams.
   // ============================================================================
   let ctx = els.canvas.getContext("2d");
-  let cssW = 300, cssH = 280;
+  let cssW = 342, cssH = 347, toPx = courtToPx("half", cssW, cssH);
   // Dani (voz, 2026-10-04): antes el tipo de cada uno de los 5 diagramas
   // era fijo (COURT_TYPES, court-diagram.js) -- ahora es de verdad por
   // ejercicio, elegible con el desplegable "This diagram's court". Se
@@ -91,28 +90,8 @@
   let currentTranslationGroupId = null;
   let allExercises = [];
   let activeTool = "select";
-  const pointCounters = { nextPlayerNum: 1, nextDefenderNum: 1 };
   let currentStep = "court_1";
   let diagram = {}; // { court_1: [...elements], court_2: [...], ... }
-  let dragging = null, drawingFrom = null;
-  // Desfase entre el punto donde se hizo clic y la esquina guardada de la
-  // zone (el.x/el.y) -- sin esto, arrastrar una zone agarrándola por el
-  // CENTRO (ahora posible, ver elementAt) haría que su esquina saltara de
-  // golpe al cursor en vez de moverse con él. Para los demás elementos
-  // (jugador, cono...) queda en {0,0}: ahí el.x/el.y YA ES el punto que
-  // se agarra, así que no hace falta ningún desfase -- mismo comportamiento
-  // de siempre.
-  let dragOffset = { dx: 0, dy: 0 };
-  // Dani, test funcional ronda 30 (hallazgo MEDIO nº7): el hint-text dice
-  // "Del/Backspace clears the selection", pero no existía ningún
-  // listener de teclado en este archivo -- esa combinación no hacía
-  // nada, y la única forma de quitar una flecha/pase/pantalla ya
-  // dibujada era deshacer sucesivo (perdiendo todo lo de después) o
-  // borrar el diagrama entero. `selectedElement` guarda el elemento
-  // elegido con la herramienta "Move/Select" (ahora también reconoce
-  // flechas/pases/pantallas, no solo jugadores/conos/zonas) -- Delete o
-  // Backspace lo quita de verdad.
-  let selectedElement = null;
 
 
   // ============================================================================
@@ -508,7 +487,7 @@
   // -----------------------------------------------------------------------
   // Barre d'outils du diagramme (17 outils, comme court_editor.py)
   // -----------------------------------------------------------------------
-  buildSharedToolbar(["tools-row1", "tools-row2", "tools-row3"], (key) => { activeTool = key; }, { text: true });
+  buildSharedToolbar(["tools-row1", "tools-row2", "tools-row3"], (key) => { activeTool = key; courtEditor.close(); }, { text: true });
 
   // Antes el nombre de la pestaña incluía el tipo FIJO ("Diagram 4
   // (vertical)") porque nunca podía cambiar. Ahora que sí puede, se
@@ -555,12 +534,12 @@
 
   // ============================================================================
   // 10. DRAWING ON SCREEN
-  // Repaints the court, the elements and the selection outline.
+  // Repaints the court and the elements, and connects the shared editor (mouse and finger).
   // ============================================================================
 
   function resizeCanvasForStep() {
-    [cssW, cssH] = CANVAS_SIZES[diagramCourtTypes[currentStep] || "half"];
-    ctx = setupHiDPICanvas(els.canvas, cssW, cssH);
+    [cssW, cssH] = CANVAS_SIZES[diagramCourtTypes[currentStep] || "half"]; toPx = courtToPx(diagramCourtTypes[currentStep], cssW, cssH);
+    ctx = courtEditor.fit();
   }
 
   // -----------------------------------------------------------------------
@@ -570,241 +549,32 @@
     drawCourtBackground(ctx, els.canvas, diagramCourtTypes[currentStep] || "half", cssW, cssH);
   }
 
-  function toPx(x, y) { return [x * cssW, y * cssH]; }
   function currentElements() { return diagram[currentStep] || (diagram[currentStep] = []); }
 
   function render() {
     drawBackground();
-    currentElements().forEach((el) => drawDiagramElement(ctx, toPx, els.canvas, el));
-    drawSelectionHighlight();
+    drawDiagramElements(ctx, toPx, els.canvas, currentElements());
+    courtEditor.paint(ctx);
   }
 
-  // Aro discontinuo (punto/zona) o línea discontinua más gruesa por
-  // detrás (flecha/pase/pantalla) alrededor del elemento seleccionado --
-  // sin tocar court-diagram.js, que no sabe nada de selección. Se
-  // comprueba que `selectedElement` siga en el diagrama actual antes de
-  // dibujar nada -- así, cambiar de paso/deshacer/borrar hace que el
-  // resalte desaparezca solo, sin tener que acordarse de limpiar la
-  // variable en cada sitio que toca el diagrama.
-  function drawSelectionHighlight() {
-    if (activeTool !== "select" || !selectedElement || !currentElements().includes(selectedElement)) return;
-    const el = selectedElement;
-    ctx.save();
-    ctx.strokeStyle = "#ec6718";
-    ctx.setLineDash([4, 3]);
-    if (el.points && el.points.length >= 2) {
-      const [x1, y1] = el.points[0], [x2, y2] = el.points[el.points.length - 1];
-      const [px1, py1] = toPx(x1, y1), [px2, py2] = toPx(x2, y2);
-      ctx.lineWidth = 5;
-      ctx.globalAlpha = 0.45;
-      ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
-    } else if (el.type === "zone") {
-      const [x, y] = toPx(el.x, el.y);
-      const [x2, y2] = toPx(el.x + el.w, el.y + el.h);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x - 3, y - 3, (x2 - x) + 6, (y2 - y) + 6);
-    } else if (el.type === "text") {
-      const [px, py] = toPx(el.x, el.y), b = diagramTextBox(el);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(px - b.w / 2 - 3, py - b.h / 2 - 3, b.w + 6, b.h + 6);
-    } else if (el.x !== undefined) {
-      const [px, py] = toPx(el.x, el.y);
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Extraído a su propia función para poder llamarlo tanto desde
-  // Del/Backspace como desde el botón "🗑 Delete element" (a petición de
-  // Dani -- en una tablet/pista no siempre hay teclado a mano).
-  function deleteSelectedElement() {
-    if (!selectedElement || !currentElements().includes(selectedElement)) return;
-    const idx = currentElements().indexOf(selectedElement);
-    if (idx !== -1) currentElements().splice(idx, 1);
-    selectedElement = null;
-    dragging = null;
-    render();
-  }
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Delete" && e.key !== "Backspace") return;
-    // No robarle Backspace a un campo de texto normal de la página
-    // (nombre, descripción, tags...) -- solo actúa si el foco no está
-    // en un input/textarea/select y hay algo seleccionado en el lienzo.
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (!selectedElement || !currentElements().includes(selectedElement)) return;
-    e.preventDefault();
-    deleteSelectedElement();
-  });
-  document.getElementById("delete-element-btn").addEventListener("click", deleteSelectedElement);
-
-  // ============================================================================
-  // 11. MOUSE AND TOUCH
-  // Positions are stored as fractions of the court, so a drawing looks the same on any screen. Adds,
-  // moves, selects and writes text.
-  // ============================================================================
-
-  function eventToFraction(e) {
-    const rect = els.canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: (clientX - rect.left) / rect.width, y: (clientY - rect.top) / rect.height };
-  }
-  // BUG arreglado (Dani, voz, 2026-10-04: "el botón de borrar elemento no
-  // funciona"): una "zone" (rectángulo resaltado) guarda su ESQUINA
-  // superior-izquierda en `el.x`/`el.y`, no su centro -- esta función
-  // trataba esa esquina como si fuera un punto normal (jugador, cono...)
-  // y solo la "seleccionaba" si se hacía clic a menos de 0.06 de esa
-  // esquina EXACTA. Hacer clic en cualquier otro punto del rectángulo
-  // (lo normal: el centro, o cualquier sitio dentro) no encontraba nada
-  // que seleccionar -- así que "🗑 Delete element" no tenía nada que
-  // borrar y parecía que el botón simplemente no funcionaba, para una
-  // zone en concreto. Ahora, para una zone, se comprueba si (x,y) cae
-  // DENTRO del rectángulo (con un pequeño margen); el resto de elementos
-  // (jugador, cono, balón...) sigue igual que siempre.
-  function elementAt(x, y) {
-    return currentElements().find((el) => {
-      if (el.type === "zone") {
-        const pad = 0.015;
-        return x >= el.x - pad && x <= el.x + el.w + pad && y >= el.y - pad && y <= el.y + el.h + pad;
-      }
-      if (el.type === "text") {
-        // Texto libre: se selecciona haciendo clic en cualquier punto de su caja (con un pequeño margen).
-        const b = diagramTextBox(el), pad = 4;
-        return Math.abs(x - el.x) * cssW <= b.w / 2 + pad && Math.abs(y - el.y) * cssH <= b.h / 2 + pad;
-      }
-      return el.x !== undefined && Math.hypot(el.x - x, el.y - y) < 0.06;
-    });
-  }
-  // Distancia de un punto al segmento [x1,y1]-[x2,y2] -- para poder
-  // seleccionar una flecha/pase/pantalla haciendo clic CERCA de la
-  // línea, no solo exactamente sobre uno de sus dos extremos.
-  function distToSegment(px, py, x1, y1, x2, y2) {
-    const dx = x2 - x1, dy = y2 - y1;
-    const lenSq = dx * dx + dy * dy;
-    let t = lenSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lenSq;
-    t = Math.max(0, Math.min(1, t));
-    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-  }
-  function elementAtAny(x, y) {
-    const point = elementAt(x, y);
-    if (point) return point;
-    return currentElements().find((el) => {
-      if (!el.points || el.points.length < 2) return false;
-      const [x1, y1] = el.points[0], [x2, y2] = el.points[el.points.length - 1];
-      return distToSegment(x, y, x1, y1, x2, y2) < 0.02;
-    }) || null;
-  }
-
-  // Texto libre sobre la pista: pregunta el texto (diálogo propio) y lo coloca donde se hizo clic.
-  // Cancelar o dejarlo vacío no añade nada. Doble clic sobre un texto lo edita (vacío = lo borra).
-  const FREE_TEXT_MAX = 80;
-  async function placeTextAt(x, y) {
-    const t = await pivotPrompt(_t("Text to write on the diagram:"), "");
-    if (t === null || t === undefined) return;
-    const text = String(t).replace(/\s+/g, " ").trim().slice(0, FREE_TEXT_MAX);
-    if (!text) return;
-    currentElements().push({ type: "text", x: Math.min(0.97, Math.max(0.03, x)), y: Math.min(0.97, Math.max(0.03, y)), text, color: els.colorSelect.value });
-    exerciseDirty = true; render();
-  }
-  els.canvas.addEventListener("mousedown", onDown); els.canvas.addEventListener("touchstart", onDown);
-  async function onDown(e) {
-    e.preventDefault();
-    const { x, y } = eventToFraction(e);
-    if (activeTool === "select") {
-      const hit = elementAtAny(x, y);
-      selectedElement = hit;
-      // Solo los elementos de "punto" (jugador, cono, zona...) se
-      // arrastran, como ya era -- una flecha/pase/pantalla se
-      // selecciona (para poder borrarla) pero no se arrastra de un
-      // clic, sus dos extremos no tienen una sola posición que mover.
-      dragging = hit && hit.x !== undefined ? hit : null;
-      dragOffset = dragging && dragging.type === "zone" ? { dx: dragging.x - x, dy: dragging.y - y } : { dx: 0, dy: 0 };
-      render();
-      return;
-    }
-    if (activeTool === "text") { placeTextAt(x, y); return; }
-    if (["player","defender","coach","cone","ball","post","handoff"].includes(activeTool)) {
-      const el = { type: activeTool, x, y, color: els.colorSelect.value }, court = currentElements();   // the court of the click, also after the question
-      // BUG arreglado (Dani, voz, 2026-10-04: "cuando clicas jugadores...
-      // uno te dice el jugador o el número y el otro no te dice nada"):
-      // Play design SÍ preguntaba el número al colocar un jugador/defensor
-      // (prompt con el siguiente número como valor por defecto, editable
-      // ahí mismo); aquí se asignaba el siguiente número en silencio, sin
-      // preguntar nada -- la auto-numeración era la MISMA, solo que un
-      // editor avisaba y el otro no. Ahora pregunta igual que en Play
-      // design; cancelar el prompt cancela la colocación (no se añade
-      // nada), igual que allí.
-      if (activeTool === "player" || activeTool === "defender") {
-        const counterKey = activeTool === "player" ? "nextPlayerNum" : "nextDefenderNum";
-        const label = await pivotPrompt(_t(el.type === "player" ? "Number/label for this player:" : "Number/label for this defender:"), String(pointCounters[counterKey]));
-        if (label === null) return; // cancelado -- no se coloca nada
-        el.label = label.trim();
-        pointCounters[counterKey]++;
-      }
-      court.push(el);
-      render();
-      return;
-    }
-    if (activeTool === "zone") { drawingFrom = { x, y }; return; }
-    drawingFrom = { x, y };
-  }
-  els.canvas.addEventListener("mousemove", onMove); els.canvas.addEventListener("touchmove", onMove);
-  function onMove(e) {
-    if (!dragging && !drawingFrom) return;
-    e.preventDefault();
-    const { x, y } = eventToFraction(e);
-    if (dragging) { dragging.x = Math.min(0.97, Math.max(0.03, x + dragOffset.dx)); dragging.y = Math.min(0.97, Math.max(0.03, y + dragOffset.dy)); render(); }
-    else if (activeTool === "zone") {
-      render();
-      drawZoneElement(ctx, toPx, els.canvas, { x: Math.min(drawingFrom.x, x), y: Math.min(drawingFrom.y, y), w: Math.abs(x - drawingFrom.x), h: Math.abs(y - drawingFrom.y), color: els.colorSelect.value });
-    } else {
-      render();
-      const previewType = activeTool === "screen" ? "screen" : activeTool;
-      if (previewType === "screen") drawScreenElement(ctx, toPx, { points: [[drawingFrom.x, drawingFrom.y], [x, y]], color: els.colorSelect.value });
-      else drawLineElement(ctx, toPx, { type: activeTool, points: [[drawingFrom.x, drawingFrom.y], [x, y]], color: els.colorSelect.value });
-    }
-  }
-  window.addEventListener("mouseup", onUp); window.addEventListener("touchend", onUp);
-  function onUp(e) {
-    if (dragging) { dragging = null; return; }
-    if (drawingFrom) {
-      const { x, y } = eventToFraction(e.changedTouches ? e.changedTouches[0] : e);
-      if (activeTool === "zone") {
-        if (Math.abs(x - drawingFrom.x) > 0.02 && Math.abs(y - drawingFrom.y) > 0.02) {
-          currentElements().push({ type: "zone", x: Math.min(drawingFrom.x, x), y: Math.min(drawingFrom.y, y), w: Math.abs(x - drawingFrom.x), h: Math.abs(y - drawingFrom.y), color: els.colorSelect.value });
-        }
-      } else if (Math.hypot(x - drawingFrom.x, y - drawingFrom.y) > 0.03) {
-        currentElements().push({ type: activeTool, points: [[drawingFrom.x, drawingFrom.y], [x, y]], color: els.colorSelect.value });
-      }
-      drawingFrom = null; render();
-    }
-  }
-  els.canvas.addEventListener("dblclick", async (e) => {
-    const { x, y } = eventToFraction(e);
-    const el = elementAt(x, y);
-    if (el && el.type === "text") {
-      const t = await pivotPrompt(_t("Text to write on the diagram:"), el.text || "");
-      if (t === null || t === undefined) return;
-      const text = String(t).replace(/\s+/g, " ").trim().slice(0, FREE_TEXT_MAX);
-      if (!text) { selectedElement = el; deleteSelectedElement(); } else { el.text = text; render(); }
-      exerciseDirty = true;
-      return;
-    }
-    if (el && (el.type === "player" || el.type === "defender")) {
-      const label = await pivotPrompt(_t("Label for this player:"), el.label || "");
-      if (label !== null) { el.label = label.trim(); render(); }
-    }
+  // The mouse and the finger are shared with Play design: shared/basketball/court-editor.js.
+  const courtEditor = pivotCourtEditor({
+    canvas: els.canvas, render,
+    court: () => diagramCourtTypes[currentStep] || "half",
+    points: currentElements, lines: currentElements,
+    tool: () => activeTool, color: () => els.colorSelect.value,
+    changed: () => { exerciseDirty = true; scheduleDraftSave(); },
   });
 
   // ============================================================================
-  // 12. UNDO, CLEAR AND COPY A DIAGRAM
+  // 11. UNDO, CLEAR AND COPY A DIAGRAM
   // "Copy" starts the next diagram where the movements of the previous one ended.
   // ============================================================================
-
-  document.getElementById("undo-btn").addEventListener("click", () => { currentElements().pop(); render(); });
-  document.getElementById("clear-btn").addEventListener("click", () => { diagram[currentStep] = []; render(); });
+  document.getElementById("undo-btn").addEventListener("click", courtEditor.undo);
+  document.getElementById("clear-btn").addEventListener("click", courtEditor.clear);
+  document.getElementById("delete-element-btn").addEventListener("click", () => {
+    if (!courtEditor.remove()) showMessage('Nothing selected to delete yet — click the player, line, screen or zone you want to remove, then try again.', "error");
+  });
   // Dani, test funcional ronda 30 (hallazgo MEDIO nº6, mismo botón que
   // ya se había aclarado con Dani en la ronda 27): esto ACUMULABA sobre
   // lo que ya hubiera en el diagrama siguiente en vez de reemplazarlo --
@@ -881,6 +651,7 @@
       }
       target.x += dx; target.y += dy;
     });
+    moves.filter((m) => m.target.type === "ball").forEach((m) => { const who = elements.find((p) => ["player", "defender"].includes(p.type) && Math.hypot(p.x - m.target.x, p.y - m.target.y) < BALL_ATTACH_RADIUS); if (who) courtBallBeside(m.target, who, diagramCourtTypes[currentStep]); });
     return elements.filter((el) => !DROPPED_LINE_TYPES.includes(el.type));
   }
 
@@ -911,7 +682,7 @@
   });
 
   // ============================================================================
-  // 13. CLUB AND EXERCISE LIST
+  // 12. CLUB AND EXERCISE LIST
   // Finds the club and role, and loads the exercises used for numbering and copying.
   // ============================================================================
 
@@ -960,7 +731,7 @@
   }
 
   // ============================================================================
-  // 14. FORM: DEFAULTS, RESET AND NUMBERING
+  // 13. FORM: DEFAULTS, RESET AND NUMBERING
   // Remembers the last language and sharing level, empties the form and suggests the next number.
   // ============================================================================
 
@@ -987,7 +758,6 @@
     setCheckedValues("age", []); setCheckedValues("categories", []); setCheckedValues("material", []);
     diagram = {}; currentStep = "court_1";
     diagramCourtTypes = defaultDiagramCourtTypes();
-    pointCounters.nextPlayerNum = 1; pointCounters.nextDefenderNum = 1;
   }
 
   function nextNumber() {
@@ -1019,7 +789,7 @@
   }
 
   // ============================================================================
-  // 15. AUTOMATIC DRAFT
+  // 14. AUTOMATIC DRAFT
   // Keeps unsaved work in this browser and offers it again after an accident.
   // ============================================================================
 
@@ -1070,12 +840,6 @@
     diagram = d.diagram || {};
     diagramCourtTypes = Object.assign(defaultDiagramCourtTypes(), d.court_types || {});
     currentStep = "court_1";
-    pointCounters.nextPlayerNum = 1; pointCounters.nextDefenderNum = 1;
-    Object.values(diagram).forEach((elements) => (elements || []).forEach((el) => {
-      const n = parseInt(el.label, 10); if (isNaN(n)) return;
-      if (el.type === "player" && n >= pointCounters.nextPlayerNum) pointCounters.nextPlayerNum = n + 1;
-      if (el.type === "defender" && n >= pointCounters.nextDefenderNum) pointCounters.nextDefenderNum = n + 1;
-    }));
     buildStepTabs(); resizeCanvasForStep(); syncCourtTypeSelect(); render();
     document.getElementById("draft-banner").style.display = "none";
     showForm(true);
@@ -1086,7 +850,7 @@
   window.addEventListener("beforeunload", () => { if (!currentExId) { try { const d = collectDraft(); if (draftHasContent(d)) localStorage.setItem(draftKey(), JSON.stringify(d)); } catch (e) {} } });
 
   // ============================================================================
-  // 16. OPEN, SAVE AND DELETE
+  // 15. OPEN, SAVE AND DELETE
   // Creates or updates the exercise. The Save button is locked while saving.
   // ============================================================================
 
@@ -1132,15 +896,6 @@
     diagram = e.diagram || {};
     diagramCourtTypes = Object.assign(defaultDiagramCourtTypes(), e.court_types || {});
     currentStep = "court_1";
-    // Continue la numérotation là où l'ejercicio l'avait laissée --
-    // même logique que Play design.
-    pointCounters.nextPlayerNum = 1; pointCounters.nextDefenderNum = 1;
-    Object.values(diagram).forEach((elements) => (elements || []).forEach((el) => {
-      const n = parseInt(el.label, 10);
-      if (isNaN(n)) return;
-      if (el.type === "player" && n >= pointCounters.nextPlayerNum) pointCounters.nextPlayerNum = n + 1;
-      if (el.type === "defender" && n >= pointCounters.nextDefenderNum) pointCounters.nextDefenderNum = n + 1;
-    }));
     buildStepTabs(); resizeCanvasForStep(); syncCourtTypeSelect(); render();
     els.editorArea.style.display = "block";
     resetPdfPreview();
@@ -1262,7 +1017,7 @@
   }
 
   // ============================================================================
-  // 17. EXPORT TO PDF AND PREVIEW
+  // 16. EXPORT TO PDF AND PREVIEW
   // Two pages per exercise. The page design lives in shared/pdf/pdf-sheets.js.
   // ============================================================================
 
@@ -1334,7 +1089,7 @@
   document.getElementById("update-pdf-btn").addEventListener("click", updatePdfPreview);
 
   // ============================================================================
-  // 18. NOTICING CHANGES AND CONNECTING BUTTONS
+  // 17. NOTICING CHANGES AND CONNECTING BUTTONS
   // Marks the exercise as changed, saves the draft and connects the remaining buttons.
   // ============================================================================
 
@@ -1342,8 +1097,6 @@
   // Si después de guardar se tocó algo, pregunta antes de descartarlo.
   els.editorArea.addEventListener("input", () => { exerciseDirty = true; scheduleDraftSave(); });
   els.editorArea.addEventListener("change", () => { exerciseDirty = true; scheduleDraftSave(); });
-  document.getElementById("court-canvas").addEventListener("pointerdown", () => { exerciseDirty = true; });
-  document.getElementById("court-canvas").addEventListener("pointerup", () => { scheduleDraftSave(); });
   els.language.addEventListener("change", saveLastExercisePrefs);
   els.visibility.addEventListener("change", saveLastExercisePrefs);
   document.getElementById("new-after-save-btn").addEventListener("click", async () => {
@@ -1368,7 +1121,7 @@
   });
 
   // ============================================================================
-  // 19. PAGE START AND FOLDING SECTIONS
+  // 18. PAGE START AND FOLDING SECTIONS
   // Starts the page (?id=... opens that exercise) and lets the long sections be folded.
   // ============================================================================
 

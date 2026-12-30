@@ -1577,14 +1577,7 @@
     overlay.querySelector("#exercise-preview-add-btn").addEventListener("click", () => { addExerciseToSession(id); close(); });
     overlay.querySelectorAll(".diagram-thumb canvas").forEach((canvas) => {
       const stepId = canvas.dataset.step;
-      const courtType = COURT_TYPES[stepId];
-      const [origW, origH] = CANVAS_SIZES[courtType];
-      const scale = 130 / origW;
-      const cssW = origW * scale, cssH = origH * scale;
-      const ctx = setupHiDPICanvas(canvas, cssW, cssH);
-      const toPx = (x, y) => [x * cssW, y * cssH];
-      drawCourtBackground(ctx, canvas, courtType, cssW, cssH);
-      ((e.diagram || {})[stepId] || []).forEach((el) => drawDiagramElement(ctx, toPx, canvas, el, 1));
+      pivotDrawCourt(canvas, pivotExerciseCourt(e, stepId), (e.diagram || {})[stepId], 150);
     });
   }
 
@@ -1664,7 +1657,7 @@
     const exIds = [...new Set(items.filter((r) => r.exercise_id && !r.is_pause && !r.is_match && !r.is_freetext).map((r) => r.exercise_id))];
     const exById = {};
     if (exIds.length) {
-      const { data } = await supabaseClient.from("exercises").select("id, name, diagram, description").in("id", exIds);
+      const { data } = await supabaseClient.from("exercises").select("*").in("id", exIds);
       (data || []).forEach((e) => { exById[e.id] = e; });
     }
     const ov = document.createElement("div");
@@ -1695,14 +1688,9 @@
       const step = ex && ex.diagram ? COURT_IDS.find((k) => (ex.diagram[k] || []).length > 0) : null;
       if (step) {
         dia.style.display = "flex";
-        const courtType = COURT_TYPES[step], [origW, origH] = CANVAS_SIZES[courtType];
-        const maxW = Math.min(560, Math.max(260, window.innerWidth - 80)); const scale = maxW / origW;
+        const courtType = pivotExerciseCourt(ex, step), [w, h] = CANVAS_SIZES[courtType];
         const canvas = document.createElement("canvas"); dia.appendChild(canvas);
-        const ctx = setupHiDPICanvas(canvas, origW * scale, origH * scale);
-        const ratio = window.devicePixelRatio || 1; ctx.setTransform(ratio * scale, 0, 0, ratio * scale, 0, 0);
-        const toPx = (x, y) => [x * origW, y * origH];
-        drawCourtBackground(ctx, canvas, courtType, origW, origH);
-        ex.diagram[step].forEach((el) => drawDiagramElement(ctx, toPx, canvas, el, 1));
+        pivotDrawCourt(canvas, courtType, ex.diagram[step], Math.min(760, Math.max(260, window.innerWidth - 80), Math.max(300, window.innerHeight * 0.6) * w / h));
       }
       q("cm-prev").disabled = idx === 0; q("cm-next").textContent = idx === items.length - 1 ? _t("Finish") : _t("Next") + " ▶";
       paintTimer();

@@ -33,7 +33,7 @@ The app is plain HTML, CSS and JavaScript, with no build step. Data is in Supaba
 | Confirm and question windows | `shared/core/pivot-dialog.js` (never `alert` or `confirm`) |
 | PDF | `shared/pdf/` |
 | Library written by others | `shared/vendor/` (never loaded from another server) |
-| Court, exercise categories, assessment criteria | `shared/basketball/` |
+| Court, drawing on it, exercise categories, assessment criteria | `shared/basketball/` (`court-diagram.js` draws, `court-editor.js` is the mouse and the finger) |
 | Address of a page | `shared/core/routes.js`; link from code with `pivotUrl("page.html")` |
 | Translations | `shared/i18n/`, only with the tool of point 4 |
 | Texts of the help | `tools/help/`, which writes `modules/help/help-*.js` |

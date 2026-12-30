@@ -47,6 +47,7 @@ async function pivotLoadTeamPicker({ orgId, state, select, clubName, onRows }) {
     state.set({ category: created.team_category || "", gender: created.team_gender || "" });
     select(created.season, created.team);
   };
+  if (typeof pivotCourtTeam === "function") pivotCourtTeam({ orgId, club: clubName ? clubName() : "", team: now.team });   // logo and name on the drawn court
   if (clubName) document.getElementById("new-team-btn").onclick = () => newTeam(clubName());
   else if (rows.length === 0) return rows;
 

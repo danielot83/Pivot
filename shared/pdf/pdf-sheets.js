@@ -237,13 +237,7 @@
   // FICHA DE EJERCICIO
   // =====================================================================================================
   function renderCourt(e, cid, type, ratio) {
-    var size = CANVAS_SIZES[type] || CANVAS_SIZES.half, W = size[0], H = size[1];
-    var cv = document.createElement("canvas"); cv.width = Math.round(W * ratio); cv.height = Math.round(H * ratio);
-    var ctx = cv.getContext("2d"); ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    var toPx = function (x, y) { return [x * W, y * H]; };
-    drawCourtBackground(ctx, cv, type, W, H);
-    ((e && e.diagram && e.diagram[cid]) || []).forEach(function (el) { drawDiagramElement(ctx, toPx, cv, el, 1); });
-    return { url: cv.toDataURL("image/png"), ar: W / H };
+    return pivotCourtPicture(type, (e && e.diagram && e.diagram[cid]) || [], ratio);
   }
   // Reparte N diagramas (con sus proporciones) dentro de una región: prueba todas las formas de partirlos en filas y se queda con la
   // que da diagramas más grandes y de tamaño parecido.

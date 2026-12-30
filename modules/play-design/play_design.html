@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="../../shared/styles/pivot.css" />
 <link rel="stylesheet" href="../../shared/styles/layout.css" />
 <link rel="stylesheet" href="../../shared/customize/customize.css" />
+<link rel="stylesheet" href="../../shared/basketball/court-editor.css" />
 <link rel="stylesheet" href="./play_design.css" />
 <!-- Matomo -->
 <script src="../../shared/core/analytics.js"></script>
@@ -170,7 +171,7 @@
       <div class="field-row" id="step-fields">
         <div class="field" style="flex-direction:row; align-items:center; gap:6px;">
           <label for="step-court-type" style="margin:0;">This step's court</label>
-          <select id="step-court-type" style="width:110px;"><option value="half">Half court</option><option value="full">Full court</option></select>
+          <select id="step-court-type" style="width:150px;"><option value="half">Half court</option><option value="full">Full court</option></select>
         </div>
         <div class="field" style="flex:2; min-width:220px;"><label for="step-note">Note for this step</label><input id="step-note" type="text" placeholder="e.g. 1 passes to 2 and cuts to the corner" /></div>
         <div class="spacer"></div>
@@ -197,6 +198,11 @@
       </div>
       <p class="hint-text" id="video-hint" style="margin-top:0;">Sending it to a phone? Galleries and WhatsApp often show a GIF as a still picture — send the video instead.</p>
 
+    </div>
+
+    <!-- Tools and court side by side; on a phone, one below the other. -->
+    <div class="court-work">
+    <div class="court-tools">
       <div class="tool-group" id="tools-row1"></div>
       <div class="tool-group" id="tools-row2"></div>
       <div class="tool-group" id="tools-row3"></div>
@@ -215,10 +221,10 @@
         <button class="btn btn-secondary" id="clear-actions-btn">Clear this step</button>
       </div>
     </div>
-
     <div class="court-card" id="court-card">
       <canvas id="court-canvas"></canvas>
       <div class="step-note-display" id="step-note-display"></div>
+    </div>
     </div>
     <p class="hint-text" id="step-hint"></p>
 
@@ -284,7 +290,8 @@
 <script src="../../shared/core/sw-register.js"></script>
 <script src="../../shared/core/pivot-dialog.js"></script>
 <script src="../../shared/pdf/lazy-libs.js"></script>
-<script src="../../shared/basketball/court-diagram.js?v=6"></script>
+<script src="../../shared/basketball/court-diagram.js?v=7"></script>
+<script src="../../shared/basketball/court-editor.js"></script>
 <script src="../../shared/vendor/jspdf.umd.min.js"></script>
 <script src="../../shared/vendor/gif.js"></script>
 <script src="../../shared/vendor/supabase.js"></script>

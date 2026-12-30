@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="../../shared/styles/pivot.css" />
 <link rel="stylesheet" href="../../shared/styles/layout.css" />
 <link rel="stylesheet" href="../../shared/customize/customize.css" />
+<link rel="stylesheet" href="../../shared/basketball/court-editor.css" />
 <link rel="stylesheet" href="./exercises.css" />
 <!-- Matomo -->
 <script src="../../shared/core/analytics.js"></script>
@@ -265,12 +266,15 @@
              no hizo falta tocar nada ahí. -->
         <div class="field" style="flex-direction:row; align-items:center; gap:6px; margin:8px 0;">
           <label for="step-court-type" style="margin:0;">This diagram's court</label>
-          <select id="step-court-type" style="width:120px;">
+          <select id="step-court-type" style="width:150px;">
             <option value="half">Half court</option>
             <option value="vertical">Vertical</option>
             <option value="full">Full court</option>
           </select>
         </div>
+        <!-- Tools and court side by side; on a phone, one below the other. -->
+        <div class="court-work">
+        <div class="court-tools">
         <div class="tool-group" id="tools-row1"></div>
         <div class="tool-group" id="tools-row2"></div>
         <div class="tool-group" id="tools-row3"></div>
@@ -289,11 +293,13 @@
           <button class="btn btn-secondary" id="delete-element-btn">🗑 Delete element</button>
           <button class="btn btn-secondary" id="clear-btn">Clear this diagram</button>
         </div>
-        <div class="court-card">
-          <canvas id="court-canvas" width="300" height="300"></canvas>
         </div>
-        <p class="hint-text">Placing a player/defender asks for its number right away (double-click one afterwards to change it). Click an element with "Move/Select", then "🗑 Delete element" (or Del/Backspace) to remove just that one — click anywhere inside a highlighted zone to select it, not just its corner. "Copy to next diagram" is for drawing a sequence: draw diagram 1, copy it forward (it also copies that diagram's court type, so the sequence stays the same shape) — any player or the ball lands wherever its movement/dribble/pass/shot arrow pointed to, ready for you to draw what happens next. It's greyed out on "Diagram 5" — there's no next one to copy into.</p>
-        <p class="hint-text">Free text writes a short note on the court. Click where you want it, type it, and double-click the note afterwards to edit it.</p>
+        <div class="court-card">
+          <canvas id="court-canvas"></canvas>
+        </div>
+        </div>
+        <p class="hint-text">Each click puts the next number: 1, 2, 3… Pass over anything on the court to see what it is, and click it to change or delete it. Drag it to move it.</p>
+        <p class="hint-text">"Copy to next diagram" starts the next diagram where the movements of this one ended. In a free place, "Free text" writes a short note.</p>
       </div>
 
       <div class="toolbar" style="margin-top:16px;">
@@ -326,7 +332,8 @@
 <script src="../../shared/i18n/i18n.js?v=2"></script>
 <script src="../../shared/core/sw-register.js"></script>
 <script src="../../shared/core/pivot-dialog.js"></script>
-<script src="../../shared/basketball/court-diagram.js?v=6"></script>
+<script src="../../shared/basketball/court-diagram.js?v=7"></script>
+<script src="../../shared/basketball/court-editor.js"></script>
 <script src="../../shared/basketball/exercise-categories.js"></script>
 <script src="../../shared/pdf/lazy-libs.js"></script>
 <script src="../../shared/vendor/supabase.js"></script>

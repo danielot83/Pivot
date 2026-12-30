@@ -31,29 +31,29 @@ Las jugadas se archivan bajo el equipo que elijas arriba.
 [en]
 Draw on the court: players, lines, screens, zones
 A new play starts empty; pick a tool and click the court.
-- [#tools-card] Choose **Attacker**, **Defender**, **Ball**, **Cone**, **Coach**, **Post** or **Handoff** and click the court. Attackers and defenders ask for a number or label.
+- [#tools-row1] Choose **Attacker**, **Defender**, **Ball**, **Cone**, **Coach**, **Post** or **Handoff** and click the court. Each click puts the next number: 1, 2, 3…
 - For lines (cut, dribble, pass, shot), screens and zones, click-drag on the court. The drawing tool stays active so you can draw several in a row.
-- **Move/Select** drags any point. Double-click a player to rename it, or any other point to remove it.
-- [#delete-element-btn] Click a line, screen, zone or point to select it, then **🗑 Delete element** (or Del) removes just that one. Switch to Move/Select first to click something you just drew.
-- [#undo-btn] **Undo last** removes the last action. **Clear this step** wipes the current step only.
+- Pass over anything on the court to see what it is. Click it to change its number, side, colour or type of line. Drag it to move it; a line is stretched by its ends.
+- [#delete-element-btn] Click a line, screen, zone or point to select it, then **🗑 Delete element** (or Del) removes just that one.
+- [#undo-btn] **Undo last** takes back the last change, also a move or a deletion. **Clear this step** wipes the current step only.
 ? draw, dibujar, dessiner, tools, herramientas, outils, attacker, defender, screen, bloqueo, écran, zone, pass, cut, dribble, delete, undo
 [fr]
 Dessiner sur le terrain : joueurs, tracés, écrans, zones
 Un nouveau système démarre vide ; choisissez un outil et cliquez sur le terrain.
-- [#tools-card] Choisissez **Attaquant**, **Défenseur**, **Ballon**, **Plot**, **Entraîneur**, **Poste** ou **Passe main à main** et cliquez sur le terrain. Attaquants et défenseurs demandent un numéro ou une étiquette.
+- [#tools-row1] Choisissez **Attaquant**, **Défenseur**, **Ballon**, **Plot**, **Entraîneur**, **Poste** ou **Passe main à main** et cliquez sur le terrain. Chaque clic pose le numéro suivant : 1, 2, 3…
 - Pour les tracés (coupe, dribble, passe, tir), écrans et zones, glissez sur le terrain. L'outil de dessin reste actif pour en tracer plusieurs d'affilée.
-- **Déplacer/Sélectionner** déplace n'importe quel point. Double-cliquez sur un joueur pour le renommer, ou sur un autre point pour le retirer.
-- [#delete-element-btn] Cliquez sur un tracé, écran, zone ou point pour le sélectionner, puis **🗑 Supprimer l'élément** (ou Suppr) retire seulement celui-là. Repassez d'abord en Déplacer/Sélectionner pour cliquer sur ce que vous venez de tracer.
-- [#undo-btn] **Annuler** retire la dernière action. **Effacer cette étape** vide uniquement l'étape en cours.
+- Passez sur un élément du terrain pour voir ce que c'est. Cliquez dessus pour changer son numéro, son camp, sa couleur ou son type de ligne. Faites-le glisser pour le déplacer ; une ligne s'étire par ses extrémités.
+- [#delete-element-btn] Cliquez sur un tracé, écran, zone ou point pour le sélectionner, puis **🗑 Supprimer l'élément** (ou Suppr) retire seulement celui-là.
+- [#undo-btn] **Annuler** revient sur le dernier changement, même un déplacement ou une suppression. **Effacer cette étape** vide uniquement l'étape en cours.
 ? dessiner, outils, attaquant, défenseur, écran, zone, passe, coupe, dribble, supprimer, annuler
 [es]
 Dibujar en la pista: jugadores, líneas, bloqueos, zonas
 Una jugada nueva empieza vacía; elige una herramienta y haz clic en la pista.
-- [#tools-card] Elige **Atacante**, **Defensor**, **Balón**, **Cono**, **Entrenador**, **Poste** o **Mano a mano** y haz clic en la pista. Atacantes y defensores piden un número o etiqueta.
+- [#tools-row1] Elige **Atacante**, **Defensor**, **Balón**, **Cono**, **Entrenador**, **Poste** o **Mano a mano** y haz clic en la pista. Cada clic pone el número siguiente: 1, 2, 3…
 - Para líneas (corte, bote, pase, tiro), bloqueos y zonas, arrastra sobre la pista. La herramienta sigue activa para dibujar varias seguidas.
-- **Mover/Seleccionar** arrastra cualquier punto. Doble clic en un jugador para renombrarlo, o en otro punto para quitarlo.
-- [#delete-element-btn] Haz clic en una línea, bloqueo, zona o punto para seleccionarlo y **🗑 Eliminar elemento** (o Supr) quita solo ese. Cambia antes a Mover/Seleccionar para hacer clic en lo que acabas de dibujar.
-- [#undo-btn] **Deshacer último** quita la última acción. **Borrar este paso** vacía solo el paso actual.
+- Pasa por encima de algo en la pista para ver qué es. Haz clic para cambiar su número, bando, color o tipo de línea. Arrástralo para moverlo; una línea se estira por sus puntas.
+- [#delete-element-btn] Haz clic en una línea, bloqueo, zona o punto para seleccionarlo y **🗑 Eliminar elemento** (o Supr) quita solo ese.
+- [#undo-btn] **Deshacer último** deshace el último cambio, también mover o borrar. **Borrar este paso** vacía solo el paso actual.
 ? dibujar, herramientas, atacante, defensor, bloqueo, zona, pase, corte, bote, borrar, deshacer
 
 @ play-steps | play_design | rel=play-draw,play-options

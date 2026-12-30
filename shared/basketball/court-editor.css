@@ -1,0 +1,49 @@
+/*
+ * shared/basketball/court-editor.css
+ *
+ * Looks of the drawing tools, the court and the little card of each element. Used by the Exercise creator and Play design.
+ */
+
+/* ===== TOOLS ===== */
+.tool-group { display: flex; flex-wrap: wrap; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px; margin-bottom: 6px; }
+.tool-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 5px; border: 1px solid transparent; background: none; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--ink); white-space: nowrap; }
+.tool-btn:hover { background: var(--paper); }
+.tool-btn.active { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 600; }
+.tool-icon { flex: none; }
+@media (pointer: coarse) { .tool-btn { padding: 9px 12px 9px 8px; font-size: 14px; min-height: 44px; } }
+
+/* ===== COURT ===== */
+.court-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+#court-canvas { display: block; margin: 0 auto; border-radius: 8px; cursor: crosshair; touch-action: none; }
+@media (max-width: 640px) { .court-card { padding: 8px; } }
+
+/* Computer: the tools stay beside the court. Phone: each group is one row that slides, so that the court is close. */
+.court-work { margin-top: 12px; }
+@media (min-width: 1100px) {
+  .court-work { display: flex; gap: 16px; align-items: flex-start; }
+  .court-tools { flex: 0 0 264px; position: sticky; top: 12px; }
+  .court-work .court-card { flex: 1; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .tool-group { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .court-tools .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .court-tools .toolbar > * { flex: none; }
+}
+
+/* ===== CARD OF AN ELEMENT ===== */
+.ce-card { position: fixed; z-index: 60; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 22px rgba(20, 20, 40, 0.18); padding: 5px 6px 5px 10px; font-size: 13px; color: var(--ink); }
+.ce-card.open { padding: 8px 10px 10px; }
+.ce-row { display: flex; align-items: center; gap: 5px; }
+.ce-row + .ce-row { margin-top: 8px; }
+.ce-title { flex: 1; font-size: 13px; padding-right: 6px; white-space: nowrap; }
+.ce-btn { width: 28px; height: 28px; border: none; border-radius: 6px; background: none; color: var(--muted); font-size: 14px; cursor: pointer; padding: 0; }
+.ce-btn:hover { background: var(--paper); color: var(--ink); }
+.ce-del:hover { background: #fef2f2; color: #991b1b; }
+.ce-chip { min-width: 30px; height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); color: var(--ink); font-size: 13px; cursor: pointer; }
+.ce-chip:hover { border-color: var(--accent); }
+.ce-chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ce-input { width: 62px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; background: var(--card); color: var(--ink); }
+.ce-wide { width: 230px; }
+.ce-colour { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+.ce-colour.on { box-shadow: 0 0 0 2px var(--accent); }
+@media (pointer: coarse) { .ce-btn { width: 40px; height: 40px; } .ce-chip { min-width: 38px; height: 40px; border-radius: 20px; } .ce-input { height: 40px; font-size: 16px; } .ce-colour { width: 34px; height: 34px; } }

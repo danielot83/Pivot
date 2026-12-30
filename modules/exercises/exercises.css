@@ -58,20 +58,12 @@
 
   /* ===== TOOLBARS AND BUTTONS ===== */
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
-  /* ===== DRAWING TOOLS ===== */
-  .tool-group { display: flex; flex-wrap: wrap; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px; margin-bottom: 6px; }
-  .tool-btn { padding: 5px 9px; border: none; background: none; border-radius: 6px; cursor: pointer; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-  .tool-btn:hover { background: var(--paper); }
-  .tool-btn.active { background: var(--accent); color: #fff; }
 
   /* ===== STEP AND DIAGRAM TABS ===== */
   .step-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
   .step-tab { padding: 6px 12px; border: 1px solid var(--line); background: var(--card); border-radius: 6px; font-size: 12px; cursor: pointer; }
   .step-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-  /* ===== COURT ===== */
-  .court-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  #court-canvas { display: block; margin: 0 auto; cursor: crosshair; touch-action: none; }
   /* ===== "NOTHING HERE YET" TEXTS ===== */
   .hint-text { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; }
 
