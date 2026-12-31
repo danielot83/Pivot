@@ -93,11 +93,11 @@ Vous donnez l'idée, ChatGPT écrit le texte depuis votre propre compte, et vous
 Rellenar un ejercicio con tu ChatGPT (u otra IA)
 Tú das la idea, ChatGPT escribe el texto desde tu propia cuenta y tú traes su respuesta.
 - [#ai-toggle-btn] Pulsa **Con IA** y escribe de qué va el ejercicio.
-- [#ai-chatgpt-btn] Pulsa **Abrir ChatGPT**. Se abre en otra pestaña con la petición preparada; si está vacío, pega: la petición ya está copiada.
+- [#ai-chatgpt-btn] Pulsa **Abrir ChatGPT**. Se abre en otra pestaña con la instrucción preparada; si está vacío, pega: la instrucción ya está copiada.
 - Si tu idea es vaga, la IA hará preguntas primero: respóndelas en ese chat.
 - [#fill-from-ai-btn] Copia la respuesta final, pégala en PlayPivot y pulsa **Rellenar el formulario**.
 - Revisa todo y dibuja tú el diagrama (la IA nunca lo toca), luego guarda.
-- Para Claude, Gemini u otras, abre **Usar otra IA** y pulsa **📋 Copiar la petición**.
+- Para Claude, Gemini u otras, abre **Usar otra IA** y pulsa **📋 Copiar la instrucción**.
 ? ia, ai, chatgpt, claude, plantilla, prompt, rellenar con ia, remplir avec ia
 
 @ ex-start-from | exercises | rel=ex-create,lib-translation
@@ -369,7 +369,7 @@ Tout dans une séance n'est pas un exercice de la bibliothèque.
 [es]
 Añadir una pausa, un partidillo o texto libre
 No todo en una sesión es un ejercicio de la biblioteca.
-- [#add-pause-btn] **⏸ Añadir pausa** mete un descanso entre ejercicios.
+- [#add-pause-btn] **⏸ Añadir pausa** pone un descanso entre ejercicios.
 - [#add-match-btn] **Añadir partido** añade un partidillo; elige 5c5, 4c4 o 3c3 en su fila.
 - [#add-freetext-btn] **📝 Añadir texto libre** sirve para lo demás (charla, vídeo, parada para beber…).
 - Los tres cuentan en el tiempo total. Los bloques de partido y texto libre no tienen tema en el Plan de temporada.
@@ -447,8 +447,8 @@ Escribir la valoración de la sesión
 Lo que pasó de verdad, separado de lo que habías planeado.
 - [#feedback-toggle-link] Abre la sesión y pulsa **Valoración de la sesión**.
 - Pon una nota, responde las preguntas rápidas (tiempos, objetivo, comprensión, mejora, intensidad, energía, minutos, incidencias) y marca cada ejercicio como funcionó, ajustar o quitar.
-- Escribe comentarios y añade ideas para la próxima con **＋ Añadir una idea**: un pop-up te deja elegir qué trabajar (temas, un ejercicio de esta sesión o de la biblioteca, y qué hacer con él) en vez de escribirlo todo.
-- Los totales salen en la página de temporada (mira «Leer el feedback de las sesiones»).
+- Escribe comentarios y añade ideas para la próxima con **＋ Añadir una idea**: una ventana te deja elegir qué trabajar (temas, un ejercicio de esta sesión o de la biblioteca, y qué hacer con él) en vez de escribirlo todo.
+- Los totales salen en la página de temporada (mira «Leer la valoración de las sesiones»).
 - Rellénala después de la sesión, cuando quieras, y **Guardar sesión**.
 - Sale a la derecha del PDF de la sesión.
 ? valoración, feedback, bilan, nota, comentarios, después de la sesión

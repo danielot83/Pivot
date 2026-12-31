@@ -248,7 +248,7 @@ Importez un effectif entier d'un coup ; les noms de colonnes usuels sont reconnu
 ? importer, import, excel, csv, fichier, tableur, effectif
 [es]
 Importar jugadores desde Excel
-Mete una plantilla entera de golpe; los nombres de columna habituales se reconocen solos.
+Carga una plantilla entera de golpe; los nombres de columna habituales se reconocen solos.
 - [#import-btn] Pulsa **⬆ Importar ▾** y elige **Desde Excel**.
 - Elige tu archivo .xlsx o .csv.
 - Las columnas se reconocen por nombre en inglés, francés o español. También sirve una columna «Apellido, Nombre» y fechas de nacimiento completas.
@@ -311,11 +311,11 @@ Dos clics para pasar los jugadores de este año a la temporada siguiente.
 - Actualiza después categorías o posiciones si han cambiado.
 ? copiar jugadores, nueva temporada, renovar, copy players, copier joueurs
 
-@ roster-example | roster | rel=start-first-steps
+@ roster-example | compare | rel=start-first-steps
 [en]
 Try the app with example data
 Load a real historical roster to play with before you have your own.
-- In Roster, scroll to the bottom and click **Load example data**.
+- [#example-data-card] Click **Show me** in this guide: it opens **Compare players**, which is not in the menu. In **Example data**, pick a season and click **★ Load selected Bulls season**.
 - It fills in a historical roster so you can try attendance, stats and plans.
 - Safe to click more than once: it replaces itself, it does not duplicate.
 - Example data is never counted in your Dashboard numbers.
@@ -323,7 +323,7 @@ Load a real historical roster to play with before you have your own.
 [fr]
 Essayer l'application avec des données d'exemple
 Chargez un effectif historique réel pour jouer avec avant d'avoir le vôtre.
-- Dans l'Effectif, descendez en bas et cliquez sur **Charger des données d'exemple**.
+- [#example-data-card] Cliquez sur **Montre-moi** dans ce guide : la page **Comparer les joueurs**, qui n'est pas dans le menu, s'ouvre. Dans **Données d'exemple**, choisissez une saison et cliquez sur **★ Charger la saison des Bulls sélectionnée**.
 - Cela remplit un effectif historique pour essayer présences, stats et plans.
 - Sans risque de cliquer plusieurs fois : il se remplace, il ne se duplique pas.
 - Les données d'exemple ne comptent jamais dans les chiffres du Tableau de bord.
@@ -331,7 +331,7 @@ Chargez un effectif historique réel pour jouer avec avant d'avoir le vôtre.
 [es]
 Probar la app con datos de ejemplo
 Carga una plantilla histórica real para practicar antes de tener la tuya.
-- En Plantilla, baja hasta el final y pulsa **Cargar datos de ejemplo**.
+- [#example-data-card] Pulsa **Llévame ahí** en esta guía: abre **Comparar jugadores**, que no está en el menú. En **Datos de ejemplo**, elige una temporada y pulsa **★ Cargar la temporada de los Bulls seleccionada**.
 - Rellena una plantilla histórica para probar asistencia, estadísticas y planes.
 - Se puede pulsar varias veces: se reemplaza, no se duplica.
 - Los datos de ejemplo nunca cuentan en las cifras del Panel.
@@ -384,7 +384,7 @@ Cliquez sur une cellule pour passer d'un état au suivant.
 Qué significa cada estado de asistencia
 Haz clic en una celda para pasar al siguiente estado.
 - Orden: vacío → **Presente** → **Ausente** → **Justificado** → **Tarde** → **Entrenador** → **Oficial de mesa (OT)** → vacío.
-- **Entrenador** y **OT** significan que la persona estuvo con otro rol. Cuenta como presente en entrenos y eventos, pero no como partido jugado.
+- **Entrenador** y **OT** significan que la persona estuvo con otro rol. Cuenta como presente en entrenamientos y eventos, pero no como partido jugado.
 - Es el mismo registro que en el Constructor de entrenamientos y el Día de partido: márcalo en cualquiera de los tres.
 - Una celda vacía significa «sin marcar», no «ausente».
 ? estados, status, statuts, presente, ausente, justificado, tarde, entrenador, ot, mesa
@@ -412,7 +412,7 @@ Muchas fechas a la vez: vista compacta, ir a hoy, elegir tipos de fecha.
 - Las fechas se rellenan solas: cada partido, entrenamiento y evento del equipo es una columna.
 - 🏀 naranja = partido, ⏱ azul marino = entrenamiento, 📌 verde = evento (los mismos colores del calendario).
 - [#att-compact-btn] Usa **Compacto** para ver más columnas, y **Hoy** o las flechas para moverte por las fechas.
-- [#columns-btn] **Columnas ▾** elige qué tipos se ven (partidos, entrenos, eventos).
+- [#columns-btn] **Columnas ▾** elige qué tipos se ven (partidos, entrenamientos, eventos).
 ? cuadrícula, tabla, fechas, compacto, hoy, columnas, desplazar
 
 @ att-add-event | attendance | rel=att-grid
@@ -556,7 +556,7 @@ PlayPivot n'appelle jamais d'IA lui-même : vous copiez-collez entre deux onglet
 [es]
 Rellenar una evaluación con un chat de IA
 PlayPivot nunca llama a una IA por su cuenta: copias y pegas entre dos pestañas.
-- [#copy-ai-prompt-btn] En una evaluación nueva abre **Rellenar con IA** y pulsa **Copiar este prompt**.
+- [#copy-ai-prompt-btn] En una evaluación nueva abre **Rellenar con IA** y pulsa **Copiar esta instrucción**.
 - Pégalo en cualquier chat de IA y describe al jugador con tus palabras.
 - Copia la respuesta de la IA y pégala en el cuadro de aquí.
 - [#fill-from-ai-btn] Pulsa **Rellenar desde la respuesta de la IA**. Revisa cada nota antes de guardar.
@@ -694,7 +694,7 @@ Los objetivos se miden solos con lo que vas registrando.
 - Elige equipo y temporada.
 - [#obj-card] Los **objetivos globales** vienen de PlayPivot y valen para todos los equipos. El administrador del club puede añadir los del equipo.
 - [#obj-add-btn] Pulsa **+ Añadir objetivo** para crear el tuyo, con un tema y una meta.
-- El progreso se calcula con entrenos, asistencia, evaluaciones y partidos. Los objetivos «libres» los marcas tú.
+- El progreso se calcula con entrenamientos, asistencia, evaluaciones y partidos. Los objetivos «libres» los marcas tú.
 - Pausa, edita o borra un objetivo desde su fila.
 ? objetivos, objectifs, plan de temporada, metas, goals
 
@@ -770,7 +770,7 @@ Ce que vos réponses après chaque séance donnent au total, pour l'équipe et l
 - Il suit le filtre de mois et le choix « Travaillé jusqu'ici / Inclure les séances prévues », et seul votre club peut le voir.
 ? bilan, retours, feedback, intensité, exercice, note, idées, énergie
 [es]
-Leer el feedback de las sesiones
+Leer la valoración de las sesiones
 Lo que suman tus respuestas tras cada sesión, para el equipo y el mes elegidos.
 - [#fb-card] La tarjeta **Valoración de las sesiones** muestra la valoración media, cuántas veces cumpliste los tiempos, lograste el objetivo y viste la intensidad adecuada, la energía del grupo y la duración real frente a la prevista.
 - Cada pregunta rápida tiene una barra de color con el número de sesiones detrás.

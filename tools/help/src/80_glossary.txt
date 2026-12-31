@@ -51,7 +51,7 @@ Une personne présente au match avec un autre rôle (marqueur, chronométreur…
 ? ot, officiel de table, marqueur, chronométreur
 [es]
 OT (oficial de mesa)
-Una persona que estuvo en el partido con otro rol (anotador, cronometrador…). Cuenta como presente en entrenos y eventos, no como partido jugado.
+Una persona que estuvo en el partido con otro rol (anotador, cronometrador…). Cuenta como presente en entrenamientos y eventos, no como partido jugado.
 ? ot, oficial de mesa, anotador, cronometrador
 
 % glossary-periods | tip=match.html:#periods-grid-btn | rel=match-periods
@@ -71,15 +71,15 @@ En minibasket cada jugador tiene una marca por periodo. **Periodos jugados** cue
 % glossary-gp-gs | tip= | rel=stats-tabs
 [en]
 GP and GS
-**GP** = games played, **GS** = games started (starter). Shown per player in Match stats.
+**GP** = games played, **GS** = games started (starter). Shown per player in Statistics.
 ? gp, gs, games played, games started, pj, titular
 [fr]
 MJ et MT
-**MJ** = matchs joués, **MT** = matchs commencés comme titulaire. Affichés par joueur dans les Statistiques de match.
+**MJ** = matchs joués, **MT** = matchs commencés comme titulaire. Affichés par joueur dans Statistiques.
 ? mj, mt, matchs joués, titulaire
 [es]
 PJ y PT
-**PJ** = partidos jugados, **PT** = partidos de titular. Se muestran por jugador en Estadísticas de partido.
+**PJ** = partidos jugados, **PT** = partidos de titular. Se muestran por jugador en Estadísticas.
 ? pj, pt, partidos jugados, titular
 
 % glossary-shots | tip= | rel=stats-analysis
@@ -92,7 +92,7 @@ Free throws, 2-point and 3-point shots **made**. PlayPivot stores shots made, no
 Lancers francs, tirs à 2 et à 3 points **réussis**. PlayPivot enregistre les tirs réussis, pas les tentés, donc il n'y a pas de pourcentages de réussite.
 ? 1pm, 2pm, 3pm, réussis, tirs, lancers francs, trois points
 [es]
-1PM, 2PM, 3PM
+TL, T2, T3
 Tiros libres, de 2 y de 3 puntos **metidos**. PlayPivot guarda los tiros metidos, no los intentados, así que no hay porcentajes de acierto.
 ? 1pm, 2pm, 3pm, metidos, tiros, tiros libres, triples, dobles
 
@@ -134,7 +134,7 @@ Prompt (« Remplir avec l'IA »)
 Un texte prêt à copier dans n'importe quel chat IA. Vous collez la réponse de l'IA dans PlayPivot et il remplit le formulaire. PlayPivot lui-même n'appelle jamais d'IA.
 ? prompt, ia, ai, chatgpt, claude
 [es]
-Prompt («Rellenar con IA»)
+Instrucción («Rellenar con IA»)
 Un texto ya preparado que copias en cualquier chat de IA. Pegas la respuesta de la IA en PlayPivot y rellena el formulario. PlayPivot nunca llama a una IA por su cuenta.
 ? prompt, ia, ai, chatgpt, claude
 

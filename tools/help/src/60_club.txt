@@ -21,7 +21,7 @@ Votre page d'accueil : ce qui arrive, ce qui manque et quelques chiffres.
 Qué hay en el Panel
 Tu pantalla de inicio: lo que viene, lo que falta y algunos números.
 - [#gs-card] **Primeros pasos** se va marcando solo según creas tu equipo, ejercicios, una sesión, asistencia y un partido.
-- [#upnext-row] **Lo próximo** muestra tus próximos entrenos y partidos. **Pendiente** lista lo que queda por hacer (por ejemplo sesiones sin asistencia). **Ojo con esto** marca lo que merece una mirada.
+- [#upnext-row] **Lo próximo** muestra tus próximos entrenamientos y partidos. **Pendiente** lista lo que queda por hacer (por ejemplo sesiones sin asistencia). **Ojo con esto** marca lo que merece una mirada.
 - [#news-card] **Novedades** lista las últimas funciones; una insignia «Nuevo» sale hasta que la abres.
 - [#stat-teams] Los números cuentan solo tu club: Equipos, Jugadores, Evaluaciones, Ejercicios, Cuadernos, Jugadas, Partidos, Victorias, Derrotas. Los datos de ejemplo nunca cuentan.
 - [#recent-activity-content] **Actividad reciente** muestra lo último que se añadió a tu club.
@@ -104,7 +104,7 @@ Matchs, entraînements et événements de votre club, et un raccourci pour en aj
 ? calendrier, calendar, jour, ajouter, agenda, planning
 [es]
 Usar el calendario
-Partidos, entrenos y eventos de tu club, y un atajo para añadir nuevos.
+Partidos, entrenamientos y eventos de tu club, y un atajo para añadir nuevos.
 - [#calendar-grid] Colores: naranja = partido, azul marino = entrenamiento, verde = evento.
 - [#cal-team-filter] Usa las flechas para cambiar de mes y el filtro de equipo para ver uno solo.
 - Haz clic en un día para ver lo que hay, o para añadir un partido, entrenamiento o evento ahí mismo.
@@ -132,7 +132,7 @@ Chaque avis a un × pour le masquer, et vous pouvez les récupérer.
 Ocultar un aviso que no necesitas
 Cada aviso tiene una × para ocultarlo, y puedes recuperarlos.
 - Pulsa la **×** de un elemento de Lo próximo, Pendiente, Ojo con esto o Novedades.
-- Queda oculto en este navegador. Los avisos con número solo vuelven si el número sube; los entrenos y partidos vuelven si cambia su fecha o título.
+- Queda oculto en este navegador. Los avisos con número solo vuelven si el número sube; los entrenamientos y partidos vuelven si cambia su fecha o título.
 - [#dm-restore-btn] Pulsa **Mostrarlos de nuevo** bajo las tarjetas para restaurarlo todo.
 - **Primeros pasos** tiene su propio botón **Ocultar**.
 ? ocultar, hide, masquer, avisos, restaurar, mostrar de nuevo, cruz
@@ -219,7 +219,7 @@ Quién puede hacer qué (roles)
 Tres roles; la mayoría de la gente es entrenador.
 - [#members-card] **Administrador de la plataforma**: puede hacer cualquier cosa en cualquier club (el propietario de PlayPivot y quien él añada).
 - **Administrador del club**: control total dentro de su club, incluidos los Ajustes.
-- **Entrenador**: crea y edita contenido (equipos, jugadores, entrenos, partidos…) dentro de su club.
+- **Entrenador**: crea y edita contenido (equipos, jugadores, entrenamientos, partidos…) dentro de su club.
 - Todo el mundo puede abrir Ajustes, pero solo los administradores pueden cambiar algo allí.
 - Una cuenta de **jugador** solo ve lo que se comparte con ella; nunca ve las evaluaciones de otros jugadores.
 ? roles, permisos, quién puede, administrador, entrenador, rol
@@ -250,7 +250,7 @@ Quién puede ver qué (los cuatro círculos de compartir)
 Todo lo que creas tiene un círculo. Las mismas cuatro opciones existen en cada módulo.
 - 🔒 **Solo yo**: privado, incluso para tus compañeros.
 - 👥 **Todo el club**: cualquier persona activa en tu club.
-- 🤝 **Mi asociación de clubes**: un grupo pequeño de clubes que aceptaron compartir. Necesita aprobación del controlador de la plataforma.
+- 🤝 **Mi asociación de clubes**: un grupo pequeño de clubes que aceptaron compartir. Necesita aprobación del administrador de PlayPivot.
 - 🌐 **Comunidad PlayPivot**: todos los clubes de PlayPivot, solo lectura para ellos.
 - [#sharing-card] Eliges elemento a elemento (ejercicio, jugada, partido, sesión, cuaderno, evaluación) en su módulo, o todo de golpe en Ajustes → Compartir.
 - Las evaluaciones son de jugadores reales: piénsalo antes de compartir fuera del club. Una cuenta de jugador nunca ve las evaluaciones «Todo el club» en bloque.
@@ -275,7 +275,7 @@ Mettez tous les exercices, systèmes, matchs, séances ou évaluations dans un m
 ? en bloc, tout d'un coup, partage global, changer le partage
 [es]
 Cambiar lo que se comparte de golpe
-Pon todos los ejercicios, jugadas, partidos, entrenos o evaluaciones en un mismo círculo.
+Pon todos los ejercicios, jugadas, partidos, entrenamientos o evaluaciones en un mismo círculo.
 - [#sharing-card] Abre **Ajustes → Compartir**.
 - En la fila del tipo (Ejercicios, Jugadas, Partidos…) elige el círculo en el desplegable.
 - Pulsa el botón de esa fila («Poner todos … en esto») y confirma.
@@ -304,7 +304,7 @@ Crear o unirte a una asociación de clubes
 Un grupo pequeño de clubes que aceptan compartir entre sí.
 - [#associations-card] Abre **Ajustes → Club → Asociación de clubes**.
 - Propón un **grupo nuevo** (nombre y un mensaje corto) o **únete** a uno existente escribiendo su nombre exacto.
-- No se comparte nada hasta que el controlador de la plataforma lo apruebe. Ves el estado de la solicitud aquí, y una 🔔 en el Panel muestra lo pendiente.
+- No se comparte nada hasta que el administrador de PlayPivot lo apruebe. Ves el estado de la solicitud aquí, y una 🔔 en el Panel muestra lo pendiente.
 - Una vez aprobada, elige «Mi asociación de clubes» como círculo en cualquier módulo.
 ? asociación, grupo, clubes, aprobar, solicitud, association
 
@@ -433,7 +433,7 @@ Vous choisissez exactement ce qui est supprimé, et rien n'est fait sans demande
 Borrar mi cuenta y mis datos
 Eliges exactamente qué se quita, y no se hace nada sin preguntar.
 - [#delete-account-card] Abre **Ajustes → Cuenta y legal**.
-- En **Borrar mi cuenta y mis datos** ves tus membresías; elige qué quitar.
+- En **Borrar mi cuenta y mis datos** ves los clubes y equipos a los que perteneces; elige qué quitar.
 - Borrar el acceso en sí necesita a una persona de PlayPivot: **Solicitar la eliminación de mi acceso** envía esa petición directamente.
 - No se puede deshacer, por eso se te pregunta antes.
 ? borrar cuenta, eliminar cuenta, datos, rgpd, privacidad, quitar

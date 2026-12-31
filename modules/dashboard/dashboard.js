@@ -2394,7 +2394,7 @@
     { id: "2026-11-13-b", date: "2026-11-13", title: "Copy roster from another season", text: "In Roster, start a new season by copying players from a previous one in two clicks." },
     { id: "2026-11-13-c", date: "2026-11-13", title: "Only what you measure", text: "Profiles, stats and comparisons now show only the stats you actually record, and Stats has a playing-time balance." },
     { id: "2026-11-07-a", date: "2026-11-07", title: "Player profile", text: "In Roster, click a player's name to see attendance, matches, stats and assessments in one place." },
-    { id: "2026-11-07-b", date: "2026-11-07", title: "Periods grid in Match day", text: "Mark who plays each period with one tap; the app counts periods played and as sub, and warns if a period doesn't have exactly 4 on court." },
+    { id: "2026-11-07-b", date: "2026-11-07", title: "Periods grid in Match day", text: "Mark who plays each period with one tap; the app counts periods played and as sub, and warns if a period doesn't have the expected number on court." },
     { id: "2026-11-07-c", date: "2026-11-07", title: "Training: duplicate and court mode", text: "Duplicate a session in one click, or open Court mode for a big screen with the current exercise and a timer." },
     { id: "2026-11-06-a", date: "2026-11-06", title: "Take attendance", text: "In Attendance, tap \"Take attendance\" to mark a whole session from your phone, one player per row." },
     { id: "2026-11-06-b", date: "2026-11-06", title: "Up next and To do", text: "The Dashboard now shows what's coming and what's missing: trainings without attendance, matches without score or stats." },

@@ -245,8 +245,8 @@ Pour les feuilles difficiles : écriture à la main, tableaux chargés ou grille
 ? ia, ai, chatgpt, claude, prompt, pdf, fédération, feuille de marque
 [es]
 Rellenar un partido con un chat de IA (foto o PDF)
-Para actas difíciles: letra a mano, tablas cargadas o la cuadrícula de «puntuación corrida» de una federación.
-- [#ai-match-toggle-btn] Pulsa **⬆ Importar ▾** → **Rellenar con IA** y luego **Copiar este prompt**.
+Para actas difíciles: letra a mano, tablas cargadas o la cuadrícula de «tanteo arrastrado» de una federación.
+- [#ai-match-toggle-btn] Pulsa **⬆ Importar ▾** → **Rellenar con IA** y luego **Copiar esta instrucción**.
 - Pégalo en un chat de IA que lea imágenes y PDF y adjunta tu foto o PDF.
 - [#fill-match-from-ai-btn] Copia la respuesta, pégala aquí y pulsa **Rellenar desde la respuesta de la IA**.
 - Pasa por el mismo motor que un Excel. Si tu IA puede editar archivos, dale la plantilla Excel y vuelve a subir el archivo relleno.
@@ -285,21 +285,21 @@ Delete a match
 Removes the match with its stats and opponent stats.
 - Open the match from the list.
 - [#delete-match-btn] Click **Delete this match** at the bottom.
-- Confirm. It cannot be undone, and the stats of that match disappear from Match stats.
+- Confirm. It cannot be undone, and the stats of that match disappear from Statistics.
 ? delete match, borrar partido, supprimer match, remove
 [fr]
 Supprimer un match
 Supprime le match avec ses stats et celles de l'adversaire.
 - Ouvrez le match depuis la liste.
 - [#delete-match-btn] Cliquez sur **Supprimer ce match** en bas.
-- Confirmez. C'est irréversible, et les stats de ce match disparaissent des Statistiques de match.
+- Confirmez. C'est irréversible, et les stats de ce match disparaissent de Statistiques.
 ? supprimer match, delete match, borrar partido
 [es]
 Eliminar un partido
 Quita el partido con sus estadísticas y las del rival.
 - Abre el partido desde la lista.
 - [#delete-match-btn] Pulsa **Eliminar este partido** al final.
-- Confirma. No se puede deshacer, y las estadísticas de ese partido desaparecen de Estadísticas de partido.
+- Confirma. No se puede deshacer, y las estadísticas de ese partido desaparecen de Estadísticas.
 ? eliminar partido, borrar partido, delete match, supprimer match
 
 @ stats-start | stats | rel=stats-tabs,stats-numbers-differ
@@ -482,7 +482,7 @@ Deux sources différentes : le score officiel, et ce que vous avez saisi par jou
 Por qué los totales no coinciden con el marcador
 Dos fuentes distintas: el marcador oficial y lo que escribiste por jugador.
 - El balance y la media de puntos salen del **marcador oficial** de cada partido.
-- Los **totales del acta** suman lo que metiste por jugador en el Día de partido. Si a algunos jugadores les faltan estadísticas, ese total es menor.
+- Los **totales del acta** suman lo que anotaste por jugador en el Día de partido. Si a algunos jugadores les faltan estadísticas, ese total es menor.
 - Las medias cuentan solo partidos con datos reales de esa estadística. Una que no se registró no se trata como cero.
 - Los partidos de un jugador cuentan solo si jugó de verdad (estar convocado no basta).
 ? totales, diferencia, marcador, cero, no cuadra
@@ -491,7 +491,7 @@ Dos fuentes distintas: el marcador oficial y lo que escribiste por jugador.
 [en]
 Compare players across training, matches and assessments
 Pick a team, then players; everything updates live.
-- Open **Statistics** from the Dashboard card. Pick a season/team on the left.
+- Click **Show me** in this guide: it opens **Compare players**, which is not in the menu. Pick a season and a team.
 - Click player chips to add them to the comparison.
 - Team overview shows sessions, minutes trained, average attendance and the categories worked most.
 - [#criterion-select] Below you get matches (averages), training attendance and the latest assessment on a chart, plus one chosen criterion (out of 36) side by side.
@@ -500,18 +500,18 @@ Pick a team, then players; everything updates live.
 [fr]
 Comparer des joueurs sur entraînements, matchs et évaluations
 Choisissez une équipe, puis des joueurs ; tout se met à jour en direct.
-- Ouvrez **Statistiques** depuis la carte du Tableau de bord. Choisissez saison / équipe à gauche.
+- Cliquez sur **Montre-moi** dans ce guide : la page **Comparer les joueurs**, qui n'est pas dans le menu, s'ouvre. Choisissez une saison et une équipe.
 - Cliquez sur des pastilles de joueurs pour les ajouter à la comparaison.
 - La vue d'ensemble montre séances, minutes d'entraînement, présence moyenne et catégories les plus travaillées.
 - [#criterion-select] Plus bas : matchs (moyennes), présence aux séances et dernière évaluation sur un graphique, plus un critère choisi (sur 36) côte à côte.
 - L'évolution dans le temps demande au moins 2 évaluations pour un joueur.
 ? statistiques, comparer, joueurs, vue d'ensemble, compare
 [es]
-Comparar jugadores en entrenos, partidos y evaluaciones
+Comparar jugadores en entrenamientos, partidos y evaluaciones
 Elige un equipo y luego jugadores; todo se actualiza en directo.
-- Abre **Estadísticas** desde la tarjeta del Panel. Elige temporada/equipo a la izquierda.
+- Pulsa **Llévame ahí** en esta guía: abre **Comparar jugadores**, que no está en el menú. Elige temporada y equipo.
 - Pulsa las etiquetas de jugador para añadirlos a la comparación.
 - El resumen del equipo muestra sesiones, minutos entrenados, asistencia media y las categorías más trabajadas.
-- [#criterion-select] Debajo: partidos (medias), asistencia a entrenos y última evaluación en un gráfico, más un criterio elegido (de 36) lado a lado.
+- [#criterion-select] Debajo: partidos (medias), asistencia a entrenamientos y última evaluación en un gráfico, más un criterio elegido (de 36) lado a lado.
 - La evolución en el tiempo necesita al menos 2 evaluaciones del jugador.
 ? estadísticas, statistiques, comparar, jugadores, resumen del equipo, compare

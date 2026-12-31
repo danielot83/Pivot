@@ -833,7 +833,7 @@
       // La tabla puede no existir todavía si Dani no ha corrido step74 -- se
       // avisa igual que en otras rondas, sin romper el resto de la página.
       emptyEl.style.display = "block";
-      emptyEl.textContent = "Couldn't load tracking — run database/step74_player_tracking.sql in Supabase first if you haven't yet.";
+      emptyEl.textContent = "Couldn't load tracking — please try again.";
       trackingEntries = [];
       return;
     }
@@ -1697,7 +1697,7 @@
       data = res.data || [];
     } catch (e) {
       if (token !== cmpToken) return;
-      out.innerHTML = ""; out.appendChild(cmpHint(_t("Couldn't load tracking — run database/step74_player_tracking.sql in Supabase first if you haven't yet.")));
+      out.innerHTML = ""; out.appendChild(cmpHint(_t("Couldn't load tracking — please try again.")));
       return;
     }
     if (token !== cmpToken) return;
