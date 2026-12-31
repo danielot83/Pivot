@@ -33,11 +33,12 @@
  *  26. Import: writing it into the match
  *  27. Excel: button, template and file
  *  28. "Fill in with AI"
- *  29. Editing a cell
- *  30. Save and delete
- *  31. Season summary
- *  32. Export to PDF
- *  33. Buttons, log out and page start
+ *  29. Official match
+ *  30. Editing a cell
+ *  31. Save and delete
+ *  32. Season summary
+ *  33. Export to PDF
+ *  34. Buttons, log out and page start
  */
 
   // ============================================================================
@@ -142,7 +143,7 @@
     title: matchTitle, state: () => [statsByPlayer, opponentStats], close: () => { els.matchArea.classList.remove("open"); currentMatchId = null; loadMatchesList(); },
     onStep: (i) => { els.matchArea.dataset.step = i; renderTableHeads(); renderCallupTable(); },   // each step shows its own columns
     steps: [
-      { name: "The match", parts: ["#match-info"] },
+      { name: "The match", parts: ["#match-kind", "#match-info"] },
       { name: "Who plays", parts: ["#callup-section", "#callup-help-present", ".callup-legend", "#add-own-player-btn", "#add-own-player-help"] },
       { name: "Result and stats", parts: ["#callup-section", "#match-result", "#callup-help-stats", "#live-btn", "#periods-grid-btn", "#callup-columns-btn", ".menu-wrap:has(#import-stats-btn)", ".pv-step-ai"] },
       { name: "The opponent", parts: ["#opponent-section"] },
@@ -702,7 +703,7 @@
   async function loadTeamPlayers() {
     const { data, error } = await filterByGender(filterByCategory(
       supabaseClient
-        .from("players").select("id, first_name, last_name, jersey_number")
+        .from("players").select("id, first_name, last_name, jersey_number, license_number")
         .eq("organization_id", currentOrgId).eq("season", currentSeason).eq("team", currentTeam)
         .eq("active", true),
       currentTeamCategory
@@ -834,7 +835,7 @@
     document.getElementById("delete-match-btn").style.display = "none";
     [els.matchDate, els.matchOpponent, els.matchLocation, els.matchComments, els.matchHomeAway, els.matchNumber, els.matchReferee, els.matchCoach1, els.matchCoach2, els.matchCoach3, els.matchTeamScore, els.matchOpponentScore, els.matchVisibility, els.matchLanguage]
       .forEach((el) => (el.disabled = false));
-    foldMore(); matchSteps.open(null, 0);
+    foldMore(); resetOfficialMatch(); matchSteps.open(null, 0);
   }
 
   async function openMatch(id) {
@@ -906,7 +907,7 @@
     [els.matchDate, els.matchOpponent, els.matchLocation, els.matchComments, els.matchHomeAway, els.matchNumber, els.matchReferee, els.matchCoach1, els.matchCoach2, els.matchCoach3, els.matchTeamScore, els.matchOpponentScore, els.matchVisibility, els.matchLanguage]
       .forEach((el) => (el.disabled = !owned));
     if (!owned) showMessage("This match belongs to another club — you can look, but not edit or save changes.", "success");
-    els.matchArea.classList.add("open"); foldMore();
+    els.matchArea.classList.add("open"); foldMore(); resetOfficialMatch();
     matchSteps.open(id, match.date > pivotToday() ? 0 : 2); // still to be played: its details; already played: the numbers
     await loadMatchesList();
   }
@@ -2859,7 +2860,117 @@
   });
 
   // ============================================================================
-  // 29. EDITING A CELL
+  // 29. OFFICIAL MATCH
+  // Fills in the form from the federation's sheet (official-sheet.js reads it). Nothing is saved here: the person looks at
+  // it and presses Save. Of the opponents only the number is kept: many are children and they are not of this club.
+  // ============================================================================
+
+  const FEDERATIONS = [{ id: "swiss", name: "Swiss Basketball (Basketplan)" }];   // another federation: one line here and its reader in official-sheet.js
+  const official = Object.fromEntries(["kind-own-btn", "kind-official-btn", "official-box", "official-federation", "official-link-field", "official-link", "official-read-btn", "official-pdf-btn", "official-pdf-input", "official-result"].map((id) => [id.replace(/^official-/, ""), document.getElementById(id)]));
+  official.federation.innerHTML = FEDERATIONS.map((f) => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join("");
+  let officialTurn = 0;   // another match was opened, or another sheet asked for: the answer on its way no longer counts
+
+  function showMatchKind(isOfficial) {
+    official["kind-own-btn"].setAttribute("aria-pressed", String(!isOfficial)); official["kind-official-btn"].setAttribute("aria-pressed", String(isOfficial));
+    official.box.style.display = isOfficial ? "" : "none";
+    official["link-field"].style.display = official["read-btn"].style.display = isPlatformController ? "" : "none";   // the function of Supabase only answers this account
+  }
+  // A match filled in from a sheet has its official number (26-00879) in the comments
+  function resetOfficialMatch() {
+    officialTurn++; official.result.textContent = ""; official.link.value = "";
+    showMatchKind(/\b\d\d-\d{5}\b/.test(els.matchComments.value));
+    document.getElementById("match-kind").style.display = currentMatchOwned ? "" : "none";
+  }
+
+  async function readOfficialMatch(read) {
+    const turn = ++officialTurn, buttons = [official["read-btn"], official["pdf-btn"]];
+    buttons.forEach((b) => (b.disabled = true)); official.result.textContent = "Reading the match…";
+    let answer; try { answer = await read(); } catch (e) { console.error(e); answer = { problem: "The match couldn't be read — try again." }; } finally { buttons.forEach((b) => (b.disabled = false)); }
+    if (turn !== officialTurn) return;
+    official.result.textContent = "";
+    if (!answer.game) { if (answer.problem) showMessage(answer.problem, "error"); return; }
+    const found = answer.game.sides.map((s) => officialPlayers(s).ours.length), mine = found[0] >= found[1] ? 0 : 1;
+    if (found[mine] >= 3 && found[mine] >= 2 * found[1 - mine]) return fillOfficialMatch(answer.game, mine, turn);
+    // Few known players (or a team that plays against another one of the club): the person says which one it is
+    const box = official.result; box.innerHTML = `<strong>Which one is your team?</strong><div></div>`;
+    answer.game.sides.forEach((s, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-secondary"; b.setAttribute("data-i18n-skip", ""); b.textContent = s.name; b.addEventListener("click", () => fillOfficialMatch(answer.game, i, turn)); box.lastElementChild.append(b); });
+  }
+
+  // First the licence, which is never repeated; then the name, as in the other imports. The shirt number alone is not enough.
+  function officialPlayers(side) {
+    const free = new Set(teamPlayers), ours = [], rest = [], licence = (p) => String(p.license_number || "").replace(/\D/g, "");
+    const pair = (row, p) => { free.delete(p); ours.push({ row, player: p }); };
+    side.players.forEach((row) => {
+      const same = teamPlayers.filter((p) => free.has(p) && licence(p) && (row.licence ? licence(p) === row.licence : licence(p).endsWith(row.licenceEnd) && nameSimilarityScore(row.name, p) > 0));
+      if (same.length === 1) pair(row, same[0]); else rest.push(row);
+    });
+    const left = rest.map((row) => ({ raw_name: row.name, row })), byName = matchRowsByName(left), taken = [...ours.map((o) => o.player.id), ...byName.matchedRows.map((r) => r.player_id)];
+    const similar = matchUnmatchedByFuzzyName(byName.unmatchedRows, taken);
+    [...byName.matchedRows, ...similar.matchedRows].forEach((r) => { const p = teamPlayers.find((q) => q.id === r.player_id); if (free.has(p)) pair(r.row, p); else similar.stillUnmatched.push({ row: r.row }); });
+    return { ours, unknown: similar.stillUnmatched.map((r) => r.row), notes: similar.notes };
+  }
+
+  async function fillOfficialMatch(game, mine, turn) {
+    const us = game.sides[mine], them = game.sides[1 - mine], { ours, unknown, notes } = officialPlayers(us), played = us.score != null && them.score != null;
+    if (game.number && allMatchesCache.some((m) => m.id !== currentMatchId && (m.comments || "").includes(game.number)) && !await pivotConfirm("This match is already in your list. Fill it in here too?", { ok: "Fill it in", danger: false })) return;
+    const hasNumbers = els.matchTeamScore.value || opponentStats.length || Object.values(statsByPlayer).some((s) => s.points || s.fouls || s.minutes || s.called_up);
+    if (hasNumbers && !await pivotConfirm("The result, the players and their numbers in this match will be replaced by the official ones. Continue?", { ok: "Replace", danger: true })) return;
+    if (turn !== officialTurn) return;
+
+    // The match
+    const name = (s) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s\-'(])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/\bU(\d\d?)([mf])\b/g, (_, n, g) => "U" + n + g.toUpperCase()) : s);
+    if (game.date) els.matchDate.value = game.date;
+    els.matchOpponent.value = name(them.name); els.matchHomeAway.value = mine === 0 ? "home" : "away";
+    if (game.location) els.matchLocation.value = game.location;
+    if (game.referees.length) els.matchReferee.value = game.referees.join(", ");
+    const about = [game.competition, game.number].filter(Boolean).join(" · ");
+    if (!els.matchComments.value.includes(game.number || about)) els.matchComments.value = [els.matchComments.value.trim(), about].filter(Boolean).join(" · ");
+    if (played) { els.matchTeamScore.value = us.score; els.matchOpponentScore.value = them.score; }
+
+    // The players. What the sheet does not say (rebounds of the young ones, for example) keeps what was there.
+    const numbers = (row, before) => Object.fromEntries(["minutes", "points", "rebounds", "assists", "fouls", "made_1", "made_2", "made_3"].map((k) => [k, row[k] ?? before[k] ?? (k === "minutes" ? null : 0)]));
+    const extra = (row) => Object.fromEntries(matchFields.map((f) => [f.key, row[officialExtra(f)]]).filter(([, v]) => v != null));
+    if (ours.length) teamPlayers.forEach((p) => {
+      const before = statsByPlayer[p.id] || {}, found = ours.find((o) => o.player === p);
+      statsByPlayer[p.id] = found
+        ? { ...before, ...numbers(found.row, before), called_up: true, started: found.row.started ?? before.started ?? false, custom_stats: { ...(before.custom_stats || {}), ...extra(found.row) } }
+        : { called_up: false, started: false, minutes: null, points: 0, rebounds: 0, assists: 0, fouls: 0, periods_played: null, periods_sub: null, made_1: 0, made_2: 0, made_3: 0, custom_stats: {} };
+    });
+    if (them.players.length) opponentStats = them.players.map((row, i) => ({ player_name: "#" + (row.number || "?" + (i + 1)), jersey_number: row.number || null, started: !!row.started, ...numbers(row, {}), periods_played: null, periods_sub: null, custom_stats: extra(row) }));
+    els.matchOpponent.dispatchEvent(new Event("change", { bubbles: true }));   // the title of the steps
+    foldMore(); renderCallupTable(); renderOpponentStats();
+
+    // What was done, and what the person has to look at
+    const list = (names) => names.map((n) => String(n).trim()).join(", ").replace(/\.$/, ""), add = [];
+    if (unknown.length) add.push(_t("Not in this team's roster, so left out: {names}. Add them in Roster and fill in the match again.", { names: list(unknown.map((r) => (r.number ? "#" + r.number + " " : "") + r.name)) }));
+    if (notes.length) add.push(_t("Recognised by a similar name, please check: {names}.", { names: list(notes) }));
+    const why = { score: "The points of the players don't add up to the result: check them.", basket: "A basket of the sheet couldn't be read: check the points.", points: "The sheet and the website don't agree on the points of a player: the ones of the website were used.", "no-sheet": "This match has no sheet to read: some numbers may be missing." };
+    game.warnings.forEach((w) => add.push(_t(why[w])));
+    if (!played) add.push(_t("It hasn't been played yet: only the details of the match were filled in."));
+    const title = played ? _t("Filled in: {us} {a} – {b} {them}. {n} of {total} players recognised.", { us: us.name, a: us.score, b: them.score, them: them.name, n: ours.length, total: us.players.length }) : _t("Filled in: {us} – {them}.", { us: us.name, them: them.name });
+    official.result.innerHTML = `<div data-i18n-skip><strong>${escapeHtml(title)}</strong>${add.length ? `<ul>${add.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>` : ""}</div><p class="hint" style="margin:8px 0 0">Look at it and press Save.</p>`;
+  }
+  // The extra columns of the club that the professional leagues also have, by their name
+  function officialExtra(field) {
+    const names = { steals: ["steals", "steal", "stl", "robos", "interceptions"], blocks: ["blocks", "block", "blk", "tapones", "contres"], turnovers: ["turnovers", "turnover", "tov", "to", "perdidas", "balles perdues", "pertes de balle"], evaluation: ["evaluation", "eval", "valoracion"], plus_minus: ["+/-", "plus minus", "plus_minus"] };
+    return Object.keys(names).find((k) => [field.key, field.label].some((t) => names[k].includes(normalizeHeader(t))));
+  }
+
+  official["kind-own-btn"].addEventListener("click", () => showMatchKind(false));
+  official["kind-official-btn"].addEventListener("click", () => showMatchKind(true));
+  official["read-btn"].addEventListener("click", () => {
+    const id = pivotBasketplanId(official.link.value);
+    if (!id) { showMessage("Paste the link of the match in Basketplan (it has “gameId=” and a number).", "error"); return; }
+    readOfficialMatch(() => pivotAskBasketplan(id));
+  });
+  official["pdf-btn"].addEventListener("click", () => official["pdf-input"].click());
+  official["pdf-input"].addEventListener("change", (e) => {
+    const file = e.target.files[0]; e.target.value = "";
+    if (file) readOfficialMatch(async () => pivotReadSheet(new Uint8Array(await file.arrayBuffer())));
+  });
+
+  // ============================================================================
+  // 30. EDITING A CELL
   // Turns a cell into a field and keeps the value until the match is saved.
   // ============================================================================
 
@@ -2907,7 +3018,7 @@
   }
 
   // ============================================================================
-  // 30. SAVE AND DELETE
+  // 31. SAVE AND DELETE
   // Saves the match, its stats and the opponent in one database step, so it cannot be left half
   // saved.
   // ============================================================================
@@ -3022,7 +3133,7 @@
   }
 
   // ============================================================================
-  // 31. SEASON SUMMARY
+  // 32. SEASON SUMMARY
   // Adds up the stats of the season per player. The block is hidden on the page for now.
   // ============================================================================
 
@@ -3077,7 +3188,7 @@
   }
 
   // ============================================================================
-  // 32. EXPORT TO PDF
+  // 33. EXPORT TO PDF
   // One engine for both PDFs: the filled sheet and the blank one to print before the game.
   // ============================================================================
 
@@ -3366,7 +3477,7 @@
   }
 
   // ============================================================================
-  // 33. BUTTONS, LOG OUT AND PAGE START
+  // 34. BUTTONS, LOG OUT AND PAGE START
   // Connects the buttons and starts the page.
   // ============================================================================
 

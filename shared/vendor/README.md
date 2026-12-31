@@ -9,5 +9,6 @@ Do not edit them. To update one, replace the file, change this table and run all
 | `supabase.js` | @supabase/supabase-js 2.121.0 | accounts and data | MIT |
 | `jspdf.umd.min.js` | jspdf 4.2.1 | PDF | MIT |
 | `xlsx.full.min.js` | xlsx 0.20.3 | Excel | Apache-2.0 |
+| `pdf.min.js`, `pdf.worker.min.js` | pdfjs-dist 6.5.438 (`legacy/build/*.min.mjs`, renamed to `.js`) | reading the official match sheet | Apache-2.0 |
 | `gif.js`, `gif.worker.js` | gif.js 0.2.0 | GIF of a play | MIT |
 

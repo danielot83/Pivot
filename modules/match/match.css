@@ -202,3 +202,14 @@
   .wide-table > table { margin-bottom: 12px; }
   #match-area.pv-by-steps { padding: 4px 0 20px; border: 0; }
   #match-area[data-step="1"] #callup-total-row { display: none; }   /* "Who plays" has nothing to add up */
+
+  /* ===== OFFICIAL MATCH ===== Under the choice of the kind of match */
+  #match-kind .choice { padding: 14px 16px; }
+  #match-kind .choice strong { font-size: 16px; }
+  #official-box { margin-top: 16px; }
+  #official-box .toolbar { align-items: flex-end; }
+  .official-link { flex: 1 1 320px; }
+  .official-link input { width: 100%; }
+  #official-result:not(:empty) { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+  #official-result ul { margin: 6px 0 0; padding-left: 20px; }
+  #official-result .btn { margin: 8px 8px 0 0; }

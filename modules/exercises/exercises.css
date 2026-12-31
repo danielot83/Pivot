@@ -29,11 +29,6 @@
   .step-title, .side-card .step-title { font-size: 18px; margin: 0 0 12px; text-transform: none; letter-spacing: 0; color: var(--ink); }
   #start-choices { margin-top: 18px; }
   .step-text { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; font-family: inherit; }
-  .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-  .choice, .way { display: flex; flex-direction: column; gap: 6px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-size: 14.5px; color: var(--muted); }
-  .choice { padding: 26px 22px; font-family: inherit; cursor: pointer; }
-  .choice:hover, .choice:focus-visible { border-color: var(--accent); background: var(--accent-tint); }
-  .choice strong { font-size: 19px; color: var(--ink); }
   .way { padding: 16px; }
   .way strong { font-size: 15.5px; color: var(--ink); }
   .way .btn { margin-top: auto; align-self: flex-start; }

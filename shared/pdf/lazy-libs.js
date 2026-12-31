@@ -20,6 +20,8 @@
   var LIBS = {
     xlsx: { url: HERE + "../vendor/xlsx.full.min.js", ready: function () { return !!window.XLSX; } },
     jspdf: { url: HERE + "../vendor/jspdf.umd.min.js", ready: function () { return !!(window.jspdf && window.jspdf.jsPDF); } },
+    // Reads a PDF (the official match sheet). It is a module: imported, not put in the page.
+    pdfread: { url: HERE + "../vendor/pdf.min.js", module: function (m) { window.pdfjsLib = m; m.GlobalWorkerOptions.workerSrc = HERE + "../vendor/pdf.worker.min.js"; }, ready: function () { return !!window.pdfjsLib; } },
     // Piezas propias de los PDFs (mismo origen): cabecera/pie comunes y, solo si hace falta, la fuente con alfabeto completo.
     pdfcommon: { url: HERE + "pdf-common.js", ready: function () { return !!window.PivotPdf; } },
     pdffont: { url: HERE + "pdf-font.js", ready: function () { return !!window.PIVOT_PDF_FONT; } },
@@ -30,6 +32,7 @@
   // cors = true: con CORS el service worker puede guardar la copia y exportar luego sin conexión.
   // Si por lo que sea el navegador la rechaza con CORS, se reintenta sin CORS (funciona igual, solo que sin copia sin conexión).
   function inject(lib, cors) {
+    if (lib.module) return import(lib.url).then(lib.module);
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = lib.url;

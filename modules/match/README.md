@@ -9,6 +9,7 @@ One match: call-up, stats, opponent, live counter, imports and match sheet.
 | `match.css` | design |
 | `match.html` | content |
 | `match.js` | code |
+| `official-sheet.js` | reads the official sheet (PDF) and joins it with the data of Basketplan |
 
 Each code file starts with a table of contents, and every block has a short explanation.
 
@@ -30,6 +31,7 @@ Checked on 2026-12-24 with a simulated club, in English, French and Spanish.
 | Add a guest player | ✅ Result checked |
 | Import stats from Excel, matching players and leaving the rest untouched | ✅ Result checked |
 | Fill in with AI: copy the prompt and paste the answer | 🖱️ Clicked, no errors |
+| Official match: filled in from the PDF of the sheet (everybody) or from the link of Basketplan (platform account only; function `basketplan` of Supabase, copy in `database/functions/`). Of the opponents only the number is kept | ✅ Result checked with an invented sheet and a pretend website; compared by hand with two real matches (44 players, all equal) |
 | PDF of the match, blank PDF sheet and Excel template | ✅ Result checked |
 | Matches shared by other clubs can be seen but not changed | ✅ Result checked |
 | Example teams | ✅ Result checked |

@@ -53,6 +53,7 @@ const PIVOT_PARTS = {
   ],
   "match.html": [
     ["Step by step", ".pv-steps, .pv-steps-foot"],
+    ["Official match: fill in from the sheet", "#match-kind"],
     ["Live counter", "#live-btn"], ["Periods grid", "#periods-grid-btn"], ["Choose columns", "#callup-columns-btn, #opponent-columns-btn"], ["Explanation of the letters", ".callup-legend"], ["Opponent stats", "#opponent-section"],
     ["Export", ".menu-wrap:has(#export-pdf-btn)"], ["Import and fill with AI", ".menu-wrap:has(#import-stats-btn)"],
   ],

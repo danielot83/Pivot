@@ -155,6 +155,26 @@
       <h2 class="pv-section-title pv-steps-not">Match details</h2>
 
       <div class="match-detail-col">
+        <!-- ===== KIND OF MATCH ===== Without a sheet, or an official one filled in from its sheet (section 29 of match.js). -->
+        <div class="team-bar-card" id="match-kind">
+          <h2>What kind of match is it?</h2>
+          <div class="choice-grid">
+            <button type="button" class="choice" id="kind-own-btn" aria-pressed="true"><strong>Without an official sheet</strong><span>Friendly or training match. You fill it in yourself.</span></button>
+            <button type="button" class="choice" id="kind-official-btn" aria-pressed="false"><strong>Official match</strong><span>PlayPivot fills it in from the federation's sheet.</span></button>
+          </div>
+          <div id="official-box" style="display:none">
+            <div class="toolbar">
+              <div class="field"><label for="official-federation">Federation</label><select id="official-federation"></select></div>
+              <div class="field official-link" id="official-link-field" style="display:none"><label for="official-link">Link of the match in Basketplan</label><input id="official-link" type="text" inputmode="url" autocomplete="off" placeholder="https://www.basketplan.ch/showGameOverview.do?gameId=…" /></div>
+              <button type="button" class="btn btn-primary" id="official-read-btn" style="display:none">Fill in the match</button>
+              <button type="button" class="btn btn-secondary" id="official-pdf-btn">Choose the PDF of the sheet</button>
+              <input type="file" id="official-pdf-input" accept="application/pdf,.pdf" style="display:none" />
+            </div>
+            <p class="hint">Of the opponents, only their numbers are kept, never their names. Nothing is saved until you press Save.</p>
+            <div id="official-result" role="status"></div>
+          </div>
+        </div>
+
         <div class="team-bar-card" id="match-info">
           <h2>General info</h2>
           <div class="toolbar">
@@ -370,6 +390,7 @@
 <script src="../../shared/player-card/player-private.js"></script>
 <script src="../../shared/navigation/team-page.js"></script>
 <script src="../../shared/navigation/steps.js"></script>
+<script src="./official-sheet.js"></script>
 <script src="./match.js"></script>
 
 <script src="../../shared/navigation/menu-dropdown.js"></script>

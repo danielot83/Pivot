@@ -48,6 +48,7 @@ async function open(pageName, lang, opts = {}) {
     const js = (body) => route.fulfill({ contentType: "application/javascript", headers: { "Access-Control-Allow-Origin": "*" }, body });
     if (!u.includes("cdn.jsdelivr.net") && !u.includes("/shared/vendor/")) return route.abort();
     if (u.includes("supabase")) return js(SUPA_STUB);
+    if (/\/pdf\.(worker\.)?min\.js/.test(u)) return js(fs.readFileSync(path.join(defRoot, "shared/vendor", u.includes("worker") ? "pdf.worker.min.js" : "pdf.min.js"), "utf8")); // lee de verdad las actas inventadas
     if (u.includes("jspdf")) return js(fs.readFileSync(path.join(defRoot, "shared/vendor/jspdf.umd.min.js"), "utf8"));
     if (u.includes("xlsx") && opts.realXlsx) return js(fs.readFileSync(path.join(defRoot, "shared/vendor/xlsx.full.min.js"), "utf8") + ";(function(){var w=XLSX.writeFile;XLSX.writeFile=function(wb,name){window.__xlsx=name;window.__xlsxData=wb;};})();");
     if (u.includes("xlsx")) return js("window.XLSX={utils:{aoa_to_sheet:(a)=>({aoa:a}),book_new:()=>({SheetNames:[],Sheets:{}}),book_append_sheet(wb,ws,n){wb.SheetNames.push(n);wb.Sheets[n]=ws;},sheet_to_json(){return []}},writeFile(wb,name){window.__xlsx=name;window.__xlsxData=wb;}};");
