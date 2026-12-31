@@ -8,6 +8,7 @@
  * Contents of this file (search for the title):
  *   1. (Moved to shared/core/page-common.js)
  *   2. Table columns
+ *   2b. The club's own data (step107)
  *   3. Page elements and current state
  *   4. Checks and messages
  *   5. "Columns" menu
@@ -77,12 +78,61 @@
     localStorage.setItem("pivot_roster_column_order", JSON.stringify(order));
   }
   let columnOrder = loadColumnOrder();
+  const columnLabel = (c) => (c.own ? c.label : _t(c.label));   // what the club wrote is never translated
 
   // Une seule fonction dont tout le monde se sert (tableau, Excel, PDF)
   // pour "quelles colonnes, dans quel ordre" -- comme ça, exporter
   // correspond toujours exactement à ce que le tableau montre.
   function orderedVisibleColumns() {
     return columnOrder.map((k) => COLUMN_DEFS.find((c) => c.key === k)).filter((c) => c && visibleColumns.includes(c.key));
+  }
+
+  // ============================================================================
+  // 2b. THE CLUB'S OWN DATA (step107)
+  // Up to ten names chosen by the club admin (shirt size, school…). Each one is one more column "x:<id>"; the
+  // values are in players.extra. Without step107 nothing of this is shown.
+  // ============================================================================
+  let ownDataReady = false;
+  const ownColumns = () => COLUMN_DEFS.filter((c) => c.own);
+  const withOwnData = (p) => { ownColumns().forEach((c) => { p[c.key] = (p.extra || {})[c.own] ?? null; }); return p; };
+  const canChooseData = () => ownDataReady && (isPlatformController || myRole === "admin");
+  const setPlayerExtra = async (playerId, field, value) => {
+    const { data, error } = await supabaseClient.rpc("set_player_extra", { p_player: playerId, p_field: field, p_value: value });
+    return error || (data ? null : { message: "Couldn't save that — try again." });
+  };
+
+  async function loadOwnData() {
+    const fields = await pivotClubPlayerFields(currentOrgId);
+    ownDataReady = !!fields;
+    for (let i = COLUMN_DEFS.length - 1; i >= 0; i--) if (COLUMN_DEFS[i].own) COLUMN_DEFS.splice(i, 1);
+    (fields || []).forEach((f) => COLUMN_DEFS.push({ key: "x:" + f.id, own: f.id, label: f.label, type: "text" }));
+    columnOrder = loadColumnOrder();
+    renderColumnsMenu(); renderTableHead();
+    document.getElementById("own-data-fields").innerHTML = ownColumns().map((c) => `<div class="field"><label for="f-${c.key}">${escapeHtml(c.label)}</label><input id="f-${c.key}" type="text" maxlength="120" autocomplete="off" /></div>`).join("");
+    document.getElementById("own-data-add").hidden = !canChooseData();
+  }
+
+  async function addOwnData() {
+    const typed = await pivotPrompt("What other data do you want to keep for each player? For example: shirt size, school.", "", { ok: "Next" });
+    const label = (typed || "").trim().replace(/\s+/g, " ").slice(0, 40);
+    if (!label) return;
+    if (COLUMN_DEFS.some((c) => normName(columnLabel(c)) === normName(label))) { showMessage("There is already a column with that name.", "error"); return; }
+    const sure = await pivotConfirm(_t("“{name}” will be seen by everyone who can see the players of the team. Do not use it for health, injuries, phone numbers, addresses, photos or ID numbers. Your club must have the right to keep it.", { name: label }), { ok: "I understand, add it", danger: false });
+    if (!sure) return;
+    const { data, error } = await supabaseClient.from("club_player_fields").insert({ organization_id: currentOrgId, label }).select("id").single();
+    if (error || !data) { showMessage(error && /10 data/.test(error.message) ? "A club can have 10 data of its own at most." : "Couldn't save that — only an admin of the whole club can do it.", "error"); return; }
+    visibleColumns = [...visibleColumns, "x:" + data.id]; saveVisibleColumns(visibleColumns);
+    await loadOwnData(); await loadPlayers();
+    showMessage(_t("“{name}” added. Click on its column to write in it.", { name: label }), "success");
+  }
+
+  async function removeOwnData(col) {
+    if (!(await pivotConfirm(_t("Delete “{name}” and everything written in it, for all the players of the club? This can't be undone.", { name: col.label }), { danger: true, ok: "Delete" }))) return;
+    const { data, error } = await supabaseClient.from("club_player_fields").delete().eq("id", col.own).eq("organization_id", currentOrgId).select("id");
+    if (error || !data || !data.length) { showMessage("Couldn't delete that — only an admin of the whole club can do it.", "error"); return; }
+    visibleColumns = visibleColumns.filter((k) => k !== col.key); saveVisibleColumns(visibleColumns);
+    await loadOwnData(); await loadPlayers();
+    showMessage(_t("“{name}” deleted.", { name: col.label }), "success");
   }
 
   // ============================================================================
@@ -185,8 +235,16 @@
         loadPlayers();
       });
       label.appendChild(cb);
-      label.appendChild(document.createTextNode(col.label));
+      const name = document.createElement("span");
+      name.textContent = columnLabel(col); name.setAttribute("data-i18n-skip", "");
+      label.appendChild(name);
       row.appendChild(label);
+      if (col.own && canChooseData()) {
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "own-data-del"; del.textContent = "✕"; del.title = _t("Delete");
+        del.addEventListener("click", () => removeOwnData(col));
+        row.appendChild(del);
+      }
 
       const upBtn = document.createElement("button");
       upBtn.type = "button";
@@ -220,6 +278,12 @@
 
       els.columnsPanel.appendChild(row);
     });
+    if (canChooseData()) {
+      const add = document.createElement("button");
+      add.type = "button"; add.className = "own-data-new"; add.textContent = "+ Add other data";
+      add.addEventListener("click", addOwnData);
+      els.columnsPanel.appendChild(add);
+    }
   }
   els.columnsBtn.addEventListener("click", () => els.columnsPanel.classList.toggle("open"));
 
@@ -227,7 +291,7 @@
     els.tableHead.innerHTML = "";
     orderedVisibleColumns().forEach((c) => {
       const th = document.createElement("th");
-      th.textContent = c.label;
+      th.textContent = columnLabel(c); th.setAttribute("data-i18n-skip", "");
       els.tableHead.appendChild(th);
     });
     els.tableHead.appendChild(document.createElement("th"));
@@ -346,7 +410,7 @@
       currentTeamCategory
     ), currentTeamGender).order("last_name");
     if (error) { showMessage(error.message, "error"); return; }
-    renderPlayers(data || []);
+    renderPlayers((data || []).map(withOwnData));
     const playersChip = document.getElementById("tsc-chip-players");
     if (playersChip) playersChip.textContent = (data || []).length;
   }
@@ -442,8 +506,9 @@
       }
       td.textContent = formatCellValue(newValue, col);
       if (normalizeForCompare(newValue) !== normalizeForCompare(original)) {
-        const { error } = await supabaseClient.from("players").update({ [col.key]: newValue }).eq("id", player.id);
-        if (error) { showMessage(error.message, "error"); }
+        const error = col.own ? await setPlayerExtra(player.id, col.own, newValue)
+          : (await supabaseClient.from("players").update({ [col.key]: newValue }).eq("id", player.id)).error;
+        if (error) { showMessage(error.message, "error"); td.textContent = formatCellValue(original, col); }
         else { player[col.key] = newValue; }
       }
     };
@@ -470,6 +535,7 @@
     if (!currentSeason || !currentTeam) { showMessage("Pick a season/team on the left first.", "error"); return; }
     FORM_FIELDS.forEach((f) => (document.getElementById("f-" + f).value = ""));
     document.getElementById("f-category").value = "";
+    ownColumns().forEach((c) => { document.getElementById("f-" + c.key).value = ""; });
     els.panel.classList.add("open");
   }
   function closePanel() { els.panel.classList.remove("open"); }
@@ -482,7 +548,8 @@
   // más arriba en este archivo (línea ~810): deshabilitar el botón de
   // forma SÍNCRONA, antes de cualquier `await`, y reactivarlo en un
   // `finally` -- así el segundo clic no encuentra nada que disparar.
-  async function savePlayer() {
+  // thenPersonal: opens the card of the new player at its locked part (photo, AVS number, address, e-mail)
+  async function savePlayer(thenPersonal) {
     if (els.saveBtn.disabled) return;
     clearMessage();
     const first_name = document.getElementById("f-first_name").value.trim();
@@ -501,20 +568,23 @@
       license_number: document.getElementById("f-license_number").value.trim() || null,
       has_license: false, active: true, dues_paid: false,
     };
-    const originalLabel = els.saveBtn.textContent;
-    els.saveBtn.disabled = true; els.saveBtn.textContent = "Saving…";
+    const own = ownColumns().map((c) => [c.own, document.getElementById("f-" + c.key).value.trim()]).filter(([, v]) => v);
+    if (own.length) payload.extra = Object.fromEntries(own);
+    const originalLabel = els.saveBtn.textContent, personalBtn = document.getElementById("save-personal-btn");
+    els.saveBtn.disabled = personalBtn.disabled = true; els.saveBtn.textContent = "Saving…";
     try {
       // el botón ya está bloqueado (síncrono) antes de esperar al aviso: un doble clic no duplica
       if (!(await pivotEnsureDataNotice(supabaseClient))) return;
-      const { error } = await supabaseClient.from("players").insert(payload);
+      const { data: added, error } = await supabaseClient.from("players").insert(payload).select("id").single();
       if (error) throw error;
       closePanel();
       await loadPlayers();
       await loadTree();
+      if (thenPersonal === true) pivotOpenPlayerCard(added.id, { at: "private" });
     } catch (err) {
       showMessage(err.message || "Couldn't save that player.", "error");
     } finally {
-      els.saveBtn.disabled = false; els.saveBtn.textContent = originalLabel;
+      els.saveBtn.disabled = personalBtn.disabled = false; els.saveBtn.textContent = originalLabel;
     }
   }
 
@@ -564,7 +634,7 @@
       currentTeamCategory
     ), currentTeamGender).order("last_name");
     if (error) { showMessage(error.message, "error"); return; }
-    const players = data || [];
+    const players = (data || []).map(withOwnData);
 
     const logoDataUrl = await pivotClubLogo(currentOrgId);
     if (!(await pivotLoadLib("jspdf")) || !(await pivotLoadLib("pdfcommon"))) return;
@@ -584,7 +654,7 @@
     const cols = orderedVisibleColumns().filter((c) => c.type === "checkbox" || c.key === "first_name" || c.key === "last_name" || players.some((p) => String(p[c.key] ?? "").trim() !== ""));
     const clubName = els.orgName.textContent || "PlayPivot";
     const subtitle = _t("Roster — {team} — {season}", { team: currentTeam + (currentTeamCategory ? " (" + currentTeamCategory + ")" : ""), season: currentSeason });
-    const headers = cols.map((c) => _t(c.label).toUpperCase());
+    const headers = cols.map((c) => columnLabel(c).toUpperCase());
     // Texto de cada celda (la marca ✓ se dibuja aparte, ver más abajo)
     const cellText = (p, c) => {
       let v = p[c.key];
@@ -650,7 +720,7 @@
       currentTeamCategory
     ), currentTeamGender).order("last_name");
     if (error) { showMessage(error.message, "error"); return; }
-    const players = data || [];
+    const players = (data || []).map(withOwnData);
 
     // Mêmes colonnes, dans le même ordre, que celles cochées dans
     // "Columns ▾" -- ce qu'on voit dans le tableau est ce qu'on obtient
@@ -668,7 +738,7 @@
       [],
     ];
 
-    const headerRow = cols.map((c) => _t(c.label));
+    const headerRow = cols.map(columnLabel);
     const dataRows = players.map((p) => cols.map((c) => {
       let v = p[c.key];
       if (c.type === "checkbox") return v ? _t("Yes") : _t("No");
@@ -678,7 +748,7 @@
 
     if (!(await pivotLoadLib("xlsx"))) return;
     const ws = XLSX.utils.aoa_to_sheet([...infoRows, headerRow, ...dataRows]);
-    ws["!cols"] = cols.map((c) => ({ wch: Math.max(_t(c.label).length + 2, 12) }));
+    ws["!cols"] = cols.map((c) => ({ wch: Math.max(columnLabel(c).length + 2, 12) }));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, _t("Roster"));
     XLSX.writeFile(wb, `${teamFileLabel()}_${currentSeason}.xlsx`);
@@ -721,7 +791,7 @@
     const map = {}; // en-tête original -> champ canonique
     headers.forEach((h) => {
       const norm = normalizeHeader(h);
-      const own = COLUMN_DEFS.find((c) => normalizeHeader(_t(c.label)) === norm); // la cabecera que pone nuestro propio «Exportar a Excel», en este idioma
+      const own = COLUMN_DEFS.find((c) => normalizeHeader(columnLabel(c)) === norm); // la cabecera que pone nuestro propio «Exportar a Excel», en este idioma
       if (own) { map[h] = own.key; return; }
       for (const field in HEADER_ALIASES) {
         if (HEADER_ALIASES[field].some((alias) => normalizeHeader(alias) === norm)) {
@@ -821,6 +891,7 @@
           has_license: parseYesNo(r.has_license, false),
           active: parseYesNo(r.active, true),
           dues_paid: parseYesNo(r.dues_paid, false),
+          ...(ownColumns().length ? { extra: Object.fromEntries(ownColumns().map((c) => [c.own, String(r[c.key] ?? "").trim().slice(0, 120)]).filter(([, v]) => v)) } : {}),
         });
       });
 
@@ -891,7 +962,7 @@
     if (!currentOrgId || !currentTeam || !currentSeason) { showMessage("Pick a team and season first.", "error"); return; }
     if (document.getElementById("pp-overlay")) return;
     clearMessage();
-    let q = supabaseClient.from("players").select("id, season, first_name, last_name, birth_year, category, jersey_number, gender, license_number, active")
+    let q = supabaseClient.from("players").select("id, season, first_name, last_name, birth_year, category, jersey_number, gender, license_number, active" + (ownColumns().length ? ", extra" : ""))
       .eq("organization_id", currentOrgId).eq("team", currentTeam).eq("guest", false);
     q = currentTeamCategory ? q.eq("team_category", currentTeamCategory) : q.is("team_category", null);
     q = currentTeamGender ? q.eq("team_gender", currentTeamGender) : q.is("team_gender", null);
@@ -966,7 +1037,7 @@
           if (j && used.has(j)) j = null; else if (j) used.add(j);
           return { organization_id: currentOrgId, season: to.season, team: to.team, team_category: to.category || null, team_gender: to.gender || null,
             first_name: p.first_name, last_name: p.last_name, birth_year: p.birth_year, category: p.category, jersey_number: j, gender: p.gender, license_number: p.license_number,
-            has_license: false, active: true, dues_paid: false };
+            has_license: false, active: true, dues_paid: false, ...(ownColumns().length ? { extra: p.extra || {} } : {}) };
         });
         if (!(await pivotEnsureDataNotice(supabaseClient))) { go.disabled = false; return; }
         if (creating) {
@@ -999,7 +1070,9 @@
 
   els.addBtn.addEventListener("click", openAdd);
   els.cancelBtn.addEventListener("click", closePanel);
-  els.saveBtn.addEventListener("click", savePlayer);
+  els.saveBtn.addEventListener("click", () => savePlayer(false));
+  document.getElementById("save-personal-btn").addEventListener("click", () => savePlayer(true));
+  document.getElementById("own-data-add").addEventListener("click", addOwnData);
 
 els.logoutBtn.addEventListener("click", async () => {
     await supabaseClient.auth.signOut();
@@ -1015,6 +1088,8 @@ els.logoutBtn.addEventListener("click", async () => {
     const orgId = await loadMyOrganization();
     pivotInitTopbarWidgets();
     if (orgId) {
+      await loadOwnData();
+      supabaseClient.rpc("club_has_private_data", { p_org: orgId }).then(({ data }) => { document.getElementById("save-personal-btn").hidden = data !== true; });
       await loadTree();
       if (currentSeason && currentTeam) { renderCurrentSelection(); await loadPlayers(); }
     }

@@ -45,7 +45,14 @@ async function pivotCardRead(query) {
   return data || [];
 }
 
-function pivotCardDetails(p) {
+// The data that each club chose for its players (step107): [{ id, label }], or null if that step has not been run.
+async function pivotClubPlayerFields(orgId) {
+  const { data, error } = await supabaseClient.from("club_player_fields").select("id, label").eq("organization_id", orgId).order("created_at");
+  if (error) { console.warn("Club data:", error.message); return null; }
+  return data || [];
+}
+
+function pivotCardDetails(p, own) {
   const yesNo = (v) => (v === null || v === undefined ? "" : v ? _t("Yes") : _t("No"));
   const word = (v) => (v ? _t(String(v)) : "");
   return {
@@ -53,6 +60,7 @@ function pivotCardDetails(p) {
     facts: [
       [_t("Number"), p.jersey_number], [_t("Birth year"), p.birth_year], [_t("Position"), word(p.category)], [_t("Gender"), word(p.gender)],
       [_t("License #"), p.license_number], [_t("Ready"), yesNo(p.has_license)], [_t("Active"), yesNo(p.active)], [_t("Cotisation"), yesNo(p.dues_paid)],
+      ...(own || []).map((f) => [f.label, (p.extra || {})[f.id]]),
     ].filter(([, v]) => v !== null && v !== undefined && v !== "").map(([k, v]) => [k, String(v)]),
   };
 }
@@ -189,7 +197,7 @@ function pivotCardHtml(part) {
     + (part.notes || []).map((n) => `<p class="pc-note">${e(n)}</p>`).join("");
 }
 
-async function pivotOpenPlayerCard(playerId) {
+async function pivotOpenPlayerCard(playerId, opts) {   // opts.at: "private" shows that part first
   if (document.getElementById("pc-overlay")) return;
   const before = document.activeElement;
   const ov = document.createElement("div");
@@ -230,10 +238,11 @@ async function pivotOpenPlayerCard(playerId) {
     if (card.logo) { el("logo").src = card.logo; el("logo").hidden = false; }
   })();
 
-  const steps = [["info", _t("Player details"), pivotCardDetails], ["att", _t("Attendance"), pivotCardAttendance], ["stats", _t("Matches"), pivotCardMatches], ["assess", _t("Assessments"), pivotCardAssessments]];
+  const own = Object.keys(p.extra || {}).length ? await pivotClubPlayerFields(p.organization_id) : null;
+  const steps = [["info", _t("Player details"), (x) => pivotCardDetails(x, own)], ["att", _t("Attendance"), pivotCardAttendance], ["stats", _t("Matches"), pivotCardMatches], ["assess", _t("Assessments"), pivotCardAssessments]];
   steps.forEach(([id, title]) => { el(id).innerHTML = pivotCardHtml({ title, notes: [_t("Loading…")] }); });
   const personal = pivotPrivateSection(el("private"), p, (data) => { el("include").hidden = !data; if (!data) el("include").querySelector("input").checked = false; }, () => {
-    const info = pivotCardDetails(p), at = card.parts.findIndex((s) => s.id === "info");
+    const info = pivotCardDetails(p, own), at = card.parts.findIndex((s) => s.id === "info");
     if (at >= 0) card.parts[at] = info;
     el("info").innerHTML = pivotCardHtml(info);
     document.dispatchEvent(new CustomEvent("pivot-player-changed", { detail: p.id }));   // a page that lists players can read them again
@@ -247,6 +256,7 @@ async function pivotOpenPlayerCard(playerId) {
     return part;
   }));
   await logoReady;
+  if (opts && opts.at) el(opts.at).scrollIntoView({ block: "start" });
   if (!complete) return;   // a PDF with a hole in it would look like the whole truth
   el("pdf").disabled = false;
   el("pdf").addEventListener("click", async () => {
@@ -254,9 +264,9 @@ async function pivotOpenPlayerCard(playerId) {
     // the PDF has what the window shows; personal data only if asked for this time
     const names = { att: "Attendance", stats: "Matches", assess: "Assessments" };
     const parts = card.parts.filter((s) => !names[s.id] || !pivotIsHidden("card", names[s.id]));
-    const own = !el("include").hidden && el("include").querySelector("input").checked ? pivotPrivatePart(personal.data) : null;
-    if (own) parts.splice(1, 0, own);
-    try { await pivotPlayerCardPdf({ ...card, parts, photo: own && personal.data.photo }); }
+    const personalPart = !el("include").hidden && el("include").querySelector("input").checked ? pivotPrivatePart(personal.data) : null;
+    if (personalPart) parts.splice(1, 0, personalPart);
+    try { await pivotPlayerCardPdf({ ...card, parts, photo: personalPart && personal.data.photo }); }
     catch (err) { console.error("Player card PDF:", err); await pivotAlert(_t("The PDF couldn't be created — try again.")); }
     finally { el("pdf").disabled = false; }
   });

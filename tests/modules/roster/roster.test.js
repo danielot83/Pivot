@@ -56,8 +56,8 @@ const { open } = require("../../helpers/harness");
   // import header recognition
   const imp = await page.evaluate(() => {
     const sets = {
-      fr: ["Numéro", "Prénom", "Nom", "Année de naissance", "Poste", "Genre", "N° licence", "Prêt", "Actif", "Cotisation", "Qui les voit"],
-      es: ["Dorsal", "Nombre", "Apellidos", "Año de nacimiento", "Posición", "Género", "N.º licencia", "Listo", "Activo", "Cuota"],
+      fr: ["Numéro", "Prénom", "Nom", "Année de naissance", "Poste", "Genre", "N° licence", "Licence en règle", "Actif", "Cotisation", "Qui les voit"],
+      es: ["Dorsal", "Nombre", "Apellidos", "Año de nacimiento", "Posición", "Género", "N.º licencia", "Licencia al día", "Activo", "Cuota"],
       en: COLUMN_DEFS.map((c) => c.label),
     };
     const r = {}; for (const k in sets) { const m = buildFieldMap(sets[k]); r[k] = sets[k].filter((h) => !m[h]); }

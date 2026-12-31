@@ -23,6 +23,7 @@ sql -f $S102 >/dev/null 2>&1 && echo "ok   | step102 can be run twice" || { echo
 sql -f database/migrations/step103_personal_data_and_layout.sql >/dev/null 2>&1 && echo "ok   | step103 can be run twice" || { echo "FAIL step103 twice"; bad=1; }
 sql -f database/migrations/step104_personal_data_only_some_clubs.sql >/dev/null 2>&1 && echo "ok   | step104 can be run twice" || { echo "FAIL step104 twice"; bad=1; }
 sql -f database/migrations/step105_phone_code_for_personal_data.sql >/dev/null 2>&1 && echo "ok   | step105 can be run twice" || { echo "FAIL step105 twice"; bad=1; }
+sql -f database/migrations/step107_own_player_data.sql >/dev/null 2>&1 && echo "ok   | step107 can be run twice" || { echo "FAIL step107 twice"; bad=1; }
 sql -f tests/database/permissions.sql > "$T/out" 2>&1; cat "$T/out"
 # The check that the owner runs in the real database: all OK, and it sees doors opened on purpose
 C=database/diagnostics/security_check.sql; out=$(sql -t -f $C 2>&1)

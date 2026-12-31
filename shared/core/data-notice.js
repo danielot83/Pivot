@@ -22,7 +22,7 @@
 // Súbele PIVOT_DATA_NOTICE_VERSION si el texto del aviso cambia de verdad:
 // así se vuelve a pedir a todo el mundo.
 // =============================================================================
-const PIVOT_DATA_NOTICE_VERSION = "2026-11-20";
+const PIVOT_DATA_NOTICE_VERSION = "2026-12-31";
 let _pivotNoticePending = null;
 
 function pivotEnsureDataNotice(client) {
@@ -51,7 +51,7 @@ function pivotEnsureDataNotice(client) {
       const ul = document.createElement("ul"); ul.style.cssText = "font-size:14px;margin:0 0 12px;padding-left:20px;";
       ["Your club must have the right to hold this data. Depending on the law where you are, that can mean asking the parents or guardians for consent before you enter a minor.",
        "PlayPivot does not check this and is not responsible for it. Your club is.",
-       "Only enter what you need. Do not write health or injury details, phone numbers, addresses, photos or ID numbers anywhere, including comments."
+       "Only enter what you need. Never write health or injury details or phone numbers, not even in the comments. Photo, AVS number, address and e-mail go only in the locked part “Personal data” of the player card, if your club has it."
       ].forEach((t) => { const li = document.createElement("li"); li.style.marginBottom = "6px"; li.textContent = T(t); ul.appendChild(li); });
       const link = document.createElement("a"); link.href = window.pivotUrl ? pivotUrl("privacy.html#club") : "./modules/legal/privacy.html#club"; link.target = "_blank"; link.rel = "noopener noreferrer";
       link.style.cssText = "color:var(--accent-deep,#b85012);font-size:14px;font-weight:600;"; link.textContent = T("Read the details");

@@ -116,7 +116,8 @@ There is no separate edit screen: you edit directly in the table.
 - Type the new value, then press **Enter** or click elsewhere.
 - It saves immediately.
 - **Position** is a dropdown on purpose (PG, SG, SF, PF, C) so filters and reports group players properly.
-- **Ready** is a plain yes/no: whether the player is cleared to play. PlayPivot does not store licences or documents.
+- **Ready** is a plain yes/no. PlayPivot does not store scanned licences or documents.
+- Missing something, such as the shirt size? A club admin adds it in **Columns ▾ → + Add other data**. Everyone who sees the team's players sees it, so never use it for health, phone numbers or addresses.
 ? edit player, editar jugador, modifier joueur, cell, celda, position, posición, ready, licencia
 [fr]
 Modifier un joueur (cliquer dans la cellule)
@@ -125,7 +126,8 @@ Il n'y a pas d'écran de modification : on édite directement dans le tableau.
 - Saisissez la nouvelle valeur, puis **Entrée** ou cliquez ailleurs.
 - C'est enregistré immédiatement.
 - Le **poste** est une liste volontairement fermée (PG, SG, SF, PF, C) pour que filtres et rapports regroupent bien les joueurs.
-- **Prêt** est un simple oui/non : le joueur est-il apte à jouer. PlayPivot ne stocke ni licences ni documents.
+- **Licence en règle** est un simple oui/non. PlayPivot ne stocke ni licences scannées ni documents.
+- Il manque quelque chose, comme la taille de maillot ? Un administrateur du club l'ajoute dans **Colonnes ▾ → + Ajouter une autre donnée**. Toutes les personnes qui voient les joueurs de l'équipe la voient : jamais pour la santé, les téléphones ou les adresses.
 ? modifier joueur, edit player, cellule, poste, position, licence, prêt
 [es]
 Editar un jugador (clic en la celda)
@@ -134,7 +136,8 @@ No hay pantalla de edición aparte: se edita directamente en la tabla.
 - Escribe el nuevo valor y pulsa **Enter** o haz clic fuera.
 - Se guarda al momento.
 - La **posición** es un desplegable a propósito (PG, SG, SF, PF, C) para que filtros e informes agrupen bien.
-- **Listo** es un simple sí/no: si el jugador está apto para jugar. PlayPivot no guarda licencias ni documentos.
+- **Licencia al día** es un simple sí/no. PlayPivot no guarda licencias escaneadas ni documentos.
+- ¿Falta algo, como la talla de camiseta? Un administrador del club lo añade en **Columnas ▾ → + Añadir otro dato**. Lo ven todas las personas que ven a los jugadores del equipo: nunca para salud, teléfonos ni direcciones.
 ? editar jugador, edit player, modifier joueur, celda, posición, licencia, listo
 
 @ roster-profile | roster | rel=roster-edit-player,assess-new
@@ -769,7 +772,7 @@ Ce que vos réponses après chaque séance donnent au total, pour l'équipe et l
 [es]
 Leer el feedback de las sesiones
 Lo que suman tus respuestas tras cada sesión, para el equipo y el mes elegidos.
-- [#fb-card] La tarjeta **Feedback de las sesiones** muestra la valoración media, cuántas veces cumpliste los tiempos, lograste el objetivo y viste la intensidad adecuada, la energía del grupo y la duración real frente a la prevista.
+- [#fb-card] La tarjeta **Valoración de las sesiones** muestra la valoración media, cuántas veces cumpliste los tiempos, lograste el objetivo y viste la intensidad adecuada, la energía del grupo y la duración real frente a la prevista.
 - Cada pregunta rápida tiene una barra de color con el número de sesiones detrás.
 - **Cómo fue cada ejercicio** lista cada ejercicio valorado como funcionó / ajustar / quitar, con los motivos principales; los que necesitan atención van primero. **Por ajustar o quitar** filtra, y el botón de notas muestra tus comentarios.
 - Debajo están las ideas que anotaste para las próximas sesiones y una tabla sesión por sesión.

@@ -145,8 +145,12 @@
   .panel { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-bottom: 16px; }
   .panel.open { display: block; }
   .panel h2 { font-size: 15px; margin: 0 0 14px; }
-  .panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  @media (max-width: 720px) { .panel-grid { grid-template-columns: repeat(2, 1fr); } }
+  .panel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 720px) { .panel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .columns-panel { right: auto; left: 0; } }
   /* ===== FORM FIELDS ===== */
-  .field input, .field select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; }
-  .panel-actions { margin-top: 14px; display: flex; gap: 8px; }
+  .field input, .field select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 14.5px; }
+  .panel-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  /* The club's own data: their fields are more cells of the same grid */
+  #own-data-fields { display: contents; }
+  .own-data-new { background: none; border: none; padding: 8px 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent-deep); cursor: pointer; }
+  .own-data-del { background: none; border: none; padding: 2px 4px; color: var(--muted); cursor: pointer; }

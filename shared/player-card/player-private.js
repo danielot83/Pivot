@@ -191,6 +191,8 @@ function pivotPrivateSection(box, player, onData, onLicense) {
       if (status === "open") await read();
       else if (status === "code") locked();
       else if (["accept", "turn_on", "needs_admin"].includes(status)) closed(status);
+      // Whoever may not see them is not told they exist; the platform account is told why, because it can open them
+      else if (typeof isPlatformController !== "undefined" && isPlatformController) box.innerHTML = title + `<p class="pc-note">${e(_t("Not available in this club: your account has to be an active admin of the whole club, and the club has to be on the list of clubs with personal data."))}</p>`;
     } catch (err) { console.warn("Personal data:", err); }
   })();
   return me;
